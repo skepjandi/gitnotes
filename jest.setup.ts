@@ -176,6 +176,11 @@ jest.mock('react-native', () => {
     RefreshControl: View,
     Modal: View,
     KeyboardAvoidingView: View,
+    Keyboard: {
+      isVisible: () => false,
+      addListener: () => ({ remove: jest.fn() }),
+      dismiss: jest.fn(),
+    },
     View,
     useWindowDimensions: () => ({ width: 375, height: 812, scale: 2, fontScale: 1 }),
     Alert: {

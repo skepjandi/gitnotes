@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, Pressable, KeyboardAvoidingView } from 'react-native';
 
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -91,6 +91,15 @@ function NoteEditorScreenInner() {
     navigation,
   });
 
+  const openFolderDialog = React.useCallback(() => setShowFolderDialog(true), []);
+  const editCanvasJson = React.useCallback(() => navigation.navigate('CanvasEditor', {}), [navigation]);
+
+  // Preview derivations (markdown parse, TOC, speech text) are invisible while
+  // typing in the single-pane editor; hold the last viewed content so they do
+  // not recompute on every keystroke.
+  const previewSourceRef = React.useRef(document.content);
+  if (!document.isEditing || sideBySide) previewSourceRef.current = document.content;
+
   const markdownOverrides = useRenderStyle('markdown');
   const markdownStyles = React.useMemo(
     () => getMarkdownStyles(colors, isDark, markdownOverrides),
@@ -99,7 +108,7 @@ function NoteEditorScreenInner() {
   const preview = useNoteEditorPreview({
     noteId,
     title: document.title,
-    content: document.content,
+    content: previewSourceRef.current,
     folderPath: document.folderPath,
     noteFormat: document.noteFormat,
     notes,
@@ -199,7 +208,7 @@ function NoteEditorScreenInner() {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1" style={{ backgroundColor: colors.surface }}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
         <EditorHeader
           noteId={noteId}
           isSaving={document.isSaving}
@@ -234,13 +243,10 @@ function NoteEditorScreenInner() {
                 placeholder={document.editorPlaceholder}
                 onRepoChange={document.handleRepoChange}
                 onTitleChange={document.handleTitleChange}
-                onOpenFolderDialog={() => setShowFolderDialog(true)}
+                onOpenFolderDialog={openFolderDialog}
                 onNoteFormatChange={document.handleNoteFormatChange}
                 onTagsChange={document.handleTagsChange}
-                onEditCanvasJson={(uri) => {
-                  void uri;
-                  navigation.navigate('CanvasEditor', {});
-                }}
+                onEditCanvasJson={editCanvasJson}
                 onContentChange={document.handleContentChange}
                 autoOpenSearch={openSearchOnEdit}
               />
@@ -276,13 +282,10 @@ function NoteEditorScreenInner() {
             placeholder={document.editorPlaceholder}
             onRepoChange={document.handleRepoChange}
             onTitleChange={document.handleTitleChange}
-            onOpenFolderDialog={() => setShowFolderDialog(true)}
+            onOpenFolderDialog={openFolderDialog}
             onNoteFormatChange={document.handleNoteFormatChange}
             onTagsChange={document.handleTagsChange}
-            onEditCanvasJson={(uri) => {
-              void uri;
-              navigation.navigate('CanvasEditor', {});
-            }}
+            onEditCanvasJson={editCanvasJson}
             onContentChange={document.handleContentChange}
             autoOpenSearch={openSearchOnEdit}
           />

@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-01
+
+### fix(notes): saving a note with no title no longer fails
+
+**What:** Saving an untitled note showed "Failed to save note locally". `createNote` listed the repo tree on a hard-coded `main` when no branch was passed, which threw for repos on another branch. It now uses the repo's resolved branch for both the listing and the save, and writes nothing if the listing still fails. PR [#1878](https://github.com/skepjandi/gitnotes/pull/1878).
+
 ## 2026-11-22
 
 ### chore(store): remove store listing assets and generator scripts

@@ -12,6 +12,7 @@
 - Touching sync or Git logic? → read `docs/wiki/sync-architecture.md`
 - Working with notes? → read `docs/wiki/note-file-format.md`
 - Anything involving the native Git module? → read `docs/wiki/git-engine.md`
+- Wondering what a macOS VM can and cannot test for this iOS/Android app? → `docs/wiki/vm-testing.md`
 
 If the wiki is wrong or missing, fix it first — then make your code change. See the wiki accuracy rule below.
 

@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-01
 
+### docs(wiki): what a macOS VM can test for GitNotēs
+
+**What:** New page [VM Testing](docs/wiki/vm-testing.md): the Tart VM procedure verified on macOS desktop apps, and what it can and cannot do for an iOS/Android app (it cannot run a device; Simulator and Expo web inside the guest are marked unverified). `AGENTS.md` points to it.
+
 ### chore(release): bump app version to 1.8.5
 
 **What:** Updated the package and Expo app versions to 1.8.5. Includes the Android editor keyboard fix from [#1879](https://github.com/skepjandi/gitnotes/pull/1879) (typed text stays above the keyboard) and the untitled-note save fix from [#1878](https://github.com/skepjandi/gitnotes/pull/1878).

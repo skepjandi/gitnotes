@@ -16,7 +16,7 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ### fix(editor): keep typed text above the Android keyboard and cut editor jank
 
-**What:** The note editor now uses `padding` keyboard avoidance on Android (the `height` mode left the bottom lines under the keyboard) and smoothly scrolls the caret line back into view when the keyboard opens. Caret position is estimated per wrapped line instead of by character ratio, the pickers above the body no longer re-render on every keystroke, and the preview/TOC/speech derivations are skipped while typing in the single-pane editor.
+**What:** The note editor now uses `padding` keyboard avoidance on Android (the `height` mode left the bottom lines under the keyboard) and smoothly scrolls the caret line back into view when the keyboard opens. Caret position is estimated per wrapped line instead of by character ratio, the pickers above the body no longer re-render on every keystroke, and the preview/TOC/speech derivations are skipped while typing in the single-pane editor. PR [#1879](https://github.com/skepjandi/gitnotes/pull/1879).
 
 ## 2026-11-22
 

@@ -21,7 +21,7 @@
       "ios": {
         "simulator": false,
         "resourceClass": "m-medium",
-        "image": "latest"
+        "image": "macos-tahoe-26.6-xcode-27.2"
       },
       "android": {
         "buildType": "apk"
@@ -43,7 +43,7 @@
       "environment": "production",
       "ios": {
         "resourceClass": "m-medium",
-        "image": "latest"
+        "image": "macos-tahoe-26.6-xcode-27.2"
       },
       "android": {
         "buildType": "app-bundle"

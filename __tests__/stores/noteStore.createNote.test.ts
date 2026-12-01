@@ -10,7 +10,7 @@ jest.mock('@/services/StorageService', () => ({
 }));
 
 jest.mock('@/services/cloneSyncServiceImpl', () => ({
-  CloneSyncService: { save: jest.fn() },
+  CloneSyncService: { save: jest.fn(), listTree: jest.fn() },
   NoteSyncQueueService: {
     onMutationSucceeded: jest.fn(),
     onDroppedMutation: jest.fn(),
@@ -20,6 +20,7 @@ jest.mock('@/services/cloneSyncServiceImpl', () => ({
 jest.mock('@/services/git/defaultsPolicy', () => ({
   resolveDefaultFolder: jest.fn(() => 'notes/'),
   resolveDefaultRepo: jest.fn(),
+  resolveDefaultBranch: jest.fn(async () => 'main'),
 }));
 
 jest.mock('@/stores/gitOperationStore', () => ({
@@ -159,5 +160,37 @@ describe('noteStore.createNote filePath override', () => {
 
     expect(result).toBeNull();
     expect(useNoteStore.getState().error).toBe('disk full');
+  });
+
+  describe('untitled notes', () => {
+    const blob = (path: string) => ({ path, type: 'blob' as const, sha: 'x' });
+    const create = () =>
+      useNoteStore.getState().createNote({ title: '', content: 'body', repo: 'u/r', format: 'markdown' });
+
+    beforeEach(() => {
+      (StorageService.createNote as jest.Mock).mockImplementation(async (i) => ({ id: 'n', ...i }));
+    });
+
+    it('lists the tree on the resolved branch and skips existing untitled files', async () => {
+      const { resolveDefaultBranch } = jest.requireMock('@/services/git/defaultsPolicy');
+      resolveDefaultBranch.mockResolvedValueOnce('master');
+      (CloneSyncService.listTree as jest.Mock).mockResolvedValue([blob('notes/untitled.md'), blob('notes/untitled1.md')]);
+
+      await create();
+
+      expect(CloneSyncService.listTree).toHaveBeenCalledWith('u/r', 'master');
+      expect(CloneSyncService.save).toHaveBeenCalledWith(
+        expect.objectContaining({ branch: 'master', filePath: 'notes/untitled2.md' }),
+      );
+    });
+
+    it('never overwrites an existing file when the tree cannot be listed', async () => {
+      (CloneSyncService.listTree as jest.Mock).mockRejectedValue(new Error('ref not found'));
+
+      const result = await create();
+
+      expect(result).toBeNull();
+      expect(CloneSyncService.save).not.toHaveBeenCalled();
+    });
   });
 });

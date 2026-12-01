@@ -6,7 +6,7 @@ import { StorageService } from '../services/StorageService';
 import { NoteSyncQueueService, CloneSyncService, type MutationSucceededEvent, type DroppedMutationEvent, type SaveResult } from '../services/cloneSyncServiceImpl';
 import { CommitService } from '../services/git/CommitService';
 import { commitRename } from '../services/git/commitOps';
-import { resolveDefaultFolder, resolveDefaultRepo } from '../services/git/defaultsPolicy';
+import { resolveDefaultBranch, resolveDefaultFolder, resolveDefaultRepo } from '../services/git/defaultsPolicy';
 import { recordDeleteFailure } from '../services/git/deleteFailures';
 import { gitOperationRegistry, useGitOperationStore } from './gitOperationStore';
 import type { GitOp } from './gitOperationStore';
@@ -140,6 +140,7 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
       const folderPath = input.folderPath ?? resolveDefaultFolder('note');
       const normalizedFolderPath = folderPath.replace(/\/+$/, '');
       const format = input.format ?? 'markdown';
+      const branch = input.branch ?? await resolveDefaultBranch(repo);
 
       let filePath: string;
       if (input.filePath) {
@@ -149,12 +150,12 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
         const ext = getExtensionForFormat(format);
         filePath = `${normalizedFolderPath}/${slug}${ext}`;
       } else {
-        filePath = await findUntitledFilePath(repo, input.branch ?? 'main', normalizedFolderPath, format);
+        filePath = await findUntitledFilePath(repo, branch, normalizedFolderPath, format);
       }
 
       const saveResult = await CloneSyncService.save({
         repoPath: repo,
-        branch: input.branch ?? 'main',
+        branch,
         filePath,
         content: input.content ?? '',
         message: `Create note: ${title || filePath}`,

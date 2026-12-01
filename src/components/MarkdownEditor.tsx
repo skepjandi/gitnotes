@@ -10,8 +10,10 @@ import { MarkdownToolbar } from './MarkdownToolbar';
 import type { FormatAction, Selection } from '../utils/markdownFormatting';
 import { useHardWrap } from '../hooks/useHardWrap';
 import type { NoteFormat } from '../models/Note';
+import { estimateCaretBottom } from '../utils/caretPosition';
 
 const EDITOR_PADDING = 16;
+const EDITOR_FONT_SIZE = 16;
 const EDITOR_LINE_HEIGHT = 24;
 
 function lineRange(text: string, pos: number): { lineStart: number; lineEnd: number } {
@@ -133,7 +135,12 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
   const previousTextRef = useRef(text);
   const prevPropContentRef = useRef(content);
   const { hardWrapEnabled, toggleHardWrap } = useHardWrap();
-  const [cursor, setCursor] = useState<Selection>({ start: 0, end: 0 });
+  const cursorRef = useRef<Selection>({ start: 0, end: 0 });
+  const textRef = useRef(text);
+  textRef.current = text;
+  const inputTopRef = useRef(0);
+  const inputWidthRef = useRef(0);
+  const contentHeightRef = useRef(0);
 
   const [isSearching, setIsSearching] = useState(autoOpenSearch);
   const [searchQuery, setSearchQuery] = useState('');
@@ -159,22 +166,23 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
     prevPropContentRef.current = content;
   }, [content, reset]);
 
-  const [inputTop, setInputTop] = useState(0);
-  const [contentHeight, setContentHeight] = useState(0);
+  const reportCaret = useCallback(() => {
+    if (!onCaretBottomChange) return;
+    const bottom = estimateCaretBottom({
+      text: textRef.current,
+      caret: cursorRef.current.end,
+      contentHeight: contentHeightRef.current,
+      width: inputWidthRef.current,
+      fontSize: EDITOR_FONT_SIZE,
+      lineHeight: EDITOR_LINE_HEIGHT,
+      padding: EDITOR_PADDING,
+    });
+    if (bottom !== null) onCaretBottomChange(inputTopRef.current + bottom);
+  }, [onCaretBottomChange]);
 
   useEffect(() => {
-    if (!onCaretBottomChange || contentHeight === 0) return;
-    const length = text.length;
-    const caret = Math.min(cursor.end, length);
-    // At the end of the text the caret line is the last line: exact. Elsewhere
-    // interpolate by character offset (wrapped-line heights are not exposed).
-    const ratio = length === 0 ? 0 : caret / length;
-    const textArea = Math.max(contentHeight - EDITOR_PADDING * 2, 0);
-    const caretBottom = caret >= length
-      ? contentHeight - EDITOR_PADDING
-      : EDITOR_PADDING + Math.max(textArea * ratio, EDITOR_LINE_HEIGHT);
-    onCaretBottomChange(inputTop + caretBottom);
-  }, [cursor.end, text, contentHeight, inputTop, onCaretBottomChange]);
+    reportCaret();
+  }, [text, reportCaret]);
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
@@ -245,10 +253,10 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
   }, [redo]);
 
   const handleFormat = useCallback((action: FormatAction) => {
-    const sel = { start: cursor.start, end: cursor.end };
+    const sel = { start: cursorRef.current.start, end: cursorRef.current.end };
     const result = applyFormatAction(text, sel, action);
     if (result) setText(result.text);
-  }, [cursor, text, setText]);
+  }, [text, setText]);
 
   handleFormatRef.current = handleFormat;
 
@@ -302,11 +310,18 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
         textAlignVertical="top"
         blurOnSubmit={false}
         selection={selection}
-        onLayout={(e) => setInputTop(e.nativeEvent.layout.y)}
-        onContentSizeChange={(e) => setContentHeight(e.nativeEvent.contentSize.height)}
+        onLayout={(e) => {
+          inputTopRef.current = e.nativeEvent.layout.y;
+          inputWidthRef.current = e.nativeEvent.layout.width;
+        }}
+        onContentSizeChange={(e) => {
+          contentHeightRef.current = e.nativeEvent.contentSize.height;
+          reportCaret();
+        }}
         onSelectionChange={(e) => {
           const { start, end } = e.nativeEvent.selection;
-          setCursor({ start, end });
+          cursorRef.current = { start, end };
+          reportCaret();
           if (selection !== undefined) {
             setSelection(undefined);
           }

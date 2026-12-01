@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useTokens } from '../../contexts/ThemeContext';
 import { NoteFormat } from '../../models/Note';
 import { HapticService } from '../../utils/haptics';
+import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { canPersistNoteTags } from '../../utils/noteTagSupport';
 import GitContextPicker from '../GitContextPicker';
 import MarkdownEditor, { type MarkdownEditorHandle } from '../MarkdownEditor';
@@ -32,57 +33,44 @@ interface NoteEditorFormProps {
   autoOpenSearch?: boolean;
 }
 
-export function NoteEditorForm({
+interface NoteEditorMetaProps {
+  repo?: string;
+  title: string;
+  folderPath?: string;
+  noteFormat: NoteFormat;
+  tags: string[];
+  canvasJsonRefs: string[];
+  onRepoChange: (repo: string | undefined) => void;
+  onTitleChange: (value: string) => void;
+  onTitleSubmit: () => void;
+  onOpenFolderDialog: () => void;
+  onNoteFormatChange: (format: NoteFormat) => void;
+  onTagsChange: (tags: string[]) => void;
+  onEditCanvasJson: (uri: string) => void;
+}
+
+// Everything above the body input. Memoised so keystrokes in the body do not
+// re-render the pickers, chips and tag input.
+const NoteEditorMeta = React.memo(function NoteEditorMeta({
   repo,
   title,
   folderPath,
   noteFormat,
   tags,
   canvasJsonRefs,
-  content,
-  placeholder,
   onRepoChange,
   onTitleChange,
+  onTitleSubmit,
   onOpenFolderDialog,
   onNoteFormatChange,
   onTagsChange,
   onEditCanvasJson,
-  onContentChange,
-  autoOpenSearch,
-}: NoteEditorFormProps) {
+}: NoteEditorMetaProps) {
   const { colors } = useTheme();
   const { spacing, type } = useTokens();
-  const bodyRef = useRef<MarkdownEditorHandle>(null);
-  const scrollRef = useRef<ScrollView>(null);
-  const scrollY = useRef(0);
-  const viewportHeight = useRef(0);
-  const editorTop = useRef(0);
-
-  // Keep the caret line visible: when it falls below the visible area (hidden by
-  // the keyboard / sticky toolbar) scroll just enough to bring it back.
-  const handleCaretBottomChange = useCallback((caretBottom: number) => {
-    const absoluteBottom = editorTop.current + caretBottom + CARET_BOTTOM_MARGIN;
-    const visibleBottom = scrollY.current + viewportHeight.current;
-    if (viewportHeight.current > 0 && absoluteBottom > visibleBottom) {
-      scrollRef.current?.scrollTo({ y: scrollY.current + (absoluteBottom - visibleBottom), animated: false });
-    }
-  }, []);
 
   return (
-    <View style={styles.container}>
-    <ScrollView
-      ref={scrollRef}
-      style={styles.scrollView}
-      scrollEventThrottle={16}
-      onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
-      onLayout={(e) => { viewportHeight.current = e.nativeEvent.layout.height; }}
-      contentContainerStyle={[styles.editorContent, { paddingBottom: 120 }]}
-      keyboardShouldPersistTaps="handled"
-      // Keep the focused body TextInput visible above the keyboard +
-      // sticky format toolbar (#727) — without this the multiline input
-      // sits behind the keyboard and users type blind on iOS.
-      automaticallyAdjustKeyboardInsets
-    >
+    <>
       <View testID="note-editor-form.picker.repo" style={[styles.gitContextContainer, { paddingHorizontal: spacing[4], paddingTop: spacing[3], paddingBottom: spacing[5] }]}>
         <GitContextPicker
           repo={repo}
@@ -104,7 +92,7 @@ export function NoteEditorForm({
         // Pressing Return on the keyboard hops into the body editor (#628)
         // — gives a deterministic way to leave the title field even when the
         // OS doesn't transfer focus from a tap on the body input.
-        onSubmitEditing={() => bodyRef.current?.focus()}
+        onSubmitEditing={onTitleSubmit}
       />
 
       <TouchableOpacity
@@ -190,6 +178,90 @@ export function NoteEditorForm({
           </ScrollView>
         </View>
       ) : null}
+    </>
+  );
+});
+
+export function NoteEditorForm({
+  repo,
+  title,
+  folderPath,
+  noteFormat,
+  tags,
+  canvasJsonRefs,
+  content,
+  placeholder,
+  onRepoChange,
+  onTitleChange,
+  onOpenFolderDialog,
+  onNoteFormatChange,
+  onTagsChange,
+  onEditCanvasJson,
+  onContentChange,
+  autoOpenSearch,
+}: NoteEditorFormProps) {
+  const { colors } = useTheme();
+  const bodyRef = useRef<MarkdownEditorHandle>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollY = useRef(0);
+  const viewportHeight = useRef(0);
+  const editorTop = useRef(0);
+  const caretBottom = useRef<number | null>(null);
+  const keyboardVisible = useKeyboardVisible();
+
+  // Keep the caret line visible: when it falls below the visible area (hidden by
+  // the keyboard / sticky toolbar) scroll just enough to bring it back.
+  const revealCaret = useCallback((animated: boolean) => {
+    if (caretBottom.current === null || viewportHeight.current <= 0) return;
+    const absoluteBottom = editorTop.current + caretBottom.current + CARET_BOTTOM_MARGIN;
+    const visibleBottom = scrollY.current + viewportHeight.current;
+    if (absoluteBottom > visibleBottom) {
+      scrollRef.current?.scrollTo({ y: scrollY.current + (absoluteBottom - visibleBottom), animated });
+    }
+  }, []);
+
+  const handleCaretBottomChange = useCallback((bottom: number) => {
+    caretBottom.current = bottom;
+    revealCaret(false);
+  }, [revealCaret]);
+
+  const focusBody = useCallback(() => bodyRef.current?.focus(), []);
+
+  return (
+    <View style={styles.container}>
+    <ScrollView
+      ref={scrollRef}
+      style={styles.scrollView}
+      scrollEventThrottle={16}
+      onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
+      onLayout={(e) => {
+        const previous = viewportHeight.current;
+        viewportHeight.current = e.nativeEvent.layout.height;
+        // The keyboard shrank the viewport: bring the caret back into view smoothly.
+        if (previous > 0 && viewportHeight.current < previous) revealCaret(true);
+      }}
+      contentContainerStyle={[styles.editorContent, { paddingBottom: 120 }]}
+      keyboardShouldPersistTaps="handled"
+      // Keep the focused body TextInput visible above the keyboard +
+      // sticky format toolbar (#727) — without this the multiline input
+      // sits behind the keyboard and users type blind on iOS.
+      automaticallyAdjustKeyboardInsets
+    >
+      <NoteEditorMeta
+        repo={repo}
+        title={title}
+        folderPath={folderPath}
+        noteFormat={noteFormat}
+        tags={tags}
+        canvasJsonRefs={canvasJsonRefs}
+        onRepoChange={onRepoChange}
+        onTitleChange={onTitleChange}
+        onTitleSubmit={focusBody}
+        onOpenFolderDialog={onOpenFolderDialog}
+        onNoteFormatChange={onNoteFormatChange}
+        onTagsChange={onTagsChange}
+        onEditCanvasJson={onEditCanvasJson}
+      />
 
       <View onLayout={(e) => { editorTop.current = e.nativeEvent.layout.y; }}>
       <MarkdownEditor
@@ -207,7 +279,7 @@ export function NoteEditorForm({
     </ScrollView>
 
     <View
-      style={[styles.stickyToolbar, { backgroundColor: colors.surface, borderTopColor: colors.border }, Platform.OS === 'android' && styles.stickyToolbarAndroid]}
+      style={[styles.stickyToolbar, { backgroundColor: colors.surface, borderTopColor: colors.border }, Platform.OS === 'android' && !keyboardVisible && styles.stickyToolbarAndroid]}
       testID="note-editor-form.toolbar.sticky"
     >
       <MarkdownToolbar

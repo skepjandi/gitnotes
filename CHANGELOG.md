@@ -14,6 +14,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 **What:** Saving an untitled note showed "Failed to save note locally". `createNote` listed the repo tree on a hard-coded `main` when no branch was passed, which threw for repos on another branch. It now uses the repo's resolved branch for both the listing and the save, and writes nothing if the listing still fails. PR [#1878](https://github.com/skepjandi/gitnotes/pull/1878).
 
+### fix(editor): keep typed text above the Android keyboard and cut editor jank
+
+**What:** The note editor now uses `padding` keyboard avoidance on Android (the `height` mode left the bottom lines under the keyboard) and smoothly scrolls the caret line back into view when the keyboard opens. Caret position is estimated per wrapped line instead of by character ratio, the pickers above the body no longer re-render on every keystroke, and the preview/TOC/speech derivations are skipped while typing in the single-pane editor.
+
 ## 2026-11-22
 
 ### chore(store): remove store listing assets and generator scripts

@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-01
 
+### chore(release): bump app version to 1.8.5
+
+**What:** Updated the package and Expo app versions to 1.8.5. Includes the Android editor keyboard fix from [#1879](https://github.com/skepjandi/gitnotes/pull/1879) (typed text stays above the keyboard) and the untitled-note save fix from [#1878](https://github.com/skepjandi/gitnotes/pull/1878).
+
 ### fix(notes): saving a note with no title no longer fails
 
 **What:** Saving an untitled note showed "Failed to save note locally". `createNote` listed the repo tree on a hard-coded `main` when no branch was passed, which threw for repos on another branch. It now uses the repo's resolved branch for both the listing and the save, and writes nothing if the listing still fails. PR [#1878](https://github.com/skepjandi/gitnotes/pull/1878).

@@ -158,11 +158,7 @@
             "backgroundColor": "#0E0E0E"
           },
           "android": {
-            "image": "./assets/generated/splash-icon-android.png",
-            "dark": {
-              "image": "./assets/generated/splash-icon-android.png",
-              "backgroundColor": "#0E0E0E"
-            }
+            "imageWidth": 240
           }
         }
       ],

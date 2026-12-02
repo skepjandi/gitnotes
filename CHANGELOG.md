@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-02
 
+### chore(release): bump app version to 1.8.7
+
+**What:** Updated the package and Expo app versions to 1.8.7. Includes the Android 12 splash icon fixes from [#1885](https://github.com/skepjandi/gitnotes/pull/1885) and [#1886](https://github.com/skepjandi/gitnotes/pull/1886).
+
 ### chore(release): bump app version to 1.8.6
 
 **What:** Updated the package and Expo app versions to 1.8.6. Includes the Xcode 27 SDK build fix from [#1882](https://github.com/skepjandi/gitnotes/pull/1882).

@@ -8,6 +8,16 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-02
+
+### chore(release): bump app version to 1.8.6
+
+**What:** Updated the package and Expo app versions to 1.8.6. Includes the Xcode 27 SDK build fix from [#1882](https://github.com/skepjandi/gitnotes/pull/1882).
+
+### build(ios): target Xcode 27 SDK with scene lifecycle (ITMS-90725)
+
+**What:** App Store Connect warned that builds on the iOS 26.5 SDK will be rejected from April 2027. The `production` and `preview` EAS profiles now pin the `macos-tahoe-26.6-xcode-27.2` image, `expo-build-properties` sets `ios.enableSceneSupport` (required to launch on iOS 27 with Xcode 27 builds on SDK 57), and `expo` is bumped to `^57.0.23`. iOS 27 device launch and the Xcode 26 SQLite workarounds under Xcode 27 are unverified. PR [#1882](https://github.com/skepjandi/gitnotes/pull/1882).
+
 ## 2026-12-01
 
 ### docs(wiki): what a macOS VM can test for GitNotēs

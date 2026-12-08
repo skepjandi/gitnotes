@@ -44,7 +44,8 @@ const importedNote: Note = {
   tags: [],
   repo: 'owner/repo',
   branch: 'main',
-  filePath: 'My Note.md',
+  filePath: 'notes/My Note.md',
+  folderPath: 'notes/',
   format: 'markdown',
 };
 
@@ -55,11 +56,16 @@ describe('noteStore.updateNote rename detection', () => {
     useNoteStore.setState({ notes: [importedNote], error: null });
   });
 
-  it('does not rename a note whose path is not the slugged title when title and folder are unchanged', async () => {
+  it.each([
+    ['empty folder', { title: 'My Note', folderPath: '' }],
+    ['undefined folder', { title: 'My Note', folderPath: undefined }],
+    ['same folder', { title: 'My Note', folderPath: 'notes' }],
+    ['trailing-slash folder', { title: 'My Note', folderPath: 'notes/' }],
+    ['padded title', { title: ' My Note ', folderPath: 'notes' }],
+  ])('does not rename an untouched note whose path is not the slugged title (%s)', async (_label, fields) => {
     await useNoteStore.getState().updateNote({
       id: 'note-1',
-      title: ' My Note ',
-      folderPath: '',
+      ...fields,
       content: 'new',
       repo: 'owner/repo',
       branch: 'main',
@@ -79,7 +85,7 @@ describe('noteStore.updateNote rename detection', () => {
     });
 
     expect(commitRename).toHaveBeenCalledWith(
-      expect.objectContaining({ prevFilePath: 'My Note.md', filePath: 'notes/renamed.md' }),
+      expect.objectContaining({ prevFilePath: 'notes/My Note.md', filePath: 'notes/renamed.md' }),
     );
   });
 });

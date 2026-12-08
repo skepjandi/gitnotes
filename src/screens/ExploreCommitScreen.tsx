@@ -11,6 +11,7 @@ import { Button, ButtonText } from '@/components/ui/Button';
 import * as GitEngine from '@/services/git/engine/GitEngine';
 import type { CommitInfo, FileDiff } from '@/services/git/engine/GitEngine';
 import { GitFsService } from '@/services/git/GitFsService';
+import { withAuthorFallbacks } from '@/services/git/commitAuthor';
 import { useRepoStore } from '@/stores/repoStore';
 import { useActiveAccount } from '@/hooks/useAccounts';
 import { DiffLineList } from '@/components/explore/DiffLineList';
@@ -102,9 +103,10 @@ export default function ExploreCommitScreen() {
             [{ text: 'OK', onPress: () => navigation.goBack() }],
           );
         } else {
-          const author = activeAccount
-            ? { name: activeAccount.name, email: activeAccount.email ?? '' }
-            : { name: 'GitNotes', email: 'gitnotes@local' };
+          const author = withAuthorFallbacks({
+            name: activeAccount?.name ?? '',
+            email: activeAccount?.email ?? '',
+          });
           const reverted = await GitEngine.revertCommit(localPath, commit.id, author);
           Alert.alert(
             'Reverted',

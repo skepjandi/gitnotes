@@ -85,6 +85,10 @@ interface NoteActions {
   clearError: () => void;
 }
 
+function normalizeFolderPath(folderPath: string | undefined): string {
+  return (folderPath ?? '').trim().replace(/^\/+|\/+$/g, '');
+}
+
 export function deriveDefaultNotePath(note: Note): string | null {
   const title = (note.title ?? '').trim();
   if (!title) return null;
@@ -186,8 +190,11 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
       // In clone mode, use CommitService.commit with prevFilePath to produce one
       // atomic rename commit instead of a delete+create pair.
       const existingNote = get().notes.find((n) => n.id === input.id);
-      const titleChanged = input.title !== undefined && existingNote?.title !== input.title;
-      const folderPathChanged = input.folderPath !== undefined && existingNote?.folderPath !== input.folderPath;
+      // Compare normalized values: the editor sends a trimmed title and `''` for
+      // the root folder, which must not read as a rename of an untouched note.
+      const titleChanged = input.title !== undefined && (existingNote?.title ?? '').trim() !== input.title.trim();
+      const folderPathChanged =
+        input.folderPath !== undefined && normalizeFolderPath(existingNote?.folderPath) !== normalizeFolderPath(input.folderPath);
 
       if (existingNote?.repo && (titleChanged || folderPathChanged)) {
         const oldPath = existingNote.filePath ?? deriveDefaultNotePath(existingNote);

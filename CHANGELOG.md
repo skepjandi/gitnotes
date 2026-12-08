@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-08
 
+### chore(release): bump app version to 1.8.8
+
+**What:** Updated the package and Expo app versions to 1.8.8. Includes the empty-author commit fix, the spurious-rename fix and the GitHub-like preview spacing setting from [#1890](https://github.com/skepjandi/gitnotes/pull/1890).
+
 ### fix(git): note renames and local commits no longer fail on an empty author email
 
 **What:** Saving an edited note that changed its title or folder ran `commitRename` with an author whose email was empty when no remembered author or host profile email existed; libgit2 rejects that signature, surfacing as "Call to function 'gitEngine.commit' has been rejected" and "Failed to save note locally". `commitWrite`, `commitDelete`, `commitRename`, conflict resolution and revert now fall back to `GitNotes <gitnotes@local>` for an empty name or email (`withAuthorFallbacks`). Explicit staging UIs still prompt for a real author. `updateNote` now renames only when the derived note path actually changes, and `deriveDefaultNotePath` strips folder slashes (no more `notes//x.md`), so an untouched note whose file name is not its slugged title (e.g. `My Note.md`) is no longer renamed on every save.

@@ -5,6 +5,7 @@ import type * as ManualSync from './manualSync';
 import * as GitEngine from './engine/GitEngine';
 import { GitFsService } from './GitFsService';
 import { CommitService } from './CommitService';
+import { withAuthorFallbacks } from './commitAuthor';
 import {
   isCrdtNotePath,
   notePathForSidecar,
@@ -135,12 +136,7 @@ async function commitResolution(
   localPath: string,
   message: string,
 ): Promise<void> {
-  const resolved = await CommitService.resolveAuthor(repo.id);
-  // resolveAuthor can return an empty email (no saved author, no host profile); git rejects that.
-  const author = {
-    name: resolved.name.trim() || 'GitNotes',
-    email: resolved.email.trim() || 'gitnotes@local',
-  };
+  const author = withAuthorFallbacks(await CommitService.resolveAuthor(repo.id));
   await GitEngine.commit(localPath, message, author);
 }
 

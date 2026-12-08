@@ -19,6 +19,7 @@ import { makeGitFs } from './gitFs';
 import { repairHeadRef } from './GitFsService';
 import { useGitActivityStore } from '../../stores/gitActivityStore';
 import * as GitEngine from './engine/GitEngine';
+import { withAuthorFallbacks } from './commitAuthor';
 
 const CLONES_SUBDIR = 'GitNotes/';
 
@@ -99,7 +100,7 @@ export async function commitWrite(params: CommitWriteParams): Promise<CommitOpsR
     const allStatuses = await GitEngine.statuses(repoDir);
     const fileStatus = allStatuses.find(f => f.path === relPath);
     if (!fileStatus || fileStatus.status !== 'Unmodified') {
-      const commitInfo = await GitEngine.commit(repoDir, message, { name: author.name, email: author.email });
+      const commitInfo = await GitEngine.commit(repoDir, message, withAuthorFallbacks(author));
       useGitActivityStore.getState().incrementRevision();
       return { success: true, oid: commitInfo.id };
     }
@@ -153,7 +154,7 @@ export async function commitDelete(params: CommitDeleteParams): Promise<CommitOp
       throw removeError;
     }
 
-    const commitInfo = await GitEngine.commit(repoDir, message, { name: author.name, email: author.email });
+    const commitInfo = await GitEngine.commit(repoDir, message, withAuthorFallbacks(author));
     useGitActivityStore.getState().incrementRevision();
     return { success: true, oid: commitInfo.id };
   } catch (e) {
@@ -229,7 +230,7 @@ export async function commitRename(params: CommitRenameParams): Promise<CommitOp
     await GitEngine.stage(repoDir, [prevRelPath, newRelPath]);
 
     // 5. Commit both staged changes in one commit
-    const commitInfo = await GitEngine.commit(repoDir, message, { name: author.name, email: author.email });
+    const commitInfo = await GitEngine.commit(repoDir, message, withAuthorFallbacks(author));
 
     useGitActivityStore.getState().incrementRevision();
     return { success: true, oid: commitInfo.id };

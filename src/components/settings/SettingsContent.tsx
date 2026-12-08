@@ -20,6 +20,7 @@ import {
   type LanguageCode,
 } from '../../i18n';
 import { ReminderSection } from './ReminderSection';
+import { PreviewSpacingRow } from './PreviewSpacingRow';
 import ContextMenu from '../ContextMenu';
 import { HostCredentialRow } from './HostCredentialRow';
 import { settingsStyles as styles } from './settingsStyles';
@@ -1256,6 +1257,7 @@ export function SettingsContent(props: SettingsContentProps) {
         >
           <Text style={[styles.settingLabel, { color: colors.text }]}>{t('settings.customizeRenderStyles')}</Text>
         </GroupRow>
+        <PreviewSpacingRow colors={colors} />
       </Group>
 
       {onPublishSite ? (

@@ -85,12 +85,17 @@ interface NoteActions {
   clearError: () => void;
 }
 
+function normalizeFolderPath(folderPath: string | undefined): string {
+  return (folderPath ?? '').trim().replace(/^\/+|\/+$/g, '');
+}
+
 export function deriveDefaultNotePath(note: Note): string | null {
   const title = (note.title ?? '').trim();
   if (!title) return null;
   const slug = slugifyLocal(title);
   const ext = getExtensionForFormat(note.format);
-  return note.folderPath ? `${note.folderPath}/${slug}${ext}` : `${resolveDefaultFolder('note')}${slug}${ext}`;
+  const folder = normalizeFolderPath(note.folderPath);
+  return folder ? `${folder}/${slug}${ext}` : `${resolveDefaultFolder('note')}${slug}${ext}`;
 }
 
 export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
@@ -186,10 +191,18 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
       // In clone mode, use CommitService.commit with prevFilePath to produce one
       // atomic rename commit instead of a delete+create pair.
       const existingNote = get().notes.find((n) => n.id === input.id);
-      const titleChanged = input.title !== undefined && existingNote?.title !== input.title;
-      const folderPathChanged = input.folderPath !== undefined && existingNote?.folderPath !== input.folderPath;
+      // Rename only when the derived path really moves. Comparing derived paths
+      // (not raw title/folder fields) means representation differences the editor
+      // produces (padded title, `''` vs `undefined` vs `notes/` folder) never read
+      // as a rename of an untouched note, even if its file name is not the slug.
+      const derivedPath = (title: string | undefined, folderPath: string | undefined) =>
+        existingNote ? deriveDefaultNotePath({ ...existingNote, title: title ?? '', folderPath }) : null;
+      const derivedPathChanged =
+        existingNote !== undefined &&
+        derivedPath(existingNote.title, existingNote.folderPath) !==
+          derivedPath(input.title ?? existingNote.title, input.folderPath ?? existingNote.folderPath);
 
-      if (existingNote?.repo && (titleChanged || folderPathChanged)) {
+      if (existingNote?.repo && derivedPathChanged) {
         const oldPath = existingNote.filePath ?? deriveDefaultNotePath(existingNote);
         // Virtual note with the updated title/folderPath to derive new path
         const virtualNote = {

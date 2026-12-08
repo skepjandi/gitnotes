@@ -237,16 +237,27 @@ Storage key `@gitnotes:publish_site`. Hydrate and `updateConfig` run values thro
 
 ---
 
+## Preview Spacing Store (`src/stores/previewSpacingStore.ts`)
+
+**Purpose:** Device-local vertical-rhythm preference for the rendered markdown preview (Settings → Note rendering → Preview spacing). `getMarkdownStyles(colors, isDark, overrides, spacing)` maps the preset to line height and block/list-item gaps (`src/utils/previewSpacing.ts`).
+
+**State:**
+- `spacing: 'compact' | 'github' | 'relaxed'` (default `github`: 24px line height, 16px between blocks, 4px between list items, as on github.com)
+- `hydrated: boolean`
+
+**Key Actions:** `hydrate`, `setSpacing`. Consumers call `usePreviewSpacing()`, which hydrates on first use.
+
+---
+
 ## Floating Git Button Store (`src/stores/floatingGitButtonStore.ts`)
 
-**Purpose:** Controls visibility and state of the floating git sync button.
+**Purpose:** Persisted visibility preference for the app-wide floating git button (Settings → Sync). Defaults to visible.
 
 **State:**
 - `visible: boolean`
 - `hydrated: boolean`
-- `unpushedCount: number`
 
-**Key Actions:** `show`, `hide`, `hydrate`
+**Key Actions:** `hydrate`, `setVisible`, `toggle`
 
 ---
 

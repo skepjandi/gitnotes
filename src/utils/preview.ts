@@ -1,6 +1,7 @@
 import { NoteFormat } from '../models/Note';
 import type { MarkedStyles } from 'react-native-marked';
 import type { FormatRenderStyle } from '../types/RenderStyle';
+import { DEFAULT_PREVIEW_SPACING, SPACING_METRICS, type PreviewSpacing } from './previewSpacing';
 
 interface ColorPalette {
   text: string;
@@ -57,7 +58,10 @@ export function getMarkdownStyles(
   colors: ColorPalette,
   isDark: boolean,
   overrides?: FormatRenderStyle,
+  spacing: PreviewSpacing = DEFAULT_PREVIEW_SPACING,
 ): ExtendedMarkdownStyles {
+  const { lineHeight, block, item } = SPACING_METRICS[spacing];
+  const headingTop = block + 8;
   const bodyColor = overrides?.body?.color ?? colors.text;
   const h1Color = overrides?.h1?.color ?? colors.text;
   const h2Color = overrides?.h2?.color ?? colors.text;
@@ -78,11 +82,11 @@ export function getMarkdownStyles(
   const dividerColor = overrides?.divider?.color ?? colors.border;
 
   return {
-    text: { fontSize: 16, lineHeight: 26, color: bodyColor },
-    h1: { fontSize: 28, lineHeight: 38, fontWeight: h1Weight, marginBottom: 12, marginTop: 8, color: h1Color },
-    h2: { fontSize: 22, lineHeight: 32, fontWeight: h2Weight, marginBottom: 10, marginTop: 8, color: h2Color },
-    h3: { fontSize: 18, lineHeight: 26, fontWeight: h3Weight, marginBottom: 8, marginTop: 6, color: h3Color },
-    paragraph: { marginTop: 0, marginBottom: 12 },
+    text: { fontSize: 16, lineHeight, color: bodyColor },
+    h1: { fontSize: 28, lineHeight: 36, fontWeight: h1Weight, marginTop: headingTop, marginBottom: block, paddingBottom: 6, color: h1Color },
+    h2: { fontSize: 22, lineHeight: 30, fontWeight: h2Weight, marginTop: headingTop, marginBottom: block, paddingBottom: 5, color: h2Color },
+    h3: { fontSize: 18, lineHeight: 26, fontWeight: h3Weight, marginTop: headingTop, marginBottom: block, color: h3Color },
+    paragraph: { paddingVertical: 0, marginTop: 0, marginBottom: block },
     codespan: {
       backgroundColor: inlineBg,
       paddingHorizontal: 4,
@@ -95,20 +99,22 @@ export function getMarkdownStyles(
       backgroundColor: codeBg,
       padding: 12,
       borderRadius: 8,
-      marginVertical: 8,
+      marginTop: 0,
+      marginBottom: block,
     },
     blockquote: {
       backgroundColor: quoteBar + '15',
       borderLeftWidth: 4,
       borderLeftColor: quoteBar,
       paddingLeft: 12,
-      paddingVertical: 8,
-      marginVertical: 8,
+      paddingVertical: 4,
+      marginTop: 0,
+      marginBottom: block,
     },
     link: { color: linkColor },
-    li: { marginBottom: 4, color: bodyColor },
-    list: { marginBottom: 12 },
-    hr: { backgroundColor: dividerColor, height: 1, marginVertical: 16 },
+    li: { marginBottom: item, color: bodyColor },
+    list: { marginBottom: block },
+    hr: { backgroundColor: dividerColor, height: 1, marginTop: 0, marginBottom: block },
     strong: { color: bodyColor },
     strikethrough: { color: colors.textSecondary, textDecorationLine: 'line-through' },
     em: { color: quoteText },

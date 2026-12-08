@@ -15,6 +15,7 @@ import { useFolders } from '../contexts/FolderContext';
 import { useRepos } from '../contexts/RepoContext';
 import { useResponsive } from '../hooks/useResponsive';
 import { getMarkdownStyles } from '../utils/preview';
+import { usePreviewSpacing } from '../stores/previewSpacingStore';
 import { useRenderStyle } from '../stores/renderStyleStore';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
 import { CanvasPickerModal } from '../components/editor/CanvasPickerModal';
@@ -101,9 +102,10 @@ function NoteEditorScreenInner() {
   if (!document.isEditing || sideBySide) previewSourceRef.current = document.content;
 
   const markdownOverrides = useRenderStyle('markdown');
+  const previewSpacing = usePreviewSpacing();
   const markdownStyles = React.useMemo(
-    () => getMarkdownStyles(colors, isDark, markdownOverrides),
-    [colors, isDark, markdownOverrides],
+    () => getMarkdownStyles(colors, isDark, markdownOverrides, previewSpacing),
+    [colors, isDark, markdownOverrides, previewSpacing],
   );
   const preview = useNoteEditorPreview({
     noteId,

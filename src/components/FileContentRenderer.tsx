@@ -33,6 +33,7 @@ import CanvasPreview from './CanvasPreview';
 import { JsonRenderer } from './JsonRenderer';
 import { CodeBlock } from './CodeBlock';
 import { stripTopMetadata, getMarkdownStyles } from '../utils/preview';
+import { usePreviewSpacing } from '../stores/previewSpacingStore';
 import { useRenderStyle } from '../stores/renderStyleStore';
 import { isOversized } from '../utils/syntaxHighlight';
 import type { RenderFormat } from '../types/RenderStyle';
@@ -95,9 +96,10 @@ export default function FileContentRenderer({
   // Hooks called unconditionally at top level — values used only in the matching branch.
   // This satisfies React's Rules of Hooks: hooks are called in the same order on every render.
   const markdownOverrides = useRenderStyle('markdown');
+  const previewSpacing = usePreviewSpacing();
   const markdownStyles = useMemo(
-    () => getMarkdownStyles(colors, isDark, markdownOverrides),
-    [colors, isDark, markdownOverrides],
+    () => getMarkdownStyles(colors, isDark, markdownOverrides, previewSpacing),
+    [colors, isDark, markdownOverrides, previewSpacing],
   );
 
   // ── Markdown: strip frontmatter then render via react-native-marked ───────────

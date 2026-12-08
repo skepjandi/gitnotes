@@ -14,6 +14,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 **What:** Saving an edited note that changed its title or folder ran `commitRename` with an author whose email was empty when no remembered author or host profile email existed; libgit2 rejects that signature, surfacing as "Call to function 'gitEngine.commit' has been rejected" and "Failed to save note locally". `commitWrite`, `commitDelete`, `commitRename`, conflict resolution and revert now fall back to `GitNotes <gitnotes@local>` for an empty name or email (`withAuthorFallbacks`). Explicit staging UIs still prompt for a real author. `updateNote` also compares trimmed titles and normalized folder paths, so an untouched note whose file name is not its slugged title (e.g. `My Note.md`) is no longer treated as renamed on every save.
 
+### feat(preview): GitHub-like preview spacing with a Preview spacing setting
+
+**What:** The markdown preview stacked the library's 8px paragraph padding on a 12px margin (about 28px between paragraphs). Spacing now follows github.com by default (16px between blocks, 24px line height). Settings → Note rendering → Preview spacing offers Compact, GitHub and Relaxed and applies to the note preview and file viewer.
+
 ## 2026-12-02
 
 ### chore(release): bump app version to 1.8.7

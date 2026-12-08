@@ -251,14 +251,13 @@ Storage key `@gitnotes:publish_site`. Hydrate and `updateConfig` run values thro
 
 ## Floating Git Button Store (`src/stores/floatingGitButtonStore.ts`)
 
-**Purpose:** Controls visibility and state of the floating git sync button.
+**Purpose:** Persisted visibility preference for the app-wide floating git button (Settings → Sync). Defaults to visible.
 
 **State:**
 - `visible: boolean`
 - `hydrated: boolean`
-- `unpushedCount: number`
 
-**Key Actions:** `show`, `hide`, `hydrate`
+**Key Actions:** `hydrate`, `setVisible`, `toggle`
 
 ---
 

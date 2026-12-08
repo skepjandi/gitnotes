@@ -26,6 +26,17 @@ describe('getMarkdownStyles spacing presets', () => {
     expect(gap('github')).toBeLessThan(gap('relaxed'));
   });
 
+  it.each(['compact', 'github', 'relaxed'] as const)(
+    'inline styles share the body line height so lines with bold, links or code do not render taller (%s)',
+    (spacing) => {
+      const styles = getMarkdownStyles(colors, false, undefined, spacing);
+      const lineHeight = styles.text?.lineHeight;
+      for (const key of ['strong', 'em', 'link', 'codespan', 'strikethrough'] as const) {
+        expect(styles[key]?.lineHeight).toBe(lineHeight);
+      }
+    },
+  );
+
   it('validates persisted values', () => {
     expect(isPreviewSpacing('compact')).toBe(true);
     expect(isPreviewSpacing('huge')).toBe(false);

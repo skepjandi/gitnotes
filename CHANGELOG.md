@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-09
+
+### fix(android): block AD_ID permission and document all transmitted device identifiers for Play Data safety
+
+**What:** Play rejected version code 100 for an undeclared "Device or other IDs" data type. The store privacy checklist now lists every identifier the app transmits (EAS Observe install ID, referral install UUID, RevenueCat app user ID, and the Firebase installation ID if FirebaseApp initializes), and `app.json` blocks `com.google.android.gms.permission.AD_ID` so Android 13+ exposes no advertising ID. RevenueCat still pulls in `play-services-ads-identifier`; the Advertising ID answer stays an operator decision. Play Console's Data safety form must be updated by hand before resubmitting.
+
 ## 2026-12-08
 
 ### chore(release): bump app version to 1.8.8

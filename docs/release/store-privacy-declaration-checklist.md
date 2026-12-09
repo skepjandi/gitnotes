@@ -56,7 +56,7 @@ Declare every data type that is collected, whether or not it is linked to identi
   - `X-Referral-Install-ID` UUID sent to the GitNotēs Worker on referral/reward requests.
   - RevenueCat app user ID.
   - Firebase installation ID from `firebase-messaging`, only if verified to initialize (see section 1).
-  - Advertising ID: **not** collected by app code; `AD_ID` is blocked in `app.json`. In Play Console → App content → Advertising ID, answer that the app does not use an advertising ID. If you remove the block, you must declare it.
+  - Advertising ID: app code never calls RevenueCat's `collectDeviceIdentifiers`, and `app.json` blocks `AD_ID` (effective on Android 13+ only). `play-services-ads-identifier` is still compiled in via RevenueCat, and on Android 12 and below the client can return a real ID without the permission. Do not answer "no advertising ID" without first confirming RevenueCat's behaviour for 10.20 and rechecking `./gradlew :app:dependencies`; the conservative answer is to declare it. Excluding the module is an alternative only after confirming RevenueCat guards for its absence.
 
   Record purpose per identifier (App functionality; Analytics for Observe; Fraud prevention, security, and compliance for the referral install ID), the encrypted-in-transit answer (all calls are HTTPS), and the sharing answer after legal review. Do not claim the data is optional or deletable unless the in-app control really does that.
 - [ ] **Purchase history** and **User IDs** — review whether the RevenueCat app user ID and the GitHub-derived `hostUserId` it can embed also require declaration under those categories.

@@ -13,6 +13,9 @@ submitted declarations match the shipped behaviour.
 | Flow | What is sent | Identifier | Recipient | Retention | Opt-out |
 |------|--------------|------------|-----------|-----------|---------|
 | EAS Observe diagnostics (only in builds shipping telemetry) | Startup performance, device and network state at startup, startup network activity counts, update and navigation timings, iOS memory warnings, JavaScript errors and native crashes with error message and stack trace | Pseudonymous, install-scoped identifier; legal classification requires operator review | Expo (EAS Observe), which processes data as a service provider | Deleted after 90 days; deletion runs in monthly batches so a record can remain for up to 120 days | Off before SDK import means no SDK import. After import, opt-out disables future EAS dispatch but cannot unload the SDK or remove its local error handler until process exit |
+| Referral and reward requests (Referral/Reward service calls) | `X-Referral-Install-ID` header on referral and reward-entitlement requests; with a GitHub connection, the GitHub bearer token is sent as well | Random UUIDv4 generated on first use and kept in SecureStore (`gitnotes_install_id`); not a hardware ID, not resettable by the user | GitNotēs Worker (Cloudflare) | Per Worker retention policy; operator to confirm | Not covered by the telemetry switch; sent only when the user opens a referral/reward flow |
+| RevenueCat purchases (builds with a RevenueCat API key) | Anonymous or `gitnotes:<provider>:<hostUserId>` app user ID, purchase and entitlement state, device and app metadata RevenueCat's SDK attaches to its requests | RevenueCat app user ID (an app-scoped identifier) | RevenueCat, as service provider | Per RevenueCat policy | None in-app; the SDK is configured at startup when a key is present |
+| Firebase Cloud Messaging (bundled by `expo-notifications` on Android) | Firebase installation ID (FID) created by `firebase-messaging` auto-init and sent to Google; no push token is requested by app code and no push is sent by GitNotēs | Firebase installation ID | Google (Firebase) | Per Google Firebase policy | None in-app; only local notifications are scheduled by app code |
 | Usage counters (only in builds shipping telemetry) | `app_open` once per successful app start, `git_host_action` once per successful user-initiated Git-host operation with one host from a fixed set (GitHub, GitLab, Gitea, Forgejo, other) | None. No identifier is attached | GitNotēs Worker; Cloudflare processes requests and hosts aggregate counters as a service provider | Daily aggregate counters bucketed in UTC, retained for 13 months. No event log, no per-user record | Settings switch stops future submissions; it does not delete recorded aggregates |
 
 Neither flow carries note content, repository names or URLs, account identifiers,
@@ -38,7 +41,7 @@ Declare every data type that is collected, whether or not it is linked to identi
 
 - [ ] **Diagnostics → Crash Data**: classify JavaScript errors and native crashes, including error message and stack trace, based on the current platform definitions and legal review. Record linked-to-identity, tracking, and purpose classifications; do not assume “No”.
 - [ ] **Diagnostics → Performance Data**: classify startup/render/interactive timings, startup network activity counts, device and network state under the current platform definitions and legal review. Record linked-to-identity, tracking, and purpose classifications; do not assume “No”.
-- [ ] **Identifiers → Device ID**: classify the EAS Observe pseudonymous installation identifier under current platform definitions and legal review. Record linked-to-identity, tracking, and purpose classifications; do not assume “No”. Note its install-scoped, reinstall-reset nature.
+- [ ] **Identifiers → Device ID**: classify the EAS Observe pseudonymous installation identifier, the referral installation UUID, and the RevenueCat app user ID under current platform definitions and legal review. Record linked-to-identity, tracking, and purpose classifications; do not assume “No”. Note its install-scoped, reinstall-reset nature.
 - [ ] **Usage Data → Product Interaction**: classify `app_open` and `git_host_action` counters under current platform definitions and legal review. Record linked-to-identity, tracking, and purpose classifications; do not assume “No”. Note that counts are client-reported/unverified and cells below 20 events are withheld.
 - [ ] Verify **Data Not Used to Track You** against actual shipped behavior and applicable platform definitions; do not preselect it without review.
 - [ ] Review whether Expo and Cloudflare processing constitutes third-party transfer/sharing under each platform's current definitions and applicable law; record the reasoning.
@@ -48,13 +51,21 @@ Declare every data type that is collected, whether or not it is linked to identi
 
 - [ ] **Crash logs** — collected, encrypted in transit, purpose: App Functionality / Diagnostics. Decide and record whether the Expo transfer counts as sharing with a third party, and justify that answer in the notes field.
 - [ ] **App activity** — collected: the two aggregate event types only. Purpose: Analytics. The submission must not describe the counters as unique users.
-- [ ] **Device or other IDs** — if shipped, classify the pseudonymous install-scoped identifier using current Play definitions and legal review. Do not prefill linked-to-identity or sharing answers.
+- [ ] **Device or other IDs** — **must be declared as collected** (Play rejected version code 100 for omitting it: "Invalid Data safety form … Device Or Other IDs"). Play's definition covers app-scoped identifiers such as Firebase installation IDs and app-instance IDs, not just hardware IDs. Every identifier below leaves the device in a shipped Android build:
+  - EAS Observe install-scoped identifier (builds shipping telemetry).
+  - `X-Referral-Install-ID` UUID sent to the GitNotēs Worker on referral/reward requests.
+  - RevenueCat app user ID.
+  - Firebase installation ID created by the `firebase-messaging` dependency of `expo-notifications`.
+
+  Record purpose per identifier (App functionality; Analytics for Observe; Fraud prevention, security, and compliance for the referral install ID), the encrypted-in-transit answer (all calls are HTTPS), and the sharing answer after legal review. Do not claim the data is optional or deletable unless the in-app control really does that.
+- [ ] **Purchase history** and **User IDs** — review whether the RevenueCat app user ID and the GitHub-derived `hostUserId` it can embed also require declaration under those categories.
+- [ ] Before submitting the next Play release, diff the Data safety form against `./gradlew :app:dependencies` output for new SDKs that transmit identifiers; Play's detection runs against the uploaded bundle, not the form's intent.
 - [ ] Record the retention statement: diagnostics are deleted after 90 days, up to 120 days in monthly deletion batches; aggregate counters are retained for 13 months.
 - [ ] Confirm the Play declaration does not describe any per-user record, because none exists.
 
 ## 5. Claims that must not appear
 
-- [ ] No statement that the app collects no analytics, no identifiers, or no device identifiers. Both flows collect data.
+- [ ] No statement that the app collects no analytics, no identifiers, or no device identifiers. Telemetry, referral, RevenueCat, and Firebase flows all transmit an identifier.
 - [ ] No statement that turning telemetry off deletes previously recorded counters or retracts already published totals.
 - [ ] No statement that the app receives no error data. Unhandled JavaScript errors are captured automatically once the diagnostics SDK loads.
 - [ ] No categorical statement that the install-scoped identifier is or is not personal data/PII without operator legal review.

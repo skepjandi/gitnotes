@@ -1,11 +1,11 @@
 import React, { ReactNode } from 'react';
-import { Platform, Text, View, StyleProp, ViewStyle, LayoutChangeEvent } from 'react-native';
-import { BlurView } from 'expo-blur';
+import { Text, View, StyleProp, ViewStyle, LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, useTokens } from '../../contexts/ThemeContext';
+import { useTokens } from '../../contexts/ThemeContext';
 import { readableInk } from '../../theme/tokens';
 import { IconButton } from './IconButton';
+import { GlassEdgeBar } from '../glass';
 
 export const SCREEN_HEADER_BASE_HEIGHT = 60;
 export const SCREEN_HEADER_SUBTITLE_HEIGHT = 88;
@@ -30,7 +30,6 @@ export interface ScreenHeaderProps {
 
 export function ScreenHeader(props: ScreenHeaderProps) {
   const { title, subtitle, badge, onBack, actions, style, footer, testID, onLayout } = props;
-  const { isDark } = useTheme();
   const { colors, spacing } = useTokens();
   const insets = useSafeAreaInsets();
 
@@ -48,7 +47,7 @@ export function ScreenHeader(props: ScreenHeaderProps) {
       className="flex-row items-center"
     >
       {onBack && (
-        <IconButton size="sm" onPress={onBack} accessibilityLabel="Back">
+        <IconButton size="sm" variant="glass" onPress={onBack} accessibilityLabel="Back">
           <Ionicons name="arrow-back" size={18} color={colors.accent} />
         </IconButton>
       )}
@@ -87,36 +86,17 @@ export function ScreenHeader(props: ScreenHeaderProps) {
     </View>
   );
 
-  if (Platform.OS === 'android') {
-    return (
-      <View
-        pointerEvents="box-none"
-        testID={testID}
-        onLayout={onLayout}
-        className="absolute top-0 left-0 right-0 z-10"
-        style={{
-          paddingTop: insets.top,
-          backgroundColor: colors.surface,
-        }}
-      >
-        {headerContent}
-        {footer}
-      </View>
-    );
-  }
-
   return (
-    <BlurView
+    <View
       pointerEvents="box-none"
       testID={testID}
       onLayout={onLayout}
-      intensity={60}
-      tint={isDark ? 'dark' : 'light'}
       className="absolute top-0 left-0 right-0 z-10"
-      style={{ paddingTop: insets.top }}
     >
-      {headerContent}
-      {footer}
-    </BlurView>
+      <GlassEdgeBar edge="top" inset={insets.top}>
+        {headerContent}
+        {footer}
+      </GlassEdgeBar>
+    </View>
   );
 }

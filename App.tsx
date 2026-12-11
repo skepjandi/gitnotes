@@ -55,6 +55,7 @@ import { bootstrapEntitlement } from './src/bootstrap/bootstrapEntitlement';
 import { exceedsFreeTierCaps } from './src/services/TierLimits';
 import { hideDevMenuFloatingActionButton } from './src/utils/devMenuFab';
 import { TelemetryBootstrap } from './src/components/TelemetryBootstrap';
+import { GlassBackdropProvider } from './src/components/glass';
 
 export type AppRootProps = {
   observeNavigationContainer?: typeof import('expo-observe/integrations/react-navigation').ObserveNavigationContainer;
@@ -243,19 +244,21 @@ export function AppRoot({
                         <ViewModeProvider>
                           <BiometricLockProvider>
                             <StatusBar style="auto" />
-                            <StartupSyncGate>
-                              <AppNavigator
-              observeNavigationContainer={observeNavigationContainer}
-              observeInteractiveMarker={observeInteractiveMarker}
-              onNavigationReady={onNavigationReady}
-              showOnboarding={showOnboarding}
-              onOnboardingComplete={handleOnboardingComplete}
-              onOnboardingSkip={handleOnboardingSkip}
-            />
-                            </StartupSyncGate>
-                            <GitHubActivityIndicator />
-                            <SyncBlockOverlay />
-                            <BiometricLockScreen />
+                            <GlassBackdropProvider>
+                              <StartupSyncGate>
+                                <AppNavigator
+                                  observeNavigationContainer={observeNavigationContainer}
+                                  observeInteractiveMarker={observeInteractiveMarker}
+                                  onNavigationReady={onNavigationReady}
+                                  showOnboarding={showOnboarding}
+                                  onOnboardingComplete={handleOnboardingComplete}
+                                  onOnboardingSkip={handleOnboardingSkip}
+                                />
+                              </StartupSyncGate>
+                              <GitHubActivityIndicator />
+                              <SyncBlockOverlay />
+                              <BiometricLockScreen />
+                            </GlassBackdropProvider>
                           </BiometricLockProvider>
                         </ViewModeProvider>
                       </CanvasProvider>

@@ -21,6 +21,7 @@ import {
 } from '../../i18n';
 import { ReminderSection } from './ReminderSection';
 import { PreviewSpacingRow } from './PreviewSpacingRow';
+import { LiquidGlassRow } from './LiquidGlassRow';
 import ContextMenu from '../ContextMenu';
 import { HostCredentialRow } from './HostCredentialRow';
 import { settingsStyles as styles } from './settingsStyles';
@@ -585,6 +586,7 @@ export function SettingsContent(props: SettingsContentProps) {
         >
           <Text style={[styles.settingLabel, { color: colors.text }]}>{t('settings.useSystemTheme')}</Text>
         </GroupRow>
+        <LiquidGlassRow colors={colors} />
         <GroupRow
           testID={isProLoading ? undefined : isPro ? 'settings.row.accent-color' : 'settings.row.accent-color-locked'}
           onPress={isProLoading ? undefined : isPro ? onOpenAccentColorPicker : () => promptProUpgrade(t, onOpenPaywall)}

@@ -128,6 +128,14 @@
 
 ---
 
+### `useReduceTransparency()`
+
+**Purpose:** `true` when iOS Reduce Transparency is on (always `false` on Android); liquid glass draws its plain surface then.
+
+**Source:** `src/hooks/useReduceTransparency.ts`
+
+---
+
 ### `useProGate()`
 
 **Purpose:** Returns Pro status and opens the paywall if a Pro feature is accessed by a free user.

@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
+import { GlassEdgeBar, GLASS_BLEED } from '../components/glass';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -78,7 +78,7 @@ export default function OnboardingScreen({
   const INFO_STEP_START = TOKEN_STEP + 1;
   const AI_STEP = INFO_STEP_START + TOUR_PAGE_IDS.length;
   const TOTAL_STEPS = AI_STEP + 1;
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<RootStackParamList, 'Onboarding'>>();
   const { connectHost, refreshAccounts } = useAccounts();
@@ -947,13 +947,12 @@ export default function OnboardingScreen({
           )}
         </ScrollView>
 
-          <BlurView
-            intensity={60}
-            tint={isDark ? 'dark' : 'light'}
+          <View
+            pointerEvents="box-none"
             onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
-            className="px-5 pt-3"
-            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(insets.bottom, 12) + 8 }}
+            style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
           >
+          <GlassEdgeBar edge="bottom" inset={Math.max(insets.bottom, 12) + 8} style={{ paddingTop: 12, paddingHorizontal: 20 + GLASS_BLEED }}>
             <View className="mb-5">
               <OnboardingProgress current={currentStep} total={TOTAL_STEPS} />
             </View>
@@ -1036,7 +1035,8 @@ export default function OnboardingScreen({
                   iconAlign="edge"
                 />
               )}
-          </BlurView>
+          </GlassEdgeBar>
+          </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

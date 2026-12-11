@@ -15,13 +15,14 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
+import { GlassEdgeBar } from '@/components/glass';
 
 import { Text } from '@/components/ui/text';
 import { Heading } from '@/components/ui/heading';
 import { Button, ButtonText } from '@/components/ui/Button';
 import { SectionTabs } from '@/components/ui/SectionTabs';
 import { Modal } from '@/components/ui/Modal';
+import { useTabBarHeight } from '@/components/ui/TabBar';
 import { useGitRepoStatus } from '@/hooks/useGitRepoStatus';
 import { useAllReposStatus } from '@/hooks/useAllReposStatus';
 import { useRepoStore } from '@/stores/repoStore';
@@ -51,7 +52,7 @@ import { ConflictsSection } from '@/components/explore/ConflictsSection';
 import { RepoInfoSection } from '@/components/explore/RepoInfoSection';
 import { IssuesSection } from '@/components/explore/IssuesSection';
 import { PullRequestsSection } from '@/components/explore/PullRequestsSection';
-import { useTheme, useTokens } from '@/contexts/ThemeContext';
+import { useTokens } from '@/contexts/ThemeContext';
 import { CheckoutSafetyProvider } from '@/contexts/CheckoutSafetyContext';
 import { getActiveBranch } from '@/services/git/activeBranchStore';
 
@@ -68,8 +69,8 @@ const EXPLORE_TAB_ROW_HEIGHT = 44;
  */
 export default function ExploreScreen() {
   const navigation = useNavigation<NavigationProp>();
-  const { isDark } = useTheme();
   const { colors } = useTokens();
+  const tabBarHeight = useTabBarHeight();
   const insets = useSafeAreaInsets();
   const repos = useRepoStore((state) => state.repositories);
   const isLoading = useRepoStore((state) => state.isLoading);
@@ -277,7 +278,7 @@ export default function ExploreScreen() {
         return <IssuesSection key={sectionKey} repo={repoTyped} status={status} active={section === 'issues'} onChanged={onChanged} chromeTopInset={chromeTotalHeight + 8} />;
       case 'info':
         return (
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }}>
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 + tabBarHeight }}>
             <RepoInfoSection key={sectionKey} {...props} active />
           </ScrollView>
         );
@@ -304,8 +305,8 @@ export default function ExploreScreen() {
           }
         }}
       >
-        <BlurView intensity={60} tint={isDark ? 'dark' : 'light'} style={{ overflow: 'hidden' }}>
-            <View style={{ paddingTop: insets.top }}>
+        <GlassEdgeBar edge="top" inset={insets.top}>
+            <View>
             <View className="flex-row items-center gap-2 px-4 py-2.5" testID="explore.header">
               <Pressable
                 onPress={() => navigation.goBack()}
@@ -393,7 +394,7 @@ export default function ExploreScreen() {
               }}
             />
             </View>
-        </BlurView>
+        </GlassEdgeBar>
       </View>
 
       <Modal
@@ -427,7 +428,7 @@ export default function ExploreScreen() {
           <FlatList
             data={repos}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={{ paddingBottom: 16 }}
+            contentContainerStyle={{ paddingBottom: 16 + tabBarHeight }}
             style={{ maxHeight: 480 }}
             renderItem={({ item }) => {
               const isSelected = item.id === repo.id;

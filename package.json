@@ -141,6 +141,7 @@
     "babel-jest": "^30.3.0",
     "babel-plugin-transform-remove-console": "^6.9.4",
     "bitmapped": "^0.1.0",
+    "canvaskit-wasm": "0.41.0",
     "eslint": "^10.4.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",

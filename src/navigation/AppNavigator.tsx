@@ -55,6 +55,7 @@ import { useAgentBridgeStore } from '../stores/agentBridgeStore';
 import { selectIsPro, useProStore } from '../stores/proStore';
 import { useFloatingGitButtonStore } from '../stores/floatingGitButtonStore';
 import { ReferralService } from '../services/ReferralService';
+import { useGlassBackdrop } from '../components/glass';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 type AppNavigationRef = NonNullable<
@@ -213,14 +214,18 @@ export default function AppNavigator({
   const canUseChat = hasChatRepo || hasBridges;
   const Navigation = observeNavigationContainer ?? NavigationContainer;
 
+  const glassBackdrop = useGlassBackdrop();
+  const requestGlassCapture = glassBackdrop?.requestCapture;
+
   const handleStateChange = useCallback(() => {
     const routeName = navigationRef.current?.getCurrentRoute()?.name;
     setCurrentRouteName(routeName);
+    requestGlassCapture?.();
 
     if (routeName === 'ChatThreadList' && !canUseChat) {
       openChatRepoPicker();
     }
-  }, [canUseChat, navigationRef, openChatRepoPicker]);
+  }, [canUseChat, navigationRef, openChatRepoPicker, requestGlassCapture]);
 
   const handleCloseChatRepoPicker = useCallback(() => {
     closeChatRepoPicker();

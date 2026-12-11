@@ -1,9 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
+import { GlassSurface } from '../glass';
 
 import { useTheme, useTokens } from '../../contexts/ThemeContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+
+const GLASS_CARD_RADIUS = 28;
 
 export interface SavingOverlayProps {
   visible: boolean;
@@ -42,14 +45,14 @@ export function SavingOverlay({ visible, label, testID = 'saving-overlay' }: Sav
       <BlurView intensity={40} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={styles.scrim} />
       <Pressable style={StyleSheet.absoluteFill} />
-      <View style={[styles.content, { gap: spacing[2] }]}>
+      <GlassSurface variant="pane" radius={GLASS_CARD_RADIUS} style={[styles.content, styles.card, { gap: spacing[2] }]}>
         <ActivityIndicator size="large" color={colors.accent} />
         {label ? (
           <Text style={{ color: colors.text, fontSize: type.sm, fontWeight: '600' }} numberOfLines={1}>
             {label}
           </Text>
         ) : null}
-      </View>
+      </GlassSurface>
     </Animated.View>
   );
 }
@@ -69,5 +72,10 @@ const styles = StyleSheet.create({
   content: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  card: {
+    minWidth: 140,
+    paddingHorizontal: 28,
+    paddingVertical: 24,
   },
 });

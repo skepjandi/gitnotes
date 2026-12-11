@@ -706,6 +706,8 @@
     "previewSpacing_compact": "Compact",
     "previewSpacing_github": "GitHub",
     "previewSpacing_relaxed": "Relaxed",
+    "liquidGlass": "Liquid glass",
+    "liquidGlassHint": "Refracting glass bars, sheets and buttons. Turn off for plain translucent surfaces.",
     "data": "Data",
     "clearAllNotes": "Clear All Notes",
     "clearAllConfirm": "Are you sure you want to clear all notes? This action cannot be undone.",

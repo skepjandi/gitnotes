@@ -3,9 +3,9 @@
  *
  * Tests verify:
  * - Basic/flat phone: uses default React Navigation tab bar (tabBar prop = undefined)
- * - Neumorphic phone: uses custom TabBar with BlurView
- * - Neo-Brutalist phone: uses custom tab bar with solid View (no BlurView) + crisp border/offset
- * - Retrofuturistic phone: uses custom tab bar with solid View + accent glow border (no BlurView)
+ * - Neumorphic phone: uses custom TabBar drawn as liquid glass
+ * - Neo-Brutalist phone: uses custom tab bar with solid View (no glass) + crisp border/offset
+ * - Retrofuturistic phone: uses custom tab bar with solid View + accent glow border (no glass)
  * - Tablet (any style): uses TabletRail
  * - Paywall suppression: TabBar not rendered when parent route is Paywall
  * - Route navigation events: tabPress/tabLongPress are emitted correctly
@@ -174,23 +174,19 @@ function makeTabBarProps(
 }
 
 describe('TabNavigator source code structure', () => {
-  it('TabNavigator should have neo-brutalist routing logic', () => {
+  it('TabNavigator asks useFloatingTabBar whether phones get the custom bar', () => {
     const fs = require('fs');
     const content = fs.readFileSync(require.resolve('@/navigation/TabNavigator'), 'utf8');
-    expect(content).toMatch(/neo-brutalist/i);
+    expect(content).toMatch(/useFloatingTabBar\(\)/);
   });
 
-  it('TabNavigator should route custom bar for neo-brutalist phones', () => {
+  it('useFloatingTabBar keeps the custom bar for neumorphic, neo-brutalist and retrofuturistic phones', () => {
     const fs = require('fs');
-    const content = fs.readFileSync(require.resolve('@/navigation/TabNavigator'), 'utf8');
+    const content = fs.readFileSync(require.resolve('@/components/ui/TabBar'), 'utf8');
+    expect(content).toMatch(/style\s*===\s*['"]neumorphic['"]/);
     expect(content).toMatch(/style\s*===\s*['"]neo-brutalist['"]/);
-  });
-
-  it('TabNavigator should route custom bar for retrofuturistic phones', () => {
-    const fs = require('fs');
-    const content = fs.readFileSync(require.resolve('@/navigation/TabNavigator'), 'utf8');
-    expect(content).toMatch(/retrofuturistic/i);
     expect(content).toMatch(/style\s*===\s*['"]retrofuturistic['"]/);
+    expect(content).toMatch(/glassEnabled/);
   });
 
   it('TabBar should have neo-brutalist conditional rendering', () => {
@@ -205,11 +201,12 @@ describe('TabNavigator source code structure', () => {
     expect(content).toMatch(/retrofuturistic/i);
   });
 
-  it('TabBar should have BlurView conditional on style', () => {
+  it('TabBar draws its capsule as liquid glass and keeps its own surfaces for the hard themes', () => {
     const fs = require('fs');
     const content = fs.readFileSync(require.resolve('@/components/ui/TabBar'), 'utf8');
-    expect(content).toMatch(/BlurView/);
-    expect(content).toMatch(/style\s*===\s*['"]neo-brutalist['"]/);
+    expect(content).toMatch(/GlassSurface/);
+    expect(content).toMatch(/GlassLens/);
+    expect(content).toMatch(/style\s*===\s*['"]neo-brutalist['"]|themeStyle\s*===\s*['"]neo-brutalist['"]/);
   });
 });
 

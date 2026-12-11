@@ -273,6 +273,8 @@
     "previewSpacing_compact": "コンパクト",
     "previewSpacing_github": "GitHub",
     "previewSpacing_relaxed": "ゆったり",
+    "liquidGlass": "リキッドグラス",
+    "liquidGlassHint": "光を屈折させるガラス調のバー、シート、ボタン。オフにするとシンプルな半透明表示になります。",
     "data": "データ",
     "clearAllNotes": "すべてのノートを消去",
     "clearAllConfirm": "すべてのノートを消去してもよろしいですか？この操作は取り消せません。",

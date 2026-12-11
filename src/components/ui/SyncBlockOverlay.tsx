@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
+import { GlassSurface } from '../glass';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme, useTokens } from '../../contexts/ThemeContext';
@@ -9,6 +10,8 @@ import { useGitOperationStore, GIT_OP_ALL_REPOS } from '../../stores/gitOperatio
 import { GitSyncGate } from '../../services/git/GitSyncGate';
 import { cancelInflightGitHttp } from '../../services/git/gitHttp';
 import { HapticService } from '../../utils/haptics';
+
+const GLASS_CARD_RADIUS = 28;
 
 /**
  * Full-screen blocking overlay shown during foreground sync cycles (#926).
@@ -102,7 +105,7 @@ export function SyncBlockOverlay() {
       <BlurView intensity={40} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={styles.scrim} />
       <Pressable style={StyleSheet.absoluteFill} />
-      <View style={[styles.content, { gap: spacing[2] }]}>
+      <GlassSurface variant="pane" radius={GLASS_CARD_RADIUS} style={[styles.content, styles.card, { gap: spacing[2] }]}>
         <ActivityIndicator size="large" color={colors.accent} />
         <Text style={{ color: colors.text, fontSize: type.sm, fontWeight: '600' }} numberOfLines={1}>
           {label}
@@ -127,7 +130,7 @@ export function SyncBlockOverlay() {
             </Text>
           </Pressable>
         )}
-      </View>
+      </GlassSurface>
     </Animated.View>
   );
 }
@@ -149,6 +152,11 @@ const styles = StyleSheet.create({
   content: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  card: {
+    minWidth: 140,
+    paddingHorizontal: 28,
+    paddingVertical: 24,
   },
   cancelButton: {
     marginTop: 8,

@@ -13,7 +13,18 @@ import {
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Surface } from './Surface';
+import { GlassSurface, useGlassEnabled } from '../glass';
 import { useTheme, useTokens } from '../../contexts/ThemeContext';
+
+const PANE_RADIUS = 28;
+const SHEET_INSET = 8;
+
+/** The glass is the pane's background: a caller's opaque `backgroundColor` would sit under it for nothing. */
+function stripBackground(style: StyleProp<ViewStyle>): StyleProp<ViewStyle> {
+  const flat: ViewStyle = { ...StyleSheet.flatten(style) };
+  delete flat.backgroundColor;
+  return flat;
+}
 
 export interface ModalProps {
   visible: boolean;
@@ -38,6 +49,7 @@ export function Modal(props: ModalProps) {
     accessibilityLabel,
   } = props;
   const { isDark } = useTheme();
+  const glassEnabled = useGlassEnabled();
   const { spacing, colors } = useTokens();
   const { height: viewportHeight } = useWindowDimensions();
   const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
@@ -70,6 +82,41 @@ export function Modal(props: ModalProps) {
         maxHeight: slotHeight,
         backgroundColor: bgColor,
       };
+
+  const glassStyle: ViewStyle = bottomSheet
+    ? {
+        maxHeight: bottomSheetSlotHeight,
+        marginHorizontal: SHEET_INSET,
+        marginBottom: Math.max(bottomInset, SHEET_INSET),
+      }
+    : fullWidth
+    ? { width: '100%', padding: pad, maxHeight: slotHeight }
+    : { padding: pad, maxHeight: slotHeight };
+
+  const renderPane = (inner: ReactNode) =>
+    glassEnabled ? (
+      <GlassSurface
+        variant="pane"
+        radius={PANE_RADIUS}
+        tint={colors.elevated}
+        clipChildren={bottomSheet || fullWidth}
+        style={[glassStyle, stripBackground(contentStyle)]}
+        accessible
+        accessibilityLabel={accessibilityLabel}
+      >
+        {inner}
+      </GlassSurface>
+    ) : (
+      <Surface
+        elevation="floating"
+        radius="lg"
+        style={[surfaceStyle, contentStyle]}
+        accessible
+        accessibilityLabel={accessibilityLabel}
+      >
+        {inner}
+      </Surface>
+    );
 
   return (
     <RNModal
@@ -121,26 +168,10 @@ export function Modal(props: ModalProps) {
                 justifyContent: 'flex-end',
               }}
             >
-              <Surface
-                elevation="floating"
-                radius="lg"
-                style={[surfaceStyle, contentStyle]}
-                accessible
-                accessibilityLabel={accessibilityLabel}
-              >
-                {children}
-              </Surface>
+              {renderPane(children)}
             </KeyboardAvoidingView>
           ) : (
-            <Surface
-              elevation="floating"
-              radius="lg"
-              style={[surfaceStyle, contentStyle]}
-              accessible
-              accessibilityLabel={accessibilityLabel}
-            >
-              {children}
-            </Surface>
+            renderPane(children)
           )}
         </View>
       </View>

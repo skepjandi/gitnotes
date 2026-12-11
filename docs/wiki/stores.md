@@ -249,6 +249,18 @@ Storage key `@gitnotes:publish_site`. Hydrate and `updateConfig` run values thro
 
 ---
 
+## Glass Store (`src/stores/glassStore.ts`)
+
+**Purpose:** Device-local switch for the liquid-glass chrome (Settings → Appearance → Liquid glass). Off restores the plain translucent surfaces. See [Liquid Glass UI](./liquid-glass.md).
+
+**State:**
+- `enabled: boolean` (default `true`; persisted under `@gitnotes:liquid_glass`)
+- `hydrated: boolean`
+
+**Key Actions:** `hydrate`, `setEnabled`. Consumers call `useGlassPreference()`, which hydrates on first use; components should read `useGlassEnabled()` (`src/components/glass/useGlassEnabled.ts`), which also accounts for iOS Reduce Transparency and the theme.
+
+---
+
 ## Floating Git Button Store (`src/stores/floatingGitButtonStore.ts`)
 
 **Purpose:** Persisted visibility preference for the app-wide floating git button (Settings → Sync). Defaults to visible.

@@ -21,7 +21,7 @@ import CanvasListScreen from '../screens/CanvasListScreen';
 import { BottomTabParamList } from './types';
 import { useResponsive } from '../hooks/useResponsive';
 import { useTheme } from '../contexts/ThemeContext';
-import { TabBar } from '../components/ui';
+import { TabBar, useFloatingTabBar } from '../components/ui';
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
@@ -147,12 +147,9 @@ export default function TabNavigator({
   navigationReady,
 }: TabNavigatorProps) {
   const { isTablet } = useResponsive();
-  const { style, colors } = useTheme();
+  const { colors } = useTheme();
   const { t } = useTranslation();
-  const useNeumorphicBar = !isTablet && style === 'neumorphic';
-  const useNeoBrutalistBar = !isTablet && style === 'neo-brutalist';
-  const useRetrofuturisticBar = !isTablet && style === 'retrofuturistic';
-  const useCustomBar = useNeumorphicBar || useNeoBrutalistBar || useRetrofuturisticBar;
+  const useCustomBar = useFloatingTabBar();
 
   // Paywall lives on the root stack (sibling of MainTabs), so the custom
   // TabBar's parent-route check never fires for the default bar (flat/tablet).

@@ -1,8 +1,9 @@
 import React, { ReactNode, useCallback, useState } from 'react';
 import { Pressable, StyleProp, ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { Surface } from './Surface';
+import { GlassSurface } from '../glass';
 import { useTokens } from '../../contexts/ThemeContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
@@ -16,7 +17,8 @@ export interface IconButtonProps {
   size?: IconButtonSize;
   disabled?: boolean;
   active?: boolean;
-  variant?: 'default' | 'primary' | 'ghost';
+  /** `glass` draws the button as a small lens of liquid glass; it falls back to `default` where glass is off. */
+  variant?: 'default' | 'primary' | 'ghost' | 'glass';
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;
@@ -41,23 +43,26 @@ export function IconButton(props: IconButtonProps) {
   const [isPressed, setIsPressed] = useState(false);
   const reducedMotion = useReducedMotion();
   const scale = useSharedValue(1);
+  const glow = useSharedValue(0);
 
   const handlePressIn = useCallback(() => {
     if (!reducedMotion) {
       scale.value = withSpring(0.94, { mass: 0.4, damping: 14, stiffness: 240 });
     }
+    glow.value = withTiming(1, { duration: 120 });
     setIsPressed(true);
     if (variant !== 'ghost') {
       Haptics.selectionAsync().catch(() => undefined);
     }
-  }, [scale, variant, reducedMotion]);
+  }, [scale, glow, variant, reducedMotion]);
 
   const handlePressOut = useCallback(() => {
     if (!reducedMotion) {
       scale.value = withSpring(1, { mass: 0.4, damping: 14, stiffness: 240 });
     }
+    glow.value = withTiming(0, { duration: 220 });
     setIsPressed(false);
-  }, [scale, reducedMotion]);
+  }, [scale, glow, reducedMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
@@ -106,22 +111,34 @@ export function IconButton(props: IconButtonProps) {
         onPressOut={disabled ? undefined : handlePressOut}
         disabled={disabled}
       >
-        <Surface
-          elevation={elevation}
-          radius="pill"
-          inset={inset}
-          style={[
-            {
-              width: dim,
-              height: dim,
-              padding: spacing[2],
-            },
-            style,
-          ]}
-          className="items-center justify-center"
-        >
-          {children}
-        </Surface>
+        {variant === 'glass' ? (
+          <GlassSurface
+            variant="chip"
+            radius="pill"
+            press={glow}
+            style={[{ width: dim, height: dim }, style]}
+            className="items-center justify-center"
+          >
+            {children}
+          </GlassSurface>
+        ) : (
+          <Surface
+            elevation={elevation}
+            radius="pill"
+            inset={inset}
+            style={[
+              {
+                width: dim,
+                height: dim,
+                padding: spacing[2],
+              },
+              style,
+            ]}
+            className="items-center justify-center"
+          >
+            {children}
+          </Surface>
+        )}
       </Pressable>
     </Animated.View>
   );

@@ -273,6 +273,8 @@
     "previewSpacing_compact": "Compact",
     "previewSpacing_github": "GitHub",
     "previewSpacing_relaxed": "Aéré",
+    "liquidGlass": "Liquid glass",
+    "liquidGlassHint": "Barres, feuilles et boutons en verre réfractant. Désactivez pour des surfaces translucides simples.",
     "data": "Données",
     "clearAllNotes": "Effacer toutes les notes",
     "clearAllConfirm": "Voulez-vous vraiment effacer toutes les notes ? Cette action est irréversible.",

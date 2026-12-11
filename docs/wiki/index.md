@@ -21,6 +21,7 @@
 | [Paywall & Pro Tier](./paywall.md) | RevenueCat, StoreKit 2, entitlements, feature gates |
 | [Note File Format](./note-file-format.md) | How notes are stored on disk — frontmatter, file format, DocumentIndex, wiki-links |
 | [Site Publishing (Pro)](./site-publishing.md) | Themed static-site export from notes — generator, customization, safety, preview |
+| [Liquid Glass UI](./liquid-glass.md) | Skia shader port of the liquid-glass kit: how the lens bends a screen snapshot, capture cadence, fallbacks, rules for new glass |
 | [VM Testing](./vm-testing.md) | What a macOS Tart VM can and cannot test for this iOS/Android app, and the procedure that was verified on macOS desktop apps |
 
 ## Quick Start

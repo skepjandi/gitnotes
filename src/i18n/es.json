@@ -273,6 +273,8 @@
     "previewSpacing_compact": "Compacto",
     "previewSpacing_github": "GitHub",
     "previewSpacing_relaxed": "Amplio",
+    "liquidGlass": "Liquid glass",
+    "liquidGlassHint": "Barras, hojas y botones de cristal con refracción. Desactívalo para superficies translúcidas simples.",
     "data": "Datos",
     "clearAllNotes": "Borrar todas las notas",
     "clearAllConfirm": "¿Estás seguro de que quieres borrar todas las notas? Esta acción no se puede deshacer.",

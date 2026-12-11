@@ -273,6 +273,8 @@
     "previewSpacing_compact": "좁게",
     "previewSpacing_github": "GitHub",
     "previewSpacing_relaxed": "넓게",
+    "liquidGlass": "리퀴드 글래스",
+    "liquidGlassHint": "빛을 굴절시키는 유리 막대, 시트, 버튼. 끄면 단순한 반투명 표면이 됩니다.",
     "data": "데이터",
     "clearAllNotes": "모든 노트 지우기",
     "clearAllConfirm": "모든 노트를 지우시겠습니까? 이 작업은 취소할 수 없습니다.",

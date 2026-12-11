@@ -26,9 +26,19 @@ module.exports = {
   Oval: passthrough('Oval'),
   Path: passthrough('Path'),
   Fill: passthrough('Fill'),
+  Shader: passthrough('Shader'),
+  ImageShader: passthrough('ImageShader'),
+  ColorShader: passthrough('ColorShader'),
+  BlurMask: passthrough('BlurMask'),
   Image: passthrough('Image'),
   Text: passthrough('Text'),
   matchFont: () => null,
+  rect: () => ({}),
+  rrect: () => ({}),
+  FilterMode: { Nearest: 0, Linear: 1 },
+  MipmapMode: { None: 0, Nearest: 1, Linear: 2 },
+  TileMode: { Clamp: 0, Repeat: 1, Mirror: 2, Decal: 3 },
+  makeImageFromView: () => Promise.resolve(null),
   Skia: {
     Path: {
       Make: () => ({
@@ -67,6 +77,7 @@ module.exports = {
     Font: { Make: () => null },
     Data: { fromBase64: () => ({}) },
     Image: { MakeImageFromEncoded: () => null },
+    RuntimeEffect: { Make: () => null },
   },
   useFont: () => null,
   useTypeface: () => null,

@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-11
+
+### feat(ui): liquid glass chrome on a Skia lens shader
+
+**What:** The tab bar, screen headers, sheets and dialogs, saving/sync HUD cards and onboarding footer are drawn as refracting glass on iOS and Android, replacing `expo-blur` (iOS) and flat surfaces (Android). The kit's optics (rim bend, dispersion, frost, rim light) run as an SkSL shader over a snapshot of the screen. The floating tab bar, with a lens that travels under the active tab, is now the default phone bar. Settings → Appearance → Liquid glass turns it off; iOS Reduce Transparency and the neo-brutalist, retrofuturistic, terminal-mono and crt-green themes keep plain surfaces. See `docs/wiki/liquid-glass.md`. ([#1893](https://github.com/skepjandi/gitnotes/pull/1893))
+
 ## 2026-12-09
 
 ### fix(android): block AD_ID permission and document all transmitted device identifiers for Play Data safety

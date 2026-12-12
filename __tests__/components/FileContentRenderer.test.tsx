@@ -24,10 +24,23 @@ import { render } from '@testing-library/react-native';
 
 // ── Mock dependencies ───────────────────────────────────────────────────────────
 
-// Mock react-native-marked
-jest.mock('react-native-marked', () => ({
-  useMarkdown: jest.fn(() => ['mocked markdown content']),
-}));
+// Mock the Notes preview renderer (task lists, tables, math) that Markdown now shares
+jest.mock('../../src/utils/markdownRenderer', () => {
+  class NotePreviewRenderer {
+    deps: Record<string, unknown>;
+    constructor(deps: Record<string, unknown>) {
+      this.deps = deps;
+    }
+  }
+  const { Text } = require('react-native');
+  const React = require('react');
+  return {
+    NotePreviewRenderer,
+    MarkdownPreviewContent: jest.fn(({ value }: { value: string }) =>
+      React.createElement(Text, { testID: 'markdown-preview-content' }, value),
+    ),
+  };
+});
 
 // Mock expo-clipboard for CodeBlock
 jest.mock('expo-clipboard', () => ({
@@ -170,6 +183,24 @@ describe('FileContentRenderer – baseline characterization', () => {
       );
       expect(getByTestId('file-content-renderer.root')).toBeTruthy();
       expect(getByTestId('file-content-renderer.markdown')).toBeTruthy();
+    });
+
+    test('renders through the shared Notes preview renderer with frontmatter removed', () => {
+      const { MarkdownPreviewContent, NotePreviewRenderer } = jest.requireMock('../../src/utils/markdownRenderer');
+      MarkdownPreviewContent.mockClear();
+      const { getByTestId } = render(
+        <FileContentRenderer
+          content={'---\ntitle: x\n---\n- [ ] todo\n'}
+          path="docs/tasks.md"
+          isDark={false}
+          colors={LIGHT_COLORS}
+        />,
+      );
+
+      expect(getByTestId('markdown-preview-content').props.children).toBe('- [ ] todo\n');
+      const { renderer } = MarkdownPreviewContent.mock.calls[0][0];
+      expect(renderer).toBeInstanceOf(NotePreviewRenderer);
+      expect(renderer.deps.currentNotePath).toBe('docs/tasks.md');
     });
 
     test('strips markdown frontmatter before rendering', () => {

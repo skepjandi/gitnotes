@@ -208,6 +208,18 @@ export function useNotesListFilters({
     [updateFilters],
   );
 
+  const handleSelectRepoFolder = useCallback(
+    (repo: GitRepository | null, folder: string) => {
+      updateFilters((previous) => ({
+        ...previous,
+        selectedRepo: repo ?? previous.selectedRepo,
+        selectedBranch: repo ? null : previous.selectedBranch,
+        selectedFolder: folder,
+      }));
+    },
+    [updateFilters],
+  );
+
   const handleToggleTag = useCallback(
     (tag: string) => {
       updateFilters((previous) => ({
@@ -249,6 +261,7 @@ export function useNotesListFilters({
     handleSelectFormat,
     handleSelectBranch,
     handleSelectFolder,
+    handleSelectRepoFolder,
     handleToggleTag,
     handleToggleColor,
     isSearching,

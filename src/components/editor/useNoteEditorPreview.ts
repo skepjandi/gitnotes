@@ -23,6 +23,7 @@ import {
   getPreviewContent,
   getSpeakableContent,
   normalizeNotePathForLookup,
+  scrollToTocEntry,
   slugifyLocal,
 } from './editorShared';
 
@@ -253,14 +254,7 @@ export function useNoteEditorPreview({
   const handleTocPress = useCallback((entry: TocEntry) => {
     setShowToc(false);
     requestAnimationFrame(() => {
-      const slug = entry.text
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
-      const measuredY = headingPositionsRef.current.get(slug);
-      const targetY = measuredY ?? entry.lineIndex * APPROX_LINE_PX;
-      previewScrollRef.current?.scrollTo({ y: targetY, animated: true });
+      scrollToTocEntry(previewScrollRef.current, headingPositionsRef.current, entry);
     });
   }, []);
 

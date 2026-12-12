@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -19,6 +20,11 @@ import { useCheckoutSafety } from '@/contexts/CheckoutSafetyContext';
 import { GitBranchCoordinator } from '@/services/git/GitBranchCoordinator';
 import { subscribeGitContentRefresh } from '@/hooks/useGitRefreshEvent';
 import FileContentRenderer from '@/components/FileContentRenderer';
+import { TocSheet } from '@/components/editor/TocSheet';
+import { extractTocFromMarkdown, scrollToTocEntry } from '@/components/editor/editorShared';
+import { useCaretReveal } from '@/hooks/useCaretReveal';
+import { estimateCaretBottom } from '@/utils/caretPosition';
+import { stripTopMetadata } from '@/utils/preview';
 import { classifyFile } from '@/utils/fileLanguage';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -81,6 +87,63 @@ export default function ExploreFileScreen() {
   );
 
   const { isDark } = useTheme();
+
+  const previewScrollRef = useRef<ScrollView>(null);
+  const headingPositions = useRef<Map<string, number>>(new Map());
+  const [showToc, setShowToc] = useState(false);
+  const tocEntries = useMemo(
+    () =>
+      content != null && fileLanguage.mode === 'markdown'
+        ? extractTocFromMarkdown(stripTopMetadata(content, 'markdown'))
+        : [],
+    [content, fileLanguage.mode],
+  );
+
+  useEffect(() => {
+    headingPositions.current.clear();
+  }, [content, filePath]);
+
+  const handleTocSelect = useCallback((entry: Parameters<typeof scrollToTocEntry>[2]) => {
+    setShowToc(false);
+    requestAnimationFrame(() => {
+      scrollToTocEntry(previewScrollRef.current, headingPositions.current, entry);
+    });
+  }, []);
+
+  const handleOpenLinkedFile = useCallback(
+    (targetPath: string) => {
+      if (!storedRepo) return false;
+      const workingTreeUri = GitFsService.workingTreeUri({ repoPath: storedRepo.path });
+      if (!new File(`${workingTreeUri}/${targetPath}`).exists) return false;
+      navigation.push('ExploreFile', { repoId, path: targetPath });
+      return true;
+    },
+    [navigation, repoId, storedRepo],
+  );
+
+  const { scrollRef: editorScrollRef, scrollHandlers: editorScrollHandlers, setCaretBottom } = useCaretReveal();
+  const latestEditorText = useRef('');
+  const caretEnd = useRef(0);
+  const editorContentHeight = useRef(0);
+  const editorWidth = useRef(0);
+
+  const reportCaret = useCallback(() => {
+    const bottom = estimateCaretBottom({
+      text: latestEditorText.current,
+      caret: caretEnd.current,
+      contentHeight: editorContentHeight.current,
+      width: editorWidth.current,
+      fontSize: EDITOR_FONT_SIZE,
+      lineHeight: EDITOR_LINE_HEIGHT,
+      padding: EDITOR_PADDING_VERTICAL,
+    });
+    if (bottom !== null) setCaretBottom(bottom);
+  }, [setCaretBottom]);
+
+  useEffect(() => {
+    latestEditorText.current = editorText;
+    reportCaret();
+  }, [editorText, reportCaret]);
 
   useEffect(() => {
     if (!storedRepo) return;
@@ -211,6 +274,19 @@ export default function ExploreFileScreen() {
           </Text>
         </View>
 
+        {mode === 'preview' && tocEntries.length > 0 && (
+          <Pressable
+            onPress={() => setShowToc(true)}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel="Table of contents"
+            testID="explore-file.toc-toggle"
+            style={styles.headerAction}
+          >
+            <Ionicons name="list" size={18} color={colors.accent} />
+          </Pressable>
+        )}
+
         {!loading && !error && content != null && !isReadOnly && eligibleForPreview && (
           <Pressable
             onPress={() => setMode(mode === 'preview' ? 'edit' : 'preview')}
@@ -340,6 +416,7 @@ export default function ExploreFileScreen() {
         </View>
       ) : mode === 'preview' && eligibleForPreview ? (
         <ScrollView
+          ref={previewScrollRef}
           className="flex-1"
           contentContainerClassName="px-4 pb-10"
           testID="explore-file.preview-content"
@@ -350,20 +427,42 @@ export default function ExploreFileScreen() {
             classification={fileLanguage}
             isDark={isDark}
             colors={colors}
+            onOpenNote={handleOpenLinkedFile}
+            previewScrollRef={previewScrollRef}
+            headingPositions={headingPositions}
           />
         </ScrollView>
       ) : (
-        <ScrollView className="flex-1" keyboardDismissMode="interactive">
+        <ScrollView
+          ref={editorScrollRef}
+          className="flex-1"
+          keyboardDismissMode="interactive"
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          contentContainerStyle={{ paddingBottom: EDITOR_BOTTOM_PADDING }}
+          {...editorScrollHandlers}
+        >
           <TextInput
             testID="explore-file.editor"
             style={{
               flex: 1,
               color: colors.text,
-              fontSize: 14,
-              lineHeight: 20,
+              fontSize: EDITOR_FONT_SIZE,
+              lineHeight: EDITOR_LINE_HEIGHT,
               paddingHorizontal: 16,
-              paddingVertical: 12,
+              paddingVertical: EDITOR_PADDING_VERTICAL,
               fontFamily: 'monospace',
+            }}
+            onLayout={(event: LayoutChangeEvent) => {
+              editorWidth.current = event.nativeEvent.layout.width;
+            }}
+            onContentSizeChange={(event) => {
+              editorContentHeight.current = event.nativeEvent.contentSize.height;
+              reportCaret();
+            }}
+            onSelectionChange={(event) => {
+              caretEnd.current = event.nativeEvent.selection.end;
+              reportCaret();
             }}
             value={editorText}
             onChangeText={(text) => {
@@ -383,6 +482,16 @@ export default function ExploreFileScreen() {
         </ScrollView>
       )}
 
+      <TocSheet
+        visible={showToc}
+        entries={tocEntries}
+        colors={{ primary: colors.primary, text: colors.text, textSecondary: colors.textSecondary }}
+        emptyLabel="No headings in this file."
+        entryTestID="explore-file.toc-entry"
+        onClose={() => setShowToc(false)}
+        onSelect={handleTocSelect}
+      />
+
       {saveError && (
         <View
           className="px-4 py-3"
@@ -396,6 +505,11 @@ export default function ExploreFileScreen() {
     </SafeAreaView>
   );
 }
+
+const EDITOR_FONT_SIZE = 14;
+const EDITOR_LINE_HEIGHT = 20;
+const EDITOR_PADDING_VERTICAL = 12;
+const EDITOR_BOTTOM_PADDING = 120;
 
 const styles = {
   headerAction: {

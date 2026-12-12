@@ -57,6 +57,7 @@ interface NotesListRowProps {
   isOffline: boolean;
   isCached: boolean;
   onTagPress: (tag: string) => void;
+  onFolderPress: (note: Note, folder: string) => void;
   index: number;
 }
 
@@ -73,6 +74,7 @@ const NotesListRow = React.memo(function NotesListRow({
   isOffline,
   isCached,
   onTagPress,
+  onFolderPress,
   index,
 }: NotesListRowProps) {
   const handleToggleSelect = useCallback(() => onToggleSelect(item.id), [item.id, onToggleSelect]);
@@ -93,6 +95,7 @@ const NotesListRow = React.memo(function NotesListRow({
         isOffline={isOffline}
         isCached={isCached}
         onTagPress={onTagPress}
+        onFolderPress={onFolderPress}
         prevDateKey={prevDateKey}
         index={index}
       />
@@ -206,6 +209,7 @@ export default function NotesListScreen() {
     handleSelectFormat,
     handleSelectBranch,
     handleSelectFolder,
+    handleSelectRepoFolder,
     handleToggleTag,
     handleToggleColor,
   } = useNotesListFilters({
@@ -226,15 +230,13 @@ export default function NotesListScreen() {
       const repo = repositories.find((r) => r.path === pending.repoPath) ?? null;
       if (repo) handleSelectRepo(repo);
     } else if (pending.kind === 'folder') {
-      if (pending.repoPath) {
-        const repo = repositories.find((r) => r.path === pending.repoPath) ?? null;
-        if (repo) handleSelectRepo(repo);
-      }
-      if (pending.folderPath) handleSelectFolder(pending.folderPath);
+      const repo = pending.repoPath ? repositories.find((r) => r.path === pending.repoPath) ?? null : null;
+      if (pending.folderPath) handleSelectRepoFolder(repo, pending.folderPath);
+      else if (repo) handleSelectRepo(repo);
     } else if (pending.kind === 'tag' && pending.tag) {
       handleToggleTag(pending.tag);
     }
-  }, [isFocused, consumePendingFilter, handleClearFilters, handleSelectRepo, handleSelectFolder, handleToggleTag, repositories]);
+  }, [isFocused, consumePendingFilter, handleClearFilters, handleSelectRepo, handleSelectRepoFolder, handleToggleTag, repositories]);
 
   const activeFilterChips: FilterChip[] = useMemo(() => {
     const chips: FilterChip[] = [];
@@ -439,6 +441,15 @@ export default function NotesListScreen() {
     [handleToggleTag],
   );
 
+  const handleFolderPress = useCallback(
+    (note: Note, folder: string) => {
+      const repo = repositories.find((candidate) => candidate.path === note.repo) ?? null;
+      handleSelectRepoFolder(repo, folder);
+      HapticService.light();
+    },
+    [handleSelectRepoFolder, repositories],
+  );
+
   const listExtraData = useMemo(
     () => ({
       searchActive: hasActiveSearch,
@@ -467,6 +478,7 @@ export default function NotesListScreen() {
           isOffline={isConnected === false}
           isCached={!!item.content?.trim()}
           onTagPress={handleTagPress}
+          onFolderPress={handleFolderPress}
           index={index}
         />
       );
@@ -477,6 +489,7 @@ export default function NotesListScreen() {
       handleNoteLongPress,
       handleNotePress,
       handleTagPress,
+      handleFolderPress,
       hasActiveSearch,
       isConnected,
       selectedIds,

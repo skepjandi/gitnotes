@@ -9,6 +9,20 @@ export interface TocEntry {
 
 export const APPROX_LINE_PX = 22;
 
+export function scrollToTocEntry(
+  scrollView: { scrollTo: (options: { y: number; animated: boolean }) => void } | null,
+  headingPositions: ReadonlyMap<string, number>,
+  entry: TocEntry,
+): void {
+  const slug = entry.text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const y = headingPositions.get(slug) ?? entry.lineIndex * APPROX_LINE_PX;
+  scrollView?.scrollTo({ y, animated: true });
+}
+
 export const FORMAT_OPTIONS: { label: string; value: NoteFormat }[] = [
   { label: '.md', value: 'markdown' },
   { label: '.norg', value: 'neorg' },

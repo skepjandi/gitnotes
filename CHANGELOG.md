@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-12
+
+### feat(files): Files view matches Notes preview, adds outline and keyboard-safe editing; Notes cards show filename and clickable folder
+
+**What:** Git tab → Files now renders Markdown with the same renderer as Notes (task-list checkboxes, tables sized to the screen, math, wiki-links) and has a Table of Contents button for Markdown files, using a `TocSheet` shared with the note viewer. Relative `.md` links open the linked file when it exists in the working tree. The Files editor keeps the caret above the keyboard (`useCaretReveal`). Notes cards show the file name as the title with the folder path (`Test/Books`) beneath it; tapping the folder filters the list to that repo and folder (subfolders included). Pulled notes' stored titles are unchanged. Also fixes the reminder "folder" deep link dropping its repo filter.
+
 ## 2026-12-09
 
 ### fix(android): block AD_ID permission and document all transmitted device identifiers for Play Data safety

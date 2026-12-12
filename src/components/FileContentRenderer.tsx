@@ -22,8 +22,7 @@
  */
 
 import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
-import { useMarkdown } from 'react-native-marked';
+import { Text, View, type ScrollView } from 'react-native';
 
 import { FileLanguage, classifyFile } from '../utils/fileLanguage';
 import { NeorgContentParser } from '../services/NeorgContentParser';
@@ -36,6 +35,9 @@ import { stripTopMetadata, getMarkdownStyles } from '../utils/preview';
 import { usePreviewSpacing } from '../stores/previewSpacingStore';
 import { useRenderStyle } from '../stores/renderStyleStore';
 import { isOversized } from '../utils/syntaxHighlight';
+import { MarkdownBody } from './editor/MarkdownBody';
+import { NotePreviewRenderer } from '../utils/markdownRenderer';
+import { APPROX_LINE_PX } from './editor/editorShared';
 import type { RenderFormat } from '../types/RenderStyle';
 
 interface FileContentRendererProps {
@@ -64,17 +66,10 @@ interface FileContentRendererProps {
    * Only used for Neorg/Org structured content with wiki-links.
    */
   onOpenNote?: (targetPath: string, fragment?: string) => boolean;
-}
-
-function MarkdownBody({
-  value,
-  styles,
-}: {
-  value: string;
-  styles: ReturnType<typeof getMarkdownStyles>;
-}) {
-  const nodes = useMarkdown(value, { styles });
-  return <>{React.Children.toArray(nodes)}</>;
+  /** Scroll container wrapping the renderer; lets Markdown anchor links and the outline scroll to headings. */
+  previewScrollRef?: React.RefObject<ScrollView | null>;
+  /** Receives measured heading offsets (slug → y) as Markdown headings lay out. */
+  headingPositions?: { current: Map<string, number> };
 }
 
 export default function FileContentRenderer({
@@ -84,6 +79,8 @@ export default function FileContentRenderer({
   isDark,
   colors,
   onOpenNote,
+  previewScrollRef,
+  headingPositions,
 }: FileContentRendererProps) {
   // Derive classification when not provided
   const classification = useMemo(
@@ -102,9 +99,29 @@ export default function FileContentRenderer({
     [colors, isDark, markdownOverrides, previewSpacing],
   );
 
-  // ── Markdown: strip frontmatter then render via react-native-marked ───────────
+  const strippedMarkdown = useMemo(
+    () => (mode === 'markdown' ? stripTopMetadata(content, 'markdown') : ''),
+    [content, mode],
+  );
+
+  const markdownRenderer = useMemo(
+    () =>
+      new NotePreviewRenderer({
+        colors,
+        isDark,
+        previewContent: strippedMarkdown,
+        previewScrollRef,
+        approxLinePx: APPROX_LINE_PX,
+        currentNotePath: path,
+        onOpenNote,
+        headingPositions,
+      }),
+    [colors, isDark, strippedMarkdown, previewScrollRef, path, onOpenNote, headingPositions],
+  );
+
+  // ── Markdown: strip frontmatter then render with the Notes preview renderer ───
   if (mode === 'markdown') {
-    const stripped = stripTopMetadata(content, 'markdown');
+    const stripped = strippedMarkdown;
 
     if (!stripped) {
       return (
@@ -117,7 +134,7 @@ export default function FileContentRenderer({
     return (
       <View testID="file-content-renderer.root">
         <View testID="file-content-renderer.markdown">
-          <MarkdownBody value={stripped} styles={markdownStyles} />
+          <MarkdownBody value={stripped} styles={markdownStyles} renderer={markdownRenderer} />
         </View>
       </View>
     );

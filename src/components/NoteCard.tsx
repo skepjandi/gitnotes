@@ -10,6 +10,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { getChecklistProgress, hasChecklists } from '../utils/checklist';
 import { useNoteTags } from '../hooks/useNoteTags';
 import { TagChips } from './TagChips';
+import { getNoteDisplayParts } from '../utils/noteDisplay';
 
 interface NoteCardProps {
   note: Note;
@@ -21,6 +22,7 @@ interface NoteCardProps {
   isOffline?: boolean;
   isCached?: boolean;
   onTagPress?: (tag: string) => void;
+  onFolderPress?: (note: Note, folder: string) => void;
 }
 
 function NoteCardImpl({
@@ -33,6 +35,7 @@ function NoteCardImpl({
   isOffline = false,
   isCached = true,
   onTagPress,
+  onFolderPress,
 }: NoteCardProps) {
   const { colors, isDark, style: themeStyle } = useTheme();
   const { isTablet } = useResponsive();
@@ -54,7 +57,8 @@ function NoteCardImpl({
 
   const { allTags: mergedTags } = useNoteTags(note.tags ?? [], note.content ?? '');
 
-  const title = note.title || 'Untitled Note';
+  const { name: displayName, folder } = useMemo(() => getNoteDisplayParts(note), [note]);
+  const title = displayName || 'Untitled Note';
   const formattedDate = format(new Date(note.updatedAt), showCompact ? 'MMM d' : 'MMM d, yyyy');
   const noteFormat = (() => {
     const f = note.format ?? 'markdown';
@@ -118,8 +122,24 @@ function NoteCardImpl({
           style={[styles.title, { color: titleColor }, showCompact && styles.titleCompact]}
           numberOfLines={showCompact ? 1 : 2}
         >
-          {note.title || 'Untitled Note'}
+          {title}
         </Text>
+        {!showCompact && folder && (
+          <TouchableOpacity
+            testID="note-card.button.folder"
+            disabled={!onFolderPress}
+            onPress={() => onFolderPress?.(note, folder)}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            accessibilityRole="button"
+            accessibilityLabel={`Show notes in ${folder}`}
+            style={[styles.folderChip, { borderColor: colors.border }]}
+          >
+            <Ionicons name="folder-outline" size={12} color={colors.textSecondary} />
+            <Text style={[styles.repoText, { color: colors.textSecondary }]} numberOfLines={1}>
+              {folder}
+            </Text>
+          </TouchableOpacity>
+        )}
         {!showCompact && (
           <Text
             style={[styles.content, { color: colors.textSecondary }]}
@@ -169,14 +189,8 @@ function NoteCardImpl({
         </View>
       )}
 
-      {!showCompact && (note.folderPath || note.repo) && (
+      {!showCompact && note.repo && (
         <View style={[styles.repoContainer, { borderTopColor: colors.border }]}> 
-          {note.folderPath && note.folderPath !== '/' && (
-            <View style={styles.repoItem}>
-              <Ionicons name="folder" size={14} color={colors.textSecondary} />
-              <Text style={[styles.repoText, { color: colors.textSecondary }]}>{note.folderPath.split('/').pop()}</Text>
-            </View>
-          )}
           {note.repo && (
             <View style={styles.repoItem}>
               <Ionicons name="cube-outline" size={14} color={colors.textSecondary} />
@@ -298,6 +312,18 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
     flexWrap: 'wrap',
+  },
+  folderChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    gap: 4,
+    marginTop: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
   },
   repoItem: {
     flexDirection: 'row',

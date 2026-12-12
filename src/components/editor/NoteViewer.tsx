@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import { TocEntry } from './editorShared';
 import { HapticService } from '../../utils/haptics';
-import { IconButton, Modal } from '../ui';
+import { IconButton } from '../ui';
+import { TocSheet } from './TocSheet';
 import { NotePreviewPane } from './NotePreviewPane';
 import { NoteFormat } from '../../models/Note';
 
@@ -210,58 +211,15 @@ export function NoteViewer({
         onContentSizeChange={onPreviewContentSizeChange}
       />
 
-      <Modal
+      <TocSheet
         visible={showToc}
-        onRequestClose={onCloseToc}
-        bottomSheet
-        contentStyle={{ padding: 16, paddingBottom: 34 }}
-      >
-        <View style={styles.tocHeader}>
-          <Text style={[styles.tocTitle, { color: colors.text }]}>Table of Contents</Text>
-          <TouchableOpacity onPress={onCloseToc} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Ionicons name="close" size={22} color={colors.textSecondary} />
-          </TouchableOpacity>
-        </View>
-        {tocEntries.length === 0 ? (
-          <Text style={{ color: colors.textSecondary, textAlign: 'center', paddingVertical: 24 }}>
-            No headings in this note.
-          </Text>
-        ) : (
-          <ScrollView style={{ maxHeight: 480 }} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
-            {tocEntries.map((entry, index) => {
-              const levelColors = [colors.primary, colors.primary + '99', colors.textSecondary + '66'];
-              const barColor = levelColors[Math.min(entry.level - 1, 2)];
-              const indent = (entry.level - 1) * 16;
-              return (
-                <TouchableOpacity
-                  key={`${entry.lineIndex}-${index}`}
-                  testID="note-viewer.button.toc-entry"
-                  onPress={() => {
-                    HapticService.light();
-                    onTocPress(entry);
-                  }}
-                  style={[styles.tocRow, { paddingLeft: 12 + indent }]}
-                >
-                  <View style={[styles.tocLevelBar, { backgroundColor: barColor }]} />
-                  <Text
-                    style={[
-                      styles.tocText,
-                      {
-                        color: colors.text,
-                        fontWeight: entry.level <= 2 ? '600' : '400',
-                        fontSize: entry.level === 1 ? 16 : entry.level === 2 ? 15 : 14,
-                      },
-                    ]}
-                    numberOfLines={2}
-                  >
-                    {entry.text}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        )}
-      </Modal>
+        entries={tocEntries}
+        colors={colors}
+        emptyLabel="No headings in this note."
+        entryTestID="note-viewer.button.toc-entry"
+        onClose={onCloseToc}
+        onSelect={onTocPress}
+      />
     </SafeAreaView>
   );
 }
@@ -280,33 +238,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginHorizontal: 4,
-  },
-  tocHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  tocTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  tocRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(128,128,128,0.15)',
-  },
-  tocText: {
-    fontSize: 14,
-    flex: 1,
-  },
-  tocLevelBar: {
-    width: 3,
-    height: 20,
-    borderRadius: 1.5,
-    marginRight: 10,
   },
   gradingBar: {
     paddingHorizontal: 12,

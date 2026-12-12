@@ -171,6 +171,27 @@ jest.mock('@/components/ui/heading', () => {
   };
 });
 
+jest.mock('@/components/editor/TocSheet', () => {
+  const React = require('react');
+  return {
+    TocSheet: ({ visible, entries, entryTestID, onSelect }: {
+      visible: boolean;
+      entries: { text: string }[];
+      entryTestID: string;
+      onSelect: (entry: { text: string }) => void;
+    }) =>
+      visible
+        ? React.createElement(
+            'View',
+            { testID: 'toc-sheet' },
+            entries.map((entry) =>
+              React.createElement('Text', { key: entry.text, testID: entryTestID, onPress: () => onSelect(entry) }, entry.text),
+            ),
+          )
+        : null,
+  };
+});
+
 jest.mock('@/components/FileContentRenderer', () => {
   const React = require('react');
   return {
@@ -759,6 +780,29 @@ describe('ExploreFileScreen', () => {
 
       const rendererRoot = queryByTestId('file-content-renderer.root');
       expect(rendererRoot).toBeTruthy();
+    });
+
+    it('offers an outline for markdown with headings and hides it without', async () => {
+      mockFileText.mockResolvedValue('# Intro\n\ntext\n\n## Details\n');
+      setupRoute('repo-1', 'notes/outline.md');
+      const first = render(<ExploreFileScreen />);
+      await waitFor(() => first.getByTestId('explore-file.preview-content'), { timeout: 3000 });
+      await act(async () => { fireEvent.press(first.getByTestId('explore-file.toc-toggle')); });
+      expect(first.getAllByTestId('explore-file.toc-entry').map((entry) => entry.props.children)).toEqual(['Intro', 'Details']);
+      first.unmount();
+
+      mockFileText.mockResolvedValue('no headings here');
+      const second = render(<ExploreFileScreen />);
+      await waitFor(() => second.getByTestId('explore-file.preview-content'), { timeout: 3000 });
+      expect(second.queryByTestId('explore-file.toc-toggle')).toBeNull();
+    });
+
+    it('does not offer an outline for non-markdown files', async () => {
+      mockFileText.mockResolvedValue('{"# not a heading": 1}');
+      setupRoute('repo-1', 'notes/data.json');
+      const { getByTestId, queryByTestId } = render(<ExploreFileScreen />);
+      await waitFor(() => getByTestId('explore-file.preview-content'), { timeout: 3000 });
+      expect(queryByTestId('explore-file.toc-toggle')).toBeNull();
     });
 
     it('preview mode for json file shows json renderer testID', async () => {

@@ -16,6 +16,7 @@ interface NotesNoteCardProps {
   isOffline: boolean;
   isCached: boolean;
   onTagPress?: (tag: string) => void;
+  onFolderPress?: (note: Note, folder: string) => void;
   /** Date key (yyyy-MM-dd) of the previous note in the list, used by journal view to group entries under one header per day. */
   prevDateKey?: string;
   /** Render-order index from the parent list — used for the canonical card testID so Maestro can target stable slots. */
@@ -36,6 +37,7 @@ function NotesNoteCardImpl({
   isOffline,
   isCached,
   onTagPress,
+  onFolderPress,
   prevDateKey,
   index,
 }: NotesNoteCardProps) {
@@ -51,6 +53,7 @@ function NotesNoteCardImpl({
         isOffline={isOffline}
         isCached={isCached}
         onTagPress={onTagPress}
+        onFolderPress={onFolderPress}
       />
     </View>
   );
@@ -81,6 +84,7 @@ export const NoteCard = memo(NotesNoteCardImpl, (prev, next) => {
     prev.onPress === next.onPress &&
     prev.onLongPress === next.onLongPress &&
     prev.onTagPress === next.onTagPress &&
+    prev.onFolderPress === next.onFolderPress &&
     prev.prevDateKey === next.prevDateKey &&
     prev.index === next.index
   );

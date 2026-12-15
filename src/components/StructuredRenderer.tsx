@@ -11,6 +11,7 @@ import { isCanvasLink, canvasIdFromLink } from '../models/Canvas';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import CodeBlock from './CodeBlock';
 import KatexView from './KatexView';
+import MermaidView, { isMermaidLanguage } from './MermaidView';
 import { OrgInlineParser } from '../services/OrgInlineParser';
 
 interface StructuredRendererProps {
@@ -601,7 +602,11 @@ export default function StructuredRenderer({ blocks, format = 'neorg', onOpenNot
 
   const renderCodeBlock = (code: { language?: string; content: string }, blockIndex: number) => (
     <View key={`code-${blockIndex}`}>
-      <CodeBlock code={code.content} language={code.language} isDark={isDark} />
+      {isMermaidLanguage(code.language) ? (
+        <MermaidView code={code.content} isDark={isDark} />
+      ) : (
+        <CodeBlock code={code.content} language={code.language} isDark={isDark} />
+      )}
     </View>
   );
 

@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-16
+
+### feat(markdown): render ```mermaid code fences as diagrams
+
+**What:** Fenced code blocks tagged `mermaid` in Markdown notes, the Files view and structured (Org/Neorg) previews now render as diagrams (pie, flowchart, sequence, …) in a WebView using Mermaid loaded from jsDelivr, themed to match light/dark mode. If Mermaid can't load (offline) or the diagram has a syntax error, the block falls back to the plain code block. Closes [#1894](https://github.com/skepjandi/gitnotes/issues/1894).
+
 ## 2026-12-12
 
 ### feat(files): Files view matches Notes preview, adds outline and keyboard-safe editing; Notes cards show filename and clickable folder

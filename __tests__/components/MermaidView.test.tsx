@@ -66,4 +66,14 @@ describe('MermaidView', () => {
     expect(view.queryByTestId('mermaid-view.container')).toBeNull();
     expect(view.getAllByTestId('code-block-token').length).toBeGreaterThan(0);
   });
+
+  test('retries rendering when the code changes after an error', () => {
+    const view = render(<MermaidView code="pie title" isDark={false} />);
+    sendMessage(view, '{"error":"Parse error"}');
+    expect(view.queryByTestId('mermaid-view.container')).toBeNull();
+
+    view.rerender(<MermaidView code={SOURCE} isDark={false} />);
+    expect(view.getByTestId('mermaid-view.container')).toBeTruthy();
+    expect(getWebViewProps(view).injectedJavaScript).toContain(JSON.stringify(SOURCE));
+  });
 });

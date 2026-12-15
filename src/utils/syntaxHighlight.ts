@@ -54,6 +54,67 @@ const SQL_KEYWORDS = new Set([
 
 const GO_KEYWORDS = new Set(['func', 'package', 'import', 'return', 'if', 'else', 'for', 'range', 'struct', 'type', 'var', 'const']);
 
+const DART_KEYWORDS = new Set([
+  'abstract', 'as', 'async', 'await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'default', 'do', 'else',
+  'enum', 'extends', 'extension', 'factory', 'false', 'final', 'finally', 'for', 'if', 'implements', 'import', 'in',
+  'is', 'late', 'mixin', 'new', 'null', 'on', 'override', 'part', 'required', 'return', 'static', 'super', 'switch',
+  'this', 'throw', 'true', 'try', 'typedef', 'var', 'void', 'while', 'with', 'yield',
+]);
+
+const JAVA_KEYWORDS = new Set([
+  'abstract', 'boolean', 'break', 'case', 'catch', 'class', 'continue', 'default', 'do', 'else', 'enum', 'extends',
+  'false', 'final', 'finally', 'for', 'if', 'implements', 'import', 'instanceof', 'interface', 'new', 'null',
+  'package', 'private', 'protected', 'public', 'return', 'static', 'super', 'switch', 'this', 'throw', 'throws',
+  'true', 'try', 'void', 'while',
+]);
+
+const KOTLIN_KEYWORDS = new Set([
+  'as', 'break', 'class', 'continue', 'do', 'else', 'false', 'for', 'fun', 'if', 'import', 'in', 'interface', 'is',
+  'null', 'object', 'override', 'package', 'private', 'public', 'return', 'super', 'this', 'throw', 'true', 'try',
+  'typealias', 'val', 'var', 'when', 'while',
+]);
+
+const SWIFT_KEYWORDS = new Set([
+  'as', 'break', 'case', 'catch', 'class', 'continue', 'default', 'defer', 'do', 'else', 'enum', 'extension', 'false',
+  'for', 'func', 'guard', 'if', 'import', 'in', 'init', 'let', 'nil', 'private', 'protocol', 'public', 'return',
+  'self', 'static', 'struct', 'super', 'switch', 'throw', 'throws', 'true', 'try', 'var', 'while',
+]);
+
+const C_KEYWORDS = new Set([
+  'break', 'case', 'char', 'const', 'continue', 'default', 'define', 'do', 'double', 'else', 'enum', 'extern',
+  'float', 'for', 'if', 'include', 'int', 'long', 'return', 'short', 'signed', 'sizeof', 'static', 'struct', 'switch',
+  'typedef', 'union', 'unsigned', 'void', 'while',
+]);
+
+const CPP_KEYWORDS = new Set([
+  ...C_KEYWORDS, 'bool', 'catch', 'class', 'delete', 'false', 'namespace', 'new', 'nullptr', 'private', 'protected',
+  'public', 'template', 'this', 'throw', 'true', 'try', 'typename', 'using', 'virtual',
+]);
+
+const CSHARP_KEYWORDS = new Set([
+  'abstract', 'async', 'await', 'bool', 'break', 'case', 'catch', 'class', 'const', 'continue', 'default', 'else',
+  'enum', 'false', 'finally', 'for', 'foreach', 'if', 'in', 'interface', 'internal', 'namespace', 'new', 'null',
+  'override', 'private', 'protected', 'public', 'return', 'static', 'string', 'struct', 'switch', 'this', 'throw',
+  'true', 'try', 'using', 'var', 'virtual', 'void', 'while',
+]);
+
+const C_FAMILY_KEYWORDS: Record<string, Set<string>> = {
+  dart: DART_KEYWORDS,
+  java: JAVA_KEYWORDS,
+  kotlin: KOTLIN_KEYWORDS,
+  swift: SWIFT_KEYWORDS,
+  c: C_KEYWORDS,
+  cpp: CPP_KEYWORDS,
+  csharp: CSHARP_KEYWORDS,
+};
+
+const C_FAMILY_FUNCTION_MATCHERS: Record<string, RegExp[]> = {
+  kotlin: [/\bfun\s+([A-Za-z_][\w]*)/y],
+  swift: [/\bfunc\s+([A-Za-z_][\w]*)/y],
+};
+
+const TRIPLE_QUOTED_STRINGS = new Set(['dart', 'kotlin', 'swift', 'csharp']);
+
 const COMMON_NUMBER = /\b\d+(?:\.\d+)?\b/y;
 const COMMON_OPERATOR = /===|!==|==|!=|<=|>=|->|=>|\+\+|--|&&|\|\||[:=+\-*/%<>]/y;
 const COMMON_PUNCTUATION = /[(){},.;<>]/y;
@@ -194,6 +255,27 @@ function buildConfig(language: string): LanguageConfig | null {
         numberMatcher: COMMON_NUMBER,
         operatorMatcher: COMMON_OPERATOR,
         punctuationMatcher: COMMON_PUNCTUATION,
+        identifierMatcher: COMMON_IDENTIFIER,
+      };
+    case 'dart':
+    case 'java':
+    case 'kotlin':
+    case 'swift':
+    case 'c':
+    case 'cpp':
+    case 'csharp':
+      return {
+        keywords: C_FAMILY_KEYWORDS[normalized],
+        functionMatchers: C_FAMILY_FUNCTION_MATCHERS[normalized] ?? [],
+        commentMatchers: [/\/\/[^\n]*/y, /\/\*[\s\S]*?\*\//y],
+        stringMatchers: [
+          ...(TRIPLE_QUOTED_STRINGS.has(normalized) ? [/"""[\s\S]*?"""/y, /'''[\s\S]*?'''/y] : []),
+          /"(?:\\.|[^"\\])*"/y,
+          /'(?:\\.|[^'\\])*'/y,
+        ],
+        numberMatcher: COMMON_NUMBER,
+        operatorMatcher: COMMON_OPERATOR,
+        punctuationMatcher: /[()[\]{},.;<>]/y,
         identifierMatcher: COMMON_IDENTIFIER,
       };
     // Graceful degradation — languages listed in fileLanguage.ts TOKENIZER_EXT_MAP

@@ -76,7 +76,8 @@ export function parseMermaidMessage(data: string): MermaidMessage | null {
 
 export default function MermaidView({ code, isDark }: MermaidViewProps) {
   const [height, setHeight] = useState(INITIAL_HEIGHT);
-  const [failed, setFailed] = useState(false);
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+  const renderKey = `${isDark ? 'dark' : 'light'}:${code}`;
   const html = useMemo(() => buildHtml(isDark), [isDark]);
   const injectedJavaScript = useMemo(() => buildInjectedJavaScript(code, isDark), [code, isDark]);
 
@@ -84,13 +85,13 @@ export default function MermaidView({ code, isDark }: MermaidViewProps) {
     const message = parseMermaidMessage(event.nativeEvent.data);
     if (!message) return;
     if ('error' in message) {
-      setFailed(true);
+      setFailedSource(renderKey);
       return;
     }
     setHeight(message.height);
-  }, []);
+  }, [renderKey]);
 
-  if (failed) {
+  if (failedSource === renderKey) {
     return <CodeBlock code={code} language="mermaid" isDark={isDark} />;
   }
 

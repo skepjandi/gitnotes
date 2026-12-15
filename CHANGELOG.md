@@ -12,7 +12,7 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ### feat(markdown): render ```mermaid code fences as diagrams
 
-**What:** Fenced code blocks tagged `mermaid` in Markdown notes, the Files view and structured (Org/Neorg) previews now render as diagrams (pie, flowchart, sequence, …) in a WebView using Mermaid loaded from jsDelivr, themed to match light/dark mode. If Mermaid can't load (offline) or the diagram has a syntax error, the block falls back to the plain code block. Closes [#1894](https://github.com/skepjandi/gitnotes/issues/1894).
+**What:** Fenced code blocks tagged `mermaid` in Markdown notes, the Files view and structured (Org/Neorg) previews now render as diagrams (pie, flowchart, sequence, …) in a WebView using Mermaid loaded from jsDelivr, themed to match light/dark mode. If Mermaid can't load (offline) or the diagram has a syntax error, the block falls back to the plain code block. Code fences for Dart, Java, Kotlin, Swift, C, C++ and C# are now syntax highlighted too. Closes [#1894](https://github.com/skepjandi/gitnotes/issues/1894).
 
 ## 2026-12-12
 

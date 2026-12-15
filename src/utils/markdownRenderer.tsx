@@ -13,6 +13,7 @@ import { Image } from 'expo-image';
 import CodeBlock from '../components/CodeBlock';
 import ImageCaption from '../components/ImageCaption';
 import KatexView from '../components/KatexView';
+import MermaidView, { isMermaidLanguage } from '../components/MermaidView';
 import { TableRenderer } from '../components/TableRenderer';
 import { isCanvasLink, canvasIdFromLink } from '../models/Canvas';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
@@ -528,7 +529,11 @@ export class NotePreviewRenderer extends Renderer implements RendererInterface {
   code(text: string, language?: string, containerStyle?: ViewStyle): ReactNode {
     return (
       <View key={this.getKey()} style={containerStyle}>
-        <CodeBlock code={text} language={language} isDark={this.isDarkMode()} />
+        {isMermaidLanguage(language) ? (
+          <MermaidView code={text} isDark={this.isDarkMode()} />
+        ) : (
+          <CodeBlock code={text} language={language} isDark={this.isDarkMode()} />
+        )}
       </View>
     );
   }

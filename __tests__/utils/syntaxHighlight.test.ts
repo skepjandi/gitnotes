@@ -504,46 +504,32 @@ describe('tokenize – unsupported language graceful fallback', () => {
     expect(tokens[0].text).toBeTruthy();
   });
 
-  test('returns single plain token for c', () => {
-    const code = 'int main() {}';
-    const tokens = tokenize(code, 'c');
-    expect(tokens).toHaveLength(1);
-    expect(tokens[0].type).toBe('plain');
+  test.each([
+    ['c', 'int main() { return 0; }', ['int', 'return']],
+    ['cpp', 'class Foo { public: bool ok; }', ['class', 'public', 'bool']],
+    ['java', 'public class Main {}', ['public', 'class']],
+    ['kotlin', 'fun main() {}', ['fun']],
+    ['swift', 'func main() { let x = 1 }', ['func', 'let']],
+    ['csharp', 'using System;', ['using']],
+    ['dart', 'final String name = "x";', ['final']],
+  ])('highlights keywords for %s', (language, code, keywords) => {
+    const tokens = tokenize(code, language);
+    expect(reassemble(tokens)).toBe(code);
+    const highlighted = tokens.filter((t) => t.type === 'keyword').map((t) => t.text);
+    expect(highlighted).toEqual(expect.arrayContaining(keywords));
   });
 
-  test('returns single plain token for cpp', () => {
-    const code = '#include <stdio.h>';
-    const tokens = tokenize(code, 'cpp');
-    expect(tokens).toHaveLength(1);
-    expect(tokens[0].type).toBe('plain');
+  test('dart: strings, comments and multi-line strings', () => {
+    const code = "// hi\nvar s = 'a';\nvar t = \"\"\"x\\ny\"\"\";";
+    const tokens = tokenize(code, 'dart');
+    expect(reassemble(tokens)).toBe(code);
+    expect(tokens.find((t) => t.type === 'comment')?.text).toBe('// hi');
+    expect(tokens.filter((t) => t.type === 'string').map((t) => t.text)).toEqual(["'a'", '"""x\\ny"""']);
   });
 
-  test('returns single plain token for java', () => {
-    const code = 'public class Main {}';
-    const tokens = tokenize(code, 'java');
-    expect(tokens).toHaveLength(1);
-    expect(tokens[0].type).toBe('plain');
-  });
-
-  test('returns single plain token for kotlin', () => {
-    const code = 'fun main() {}';
-    const tokens = tokenize(code, 'kotlin');
-    expect(tokens).toHaveLength(1);
-    expect(tokens[0].type).toBe('plain');
-  });
-
-  test('returns single plain token for swift', () => {
-    const code = 'func main() {}';
-    const tokens = tokenize(code, 'swift');
-    expect(tokens).toHaveLength(1);
-    expect(tokens[0].type).toBe('plain');
-  });
-
-  test('returns single plain token for csharp', () => {
-    const code = 'using System;';
-    const tokens = tokenize(code, 'csharp');
-    expect(tokens).toHaveLength(1);
-    expect(tokens[0].type).toBe('plain');
+  test('kotlin and swift name functions', () => {
+    expect(tokenize('fun greet() {}', 'kotlin')).toContainEqual({ text: 'greet', type: 'function' });
+    expect(tokenize('func greet() {}', 'swift')).toContainEqual({ text: 'greet', type: 'function' });
   });
 
   test('returns single plain token for php', () => {

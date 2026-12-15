@@ -57,6 +57,7 @@ const TOKENIZER_EXT_MAP: Record<string, string> = {
   java: 'java',
   kt: 'kotlin',
   swift: 'swift',
+  dart: 'dart',
   // C family
   c: 'c',
   cpp: 'cpp',

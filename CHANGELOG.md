@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-16
 
+### chore(release): bump app version to 1.9.0
+
+**What:** Updated the package and Expo app versions to 1.9.0. Includes adding repositories from any SSH server with key import and host-key pinning ([#1897](https://github.com/skepjandi/gitnotes/pull/1897)), and Mermaid diagram rendering in Markdown ([#1896](https://github.com/skepjandi/gitnotes/pull/1896)).
+
 ### feat(markdown): render ```mermaid code fences as diagrams
 
 **What:** Fenced code blocks tagged `mermaid` in Markdown notes, the Files view and structured (Org/Neorg) previews now render as diagrams (pie, flowchart, sequence, …) in a WebView using Mermaid loaded from jsDelivr, themed to match light/dark mode. If Mermaid can't load (offline) or the diagram has a syntax error, the block falls back to the plain code block. Code fences for Dart, Java, Kotlin, Swift, C, C++ and C# are now syntax highlighted too. Closes [#1894](https://github.com/skepjandi/gitnotes/issues/1894).

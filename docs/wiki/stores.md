@@ -81,7 +81,7 @@
 - `repositories: GitRepository[]` — includes per-repo opt-ins such as `crdtMergeEnabled`
 - `isLoading: boolean`
 
-**Key Actions:** `loadRepos`, `addRepository`, `removeRepository`, `removeRepositoriesForHosts`, `setCrdtMergeEnabled` (per-repo CRDT merge toggle, see [Sync Architecture](./sync-architecture.md)), `refreshRepos`
+**Key Actions:** `loadRepos`, `addRepository`, `addSshRepository` (arbitrary-host SSH repo: validates key, stores it, clones, rolls back on failure — see [SSH Remotes](./ssh-remotes.md)), `removeRepository` (also deletes a server's SSH key with its last repo), `removeRepositoriesForHosts`, `setCrdtMergeEnabled` (per-repo CRDT merge toggle, see [Sync Architecture](./sync-architecture.md)), `refreshRepos`
 
 ---
 

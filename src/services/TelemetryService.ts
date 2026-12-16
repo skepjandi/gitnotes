@@ -76,8 +76,8 @@ export class TelemetryService {
     void this.sendUsageEvent({ event: 'app_open' });
   }
 
-  trackGitHostAction(host: UsageHost): void {
-    void this.sendUsageEvent({ event: 'git_host_action', host });
+  trackGitHostAction(host: UsageHost | 'ssh'): void {
+    void this.sendUsageEvent({ event: 'git_host_action', host: host === 'ssh' ? 'other' : host });
   }
 
   private async initializeOnce(): Promise<TelemetryRuntime | null> {

@@ -31,7 +31,12 @@ import {
 import type {
   BlobReadResult,
   FileHistoryResult,
+  ImportedSshKey,
+  SshHostKeyInfo,
 } from '../../../../modules/GitEngine/src/GitEngine.types';
+import { sshCredentialForRepo } from '../sshCredentials';
+import { parseHostKeyFailure, SshHostKeyError, sshServerKeyOf } from '../sshRemote';
+import { trustHostKey } from '../sshTrust';
 
 // Shape of the native module surface. Named (not `typeof GitEngineModule`) so the
 // generic below is the full interface, not the flow-narrowed `null` initializer type.
@@ -43,6 +48,8 @@ type NativeGitEngineModule = {
   getCredential(repoId: string): Promise<NativeCredential | null>;
   clearCredential(repoId: string): Promise<boolean>;
   generateSshKey(passphrase: string | null): Promise<GeneratedKey>;
+  importSshKey(privateKey: string, passphrase: string | null): Promise<ImportedSshKey>;
+  probeSshHostKey(url: string): Promise<SshHostKeyInfo>;
   clone(url: string, dest: string, repoId?: string | null): Promise<string>;
   initRepo(path: string, bare: boolean): Promise<void>;
   removeRepo(path: string): Promise<void>;
@@ -129,7 +136,7 @@ const CredentialStore = {
   get: async (_repoId: string) => null as Credential | null,
   delete: async (_repoId: string) => {/* noop */},
 };
-type Credential = { kind: string; username?: string; privateKey?: string; publicKey?: string | null; passphrase?: string | null; token?: string };
+type Credential = { kind: string; username?: string; privateKey?: string; publicKey?: string | null; passphrase?: string | null; hostKeySha256?: string | null; token?: string };
 
 // Auth-fallback tracking: repoId → set of credential kinds already tried for current operation.
 // Cleared after successful operation or final failure.
@@ -292,7 +299,7 @@ type GitEngineError = { message: string; corruption?: boolean };
 type GitProgressEvent = { phase: string; loaded: number; total: number; kind?: string; received: number; percent: number };
 type GitProgressKind = string;
 type HunkSelection = { lineIndices: number[] };
-type NativeCredential = { kind: string; username?: string; privateKey?: string; publicKey?: string | null; passphrase?: string | null; password?: string };
+type NativeCredential = { kind: string; username?: string; privateKey?: string; publicKey?: string | null; passphrase?: string | null; hostKeySha256?: string | null; password?: string };
 type PullKind = string;
 type NativePullResult = { kind: PullKind; message: string; conflicts: NativePullConflict[] };
 type PullResult = { ok: boolean; error?: string };
@@ -376,6 +383,7 @@ export function toNativeCredential(credential: Credential): NativeCredential {
       privateKey: credential.privateKey ?? '',
       publicKey: credential.publicKey ?? null,
       passphrase: credential.passphrase ?? null,
+      hostKeySha256: credential.hostKeySha256 ?? null,
     };
   }
   if (credential.kind === 'OAuth' && credential.token) {
@@ -436,6 +444,72 @@ export async function generateSshKey(passphrase?: string | null): Promise<Genera
 }
 
 /**
+ * Validate a user-supplied SSH private key (OpenSSH or PEM) and derive its
+ * public half. Rejects with a message `parseSshKeyImportProblem` understands
+ * when the key needs a passphrase, the passphrase is wrong, or the text is not a key.
+ */
+export async function importSshKey(privateKey: string, passphrase?: string | null): Promise<ImportedSshKey> {
+  if (!GitEngineModule) {
+    throw new Error('GitEngine native module unavailable: cannot import SSH key');
+  }
+  return run(
+    () => GitEngineModule!.importSshKey(privateKey, passphrase ?? null),
+    { privateKey: '', publicKey: '', keyType: '', fingerprint: '' },
+  );
+}
+
+/** Read an SSH server's host key without authenticating (for the trust prompt). */
+export async function probeSshHostKey(url: string): Promise<SshHostKeyInfo> {
+  if (!GitEngineModule) {
+    throw new Error('GitEngine native module unavailable: cannot probe SSH host key');
+  }
+  return run(() => GitEngineModule!.probeSshHostKey(url), { host: '', keyType: '', fingerprint: '' });
+}
+
+async function remoteUrlOf(repoPath: string, remoteName: string): Promise<string | null> {
+  try {
+    const remotes = await GitEngineModule!.listRemotes(repoPath);
+    return remotes.find((remote) => remote.name === remoteName)?.url ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Run a remote native op; when the engine refuses the SSH host key, settle the
+ * trust decision (pinned fingerprint, or ask the user), re-register the SSH
+ * credential with the pin, and retry once. Anything else passes through.
+ */
+async function withHostKeyTrust<T>(
+  repoId: string | null | undefined,
+  resolveUrl: () => Promise<string | null>,
+  call: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    const failure = parseHostKeyFailure(error);
+    if (!failure || !repoId || !GitEngineModule) throw error;
+    const url = await resolveUrl();
+    const serverKey = url ? sshServerKeyOf(url) : null;
+    const credential = await GitEngineModule.getCredential(repoId);
+    if (!serverKey || credential?.kind !== 'ssh') throw new SshHostKeyError(failure);
+    if (!(await trustHostKey(failure, serverKey))) throw new SshHostKeyError(failure);
+    await GitEngineModule.setCredential(repoId, { ...credential, hostKeySha256: failure.fingerprint });
+    return call();
+  }
+}
+
+function trustedRemote<T>(
+  repoId: string | null | undefined,
+  repoPath: string,
+  remoteName: string,
+  call: () => Promise<T>,
+): Promise<T> {
+  return withHostKeyTrust(repoId, () => remoteUrlOf(repoPath, remoteName), call);
+}
+
+/**
  * Ensure a credential is registered with the native engine before a git operation.
  *
  * For GitHub hosts: resolves App > OAuth > PAT via the credential bridge, enforces
@@ -450,8 +524,23 @@ export async function generateSshKey(passphrase?: string | null): Promise<Genera
  * @throws NativeCredentialBridgeError when App credential fails (expired, not in selection)
  * @throws Error when no credential is available for the repo
  */
-async function ensureCredentialForOp(repoId: string | null | undefined): Promise<void> {
+async function ensureCredentialForOp(
+  repoId: string | null | undefined,
+  remoteUrl?: string | null,
+): Promise<void> {
   if (!repoId || !GitEngineModule) return;
+
+  // SSH remotes authenticate with the stored key + pinned host key, resolved
+  // from storage on every op so it survives app restarts.
+  const savedRepo = (await StorageService.getSavedRepositories()).find((entry) => entry.id === repoId);
+  const sshCredential = await sshCredentialForRepo(
+    savedRepo,
+    savedRepo?.provider === 'ssh' ? savedRepo.remoteUrl : remoteUrl,
+  );
+  if (sshCredential) {
+    await GitEngineModule!.setCredential(repoId, toNativeCredential(sshCredential));
+    return;
+  }
 
   // Short-circuit: if SSH is already registered, use it.
   const existing = await GitEngineModule!.getCredential(repoId);
@@ -552,10 +641,14 @@ export async function clone(url: string, dest: string, repoId?: string | null): 
     ? (await StorageService.getSavedRepositories()).find((entry) => entry.id === repoId)
     : undefined;
   const hostId = repo?.hostId;
-  const makeOp = () => run(() => GitEngineModule!.clone(url, dest, repoId ?? null), '');
+  const makeOp = () =>
+    run(
+      () => withHostKeyTrust(repoId, async () => url, () => GitEngineModule!.clone(url, dest, repoId ?? null)),
+      '',
+    );
 
   if (!repoId || !hostId) {
-    await ensureCredentialForOp(repoId);
+    await ensureCredentialForOp(repoId, url);
     return makeOp();
   }
 
@@ -848,10 +941,17 @@ export async function fetch(
 
   if (!repoId || !hostId) {
     await ensureCredentialForOp(repoId);
-    return run(() => GitEngineModule!.fetch(repoPath, remoteName, repoId ?? null), undefined);
+    return run(
+      () => trustedRemote(repoId, repoPath, remoteName, () => GitEngineModule!.fetch(repoPath, remoteName, repoId ?? null)),
+      undefined,
+    );
   }
 
-  const makeOp = async () => run(() => GitEngineModule!.fetch(repoPath, remoteName, repoId ?? null), undefined);
+  const makeOp = async () =>
+    run(
+      () => trustedRemote(repoId, repoPath, remoteName, () => GitEngineModule!.fetch(repoPath, remoteName, repoId ?? null)),
+      undefined,
+    );
 
   return _attemptOpWithAuthFallback(repoId, hostId, makeOp, () => false);
 }
@@ -871,7 +971,7 @@ export async function pull(
   if (!repoId || !hostId) {
     await ensureCredentialForOp(repoId);
     const native = await run(
-      () => GitEngineModule!.pull(repoPath, remoteName, repoId ?? null),
+      () => trustedRemote(repoId, repoPath, remoteName, () => GitEngineModule!.pull(repoPath, remoteName, repoId ?? null)),
       { kind: 'Unknown', message: 'unavailable', conflicts: [] },
     );
     const ok = native.kind === 'FastForward' || native.kind === 'UpToDate' || native.kind === 'Merged' || native.kind === 'Unborn';
@@ -880,7 +980,7 @@ export async function pull(
 
   const makeOp = async () => {
     const native = await run(
-      () => GitEngineModule!.pull(repoPath, remoteName, repoId ?? null),
+      () => trustedRemote(repoId, repoPath, remoteName, () => GitEngineModule!.pull(repoPath, remoteName, repoId ?? null)),
       { kind: 'Unknown', message: 'unavailable', conflicts: [] },
     );
     const opOk = native.kind === 'FastForward' || native.kind === 'UpToDate' || native.kind === 'Merged' || native.kind === 'Unborn';
@@ -909,12 +1009,22 @@ export async function push(
 
   if (!repoId || !hostId) {
     await ensureCredentialForOp(repoId);
-    const native = await (GitEngineModule!.push(repoPath, remoteName, repoId ?? null, false) as unknown as { pushed: number; nonFastForward: boolean; message: string });
+    const native = await trustedRemote(
+      repoId,
+      repoPath,
+      remoteName,
+      () => GitEngineModule!.push(repoPath, remoteName, repoId ?? null, false) as unknown as Promise<{ pushed: number; nonFastForward: boolean; message: string }>,
+    );
     return { ok: native.pushed > 0, error: native.message || undefined };
   }
 
   const makeOp = async () => {
-    const native = await (GitEngineModule!.push(repoPath, remoteName, repoId ?? null, false) as unknown as { pushed: number; nonFastForward: boolean; message: string });
+    const native = await trustedRemote(
+      repoId,
+      repoPath,
+      remoteName,
+      () => GitEngineModule!.push(repoPath, remoteName, repoId ?? null, false) as unknown as Promise<{ pushed: number; nonFastForward: boolean; message: string }>,
+    );
     return { ok: native.pushed > 0, error: native.message || undefined };
   };
 
@@ -935,7 +1045,10 @@ export async function pushForce(
     return { ok: false, error: 'GitEngine native module unavailable' };
   }
   await ensureCredentialForOp(repoId);
-  return run(() => GitEngineModule!.push(repoPath, remoteName, repoId ?? null, true), { ok: false, error: 'unavailable' });
+  return run(
+    () => trustedRemote(repoId, repoPath, remoteName, () => GitEngineModule!.push(repoPath, remoteName, repoId ?? null, true)),
+    { ok: false, error: 'unavailable' },
+  );
 }
 
 /**
@@ -977,14 +1090,14 @@ async function pushWithIntegrateOnce(
   if (!repoId || !hostId) {
     await ensureCredentialForOp(repoId);
     return run(
-      () => GitEngineModule!.pushWithIntegrate(repoPath, remoteName, repoId ?? null),
+      () => trustedRemote(repoId, repoPath, remoteName, () => GitEngineModule!.pushWithIntegrate(repoPath, remoteName, repoId ?? null)),
       { ok: false, error: 'unavailable', message: '', conflicts: [], pushed: 0 },
     );
   }
 
   const makeOp = async () =>
     run(
-      () => GitEngineModule!.pushWithIntegrate(repoPath, remoteName, repoId ?? null),
+      () => trustedRemote(repoId, repoPath, remoteName, () => GitEngineModule!.pushWithIntegrate(repoPath, remoteName, repoId ?? null)),
       { ok: false, error: 'unavailable', message: '', conflicts: [], pushed: 0 },
     );
 

@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use git2::{Cred, CredentialType, RemoteCallbacks};
 
 use crate::api::types::CredentialSource;
+use crate::engine::{hostkey, keys};
 
 /// Per-repo credential registry, populated from the host app via
 /// `set_credential` and consulted by remote ops when no explicit source is
@@ -62,6 +63,9 @@ pub fn resolve(
 
 /// Build remote callbacks that resolve credentials from `source`.
 ///
+/// SSH key sources also install the host-key pin check (`hostkey::install`);
+/// a refused key is recovered with `hostkey::refine`.
+///
 /// `None` / `CredentialSource::None` yields callbacks with no credential hook,
 /// letting libgit2 proceed anonymously (public HTTPS clones) or via its own
 /// defaults.
@@ -72,6 +76,13 @@ pub fn callbacks_from(source: Option<&CredentialSource>) -> RemoteCallbacks<'sta
     };
     if source == CredentialSource::None {
         return callbacks;
+    }
+    if let CredentialSource::SshKey {
+        host_key_sha256, ..
+    } = &source
+    {
+        hostkey::clear_pending();
+        hostkey::install(&mut callbacks, host_key_sha256.clone());
     }
     callbacks.credentials(move |_url, username_from_url, allowed| {
         credentials_for(&source, username_from_url, allowed)
@@ -100,6 +111,7 @@ fn credentials_for(
             private_key,
             public_key,
             passphrase,
+            host_key_sha256: _,
         } => {
             if !private_key.contains("-----BEGIN") {
                 return Err(git2::Error::from_str(
@@ -107,11 +119,12 @@ fn credentials_for(
                 ));
             }
             let user = username_from_url.unwrap_or(username.as_str());
+            let private_key = keys::normalize_private_key(private_key);
             Cred::ssh_key_from_memory(
                 user,
                 public_key.as_deref(),
-                private_key,
-                passphrase.as_deref(),
+                &private_key,
+                passphrase.as_deref().filter(|value| !value.is_empty()),
             )
         }
         CredentialSource::Default => default_credentials(username_from_url, allowed),

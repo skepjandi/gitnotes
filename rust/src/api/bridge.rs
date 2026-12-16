@@ -5,8 +5,9 @@ use std::sync::Arc;
 
 use crate::api::types::{
     Author, BlobReadResult, BranchInfo, CommitInfo, ConflictBlobs, ConflictEntry, CredentialSource,
-    FileDiff, FileHistoryResult, FileStatus, GeneratedKey, HunkSelection, ProgressEvent,
-    PullResult, PushIntegrateResult, PushResult, RemoteInfo, RepairReport, RepoInfo, RepoStatus,
+    FileDiff, FileHistoryResult, FileStatus, GeneratedKey, HostKeyInfo, HunkSelection, ImportedKey,
+    ProgressEvent, PullResult, PushIntegrateResult, PushResult, RemoteInfo, RepairReport, RepoInfo,
+    RepoStatus,
 };
 use crate::engine::{self, android_ca, EngineError};
 
@@ -90,6 +91,7 @@ pub enum BridgeError {
 
 impl BridgeError {
     fn of(error: EngineError) -> Self {
+        let error = engine::hostkey::refine(error);
         let corruption = error.is_corruption_error();
         match error {
             EngineError::Git(e) => BridgeError::Git {
@@ -115,6 +117,10 @@ impl BridgeError {
             },
             EngineError::Other(message) => BridgeError::Other {
                 message,
+                corruption,
+            },
+            EngineError::HostKey(failure) => BridgeError::Other {
+                message: failure.to_string(),
                 corruption,
             },
         }
@@ -183,6 +189,28 @@ pub fn generate_ssh_key(passphrase: Option<String>) -> Result<GeneratedKey, Brid
         public_key,
         private_key,
     })
+}
+
+/// Parse a user-supplied SSH private key (OpenSSH or PEM), returning its
+/// normalised text, public half and fingerprint. Fails with a
+/// `GITNOTES_SSH_KEY <reason>` message when the key is unusable.
+#[uniffi::export]
+pub fn import_ssh_key(
+    private_key: String,
+    passphrase: Option<String>,
+) -> Result<ImportedKey, BridgeError> {
+    Ok(engine::keys::import_private_key(
+        &private_key,
+        passphrase.as_deref(),
+    )?)
+}
+
+/// Connect to an SSH remote just far enough to read its host key, so the host
+/// app can show the fingerprint before the user trusts it. Never
+/// authenticates.
+#[uniffi::export]
+pub fn probe_ssh_host_key(url: String) -> Result<HostKeyInfo, BridgeError> {
+    Ok(engine::hostkey::probe(&url)?)
 }
 
 /// Clone `url` into `dest`, streaming progress to `listener`. Credentials come

@@ -24,6 +24,12 @@ const PER_HOST_SSH_PUBLIC_PREFIX_WEB = '@gitnotes:ssh_public:';
 const USE_SSH_KEY_PREFIX_WEB = '@gitnotes:host_use_ssh:';
 const USE_SSH_KEY_PREFIX_NATIVE = 'gitnotes_host_use_ssh_';
 
+// Arbitrary-host SSH remotes: trusted host-key fingerprints (public data) and
+// the private key used for a server, both keyed by `host:port`.
+const KNOWN_SSH_HOSTS_KEY = '@gitnotes:ssh_known_hosts';
+const SERVER_SSH_PREFIX_WEB = '@gitnotes:ssh_server:';
+const SERVER_SSH_PREFIX_NATIVE = 'gitnotes_ssh_server_';
+
 const LEGACY_TOKEN_KEY_WEB = '@gitnotes:github_token';
 const LEGACY_TOKEN_KEY_NATIVE = 'gitnotes_github_token';
 
@@ -44,6 +50,85 @@ const REMEMBERED_EMAILS_KEY = '@gitnotes:remembered_commit_authors';
 // Stores manually-entered commit author email + name per repository.
 // Scoped by repository id, independent of host connections.
 const REMEMBERED_REPO_AUTHORS_KEY = '@gitnotes:remembered_repo_commit_authors';
+
+/** A server host key the user chose to trust (trust-on-first-use pin). */
+export interface KnownSshHost {
+  /** `SHA256:<base64>` fingerprint of the server host key. */
+  fingerprint: string;
+  /** OpenSSH key type name, e.g. `ssh-ed25519`. */
+  keyType: string;
+  pinnedAt: number;
+}
+
+/** Private key (and login) used for an arbitrary SSH server. */
+export interface ServerSshKey {
+  privateKey: string;
+  publicKey: string;
+  passphrase: string | null;
+  username: string;
+}
+
+function serverSshStorageKey(serverKey: string, part: 'private' | 'public' | 'meta'): string {
+  return `${SERVER_SSH_PREFIX_NATIVE}${part}_${serverKey.replace(/[^A-Za-z0-9._-]/g, '_')}`;
+}
+
+async function readKnownSshHosts(): Promise<Record<string, KnownSshHost>> {
+  const raw = await AsyncStorage.getItem(KNOWN_SSH_HOSTS_KEY);
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, KnownSshHost>) : {};
+  } catch {
+    return {};
+  }
+}
+
+async function readServerSshKey(serverKey: string): Promise<ServerSshKey | null> {
+  if (Platform.OS === 'web') {
+    const raw = await AsyncStorage.getItem(SERVER_SSH_PREFIX_WEB + serverKey);
+    return raw ? (JSON.parse(raw) as ServerSshKey) : null;
+  }
+  try {
+    const [privateKey, publicKey, meta] = await Promise.all([
+      SecureStore.getItemAsync(serverSshStorageKey(serverKey, 'private')),
+      SecureStore.getItemAsync(serverSshStorageKey(serverKey, 'public')),
+      SecureStore.getItemAsync(serverSshStorageKey(serverKey, 'meta')),
+    ]);
+    if (!privateKey || !publicKey) return null;
+    const parsedMeta: { passphrase?: string | null; username?: string } = meta ? JSON.parse(meta) : {};
+    return {
+      privateKey,
+      publicKey,
+      passphrase: parsedMeta.passphrase ?? null,
+      username: parsedMeta.username ?? 'git',
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function writeServerSshKey(serverKey: string, key: ServerSshKey): Promise<void> {
+  if (Platform.OS === 'web') {
+    await AsyncStorage.setItem(SERVER_SSH_PREFIX_WEB + serverKey, JSON.stringify(key));
+    return;
+  }
+  await SecureStore.setItemAsync(serverSshStorageKey(serverKey, 'private'), key.privateKey);
+  await SecureStore.setItemAsync(serverSshStorageKey(serverKey, 'public'), key.publicKey);
+  await SecureStore.setItemAsync(
+    serverSshStorageKey(serverKey, 'meta'),
+    JSON.stringify({ passphrase: key.passphrase, username: key.username }),
+  );
+}
+
+async function deleteServerSshKey(serverKey: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    await AsyncStorage.removeItem(SERVER_SSH_PREFIX_WEB + serverKey);
+    return;
+  }
+  for (const part of ['private', 'public', 'meta'] as const) {
+    await SecureStore.deleteItemAsync(serverSshStorageKey(serverKey, part)).catch(() => undefined);
+  }
+}
 
 export interface StoredAccount {
   id: string;
@@ -794,6 +879,28 @@ export class AccountStorage {
 
   static async deleteSshKey(hostId: string): Promise<void> {
     await deleteSshKey(hostId);
+  }
+
+  static async getKnownSshHost(serverKey: string): Promise<KnownSshHost | null> {
+    return (await readKnownSshHosts())[serverKey] ?? null;
+  }
+
+  static async setKnownSshHost(serverKey: string, host: Omit<KnownSshHost, 'pinnedAt'>): Promise<void> {
+    const hosts = await readKnownSshHosts();
+    hosts[serverKey] = { ...host, pinnedAt: Date.now() };
+    await AsyncStorage.setItem(KNOWN_SSH_HOSTS_KEY, JSON.stringify(hosts));
+  }
+
+  static async getServerSshKey(serverKey: string): Promise<ServerSshKey | null> {
+    return readServerSshKey(serverKey);
+  }
+
+  static async setServerSshKey(serverKey: string, key: ServerSshKey): Promise<void> {
+    await writeServerSshKey(serverKey, key);
+  }
+
+  static async deleteServerSshKey(serverKey: string): Promise<void> {
+    await deleteServerSshKey(serverKey);
   }
 
   static async getHostUseSsh(hostId: string): Promise<boolean> {

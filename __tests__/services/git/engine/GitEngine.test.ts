@@ -26,6 +26,11 @@ jest.mock('@/services/AccountStorage', () => ({
     getHostToken: jest.fn(),
     getGitHubAppCredential: jest.fn(),
     getOAuthCredential: jest.fn(),
+    getServerSshKey: jest.fn(),
+    getKnownSshHost: jest.fn(),
+    setKnownSshHost: jest.fn(),
+    getHostUseSsh: jest.fn(),
+    getSshKey: jest.fn(),
   },
 }));
 
@@ -53,6 +58,8 @@ import { AuthService } from '@/services/AuthService';
 import { AccountStorage } from '@/services/AccountStorage';
 import { StorageService } from '@/services/StorageService';
 import { autoMergeCrdtConflicts } from '@/services/git/conflictResolution';
+import { setHostKeyPromptForTests } from '@/services/git/sshTrust';
+import { SshHostKeyError } from '@/services/git/sshRemote';
 
 const nativeModule = (requireNativeModule as jest.Mock).mock.results[0].value as {
   pull: jest.Mock;
@@ -1068,5 +1075,171 @@ describe('GitEngine.fileHistory pagination', () => {
 
     expect(nativeModule.fileHistory).toHaveBeenCalledWith('/repo', 'main', 'notes/example.md', 0, 0);
     expect(result.entries).toHaveLength(1);
+  });
+});
+
+describe('GitEngine SSH host-key trust', () => {
+  const SERVER = 'git.example.com:22';
+  const REPO_ID = 'ssh:1';
+  const URL = 'git@git.example.com:me/notes.git';
+  const unknownKey = () =>
+    new Error(`GITNOTES_SSH_HOSTKEY unknown host=${SERVER} type=ssh-ed25519 fingerprint=SHA256:presented`);
+  const changedKey = () =>
+    new Error(
+      `GITNOTES_SSH_HOSTKEY changed host=${SERVER} type=ssh-ed25519 fingerprint=SHA256:presented expected=SHA256:old`,
+    );
+  const nativeSshCredential = { kind: 'ssh', username: 'git', privateKey: 'PRIV', publicKey: 'PUB' };
+  const prompt = jest.fn();
+  let restorePrompt: () => void;
+
+  beforeEach(() => {
+    nativeModule.clone.mockReset();
+    nativeModule.pull.mockReset();
+    nativeModule.getCredential.mockReset();
+    nativeModule.setCredential.mockReset();
+    prompt.mockReset();
+    jest.mocked(StorageService.getSavedRepositories).mockReset();
+    jest.mocked(AccountStorage.getServerSshKey).mockReset();
+    jest.mocked(AccountStorage.getKnownSshHost).mockReset();
+    jest.mocked(AccountStorage.setKnownSshHost).mockReset();
+
+    jest.mocked(StorageService.getSavedRepositories).mockResolvedValue([
+      { id: REPO_ID, name: 'notes', path: 'git.example.com/notes', provider: 'ssh', remoteUrl: URL },
+    ]);
+    jest.mocked(AccountStorage.getServerSshKey).mockResolvedValue({
+      privateKey: 'PRIV',
+      publicKey: 'PUB',
+      passphrase: null,
+      username: 'git',
+    });
+    jest.mocked(AccountStorage.getKnownSshHost).mockResolvedValue(null);
+    jest.mocked(AccountStorage.setKnownSshHost).mockResolvedValue(undefined);
+    nativeModule.getCredential.mockResolvedValue(nativeSshCredential);
+    nativeModule.setCredential.mockResolvedValue(undefined);
+    restorePrompt = setHostKeyPromptForTests(prompt);
+  });
+
+  afterEach(() => restorePrompt());
+
+  it('registers the stored SSH key with the engine before cloning', async () => {
+    nativeModule.clone.mockResolvedValue('');
+
+    await GitEngine.clone(URL, '/clones/git.example.com/notes', REPO_ID);
+
+    expect(nativeModule.setCredential).toHaveBeenCalledWith(
+      REPO_ID,
+      expect.objectContaining({ kind: 'ssh', privateKey: 'PRIV', publicKey: 'PUB', hostKeySha256: null }),
+    );
+    expect(nativeModule.clone).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends the pinned fingerprint with the credential once the server is trusted', async () => {
+    jest.mocked(AccountStorage.getKnownSshHost).mockResolvedValue({
+      fingerprint: 'SHA256:presented',
+      keyType: 'ssh-ed25519',
+      pinnedAt: 1,
+    });
+    nativeModule.clone.mockResolvedValue('');
+
+    await GitEngine.clone(URL, '/clones/git.example.com/notes', REPO_ID);
+
+    expect(nativeModule.setCredential).toHaveBeenCalledWith(
+      REPO_ID,
+      expect.objectContaining({ hostKeySha256: 'SHA256:presented' }),
+    );
+    expect(prompt).not.toHaveBeenCalled();
+  });
+
+  it('pins an unknown host key the user trusts, re-registers the credential with it, and retries once', async () => {
+    nativeModule.clone.mockRejectedValueOnce(unknownKey()).mockResolvedValueOnce('');
+    prompt.mockResolvedValue(true);
+
+    await GitEngine.clone(URL, '/clones/git.example.com/notes', REPO_ID);
+
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(prompt.mock.calls[0][1]).toBe(SERVER);
+    expect(AccountStorage.setKnownSshHost).toHaveBeenCalledWith(SERVER, {
+      fingerprint: 'SHA256:presented',
+      keyType: 'ssh-ed25519',
+    });
+    expect(nativeModule.setCredential).toHaveBeenLastCalledWith(
+      REPO_ID,
+      expect.objectContaining({ kind: 'ssh', hostKeySha256: 'SHA256:presented' }),
+    );
+    expect(nativeModule.clone).toHaveBeenCalledTimes(2);
+  });
+
+  it('fails with SshHostKeyError, pins nothing and does not retry when the user declines', async () => {
+    nativeModule.clone.mockRejectedValue(unknownKey());
+    prompt.mockResolvedValue(false);
+
+    await expect(GitEngine.clone(URL, '/clones/git.example.com/notes', REPO_ID)).rejects.toBeInstanceOf(
+      SshHostKeyError,
+    );
+
+    expect(nativeModule.clone).toHaveBeenCalledTimes(1);
+    expect(AccountStorage.setKnownSshHost).not.toHaveBeenCalled();
+  });
+
+  it('does not retry forever when the server keeps refusing after the key was trusted', async () => {
+    nativeModule.clone.mockRejectedValue(unknownKey());
+    prompt.mockResolvedValue(true);
+
+    await expect(GitEngine.clone(URL, '/clones/git.example.com/notes', REPO_ID)).rejects.toThrow(
+      'GITNOTES_SSH_HOSTKEY',
+    );
+
+    expect(nativeModule.clone).toHaveBeenCalledTimes(2);
+  });
+
+  it('prompts for a changed key and refuses it when declined', async () => {
+    jest.mocked(AccountStorage.getKnownSshHost).mockResolvedValue({
+      fingerprint: 'SHA256:old',
+      keyType: 'ssh-ed25519',
+      pinnedAt: 1,
+    });
+    nativeModule.clone.mockRejectedValue(changedKey());
+    prompt.mockResolvedValue(false);
+
+    const error = await GitEngine.clone(URL, '/clones/git.example.com/notes', REPO_ID).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(SshHostKeyError);
+    expect((error as SshHostKeyError).failure.kind).toBe('changed');
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(AccountStorage.setKnownSshHost).not.toHaveBeenCalled();
+    expect(nativeModule.clone).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries a pull the same way, resolving the remote URL from the repository', async () => {
+    nativeModule.pull
+      .mockRejectedValueOnce(unknownKey())
+      .mockResolvedValueOnce({ kind: 'UpToDate', message: '', conflicts: [] });
+    prompt.mockResolvedValue(true);
+    const mutableNative = nativeModule as unknown as { listRemotes?: jest.Mock };
+    mutableNative.listRemotes = jest.fn().mockResolvedValue([{ name: 'origin', url: URL }]);
+
+    try {
+      const result = await GitEngine.pull('/clones/git.example.com/notes', 'origin', REPO_ID);
+
+      expect(result.ok).toBe(true);
+      expect(prompt).toHaveBeenCalledTimes(1);
+      expect(prompt.mock.calls[0][1]).toBe(SERVER);
+      expect(nativeModule.pull).toHaveBeenCalledTimes(2);
+      expect(nativeModule.pull.mock.calls.every((call) => call[0] === '/clones/git.example.com/notes')).toBe(true);
+    } finally {
+      delete mutableNative.listRemotes;
+    }
+  });
+
+  it('passes unrelated clone errors through without prompting or pinning', async () => {
+    nativeModule.clone.mockRejectedValue(new Error('Permission denied (publickey)'));
+
+    await expect(GitEngine.clone(URL, '/clones/git.example.com/notes', REPO_ID)).rejects.toThrow(
+      'Permission denied (publickey)',
+    );
+
+    expect(prompt).not.toHaveBeenCalled();
+    expect(AccountStorage.setKnownSshHost).not.toHaveBeenCalled();
+    expect(nativeModule.clone).toHaveBeenCalledTimes(1);
   });
 });

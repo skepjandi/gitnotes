@@ -16,7 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 import { useRepos } from '../contexts/RepoContext';
-import { GitService, GitBranch } from '../services/GitService';
+import { GitService, GitBranch, isHostedRepository } from '../services/GitService';
 import { GitHubService } from '../services/GitHubService';
 import { HapticService } from '../utils/haptics';
 import { Modal } from './ui';
@@ -53,7 +53,8 @@ export default function RepoFolderPickerModal({
   onClose,
 }: RepoFolderPickerModalProps) {
   const { colors } = useTheme();
-  const { repositories } = useRepos();
+  const { repositories: allRepositories } = useRepos();
+  const repositories = useMemo(() => allRepositories.filter(isHostedRepository), [allRepositories]);
 
   const [view, setView] = useState<PickerView>('main');
   const [isLoading, setIsLoading] = useState(false);

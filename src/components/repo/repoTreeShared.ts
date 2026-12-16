@@ -3,7 +3,8 @@ import { GitHubService } from '../../services/GitHubService';
 import { AuthService } from '../../services/AuthService';
 import { LocalGitWriter } from '../../services/git/LocalGitWriter';
 import { getGitHostService } from '../../services/git/gitHostFactory';
-import type { GitHostProvider } from '../../services/git/GitHost';
+import { GitFsService } from '../../services/git/GitFsService';
+import type { RepoProvider } from '../../services/git/GitHost';
 
 export interface TreeNode {
   name: string;
@@ -18,7 +19,7 @@ export interface TreeItemProps {
   owner: string;
   repo: string;
   branch?: string;
-  provider?: GitHostProvider;
+  provider?: RepoProvider;
   level: number;
   onFilePress?: (node: TreeNode) => void;
   onRefresh?: () => void;
@@ -54,15 +55,40 @@ export function getFileIcon(name: string): IoniconName {
   return FILE_ICON_MAP[ext] || 'document';
 }
 
+/**
+ * Direct children of `dirPath` in the clone's checked-out tree. SSH remotes
+ * have no hosting API to list contents through, so the local clone is the
+ * only source.
+ */
+async function listLocalChildren(
+  owner: string,
+  repo: string,
+  dirPath: string,
+): Promise<Array<{ name: string; path: string; type: 'file' | 'dir'; sha?: string; size?: number }>> {
+  const prefix = dirPath ? `${dirPath.replace(/\/+$/, '')}/` : '';
+  const entries = await GitFsService.listTree({ repoPath: `${owner}/${repo}`, ref: 'HEAD' });
+  return entries
+    .filter((entry) => entry.path.startsWith(prefix) && !entry.path.slice(prefix.length).includes('/'))
+    .map((entry) => ({
+      name: entry.path.slice(prefix.length),
+      path: entry.path,
+      type: entry.type === 'tree' ? ('dir' as const) : ('file' as const),
+      sha: entry.sha,
+      size: entry.size,
+    }));
+}
+
 export async function fetchChildren(
   owner: string,
   repo: string,
   path: string,
   branch?: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
 ): Promise<TreeNode[]> {
-  const host = getGitHostService(provider);
-  const items = await host.listContents(owner, repo, path, branch);
+  const items =
+    provider === 'ssh'
+      ? await listLocalChildren(owner, repo, path)
+      : await getGitHostService(provider).listContents(owner, repo, path, branch);
   return items
     .filter((item) => item.type === 'dir' || item.type === 'file')
     .map((item) => ({

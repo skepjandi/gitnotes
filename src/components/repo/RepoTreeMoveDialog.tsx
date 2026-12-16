@@ -6,7 +6,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { Button, GroupRow, Input, Modal } from '../ui';
 import { fetchChildren, TreeNode } from './repoTreeShared';
 import { dialogStyles } from './repoTreeStyles';
-import type { GitHostProvider } from '../../services/git/GitHost';
+import type { RepoProvider } from '../../services/git/GitHost';
 
 interface RepoTreeMoveDialogProps {
   visible: boolean;
@@ -14,7 +14,7 @@ interface RepoTreeMoveDialogProps {
   owner: string;
   repo: string;
   branch?: string;
-  provider?: GitHostProvider;
+  provider?: RepoProvider;
   onClose: () => void;
   onMove: (oldPath: string, newPath: string) => void;
 }

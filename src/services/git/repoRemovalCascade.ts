@@ -59,6 +59,7 @@ export function reposAffectedByRemovedHosts(
       return removedIds.has(repo.hostId);
     }
     const provider = repo.provider ?? 'github';
+    if (provider === 'ssh') return false;
     if (!removedProviders.has(provider)) return false;
     return (providerAccountCount.get(provider) ?? 0) <= 1;
   });

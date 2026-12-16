@@ -14,6 +14,9 @@
 | `GiteaLikeHostService.ts` | Gitea/Forgejo implementation of GitHost. Handles Gitea-compatible API authentication and sync logic. |
 | `HostService.ts` | Factory/registry for GitHost implementations. Resolves which host service to use based on repo URL. |
 | `activeHost.ts` | Tracks the currently active host service for the selected repository. |
+| `sshRemote.ts` | Pure helpers for arbitrary-host SSH remotes: URL parsing, `owner/repo` path mapping, decoding native host-key and key-import errors. See [SSH Remotes](./ssh-remotes.md). |
+| `sshCredentials.ts` | Builds the SSH credential (stored key + pinned host key) for a repo on every git operation. |
+| `sshTrust.ts` | Trust-on-first-use for SSH host keys: pinned-fingerprint check, user prompt, de-duplicated across concurrent operations. |
 
 ### Core Git Operations
 

@@ -497,4 +497,22 @@ describe('RepoPickerList (via SettingsModals)', () => {
 
     expect(getAllByText('GitHub · github.enterprise.com (workuser) · Work User [App]')).toHaveLength(2);
   });
+  it('offers adding a repository by SSH URL only when the screen supports it', () => {
+    const { queryByTestId, rerender } = render(<SettingsModals {...defaultProps} />);
+    expect(queryByTestId('settings-modals.button.add-ssh-repo')).toBeNull();
+
+    const onOpenSshRepo = jest.fn();
+    rerender(<SettingsModals {...defaultProps} onOpenSshRepo={onOpenSshRepo} />);
+    fireEvent.press(queryByTestId('settings-modals.button.add-ssh-repo') as never);
+
+    expect(onOpenSshRepo).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the SSH entry even before any host account is connected', () => {
+    const { getByText } = render(
+      <SettingsModals {...defaultProps} authState={{ isAuthenticated: false }} accountSummaries={[]} onOpenSshRepo={jest.fn()} />,
+    );
+
+    expect(getByText('sshRepo.linkLabel')).toBeTruthy();
+  });
 });

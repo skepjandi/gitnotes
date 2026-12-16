@@ -1,0 +1,113 @@
+# SSH Remotes (arbitrary hosts)
+
+> Add a repository from any SSH server — a self-hosted Git box, a NAS, a company server — not only GitHub, GitLab, Gitea or Forgejo. Tracks [#1889](https://github.com/skepjandi/gitnotes/issues/1889).
+
+## What it covers
+
+| Capability | Where |
+|---|---|
+| Add a repo by SSH URL (`git@host:owner/repo.git`, `ssh://user@host:2222/path`) | Settings → Add repository → **Add a repository by SSH URL** (`SshRepoModal`) |
+| Import an existing private key (OpenSSH or PEM, optional passphrase) | same modal; validated by the native engine before anything is stored |
+| Host-key verification with trust-on-first-use pinning | native engine + `sshTrust.ts` |
+| Warn when a server's host key changes | engine refuses; user must explicitly re-trust |
+
+The older per-host key flow (a key *generated* per connected provider, toggled in Settings) is unchanged.
+
+## Why host-key pinning is mandatory
+
+libgit2 refuses an SSH connection whose host key is not in `~/.ssh/known_hosts` unless a `certificate_check` callback accepts it. Mobile devices have no `known_hosts`, so an SSH remote cannot connect at all without that callback. The engine therefore installs one on every SSH operation (`rust/src/engine/hostkey.rs`) and pins the server's SHA-256 fingerprint.
+
+| Pin supplied | Server presents | Result |
+|---|---|---|
+| none | any key | refused, fingerprint reported (`unknown`) |
+| fingerprint `F` | key with fingerprint `F` | accepted |
+| fingerprint `F` | any other key | refused, both fingerprints reported (`changed`) |
+
+The refusal text is `GITNOTES_SSH_HOSTKEY <unknown|changed> host=<host:port> type=<key type> fingerprint=SHA256:… [expected=SHA256:…]`. The native Expo modules only forward the error message across the bridge, so `parseHostKeyFailure` (`src/services/git/sshRemote.ts`) decodes this marker in JS. Key-import failures use `GITNOTES_SSH_KEY <passphrase_required|passphrase_incorrect|invalid>`.
+
+libgit2 overwrites the callback's own error message, so the engine keeps the failure detail in a thread-local and recovers it when the failed operation is converted into a bridge error.
+
+## Data model
+
+A saved repository for an arbitrary host has `provider: 'ssh'` (`RepoProvider = GitHostProvider | 'ssh'`) and a `remoteUrl`. It has no `hostId`.
+
+| Concept | Storage | Key |
+|---|---|---|
+| Private key, public key, passphrase, login | `AccountStorage` → SecureStore (`gitnotes_ssh_server_*`) | server key `host:port` |
+| Trusted host-key fingerprint (public) | `AccountStorage` → AsyncStorage (`@gitnotes:ssh_known_hosts`) | server key `host:port` |
+| Clone directory | `repoPathForSshUrl` → `owner/repo` where `owner` is the host (`host_port` off port 22) and `repo` joins the remote path segments | — |
+
+The server key is `host:port`, lower-cased (`sshServerKey`). One key is stored per server and shared by every repo on it; it is deleted with the last repo on that server.
+
+## Add flow
+
+```mermaid
+sequenceDiagram
+  participant UI as SshRepoModal / SettingsScreen
+  participant Store as repoStore.addSshRepository
+  participant Eng as GitEngine (JS facade)
+  participant Rust as Rust engine
+  UI->>Store: url, private key, passphrase
+  Store->>Eng: importSshKey
+  Eng->>Rust: import_ssh_key (validate, derive public key)
+  Store->>Store: setServerSshKey, save repo row
+  Store->>Eng: cloneExclusive
+  Eng->>Rust: clone (credential + no pin)
+  Rust-->>Eng: GITNOTES_SSH_HOSTKEY unknown …
+  Eng->>UI: trustHostKey → native alert with fingerprint
+  UI-->>Eng: Trust
+  Eng->>Eng: pin in AccountStorage, re-register credential with pin
+  Eng->>Rust: clone (retry once)
+  Store->>Store: read real default branch, initializeForRepo
+```
+
+`addSshRepository` validates the URL and key **before** persisting anything. If the clone fails — including a declined host key — it removes the repo row, the half-cloned directory and the new key, and restores the previous key if another repo on that server was using one. A declined key rethrows `SshHostKeyError`; other failures become `Clone failed: …`.
+
+## Operating on an existing repo
+
+`ensureCredentialForOp` (`GitEngine.ts`) resolves the SSH credential from storage on **every** operation via `sshCredentialForRepo` (`sshCredentials.ts`), so pins and keys survive app restarts. Fetch, pull, push and clone all run through `withHostKeyTrust`: on a host-key refusal it settles the trust decision (`trustHostKey`), re-registers the credential with the pin, and retries once. Anything else passes through untouched.
+
+`trustHostKey` (`sshTrust.ts`):
+- an `unknown` key whose fingerprint is already pinned is accepted silently;
+- a `changed` key **always** prompts, and the destructive "Trust new key" action re-pins;
+- concurrent operations on the same server and fingerprint share one prompt;
+- a prompt that cannot be shown (app not active) counts as a refusal.
+
+## Repositories without a hosting API
+
+An `'ssh'` repository has no REST API behind it. Code that talks to a provider API skips these repos:
+
+| Area | Behavior for `provider === 'ssh'` |
+|---|---|
+| File tree (`fetchChildren`) | lists the local clone's `HEAD` tree |
+| Pull requests / issues (`HostService`) | empty result, no request |
+| Folder picker, chat-repo picker (`isHostedRepository`) | excluded |
+| Thought dump target | excluded |
+| Remove-host cascade (`repoRemovalCascade`) | never removed with a provider's host |
+| Telemetry | reported as `other` |
+
+## Error messages
+
+`formatSyncError` maps a refused unknown key to "isn't trusted yet … confirm its fingerprint" and a changed key to "host key changed … nothing was synced". Both match before the generic "SSH key not recognized" matcher.
+
+## Engine surface
+
+| Function | Purpose |
+|---|---|
+| `GitEngine.importSshKey(privateKey, passphrase)` | Parse OpenSSH or PEM (RSA, ECDSA, Ed25519) text; return normalised private key, public key, key type, fingerprint |
+| `GitEngine.probeSshHostKey(url)` | Read a server's host key without authenticating |
+| `CredentialSource::SshKey { …, host_key_sha256 }` | Pin supplied with every SSH operation |
+
+## Known limits
+
+- One key per server; two repos on one server cannot use different keys.
+- Only SSH key authentication; there is no password login.
+- There is no Settings screen yet to list or revoke pinned fingerprints. A pin is replaced only by accepting a changed key.
+- File mutations by the REST-based services (not used for SSH repos) are unavailable; changes commit locally and push through git.
+- Verified with Rust integration tests (`rust/tests/ssh_host_key_pinning.rs`, a throwaway loopback `sshd`; they skip themselves when `sshd`, `ssh-keygen` or `git` are missing) and Jest unit tests. Not exercised on a device or simulator against a real server.
+
+## See also
+
+- [Git Engine](./git-engine.md)
+- [Sync Architecture](./sync-architecture.md)
+- [Services](./services.md)

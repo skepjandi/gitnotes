@@ -12,7 +12,7 @@ import { Button } from './ui';
 import { RepoTreeItem } from './repo/RepoTreeItem';
 import { fetchChildren, TreeNode } from './repo/repoTreeShared';
 import { treeStyles } from './repo/repoTreeStyles';
-import type { GitHostProvider } from '../services/git/GitHost';
+import type { RepoProvider } from '../services/git/GitHost';
 
 export type { TreeNode } from './repo/repoTreeShared';
 
@@ -24,7 +24,7 @@ interface RepoFileTreeProps {
   owner: string;
   repo: string;
   branch?: string;
-  provider?: GitHostProvider;
+  provider?: RepoProvider;
   onFilePress?: (node: TreeNode) => void;
 }
 

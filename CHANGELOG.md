@@ -14,6 +14,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 **What:** Fenced code blocks tagged `mermaid` in Markdown notes, the Files view and structured (Org/Neorg) previews now render as diagrams (pie, flowchart, sequence, …) in a WebView using Mermaid loaded from jsDelivr, themed to match light/dark mode. If Mermaid can't load (offline) or the diagram has a syntax error, the block falls back to the plain code block. Code fences for Dart, Java, Kotlin, Swift, C, C++ and C# are now syntax highlighted too. Closes [#1894](https://github.com/skepjandi/gitnotes/issues/1894).
 
+### feat(git): add repositories from any SSH server, with imported keys and host-key pinning
+
+**What:** Settings → Add repository now has **Add a repository by SSH URL**: enter `git@host:owner/repo.git` or `ssh://user@host:port/path`, paste an existing OpenSSH or PEM private key (optional passphrase), and clone from your own server. The first connection shows the server's host-key fingerprint and asks you to trust it; the fingerprint is pinned, and a later change is refused until you explicitly accept the new key. The native engine previously set no host-key check, which libgit2 treats as "reject any host not in `known_hosts`" — an empty list on mobile — so SSH could not connect at all. SSH repositories skip provider-API features (pull requests, issues, folder and chat pickers). See [SSH Remotes](docs/wiki/ssh-remotes.md). Tracks [#1889](https://github.com/skepjandi/gitnotes/issues/1889).
+
 ## 2026-12-12
 
 ### feat(files): Files view matches Notes preview, adds outline and keyboard-safe editing; Notes cards show filename and clickable folder

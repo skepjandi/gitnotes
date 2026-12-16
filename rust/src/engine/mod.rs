@@ -6,7 +6,8 @@
 //! - `lock`: flock-based per-repo operation lock (ported from GitSync)
 //! - `credentials`: credential-callback construction from `CredentialSource`
 //! - `timeout`: stall detection + network timeout configuration
-//! - `keys`: ed25519 keypair generation
+//! - `hostkey`: SSH host-key pinning + probing
+//! - `keys`: ed25519 keypair generation, private-key import
 //! - `ops`: open/status/diff/stage/commit/log/branch/remote (local ops)
 //! - `ops_conflict`: conflict stage-blob reads + mark-resolved
 //! - `ops_remote`: clone/fetch/pull/push with progress
@@ -15,6 +16,7 @@
 pub mod android_ca;
 pub mod credentials;
 pub mod error;
+pub mod hostkey;
 pub mod keys;
 pub mod lock;
 pub mod ops;

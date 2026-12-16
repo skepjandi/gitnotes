@@ -55,6 +55,8 @@ import { Group, GroupRow, ScreenHeader, useScreenHeaderHeight, useTabBarHeight }
 import { SettingsContent } from '../components/settings/SettingsContent';
 import { SettingsModals } from '../components/settings/SettingsModals';
 import { SSHKeyModal } from '../components/settings/SettingsModals';
+import { SshRepoModal, type SshRepoSubmission } from '../components/settings/SshRepoModal';
+import { parseSshKeyImportProblem, SshHostKeyError } from '../services/git/sshRemote';
 import { OAuthPermissionModal, type OAuthScope } from '../components/settings/OAuthPermissionModal';
 import { CloneProgressModal, type CloneProgress } from '../components/settings/CloneProgressModal';
 import type { GitRepository } from '../services/GitService';
@@ -158,7 +160,7 @@ export default function SettingsScreen() {
   const { refreshCanvases } = useCanvases();
   const { refreshTodos } = useTodos();
   const { authState, accounts, activeAccountId, accountSummaries, setToken, addAccount, removeAccount, switchAccount, disconnectHost, disconnectAllHosts, disconnectGitHubOAuth, disconnectGitHubApp, disconnectGitHubPat, refreshAccounts } = useAuth();
-  const { repositories, addRepository: addRepo, removeRepository: removeRepo } = useRepos();
+  const { repositories, addRepository: addRepo, addSshRepository: addSshRepo, removeRepository: removeRepo } = useRepos();
   const {
     isLockEnabled: isBiometricLockEnabled,
     isBiometricAvailable,
@@ -197,6 +199,9 @@ export default function SettingsScreen() {
   const [discoverableRepos, setDiscoverableRepos] = useState<GitHostRepositoryResult[]>([]);
   const [isLoadingDiscoverableRepos, setIsLoadingDiscoverableRepos] = useState(false);
   const [manualRepoInput, setManualRepoInput] = useState('');
+  const [showSshRepoModal, setShowSshRepoModal] = useState(false);
+  const [sshRepoError, setSshRepoError] = useState<string | null>(null);
+  const [sshPassphraseNeeded, setSshPassphraseNeeded] = useState(false);
   const [manualRepoHostId, setManualRepoHostId] = useState<string | null>(null);
   const [isAddingRepoPath, setIsAddingRepoPath] = useState<string | null>(null);
   const [repoSearchQuery, setRepoSearchQuery] = useState('');
@@ -912,6 +917,46 @@ export default function SettingsScreen() {
     };
     await attemptAdd(false);
   }, [addRepo, importRepoAfterAdd, manualRepoInput, t, repositories, isPro, openPaywall, isAddingRepoPath, pendingConfirmationRef, accountSummaries]);
+
+  const closeSshRepoModal = useCallback(() => {
+    setShowSshRepoModal(false);
+    setSshRepoError(null);
+    setSshPassphraseNeeded(false);
+  }, []);
+
+  const handleAddSshRepo = useCallback(async (submission: SshRepoSubmission) => {
+    if (isAddingRepoPath !== null || pendingConfirmationRef.current) return;
+    if (repositories.length >= FREE_TIER_MAX_REPOS && !isPro) {
+      promptProUpgrade(t, openPaywall);
+      return;
+    }
+    setSshRepoError(null);
+    setSshPassphraseNeeded(false);
+    setIsAddingRepoPath(submission.remoteUrl);
+    try {
+      const repo = await addSshRepo(submission);
+      closeSshRepoModal();
+      setShowRepoPickerModal(true);
+      HapticService.success();
+      await importRepoAfterAdd(repo.path, repo.name);
+    } catch (error) {
+      console.warn('[SettingsScreen] handleAddSshRepo failed:', error);
+      HapticService.error();
+      const keyProblem = parseSshKeyImportProblem(error);
+      if (keyProblem === 'passphrase_required' || keyProblem === 'passphrase_incorrect') {
+        setSshPassphraseNeeded(true);
+        setSshRepoError(t(keyProblem === 'passphrase_required' ? 'sshRepo.passphraseRequired' : 'sshRepo.passphraseIncorrect'));
+      } else if (keyProblem === 'invalid') {
+        setSshRepoError(t('sshRepo.keyInvalid'));
+      } else if (error instanceof SshHostKeyError) {
+        setSshRepoError(t('sshRepo.hostKeyRejected'));
+      } else {
+        setSshRepoError(error instanceof Error ? error.message : String(error));
+      }
+    } finally {
+      setIsAddingRepoPath(null);
+    }
+  }, [addSshRepo, closeSshRepoModal, importRepoAfterAdd, isAddingRepoPath, isPro, openPaywall, pendingConfirmationRef, repositories.length, t]);
 
   const handleRemoveRepo = useCallback((repo: GitRepository) => {
     HapticService.warning();
@@ -1675,6 +1720,15 @@ export default function SettingsScreen() {
         onToggleTelemetry={handleToggleTelemetry}
         telemetrySaveError={telemetrySaveError}
       />
+      <SshRepoModal
+        visible={showSshRepoModal}
+        isSubmitting={isAddingRepoPath !== null}
+        errorText={sshRepoError}
+        passphraseNeeded={sshPassphraseNeeded}
+        onSubmit={(submission) => void handleAddSshRepo(submission)}
+        onClose={closeSshRepoModal}
+        colors={colors}
+      />
       <SettingsModals
         colors={colors}
         authState={authState}
@@ -1704,6 +1758,7 @@ export default function SettingsScreen() {
         manualRepoHostId={manualRepoHostId}
         onManualRepoHostIdChange={setManualRepoHostId}
         onAddManualRepo={() => { void handleAddManualRepo(manualRepoHostId); }}
+        onOpenSshRepo={() => { setShowRepoPickerModal(false); setShowSshRepoModal(true); }}
         onSelectRepo={(repo) => void handleSelectRepo(repo)}
         onCloseTemplatesRepoPicker={() => setShowTemplatesRepoPicker(false)}
         onPickTemplatesRepo={(repo) => void handlePickTemplatesRepo(repo)}

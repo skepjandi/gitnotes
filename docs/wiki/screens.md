@@ -338,6 +338,8 @@ The `NoteHistoryModal` is accessible from both Preview mode (`NoteViewer`) and E
 - Biometric lock toggle (`BiometricLockContext`)
 - Language (i18n)
 
+**Add repository by SSH URL:** the Add repository sheet has an **Add a repository by SSH URL** entry that opens `SshRepoModal` (URL, pasted private key, optional passphrase). See [SSH Remotes](./ssh-remotes.md).
+
 **Quick Setup:** A dedicated Quick Setup section directly beneath Accounts starts the GitHub repository setup flow without requiring users to restart onboarding.
 
 **Appearance (UI Style) selector:**

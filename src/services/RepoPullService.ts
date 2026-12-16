@@ -14,7 +14,7 @@ import { GitFsService } from './git/GitFsService';
 import { resolveBranch } from './git/branchResolver';
 import { AuthService } from './AuthService';
 import { yieldToMain } from '../utils/yieldToMain';
-import type { GitHostProvider } from './git/GitHost';
+import type { RepoProvider } from './git/GitHost';
 import type { CloneProgressCallback } from './RepoImportService';
 import { getActiveBranch } from './git/activeBranchStore';
 import { useRepoStore } from '../stores/repoStore';
@@ -58,7 +58,7 @@ async function hasUnpushedCommits(repoPath: string, branch: string): Promise<boo
   }
 }
 
-async function handleCorruptionErrors<T>(fn: () => Promise<T>, repoPath: string, branch: string, token?: string, repoId?: string, provider?: GitHostProvider, instanceBaseUrl?: string | null): Promise<T> {
+async function handleCorruptionErrors<T>(fn: () => Promise<T>, repoPath: string, branch: string, token?: string, repoId?: string, provider?: RepoProvider, instanceBaseUrl?: string | null): Promise<T> {
   try {
     return await fn();
   } catch (error) {
@@ -106,7 +106,7 @@ async function getRepoReader(
   owner: string,
   repo: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
 ): Promise<RepoReader> {
   const token = (await AuthService.getToken()) ?? undefined;
   const savedRepos = await StorageService.getSavedRepositories();
@@ -167,7 +167,7 @@ async function fetchDirectoryFiles(
   repoPath: string,
   dirPath: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
   reader?: RepoReader,
 ): Promise<{ path: string; content: string }[]> {
   // Uses the provided reader (or gets one via getRepoReader) to read from
@@ -316,7 +316,7 @@ async function pullNotesFromRepo(
   repo: string,
   repoPath: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
   onProgress?: CloneProgressCallback,
   reader?: RepoReader,
 ): Promise<number> {
@@ -511,7 +511,7 @@ async function pullCanvasesFromRepo(
   repo: string,
   repoPath: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
   onProgress?: CloneProgressCallback,
   reader?: RepoReader,
 ): Promise<number> {
@@ -639,7 +639,7 @@ async function pullTodosFromRepo(
   repo: string,
   repoPath: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
   onProgress?: CloneProgressCallback,
   reader?: RepoReader,
 ): Promise<number> {
@@ -792,7 +792,7 @@ async function pullTemplatesFromRepo(
   owner: string,
   repo: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
   onProgress?: CloneProgressCallback,
 ): Promise<number> {
   try {

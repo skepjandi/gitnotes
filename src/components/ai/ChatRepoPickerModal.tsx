@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTokens } from '../../contexts/ThemeContext';
 import { useRepoStore } from '../../stores/repoStore';
+import { isHostedRepository } from '../../services/GitService';
 import { useAIStore } from '../../stores/aiStore';
 import { GitHubService } from '../../services/GitHubService';
 import type { GitHubRepository } from '../../services/GitHubService';
@@ -42,7 +43,8 @@ export const ChatRepoPickerModal: React.FC<ChatRepoPickerModalProps> = ({
 }) => {
   const { colors, spacing } = useTokens();
   const insets = useSafeAreaInsets();
-  const repositories = useRepoStore((state) => state.repositories);
+  const allRepositories = useRepoStore((state) => state.repositories);
+  const repositories = useMemo(() => allRepositories.filter(isHostedRepository), [allRepositories]);
   const addRepository = useRepoStore((state) => state.addRepository);
   const setChatRepo = useAIStore((state) => state.setChatRepo);
 

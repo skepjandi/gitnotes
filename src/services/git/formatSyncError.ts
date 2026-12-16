@@ -20,6 +20,17 @@ interface Matcher {
 
 const MATCHERS: Matcher[] = [
   {
+    // SSH host-key refusals must precede every generic matcher: the engine's
+    // text also mentions the remote, and "changed" is a security signal that
+    // must never read as an ordinary sync failure. "changed" before "unknown".
+    needles: ['gitnotes_ssh_hostkey changed', 'changed (pinned'],
+    message: "The SSH server's host key changed, so nothing was synced. Sync again to review the new key, and only trust it if you expected the change.",
+  },
+  {
+    needles: ['gitnotes_ssh_hostkey', 'unknown remote ssh hostkey', 'is not trusted yet'],
+    message: "This SSH server's host key isn't trusted yet. Sync again and confirm its fingerprint to continue.",
+  },
+  {
     needles: ['push rejected', 'not a simple fast-forward', 'non-fast-forward', 'one or more branches were not updated', 'fetch first'],
     message: 'Someone else changed this. Pull and try again.',
   },

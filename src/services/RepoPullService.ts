@@ -1,4 +1,5 @@
 import { GitHubService } from './GitHubService';
+import { hasSshRepository, isSshRepository } from './git/sshRepos';
 import { GitService } from './GitService';
 import { StorageService } from './StorageService';
 import { AccountStorage } from './AccountStorage';
@@ -406,7 +407,7 @@ async function pullNotesFromRepo(
       const format = noteFormatFromExt(ext);
       const tags = extractTagsFromContent(item.content, format);
       const color = extractColorFromContent(item.content, format);
-      const commitDates = canPersistNoteTags(format)
+      const commitDates = canPersistNoteTags(format) && provider !== 'ssh'
         ? await GitHubService.getPathCommitDates(owner, repo, item.path, branch)
         : {};
       const titleFromPath = item.path
@@ -854,9 +855,9 @@ async function pullTemplatesFromRepo(
 }
 
 export async function pullTemplatesFromConfiguredRepo(): Promise<number> {
-  if (!(await GitHubService.isAuthenticatedAsync())) return 0;
   const pref = await TemplateRepoPreferenceService.get();
   if (!pref) return 0;
+  if (!(await isSshRepository(pref.repoPath)) && !(await GitHubService.isAuthenticatedAsync())) return 0;
   const info = parseRepoPath(pref.repoPath);
   if (!info) return 0;
   const repoId = useRepoStore.getState().repositories.find((r) => r.path === pref.repoPath)?.id;
@@ -908,7 +909,7 @@ export async function pullFromSingleRepo(
 }
 
 export async function pullAllFromRepos(): Promise<PullResult> {
-  if (!(await GitHubService.isAuthenticatedAsync())) {
+  if (!(await GitHubService.isAuthenticatedAsync()) && !(await hasSshRepository())) {
     return { repos: 0, notes: 0, canvases: 0, todos: 0, templates: 0 };
   }
 

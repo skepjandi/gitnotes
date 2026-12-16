@@ -88,7 +88,8 @@ function slug(value: string): string {
 export function repoPathForSshUrl(input: string): string | null {
   const parsed = parseSshUrl(input);
   if (!parsed) return null;
-  const owner = slug(parsed.port === DEFAULT_SSH_PORT ? parsed.host : `${parsed.host}_${parsed.port}`);
+  const hostOwner = slug(parsed.port === DEFAULT_SSH_PORT ? parsed.host : `${parsed.host}_${parsed.port}`);
+  const owner = /^[A-Za-z0-9-]+$/.test(hostOwner) ? `${hostOwner}_ssh` : hostOwner;
   const segments = parsed.path
     .split('/')
     .map((segment) => segment.replace(/^~/, ''))

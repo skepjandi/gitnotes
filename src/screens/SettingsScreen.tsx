@@ -663,7 +663,7 @@ export default function SettingsScreen() {
   }, [repositories, templatesRepoPref, t]);
 
   const handleSyncRepo = useCallback(async (repo: GitRepository) => {
-    if (!await GitHubService.isAuthenticatedAsync()) {
+    if (repo.provider !== 'ssh' && !await GitHubService.isAuthenticatedAsync()) {
       Alert.alert(t('settings.githubRequiredSyncTitle'), t('settings.githubRequiredSyncBody'));
       return;
     }
@@ -671,7 +671,7 @@ export default function SettingsScreen() {
     try {
       const result = await RepoFileSyncService.syncRepoFiles(repo.path);
       if (result.errors.length === 0) {
-        telemetryService.trackGitHostAction('github');
+        telemetryService.trackGitHostAction(repo.provider === 'ssh' ? 'ssh' : 'github');
       }
       HapticService.success();
       if (result.created > 0) {

@@ -16,6 +16,7 @@
 | `activeHost.ts` | Tracks the currently active host service for the selected repository. |
 | `sshRemote.ts` | Pure helpers for arbitrary-host SSH remotes: URL parsing, `owner/repo` path mapping, decoding native host-key and key-import errors. See [SSH Remotes](./ssh-remotes.md). |
 | `sshCredentials.ts` | Builds the SSH credential (stored key + pinned host key) for a repo on every git operation. |
+| `sshRepos.ts` | `isSshRepository` / `hasSshRepository`: lets GitHub-auth gates admit SSH repos, which authenticate with their stored key. |
 | `sshTrust.ts` | Trust-on-first-use for SSH host keys: pinned-fingerprint check, user prompt, de-duplicated across concurrent operations. |
 
 ### Core Git Operations

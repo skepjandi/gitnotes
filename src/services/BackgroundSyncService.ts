@@ -1,4 +1,5 @@
 import * as BackgroundTask from 'expo-background-task';
+import { hasSshRepository } from './git/sshRepos';
 import * as TaskManager from 'expo-task-manager';
 import { GitHubService } from './GitHubService';
 import { StorageService } from './StorageService';
@@ -21,7 +22,7 @@ TaskManager.defineTask(TASK_NAME, async () => {
     // SECURITY: load token from storage first — on OS cold-launch the
     // singleton hasn't been initialized, so the auth check would silently no-op.
     await GitHubService.initialize();
-    if (!(await GitHubService.isAuthenticatedAsync())) {
+    if (!(await GitHubService.isAuthenticatedAsync()) && !(await hasSshRepository())) {
       return BackgroundTask.BackgroundTaskResult.Success;
     }
 

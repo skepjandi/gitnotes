@@ -116,6 +116,25 @@ describe('SshRepoModal', () => {
     expect(getByTestId('ssh-repo-modal.error').props.children).toBe('sshRepo.passphraseRequired');
   });
 
+  it('hides a previous failure as soon as the user edits a field, and shows a new one when it arrives', () => {
+    const props = {
+      visible: true,
+      isSubmitting: false,
+      passphraseNeeded: false,
+      onSubmit: jest.fn(),
+      onClose: jest.fn(),
+      colors,
+    };
+    const utils = render(<SshRepoModal {...props} errorText="sshRepo.keyInvalid" />);
+    expect(utils.getByTestId('ssh-repo-modal.error').props.children).toBe('sshRepo.keyInvalid');
+
+    fireEvent.changeText(utils.getByTestId('ssh-repo-modal.input.private-key'), 'corrected');
+    expect(utils.queryByTestId('ssh-repo-modal.error')).toBeNull();
+
+    utils.rerender(<SshRepoModal {...props} errorText="sshRepo.passphraseRequired" />);
+    expect(utils.getByTestId('ssh-repo-modal.error').props.children).toBe('sshRepo.passphraseRequired');
+  });
+
   it('clears the typed key and passphrase when the modal is closed so they are not kept in memory', () => {
     const utils = renderModal();
     fill(utils, 'git@h:o/r.git', 'SECRET-KEY', 'hunter2');

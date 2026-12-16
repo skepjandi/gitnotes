@@ -100,6 +100,26 @@ describe('repoPathForSshUrl', () => {
   it('returns null for non-SSH input', () => {
     expect(repoPathForSshUrl('https://github.com/o/r')).toBeNull();
   });
+
+  it('gives a single-label host an owner that can never be a GitHub account', () => {
+    expect(repoPathForSshUrl('git@nas:repo.git')).toBe('nas_ssh/repo');
+    expect(repoPathForSshUrl('ssh://git@nas:2222/repo.git')).toBe('nas_2222/repo');
+  });
+
+  it.each([
+    'git@github.com:owner/repo.git',
+    'git@nas:repo.git',
+    'ssh://git@nas/repo.git',
+    'ssh://git@localhost:2222/srv/notes.git',
+    'ssh://git@[2001:db8::1]/notes.git',
+    'ssh://git@192.168.1.10/notes.git',
+    'ssh://git@my-server/notes.git',
+  ])('never yields an owner that is a valid GitHub account name (%s)', (url) => {
+    const owner = repoPathForSshUrl(url)?.split('/')[0] ?? '';
+    // GitHub accounts are alphanumeric with single hyphens; hosted code relies on this
+    // to keep SSH repositories away from api.github.com.
+    expect(owner).not.toMatch(/^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9]))*$/);
+  });
 });
 
 describe('parseHostKeyFailure', () => {

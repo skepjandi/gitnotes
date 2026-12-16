@@ -258,6 +258,22 @@ export type ShaResult =
   | { kind: 'not-found' }
   | { kind: 'error'; status?: number; message: string };
 
+/**
+ * GitHub account names are alphanumeric with single hyphens, never `.` or `_`.
+ * Arbitrary-host SSH repositories are stored under a host-derived owner that
+ * always breaks this grammar, so a repo URL whose owner is not a valid GitHub
+ * account is not a GitHub repository and must never be sent to api.github.com
+ * (it would leak the SSH server's name and path).
+ */
+const GITHUB_OWNER_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9]))*$/;
+
+function assertGitHubRepoRequest(url: string): void {
+  const match = url.match(/^https:\/\/api\.github\.com\/repos\/([^/]+)\//);
+  if (match && !GITHUB_OWNER_PATTERN.test(decodeURIComponent(match[1]))) {
+    throw new Error('Not a GitHub repository');
+  }
+}
+
 class GitHubServiceClass {
   private token: string | null = null;
   private user: GitHubUser | null = null;
@@ -1317,6 +1333,7 @@ class GitHubServiceClass {
     data?: any,
     opts?: TokenOpts,
   ): Promise<T> {
+    assertGitHubRepoRequest(url);
     const override = opts?.tokenOverride;
 
     // Resolve the token: explicit override > credential-kind resolution > singleton.
@@ -1369,6 +1386,7 @@ class GitHubServiceClass {
   }
 
   private async requestPaginated(url: string, opts?: TokenOpts): Promise<{ data: any; nextUrl: string | null }> {
+    assertGitHubRepoRequest(url);
     let resolvedToken: string | null = null;
 
     if (opts?.tokenOverride) {
@@ -1399,6 +1417,7 @@ class GitHubServiceClass {
    */
   static async rawGet<T = unknown>(url: string): Promise<T | null> {
     try {
+      assertGitHubRepoRequest(url);
       const res = await fetch(url, { headers: { Accept: 'application/vnd.github.v3+json' } });
       if (!res.ok) return null;
       return (await res.json()) as T;

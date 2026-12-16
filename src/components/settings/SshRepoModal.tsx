@@ -15,6 +15,9 @@ type ThemeColors = {
   error: string;
 };
 
+/** Keys can run to ~2 KB (RSA); cap the field so the submit button stays reachable. */
+const KEY_FIELD_MAX_HEIGHT = 200;
+
 export type SshRepoSubmission = {
   remoteUrl: string;
   privateKey: string;
@@ -48,6 +51,7 @@ export const SshRepoModal = memo(function SshRepoModal({
   const [privateKey, setPrivateKey] = useState('');
   const [passphrase, setPassphrase] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
+  const [errorStale, setErrorStale] = useState(false);
 
   useEffect(() => {
     if (!visible) {
@@ -57,6 +61,16 @@ export const SshRepoModal = memo(function SshRepoModal({
       setLocalError(null);
     }
   }, [visible]);
+
+  useEffect(() => {
+    setErrorStale(false);
+  }, [errorText]);
+
+  const edited = (set: (value: string) => void) => (value: string) => {
+    set(value);
+    setLocalError(null);
+    setErrorStale(true);
+  };
 
   const submit = () => {
     if (!isSshUrl(url)) {
@@ -71,7 +85,7 @@ export const SshRepoModal = memo(function SshRepoModal({
     onSubmit({ remoteUrl: url.trim(), privateKey: privateKey.trim(), passphrase: passphrase ? passphrase : null });
   };
 
-  const shownError = localError ?? errorText;
+  const shownError = localError ?? (errorStale ? null : errorText);
 
   return (
     <Modal visible={visible} onRequestClose={onClose} bottomSheet contentStyle={{ padding: 0 }}>
@@ -95,7 +109,7 @@ export const SshRepoModal = memo(function SshRepoModal({
             containerStyle={{ borderWidth: 1, borderColor: colors.border }}
             placeholder={t('sshRepo.urlPlaceholder')}
             value={url}
-            onChangeText={setUrl}
+            onChangeText={edited(setUrl)}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
@@ -109,10 +123,11 @@ export const SshRepoModal = memo(function SshRepoModal({
           </Text>
           <Input
             testID="ssh-repo-modal.input.private-key"
-            containerStyle={{ borderWidth: 1, borderColor: colors.border }}
+            containerStyle={{ borderWidth: 1, borderColor: colors.border, maxHeight: KEY_FIELD_MAX_HEIGHT }}
+            inputStyle={{ maxHeight: KEY_FIELD_MAX_HEIGHT - 24 }}
             placeholder={t('sshRepo.keyPlaceholder')}
             value={privateKey}
-            onChangeText={setPrivateKey}
+            onChangeText={edited(setPrivateKey)}
             autoCapitalize="none"
             autoCorrect={false}
             multiline
@@ -134,7 +149,7 @@ export const SshRepoModal = memo(function SshRepoModal({
             }}
             placeholder={t('sshRepo.passphrasePlaceholder')}
             value={passphrase}
-            onChangeText={setPassphrase}
+            onChangeText={edited(setPassphrase)}
             autoCapitalize="none"
             autoCorrect={false}
             secureTextEntry

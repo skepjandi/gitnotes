@@ -35,7 +35,7 @@ A saved repository for an arbitrary host has `provider: 'ssh'` (`RepoProvider = 
 |---|---|---|
 | Private key, public key, passphrase, login | `AccountStorage` → SecureStore (`gitnotes_ssh_server_*`) | server key `host:port` |
 | Trusted host-key fingerprint (public) | `AccountStorage` → AsyncStorage (`@gitnotes:ssh_known_hosts`) | server key `host:port` |
-| Clone directory | `repoPathForSshUrl` → `owner/repo` where `owner` is the host (`host_port` off port 22) and `repo` joins the remote path segments | — |
+| Clone directory | `repoPathForSshUrl` → `owner/repo` where `owner` is the host (`host_port` off port 22) and `repo` joins the remote path segments. An owner that would be a valid GitHub account name (a single-label host such as `nas`) gets an `_ssh` suffix | — |
 
 The server key is `host:port`, lower-cased (`sshServerKey`). One key is stored per server and shared by every repo on it; it is deleted with the last repo on that server.
 
@@ -73,6 +73,22 @@ sequenceDiagram
 - concurrent operations on the same server and fingerprint share one prompt;
 - a prompt that cannot be shown (app not active) counts as a refusal.
 
+## Authentication gates
+
+Several writers and background syncs were gated on "is a GitHub credential available". An SSH repository authenticates with its stored key, so a user whose only repository is on an SSH server has no GitHub login and would never commit-sync, pull in the background, or import.
+
+| Gate | Behavior with an SSH repo |
+|---|---|
+| Note, canvas, todo and template writers (per repo) | pass without a GitHub login (`isSshRepository(repoPath)`) |
+| Foreground, background and startup pulls, `pullAllFromRepos` (global) | run when any SSH repo exists (`hasSshRepository()`) |
+| Template pull | gated on the template repo itself |
+
+Hosted repositories keep their existing gates unchanged.
+
+### Nothing about an SSH repo is sent to GitHub
+
+Many UI paths call `GitHubService` with an `owner/repo`. GitHub account names are alphanumeric with single hyphens, never `.` or `_`, and SSH repositories are stored under a host-derived owner that always breaks that grammar. `GitHubService.request` and `requestPaginated` refuse any `/repos/{owner}/…` URL whose owner is not a valid GitHub account (`assertGitHubRepoRequest`), so an SSH server's name and path can never reach `api.github.com`. Commit dates are not looked up for SSH repos.
+
 ## Repositories without a hosting API
 
 An `'ssh'` repository has no REST API behind it. Code that talks to a provider API skips these repos:
@@ -85,6 +101,7 @@ An `'ssh'` repository has no REST API behind it. Code that talks to a provider A
 | Thought dump target | excluded |
 | Remove-host cascade (`repoRemovalCascade`) | never removed with a provider's host |
 | Telemetry | reported as `other` |
+| Settings → repo sync icon | pulls the clone with git instead of listing files through the GitHub Contents API |
 
 ## Error messages
 
@@ -104,7 +121,12 @@ An `'ssh'` repository has no REST API behind it. Code that talks to a provider A
 - Only SSH key authentication; there is no password login.
 - There is no Settings screen yet to list or revoke pinned fingerprints. A pin is replaced only by accepting a changed key.
 - File mutations by the REST-based services (not used for SSH repos) are unavailable; changes commit locally and push through git.
-- Verified with Rust integration tests (`rust/tests/ssh_host_key_pinning.rs`, a throwaway loopback `sshd`; they skip themselves when `sshd`, `ssh-keygen` or `git` are missing) and Jest unit tests. Not exercised on a device or simulator against a real server.
+- Commit and push stay a deliberate action through the Git tab, as for hosted repositories; saving a note writes the file only.
+
+## Verification
+
+- Rust integration tests (`rust/tests/ssh_host_key_pinning.rs`, a throwaway loopback `sshd`; they skip themselves when `sshd`, `ssh-keygen` or `git` are missing) and Jest unit tests.
+- Exercised on the iOS Simulator against a loopback `sshd`: key errors (invalid, passphrase required, passphrase incorrect), trust prompt with the correct fingerprint, declined and trusted first contact, clone, notes imported, local commit, push to the server, a server-side commit pulled after restart, a changed host key refused and then re-trusted, a second repo on the same server (RSA PEM key, no new prompt), and removal. Not exercised on Android or a physical device.
 
 ## See also
 

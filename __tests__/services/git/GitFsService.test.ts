@@ -42,6 +42,7 @@ describe('GitFsService.clone screen-awake lifecycle', () => {
     jest.mocked(KeepAwake.activateKeepAwakeAsync).mockResolvedValue(undefined);
     jest.mocked(KeepAwake.deactivateKeepAwake).mockResolvedValue(undefined);
     (GitEngine.repoInfo as jest.Mock).mockResolvedValue({ currentBranch: 'main' });
+    jest.mocked(StorageService.getSavedRepositories).mockResolvedValue([]);
   });
 
   it('keeps the screen awake until a clone completes', async () => {
@@ -238,5 +239,64 @@ describe('remoteUrlForHost', () => {
       });
       expect(url).toBe('git@gitlab.com:owner/repo.git');
     });
+  });
+});
+
+describe('GitFsService.clone remote selection', () => {
+  const clone = GitEngine.clone as jest.MockedFunction<typeof GitEngine.clone>;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(KeepAwake.activateKeepAwakeAsync).mockResolvedValue(undefined);
+    jest.mocked(KeepAwake.deactivateKeepAwake).mockResolvedValue(undefined);
+    clone.mockResolvedValue('');
+  });
+
+  it('clones an SSH repository from its saved remote URL, matched by repo id', async () => {
+    jest.mocked(StorageService.getSavedRepositories).mockResolvedValue([
+      {
+        id: 'ssh:1',
+        name: 'notes',
+        path: 'git.example.com/notes',
+        provider: 'ssh',
+        remoteUrl: 'git@git.example.com:me/notes.git',
+      },
+    ]);
+
+    await GitFsService.clone({ repoPath: 'git.example.com/notes', branch: 'HEAD', repoId: 'ssh:1', provider: 'ssh' });
+
+    expect(clone).toHaveBeenCalledWith('git@git.example.com:me/notes.git', expect.any(String), 'ssh:1');
+  });
+
+  it('finds a saved SSH repository by path when no repo id is supplied (re-clone paths)', async () => {
+    jest.mocked(StorageService.getSavedRepositories).mockResolvedValue([
+      {
+        id: 'ssh:1',
+        name: 'notes',
+        path: 'git.example.com/notes',
+        provider: 'ssh',
+        remoteUrl: 'ssh://git@git.example.com:2222/me/notes.git',
+      },
+    ]);
+
+    await GitFsService.clone({ repoPath: 'git.example.com/notes', branch: 'HEAD' });
+
+    expect(clone).toHaveBeenCalledWith('ssh://git@git.example.com:2222/me/notes.git', expect.any(String), null);
+  });
+
+  it('keeps building the provider URL for a hosted repository that shares no path with an SSH one', async () => {
+    jest.mocked(StorageService.getSavedRepositories).mockResolvedValue([
+      {
+        id: 'ssh:1',
+        name: 'notes',
+        path: 'git.example.com/notes',
+        provider: 'ssh',
+        remoteUrl: 'git@git.example.com:me/notes.git',
+      },
+    ]);
+
+    await GitFsService.clone({ repoPath: 'owner/repo', branch: 'main', repoId: 'github:1', provider: 'github' });
+
+    expect(clone).toHaveBeenCalledWith('https://github.com/owner/repo.git', expect.any(String), 'github:1');
   });
 });

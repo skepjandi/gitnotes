@@ -1,4 +1,5 @@
 import { GitHubService } from './GitHubService';
+import { isSshRepository } from './git/sshRepos';
 import { serializeTemplate, templateSlug } from './TemplateMarkdownService';
 import type { NoteTemplate } from './TemplateService';
 import { CloneSyncService } from './cloneSyncServiceImpl';
@@ -24,7 +25,7 @@ export async function syncTemplateToGitHub(params: {
     return { success: false, error: 'No repository configured' };
   }
 
-  if (!(await GitHubService.isAuthenticatedAsync())) {
+  if (!(await isSshRepository(repoPath)) && !(await GitHubService.isAuthenticatedAsync())) {
     return { success: false, error: 'GitHub not authenticated' };
   }
 
@@ -54,7 +55,7 @@ export async function deleteTemplateFromGitHub(params: {
 }): Promise<TemplateSyncResult> {
   const { repoPath, branch, filePath, name } = params;
 
-  if (!(await GitHubService.isAuthenticatedAsync())) {
+  if (!(await isSshRepository(repoPath)) && !(await GitHubService.isAuthenticatedAsync())) {
     return { success: false, error: 'GitHub not authenticated' };
   }
 

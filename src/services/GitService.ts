@@ -9,7 +9,7 @@ import { StorageService } from './StorageService';
 import { AuthService } from './AuthService';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { fetchGitHubDefaultBranch, fetchGitLabDefaultBranch, fetchGiteaLikeDefaultBranch } from './git/branchResolver';
-import type { GitHostProvider } from './git/GitHost';
+import type { GitHostProvider, RepoProvider } from './git/GitHost';
 import { getGitHostService } from './git/gitHostFactory';
 import { getActiveGitHost } from './git/activeHost';
 import { resolveGitHubRepoToken } from './git/NativeCredentialBridge';
@@ -20,10 +20,25 @@ export interface GitRepository {
   full_name?: string;
   name: string;
   branch?: string;
-  provider?: GitHostProvider;
+  /** `'ssh'` marks an arbitrary-host SSH remote (see `remoteUrl`); no hosting API is available for it. */
+  provider?: RepoProvider;
   hostId?: string;
+  /** Remote URL of an arbitrary-host SSH repository (`provider === 'ssh'`). */
+  remoteUrl?: string;
   /** Opt-in CRDT auto-merge for concurrent note edits. Absent means off. */
   crdtMergeEnabled?: boolean;
+}
+
+/** A repository on a hosted provider (as opposed to an arbitrary SSH remote). */
+export type HostedGitRepository = GitRepository & { provider?: GitHostProvider };
+
+/**
+ * Whether `repo` lives on a hosted provider with a REST API. Features that read
+ * or write through that API (folder picker, chat storage, thought dumps) only
+ * apply to these; arbitrary SSH remotes sync through git alone.
+ */
+export function isHostedRepository(repo: GitRepository): repo is HostedGitRepository {
+  return repo.provider !== 'ssh';
 }
 
 export interface GitBranch {

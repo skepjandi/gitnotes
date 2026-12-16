@@ -380,6 +380,11 @@ RustBuffer uniffi_gitnotes_git2_fn_func_get_conflicts(RustBuffer path, RustCallS
 RustBuffer uniffi_gitnotes_git2_fn_func_get_credential(RustBuffer repo_id, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_FN_FUNC_IMPORT_SSH_KEY
+#define UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_FN_FUNC_IMPORT_SSH_KEY
+RustBuffer uniffi_gitnotes_git2_fn_func_import_ssh_key(RustBuffer private_key, RustBuffer passphrase, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_FN_FUNC_INIT_REPO
 #define UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_FN_FUNC_INIT_REPO
 void uniffi_gitnotes_git2_fn_func_init_repo(RustBuffer path, int8_t bare, RustCallStatus *_Nonnull out_status
@@ -408,6 +413,11 @@ RustBuffer uniffi_gitnotes_git2_fn_func_list_statuses(RustBuffer path, RustCallS
 #ifndef UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_FN_FUNC_MARK_CONFLICT_RESOLVED
 #define UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_FN_FUNC_MARK_CONFLICT_RESOLVED
 void uniffi_gitnotes_git2_fn_func_mark_conflict_resolved(RustBuffer path, RustBuffer file_path, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_FN_FUNC_PROBE_SSH_HOST_KEY
+#define UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_FN_FUNC_PROBE_SSH_HOST_KEY
+RustBuffer uniffi_gitnotes_git2_fn_func_probe_ssh_host_key(RustBuffer url, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_FN_FUNC_PULL_REPO
@@ -911,6 +921,12 @@ uint16_t uniffi_gitnotes_git2_checksum_func_get_credential(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_CHECKSUM_FUNC_IMPORT_SSH_KEY
+#define UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_CHECKSUM_FUNC_IMPORT_SSH_KEY
+uint16_t uniffi_gitnotes_git2_checksum_func_import_ssh_key(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_CHECKSUM_FUNC_INIT_REPO
 #define UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_CHECKSUM_FUNC_INIT_REPO
 uint16_t uniffi_gitnotes_git2_checksum_func_init_repo(void
@@ -944,6 +960,12 @@ uint16_t uniffi_gitnotes_git2_checksum_func_list_statuses(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_CHECKSUM_FUNC_MARK_CONFLICT_RESOLVED
 #define UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_CHECKSUM_FUNC_MARK_CONFLICT_RESOLVED
 uint16_t uniffi_gitnotes_git2_checksum_func_mark_conflict_resolved(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_CHECKSUM_FUNC_PROBE_SSH_HOST_KEY
+#define UNIFFI_FFIDEF_UNIFFI_GITNOTES_GIT2_CHECKSUM_FUNC_PROBE_SSH_HOST_KEY
+uint16_t uniffi_gitnotes_git2_checksum_func_probe_ssh_host_key(void
     
 );
 #endif

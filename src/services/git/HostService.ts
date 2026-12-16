@@ -74,6 +74,7 @@ export const HostService = {
     _accountId?: string,
     stateFilter: PullRequestState = 'open',
   ): Promise<HostResult<PullRequest[]>> => {
+    if (repo.provider === 'ssh') return { ok: true, data: [] };
     const path = repositoryPath(repo);
     if (!path) return { ok: false, kind: 'unknown', message: 'Repository owner and name are unavailable.' };
 
@@ -93,6 +94,7 @@ export const HostService = {
     _accountId?: string,
     stateFilter: IssueState = 'open',
   ): Promise<HostResult<GitHostIssue[]>> => {
+    if (repo.provider === 'ssh') return { ok: true, data: [] };
     const path = repositoryPath(repo);
     if (!path) return { ok: false, kind: 'unknown', message: 'Repository owner and name are unavailable.' };
 

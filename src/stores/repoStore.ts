@@ -10,7 +10,7 @@ import { useAIStore } from './aiStore';
 import { useNoteStore } from './noteStore';
 import { useCanvasStore } from './canvasStore';
 import { useTodoStore } from './todoStore';
-import { GIT_HOST_LABELS, type GitHostProvider } from '../services/git/GitHost';
+import { GIT_HOST_LABELS, type GitHostProvider, type RepoProvider } from '../services/git/GitHost';
 import { getActiveGitHost } from '../services/git/activeHost';
 import {
   checkGitHubRepoAccess,
@@ -20,7 +20,14 @@ import { reposAffectedByRemovedHosts, type RemovedHostRef } from '../services/gi
 import { initializeForRepo, removeForRepo } from '../services/git/activeBranchStore';
 import { ReferralService } from '../services/ReferralService';
 import { RewardEntitlementService } from '../services/RewardEntitlementService';
-import { setCredential } from '../services/git/engine/GitEngine';
+import { importSshKey, setCredential } from '../services/git/engine/GitEngine';
+import {
+  parseSshUrl,
+  repoPathForSshUrl,
+  sshServerKey,
+  sshServerKeyOf,
+  SshHostKeyError,
+} from '../services/git/sshRemote';
 import {
   DEV_BUNDLE_LOAD_RETRY_MESSAGE,
   isDevBundleLoadError,
@@ -35,6 +42,15 @@ export type AddRepositoryOptions = {
   readonly allowUnverifiedWrite?: boolean;
 };
 
+export type AddSshRepositoryInput = {
+  /** `ssh://[user@]host[:port]/path` or scp-style `[user@]host:path`. */
+  readonly remoteUrl: string;
+  /** PEM or OpenSSH private key text. */
+  readonly privateKey: string;
+  readonly passphrase?: string | null;
+  readonly name?: string;
+};
+
 interface RepoActions {
   loadRepos: () => Promise<void>;
   addRepository: (
@@ -44,7 +60,8 @@ interface RepoActions {
     options?: AddRepositoryOptions,
     hostId?: string,
   ) => Promise<GitRepository>;
-  removeRepository: (path: string, provider?: GitHostProvider) => Promise<void>;
+  addSshRepository: (input: AddSshRepositoryInput) => Promise<GitRepository>;
+  removeRepository: (path: string, provider?: RepoProvider) => Promise<void>;
   setCrdtMergeEnabled: (repoId: string, enabled: boolean) => Promise<void>;
   removeRepositoriesForHosts: (
     removedHosts: RemovedHostRef[],
@@ -209,6 +226,74 @@ export const useRepoStore = create<RepoState & RepoActions>()((set, get) => ({
     return repo;
   },
 
+  addSshRepository: async ({ remoteUrl, privateKey, passphrase, name }) => {
+    const url = remoteUrl.trim();
+    const parsed = parseSshUrl(url);
+    const path = repoPathForSshUrl(url);
+    if (!parsed || !path) {
+      throw new Error('Enter an SSH URL such as git@host:owner/repo.git or ssh://git@host:2222/owner/repo.git');
+    }
+    const existing = await StorageService.getSavedRepositories();
+    if (existing.some((repo) => repo.path === path)) {
+      throw new Error('This repository has already been added.');
+    }
+
+    const imported = await importSshKey(privateKey, passphrase ?? null);
+    const serverKey = sshServerKey(parsed);
+    const previousServerKey = await AccountStorage.getServerSshKey(serverKey);
+    await AccountStorage.setServerSshKey(serverKey, {
+      privateKey: imported.privateKey,
+      publicKey: imported.publicKey,
+      passphrase: passphrase ? passphrase : null,
+      username: parsed.user ?? 'git',
+    });
+
+    const isFirstRepo = existing.length === 0;
+    if (isFirstRepo) {
+      await ReferralService.setFirstRepoPending();
+    }
+
+    const repo: GitRepository = {
+      id: `ssh:${Date.now()}`,
+      name: name?.trim() || path.split('/')[1],
+      path,
+      full_name: path,
+      provider: 'ssh',
+      remoteUrl: url,
+    };
+    await StorageService.addRepository(repo);
+
+    try {
+      await GitFsService.cloneExclusive({ repoPath: path, branch: 'HEAD', repoId: repo.id, provider: 'ssh' });
+    } catch (err: unknown) {
+      await StorageService.removeRepository(path, 'ssh');
+      await GitFsService.removeRepo({ repoPath: path }).catch(() => undefined);
+      if (previousServerKey) {
+        await AccountStorage.setServerSshKey(serverKey, previousServerKey);
+      } else {
+        await AccountStorage.deleteServerSshKey(serverKey);
+      }
+      if (err instanceof SshHostKeyError) throw err;
+      if (isDevBundleLoadError(err)) {
+        throw new Error(DEV_BUNDLE_LOAD_RETRY_MESSAGE);
+      }
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(`Clone failed: ${msg}`);
+    }
+
+    const branch = (await GitFsService.getCurrentBranch({ repoPath: path })) ?? undefined;
+    const withBranch: GitRepository = { ...repo, branch };
+    const saved = await StorageService.getSavedRepositories();
+    await StorageService.saveRepositories(saved.map((entry) => (entry.id === repo.id ? withBranch : entry)));
+
+    await initializeForRepo(withBranch);
+    await ReferralService.onFirstRepoCloneSuccess();
+    RewardEntitlementService.resetMemory();
+
+    set({ repositories: await StorageService.getSavedRepositories() });
+    return withBranch;
+  },
+
   removeRepository: async (path, provider = 'github') => {
     const repos = await StorageService.getSavedRepositories();
     const repo = repos.find((r) => r.path === path && (r.provider ?? 'github') === provider);
@@ -216,6 +301,13 @@ export const useRepoStore = create<RepoState & RepoActions>()((set, get) => ({
       await removeForRepo(repo.id);
     }
     await StorageService.removeRepository(path, provider);
+    if (repo?.provider === 'ssh' && repo.remoteUrl) {
+      const serverKey = sshServerKeyOf(repo.remoteUrl);
+      const stillUsed = (await StorageService.getSavedRepositories()).some(
+        (other) => other.provider === 'ssh' && other.remoteUrl && sshServerKeyOf(other.remoteUrl) === serverKey,
+      );
+      if (serverKey && !stillUsed) await AccountStorage.deleteServerSshKey(serverKey);
+    }
     await StorageService.purgeRepoData(path);
 
     const template = await TemplateRepoPreferenceService.get();

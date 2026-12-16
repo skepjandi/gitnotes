@@ -2031,6 +2031,85 @@ public func FfiConverterTypeGeneratedKey_lower(_ value: GeneratedKey) -> RustBuf
 
 
 /**
+ * SSH server host key presented during the handshake.
+ */
+public struct HostKeyInfo: Equatable, Hashable {
+    /**
+     * Hostname the key was presented for.
+     */
+    public let host: String
+    /**
+     * OpenSSH key type name (`ssh-ed25519`, `ssh-rsa`, `ecdsa-sha2-nistp256`, …).
+     */
+    public let keyType: String
+    /**
+     * `SHA256:<unpadded base64>` fingerprint, as printed by `ssh-keygen -l`.
+     */
+    public let fingerprint: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Hostname the key was presented for.
+         */host: String, 
+        /**
+         * OpenSSH key type name (`ssh-ed25519`, `ssh-rsa`, `ecdsa-sha2-nistp256`, …).
+         */keyType: String, 
+        /**
+         * `SHA256:<unpadded base64>` fingerprint, as printed by `ssh-keygen -l`.
+         */fingerprint: String) {
+        self.host = host
+        self.keyType = keyType
+        self.fingerprint = fingerprint
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HostKeyInfo: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHostKeyInfo: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HostKeyInfo {
+        return
+            try HostKeyInfo(
+                host: FfiConverterString.read(from: &buf), 
+                keyType: FfiConverterString.read(from: &buf), 
+                fingerprint: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HostKeyInfo, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterString.write(value.keyType, into: &buf)
+        FfiConverterString.write(value.fingerprint, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostKeyInfo_lift(_ buf: RustBuffer) throws -> HostKeyInfo {
+    return try FfiConverterTypeHostKeyInfo.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHostKeyInfo_lower(_ value: HostKeyInfo) -> RustBuffer {
+    return FfiConverterTypeHostKeyInfo.lower(value)
+}
+
+
+/**
  * Selection of diff lines to stage for one file (LINE-LEVEL PARTIAL
  * STAGING). Indices refer to `DiffLine.index` from `diff_file`.
  */
@@ -2081,6 +2160,95 @@ public func FfiConverterTypeHunkSelection_lift(_ buf: RustBuffer) throws -> Hunk
 #endif
 public func FfiConverterTypeHunkSelection_lower(_ value: HunkSelection) -> RustBuffer {
     return FfiConverterTypeHunkSelection.lower(value)
+}
+
+
+/**
+ * A user-supplied SSH private key that parsed successfully.
+ */
+public struct ImportedKey: Equatable, Hashable {
+    /**
+     * The private key with line endings and trailing newline normalised.
+     */
+    public let privateKey: String
+    /**
+     * Public half in OpenSSH `authorized_keys` format.
+     */
+    public let publicKey: String
+    /**
+     * OpenSSH key type name of the key pair.
+     */
+    public let keyType: String
+    /**
+     * `SHA256:<unpadded base64>` fingerprint of the public key.
+     */
+    public let fingerprint: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The private key with line endings and trailing newline normalised.
+         */privateKey: String, 
+        /**
+         * Public half in OpenSSH `authorized_keys` format.
+         */publicKey: String, 
+        /**
+         * OpenSSH key type name of the key pair.
+         */keyType: String, 
+        /**
+         * `SHA256:<unpadded base64>` fingerprint of the public key.
+         */fingerprint: String) {
+        self.privateKey = privateKey
+        self.publicKey = publicKey
+        self.keyType = keyType
+        self.fingerprint = fingerprint
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ImportedKey: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeImportedKey: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ImportedKey {
+        return
+            try ImportedKey(
+                privateKey: FfiConverterString.read(from: &buf), 
+                publicKey: FfiConverterString.read(from: &buf), 
+                keyType: FfiConverterString.read(from: &buf), 
+                fingerprint: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ImportedKey, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.privateKey, into: &buf)
+        FfiConverterString.write(value.publicKey, into: &buf)
+        FfiConverterString.write(value.keyType, into: &buf)
+        FfiConverterString.write(value.fingerprint, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeImportedKey_lift(_ buf: RustBuffer) throws -> ImportedKey {
+    return try FfiConverterTypeImportedKey.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeImportedKey_lower(_ value: ImportedKey) -> RustBuffer {
+    return FfiConverterTypeImportedKey.lower(value)
 }
 
 
@@ -3220,8 +3388,13 @@ public enum CredentialSource: Equatable, Hashable {
     )
     /**
      * SSH keypair, loaded from memory (private key PEM text).
+     *
+     * `host_key_sha256` pins the server host key (`SHA256:<base64>`). Without
+     * a pin the connection is refused with an unknown-host-key error that
+     * carries the server fingerprint, so the host app can ask the user to
+     * trust it and retry.
      */
-    case sshKey(username: String, privateKey: String, publicKey: String?, passphrase: String?
+    case sshKey(username: String, privateKey: String, publicKey: String?, passphrase: String?, hostKeySha256: String?
     )
     /**
      * Let libgit2 try its default paths (ssh agent, config, credential helpers).
@@ -3263,7 +3436,7 @@ public struct FfiConverterTypeCredentialSource: FfiConverterRustBuffer {
         case 2: return .userPass(username: try FfiConverterString.read(from: &buf), password: try FfiConverterString.read(from: &buf)
         )
         
-        case 3: return .sshKey(username: try FfiConverterString.read(from: &buf), privateKey: try FfiConverterString.read(from: &buf), publicKey: try FfiConverterOptionString.read(from: &buf), passphrase: try FfiConverterOptionString.read(from: &buf)
+        case 3: return .sshKey(username: try FfiConverterString.read(from: &buf), privateKey: try FfiConverterString.read(from: &buf), publicKey: try FfiConverterOptionString.read(from: &buf), passphrase: try FfiConverterOptionString.read(from: &buf), hostKeySha256: try FfiConverterOptionString.read(from: &buf)
         )
         
         case 4: return .`default`
@@ -3292,12 +3465,13 @@ public struct FfiConverterTypeCredentialSource: FfiConverterRustBuffer {
             FfiConverterString.write(password, into: &buf)
             
         
-        case let .sshKey(username,privateKey,publicKey,passphrase):
+        case let .sshKey(username,privateKey,publicKey,passphrase,hostKeySha256):
             writeInt(&buf, Int32(3))
             FfiConverterString.write(username, into: &buf)
             FfiConverterString.write(privateKey, into: &buf)
             FfiConverterOptionString.write(publicKey, into: &buf)
             FfiConverterOptionString.write(passphrase, into: &buf)
+            FfiConverterOptionString.write(hostKeySha256, into: &buf)
             
         
         case .`default`:
@@ -4498,6 +4672,20 @@ public func getCredential(repoId: String) -> CredentialSource?  {
 })
 }
 /**
+ * Parse a user-supplied SSH private key (OpenSSH or PEM), returning its
+ * normalised text, public half and fingerprint. Fails with a
+ * `GITNOTES_SSH_KEY <reason>` message when the key is unusable.
+ */
+public func importSshKey(privateKey: String, passphrase: String?)throws  -> ImportedKey  {
+    return try  FfiConverterTypeImportedKey_lift(try rustCallWithError(FfiConverterTypeBridgeError_lift) {
+        uniffiCallStatus in
+    uniffi_gitnotes_git2_fn_func_import_ssh_key(
+        FfiConverterString.lower(privateKey),
+        FfiConverterOptionString.lower(passphrase),uniffiCallStatus
+    )
+})
+}
+/**
  * Initialise a new repository at `path` (`bare` = push-ready local remote).
  */
 public func initRepo(path: String, bare: Bool)throws   {try rustCallWithError(FfiConverterTypeBridgeError_lift) {
@@ -4564,6 +4752,19 @@ public func markConflictResolved(path: String, filePath: String)throws   {try ru
         FfiConverterString.lower(filePath),uniffiCallStatus
     )
 }
+}
+/**
+ * Connect to an SSH remote just far enough to read its host key, so the host
+ * app can show the fingerprint before the user trusts it. Never
+ * authenticates.
+ */
+public func probeSshHostKey(url: String)throws  -> HostKeyInfo  {
+    return try  FfiConverterTypeHostKeyInfo_lift(try rustCallWithError(FfiConverterTypeBridgeError_lift) {
+        uniffiCallStatus in
+    uniffi_gitnotes_git2_fn_func_probe_ssh_host_key(
+        FfiConverterString.lower(url),uniffiCallStatus
+    )
+})
 }
 /**
  * Fetch + integrate remote changes into the current branch.
@@ -4941,6 +5142,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_gitnotes_git2_checksum_func_get_credential() != 31622) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_gitnotes_git2_checksum_func_import_ssh_key() != 22814) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_gitnotes_git2_checksum_func_init_repo() != 56999) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -4957,6 +5161,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_gitnotes_git2_checksum_func_mark_conflict_resolved() != 43449) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_gitnotes_git2_checksum_func_probe_ssh_host_key() != 58976) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_gitnotes_git2_checksum_func_pull_repo() != 2596) {

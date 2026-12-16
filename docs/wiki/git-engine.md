@@ -315,6 +315,24 @@ Pushes with transparent fetch + integrate (rebase or merge) when non-fast-forwar
 
 ---
 
+### SSH
+
+### `GitEngine.importSshKey(privateKey: string, passphrase?: string | null): Promise<ImportedSshKey>`
+
+Validates a user-supplied OpenSSH or PEM private key and derives its public half. Rejects with `GITNOTES_SSH_KEY passphrase_required | passphrase_incorrect | invalid`, which `parseSshKeyImportProblem` decodes.
+
+---
+
+### `GitEngine.probeSshHostKey(url: string): Promise<SshHostKeyInfo>`
+
+Connects just far enough to read the server's host key; never authenticates.
+
+---
+
+Every SSH operation verifies the server host key against the pin carried by the credential (`hostKeySha256`). A missing or mismatched pin is refused with a `GITNOTES_SSH_HOSTKEY …` error; the JS facade settles trust and retries once. See [SSH Remotes](./ssh-remotes.md).
+
+---
+
 ### Branches
 
 ### `GitEngine.listBranches(repoPath: string, remoteName?: string): Promise<BranchInfo[]>`

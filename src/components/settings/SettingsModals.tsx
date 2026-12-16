@@ -140,6 +140,7 @@ type SettingsModalsProps = {
   manualRepoHostId: string | null;
   onManualRepoHostIdChange: (hostId: string | null) => void;
   onAddManualRepo: () => void;
+  onOpenSshRepo?: () => void;
   onSelectRepo: (repo: GitHostRepository) => void;
   onCloseTemplatesRepoPicker: () => void;
   onPickTemplatesRepo: (repo: GitRepository) => void;
@@ -512,6 +513,7 @@ export function SettingsModals(props: SettingsModalsProps) {
     manualRepoHostId,
     onManualRepoHostIdChange,
     onAddManualRepo,
+    onOpenSshRepo,
     onSelectRepo,
     onCloseTemplatesRepoPicker,
     onPickTemplatesRepo,
@@ -630,6 +632,17 @@ export function SettingsModals(props: SettingsModalsProps) {
               iconAlign="inline"
             />
           </View>
+          {onOpenSshRepo ? (
+            <TouchableOpacity
+              testID="settings-modals.button.add-ssh-repo"
+              onPress={onOpenSshRepo}
+              className="flex-row items-center justify-center gap-1.5 py-3 border-b"
+              style={{ borderColor: colors.border }}
+            >
+              <Ionicons name="key-outline" size={16} color={colors.primary} />
+              <Text style={{ color: colors.primary, fontSize: 14 }}>{t('sshRepo.linkLabel')}</Text>
+            </TouchableOpacity>
+          ) : null}
 
           {cloneProgress != null ? (
             <View className="px-4 py-4 border-b" style={{ borderColor: colors.border }}>

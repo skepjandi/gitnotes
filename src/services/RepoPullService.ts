@@ -1,4 +1,5 @@
 import { GitHubService } from './GitHubService';
+import { hasSshRepository, isSshRepository } from './git/sshRepos';
 import { GitService } from './GitService';
 import { StorageService } from './StorageService';
 import { AccountStorage } from './AccountStorage';
@@ -14,7 +15,7 @@ import { GitFsService } from './git/GitFsService';
 import { resolveBranch } from './git/branchResolver';
 import { AuthService } from './AuthService';
 import { yieldToMain } from '../utils/yieldToMain';
-import type { GitHostProvider } from './git/GitHost';
+import type { RepoProvider } from './git/GitHost';
 import type { CloneProgressCallback } from './RepoImportService';
 import { getActiveBranch } from './git/activeBranchStore';
 import { useRepoStore } from '../stores/repoStore';
@@ -58,7 +59,7 @@ async function hasUnpushedCommits(repoPath: string, branch: string): Promise<boo
   }
 }
 
-async function handleCorruptionErrors<T>(fn: () => Promise<T>, repoPath: string, branch: string, token?: string, repoId?: string, provider?: GitHostProvider, instanceBaseUrl?: string | null): Promise<T> {
+async function handleCorruptionErrors<T>(fn: () => Promise<T>, repoPath: string, branch: string, token?: string, repoId?: string, provider?: RepoProvider, instanceBaseUrl?: string | null): Promise<T> {
   try {
     return await fn();
   } catch (error) {
@@ -106,7 +107,7 @@ async function getRepoReader(
   owner: string,
   repo: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
 ): Promise<RepoReader> {
   const token = (await AuthService.getToken()) ?? undefined;
   const savedRepos = await StorageService.getSavedRepositories();
@@ -167,7 +168,7 @@ async function fetchDirectoryFiles(
   repoPath: string,
   dirPath: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
   reader?: RepoReader,
 ): Promise<{ path: string; content: string }[]> {
   // Uses the provided reader (or gets one via getRepoReader) to read from
@@ -316,7 +317,7 @@ async function pullNotesFromRepo(
   repo: string,
   repoPath: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
   onProgress?: CloneProgressCallback,
   reader?: RepoReader,
 ): Promise<number> {
@@ -406,7 +407,7 @@ async function pullNotesFromRepo(
       const format = noteFormatFromExt(ext);
       const tags = extractTagsFromContent(item.content, format);
       const color = extractColorFromContent(item.content, format);
-      const commitDates = canPersistNoteTags(format)
+      const commitDates = canPersistNoteTags(format) && provider !== 'ssh'
         ? await GitHubService.getPathCommitDates(owner, repo, item.path, branch)
         : {};
       const titleFromPath = item.path
@@ -511,7 +512,7 @@ async function pullCanvasesFromRepo(
   repo: string,
   repoPath: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
   onProgress?: CloneProgressCallback,
   reader?: RepoReader,
 ): Promise<number> {
@@ -639,7 +640,7 @@ async function pullTodosFromRepo(
   repo: string,
   repoPath: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
   onProgress?: CloneProgressCallback,
   reader?: RepoReader,
 ): Promise<number> {
@@ -792,7 +793,7 @@ async function pullTemplatesFromRepo(
   owner: string,
   repo: string,
   branch: string,
-  provider?: GitHostProvider,
+  provider?: RepoProvider,
   onProgress?: CloneProgressCallback,
 ): Promise<number> {
   try {
@@ -854,9 +855,9 @@ async function pullTemplatesFromRepo(
 }
 
 export async function pullTemplatesFromConfiguredRepo(): Promise<number> {
-  if (!(await GitHubService.isAuthenticatedAsync())) return 0;
   const pref = await TemplateRepoPreferenceService.get();
   if (!pref) return 0;
+  if (!(await isSshRepository(pref.repoPath)) && !(await GitHubService.isAuthenticatedAsync())) return 0;
   const info = parseRepoPath(pref.repoPath);
   if (!info) return 0;
   const repoId = useRepoStore.getState().repositories.find((r) => r.path === pref.repoPath)?.id;
@@ -908,7 +909,7 @@ export async function pullFromSingleRepo(
 }
 
 export async function pullAllFromRepos(): Promise<PullResult> {
-  if (!(await GitHubService.isAuthenticatedAsync())) {
+  if (!(await GitHubService.isAuthenticatedAsync()) && !(await hasSshRepository())) {
     return { repos: 0, notes: 0, canvases: 0, todos: 0, templates: 0 };
   }
 

@@ -1,5 +1,6 @@
 import { GitHubService } from './GitHubService';
 import { StorageService } from './StorageService';
+import { isHostedRepository } from './GitService';
 import { ThoughtDump, createThoughtDump, serializeThoughtDump, parseThoughtDump } from '../models/ThoughtDump';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { resolveBranch } from './git/branchResolver';
@@ -54,7 +55,7 @@ export interface ThoughtDumpDeleteOptions {
 }
 
 async function getFirstRepo(): Promise<{ repoPath: string; branch?: string; provider?: GitHostProvider } | null> {
-  const repos = await StorageService.getSavedRepositories();
+  const repos = (await StorageService.getSavedRepositories()).filter(isHostedRepository);
   if (repos.length === 0) return null;
   const repo = repos[0];
   const branch = await resolveBranch(repo.path, repo.branch);

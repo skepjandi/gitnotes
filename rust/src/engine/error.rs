@@ -2,6 +2,8 @@
 
 use thiserror::Error;
 
+use crate::engine::hostkey::HostKeyFailure;
+
 /// Unified engine error type.
 ///
 /// `git2` errors are the primary source (network, auth, conflicts,
@@ -29,6 +31,9 @@ pub enum EngineError {
 
     #[error("op failed: {0}")]
     Other(String),
+
+    #[error("{0}")]
+    HostKey(HostKeyFailure),
 }
 
 impl EngineError {

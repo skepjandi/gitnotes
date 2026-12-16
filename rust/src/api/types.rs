@@ -13,11 +13,17 @@ pub enum CredentialSource {
     /// HTTPS basic auth: PAT or OAuth token used as the password.
     UserPass { username: String, password: String },
     /// SSH keypair, loaded from memory (private key PEM text).
+    ///
+    /// `host_key_sha256` pins the server host key (`SHA256:<base64>`). Without
+    /// a pin the connection is refused with an unknown-host-key error that
+    /// carries the server fingerprint, so the host app can ask the user to
+    /// trust it and retry.
     SshKey {
         username: String,
         private_key: String,
         public_key: Option<String>,
         passphrase: Option<String>,
+        host_key_sha256: Option<String>,
     },
     /// Let libgit2 try its default paths (ssh agent, config, credential helpers).
     Default,
@@ -142,6 +148,30 @@ pub struct GeneratedKey {
     /// Private key in OpenSSH PEM format, passphrase-encrypted when the caller
     /// provided a passphrase. ~400 bytes for ed25519 (fits secure-store).
     pub private_key: String,
+}
+
+/// SSH server host key presented during the handshake.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, uniffi::Record)]
+pub struct HostKeyInfo {
+    /// Hostname the key was presented for.
+    pub host: String,
+    /// OpenSSH key type name (`ssh-ed25519`, `ssh-rsa`, `ecdsa-sha2-nistp256`, …).
+    pub key_type: String,
+    /// `SHA256:<unpadded base64>` fingerprint, as printed by `ssh-keygen -l`.
+    pub fingerprint: String,
+}
+
+/// A user-supplied SSH private key that parsed successfully.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, uniffi::Record)]
+pub struct ImportedKey {
+    /// The private key with line endings and trailing newline normalised.
+    pub private_key: String,
+    /// Public half in OpenSSH `authorized_keys` format.
+    pub public_key: String,
+    /// OpenSSH key type name of the key pair.
+    pub key_type: String,
+    /// `SHA256:<unpadded base64>` fingerprint of the public key.
+    pub fingerprint: String,
 }
 
 /// Selection of diff lines to stage for one file (LINE-LEVEL PARTIAL

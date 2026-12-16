@@ -302,6 +302,17 @@ export function remoteUrlForHost(
 }
 
 /**
+ * The remote URL of an arbitrary-host SSH repository, from its saved record.
+ * Every (re-)clone path — add, lazy pull-reader clone, corruption recovery —
+ * funnels through `clone`, so resolving it here keeps them all on the right remote.
+ */
+async function savedSshRemoteUrl(opts: Pick<CloneOpts, 'repoId' | 'repoPath'>): Promise<string | undefined> {
+  const repos = await StorageService.getSavedRepositories();
+  const repo = repos.find((entry) => (opts.repoId ? entry.id === opts.repoId : entry.path === opts.repoPath));
+  return repo?.provider === 'ssh' ? repo.remoteUrl : undefined;
+}
+
+/**
  * Remove corrupted packfiles from a repo's .git/objects/pack directory.
  * When a fetch times out, partial packfile data may be left on disk, causing
  * "Packfile trailer mismatch" errors on subsequent operations. Cleaning these
@@ -380,11 +391,14 @@ export class GitFsService {
     let lastError: unknown;
     for (let attempt = 0; attempt <= MAX_CLONE_RETRIES; attempt++) {
       try {
-        const remoteUrl = opts.remoteUrlOverride ?? remoteUrlForHost(info.owner, info.repo, {
-          useSsh: false,
-          provider: opts.provider ?? 'github',
-          instanceBaseUrl: opts.instanceBaseUrl ?? null,
-        });
+        const remoteUrl =
+          opts.remoteUrlOverride ??
+          (await savedSshRemoteUrl(opts)) ??
+          remoteUrlForHost(info.owner, info.repo, {
+            useSsh: false,
+            provider: opts.provider ?? 'github',
+            instanceBaseUrl: opts.instanceBaseUrl ?? null,
+          });
         await nativeClone(
           remoteUrl,
           `${fsRoot}${info.owner}/${info.repo}`,

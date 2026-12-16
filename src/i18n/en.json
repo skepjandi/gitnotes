@@ -1870,5 +1870,32 @@
     "clean": "Working tree clean",
     "commitPlaceholder": "Commit message",
     "commit": "Commit ({{count}})"
+  },
+  "sshRepo": {
+    "linkLabel": "Add a repository by SSH URL",
+    "title": "Add SSH repository",
+    "urlLabel": "SSH URL",
+    "urlPlaceholder": "git@host:owner/repo.git",
+    "keyLabel": "Private key",
+    "keyPlaceholder": "Paste your private key (-----BEGIN OPENSSH PRIVATE KEY-----)",
+    "keyHint": "Stored only in this device's secure storage.",
+    "passphraseLabel": "Key passphrase",
+    "passphrasePlaceholder": "Passphrase (if the key has one)",
+    "add": "Add repository",
+    "invalidUrl": "Enter an SSH URL such as git@host:owner/repo.git or ssh://git@host:2222/owner/repo.git",
+    "keyMissing": "Paste a private key to authenticate with.",
+    "passphraseRequired": "This key is protected by a passphrase. Enter it to continue.",
+    "passphraseIncorrect": "The passphrase is incorrect.",
+    "keyInvalid": "That text is not a private key this app can read. Use an OpenSSH or PEM private key.",
+    "hostKeyRejected": "The SSH server's host key was not trusted, so nothing was added.",
+    "failedTitle": "Could not add the repository"
+  },
+  "sshTrust": {
+    "unknownTitle": "Trust this SSH server?",
+    "unknownBody": "First connection to {{server}}.\n\nHost key ({{keyType}}):\n{{fingerprint}}\n\nCompare it with the fingerprint your server reports (ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub) before trusting it.",
+    "changedTitle": "Host key changed",
+    "changedBody": "{{server}} now presents a different host key.\n\nPinned: {{expected}}\nNow: {{fingerprint}} ({{keyType}})\n\nThis can mean the server was reinstalled, or that someone is intercepting the connection. Only continue if you expected this.",
+    "trust": "Trust",
+    "trustNew": "Trust new key"
   }
 }

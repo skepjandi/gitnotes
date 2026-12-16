@@ -734,6 +734,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_gitnotes_git2_checksum_func_get_credential(
     ): Int
+    external fun uniffi_gitnotes_git2_checksum_func_import_ssh_key(
+    ): Int
     external fun uniffi_gitnotes_git2_checksum_func_init_repo(
     ): Int
     external fun uniffi_gitnotes_git2_checksum_func_is_repo_locked(
@@ -745,6 +747,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_gitnotes_git2_checksum_func_list_statuses(
     ): Int
     external fun uniffi_gitnotes_git2_checksum_func_mark_conflict_resolved(
+    ): Int
+    external fun uniffi_gitnotes_git2_checksum_func_probe_ssh_host_key(
     ): Int
     external fun uniffi_gitnotes_git2_checksum_func_pull_repo(
     ): Int
@@ -863,6 +867,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_gitnotes_git2_fn_func_get_credential(`repoId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_gitnotes_git2_fn_func_import_ssh_key(`privateKey`: RustBuffer.ByValue,`passphrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_gitnotes_git2_fn_func_init_repo(`path`: RustBuffer.ByValue,`bare`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_gitnotes_git2_fn_func_is_repo_locked(`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -875,6 +881,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_gitnotes_git2_fn_func_mark_conflict_resolved(`path`: RustBuffer.ByValue,`filePath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_gitnotes_git2_fn_func_probe_ssh_host_key(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_gitnotes_git2_fn_func_pull_repo(`path`: RustBuffer.ByValue,`remoteName`: RustBuffer.ByValue,`repoId`: RustBuffer.ByValue,`credentialSource`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_gitnotes_git2_fn_func_push_repo(`path`: RustBuffer.ByValue,`remoteName`: RustBuffer.ByValue,`repoId`: RustBuffer.ByValue,`credentialSource`: RustBuffer.ByValue,`force`: Byte,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2610,6 +2618,61 @@ public object FfiConverterTypeGeneratedKey: FfiConverterRustBuffer<GeneratedKey>
 
 
 /**
+ * SSH server host key presented during the handshake.
+ */
+data class HostKeyInfo (
+    /**
+     * Hostname the key was presented for.
+     */
+    var `host`: kotlin.String
+    , 
+    /**
+     * OpenSSH key type name (`ssh-ed25519`, `ssh-rsa`, `ecdsa-sha2-nistp256`, …).
+     */
+    var `keyType`: kotlin.String
+    , 
+    /**
+     * `SHA256:<unpadded base64>` fingerprint, as printed by `ssh-keygen -l`.
+     */
+    var `fingerprint`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHostKeyInfo: FfiConverterRustBuffer<HostKeyInfo> {
+    override fun read(buf: ByteBuffer): HostKeyInfo {
+        return HostKeyInfo(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HostKeyInfo) = (
+            FfiConverterString.allocationSize(value.`host`) +
+            FfiConverterString.allocationSize(value.`keyType`) +
+            FfiConverterString.allocationSize(value.`fingerprint`)
+    )
+
+    override fun write(value: HostKeyInfo, buf: ByteBuffer) {
+            FfiConverterString.write(value.`host`, buf)
+            FfiConverterString.write(value.`keyType`, buf)
+            FfiConverterString.write(value.`fingerprint`, buf)
+    }
+}
+
+
+
+/**
  * Selection of diff lines to stage for one file (LINE-LEVEL PARTIAL
  * STAGING). Indices refer to `DiffLine.index` from `diff_file`.
  */
@@ -2641,6 +2704,69 @@ public object FfiConverterTypeHunkSelection: FfiConverterRustBuffer<HunkSelectio
 
     override fun write(value: HunkSelection, buf: ByteBuffer) {
             FfiConverterSequenceUInt.write(value.`lineIndices`, buf)
+    }
+}
+
+
+
+/**
+ * A user-supplied SSH private key that parsed successfully.
+ */
+data class ImportedKey (
+    /**
+     * The private key with line endings and trailing newline normalised.
+     */
+    var `privateKey`: kotlin.String
+    , 
+    /**
+     * Public half in OpenSSH `authorized_keys` format.
+     */
+    var `publicKey`: kotlin.String
+    , 
+    /**
+     * OpenSSH key type name of the key pair.
+     */
+    var `keyType`: kotlin.String
+    , 
+    /**
+     * `SHA256:<unpadded base64>` fingerprint of the public key.
+     */
+    var `fingerprint`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeImportedKey: FfiConverterRustBuffer<ImportedKey> {
+    override fun read(buf: ByteBuffer): ImportedKey {
+        return ImportedKey(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ImportedKey) = (
+            FfiConverterString.allocationSize(value.`privateKey`) +
+            FfiConverterString.allocationSize(value.`publicKey`) +
+            FfiConverterString.allocationSize(value.`keyType`) +
+            FfiConverterString.allocationSize(value.`fingerprint`)
+    )
+
+    override fun write(value: ImportedKey, buf: ByteBuffer) {
+            FfiConverterString.write(value.`privateKey`, buf)
+            FfiConverterString.write(value.`publicKey`, buf)
+            FfiConverterString.write(value.`keyType`, buf)
+            FfiConverterString.write(value.`fingerprint`, buf)
     }
 }
 
@@ -3737,12 +3863,18 @@ sealed class CredentialSource {
     
     /**
      * SSH keypair, loaded from memory (private key PEM text).
+     *
+     * `host_key_sha256` pins the server host key (`SHA256:<base64>`). Without
+     * a pin the connection is refused with an unknown-host-key error that
+     * carries the server fingerprint, so the host app can ask the user to
+     * trust it and retry.
      */
     data class SshKey(
         val `username`: kotlin.String, 
         val `privateKey`: kotlin.String, 
         val `publicKey`: kotlin.String?, 
-        val `passphrase`: kotlin.String?) : CredentialSource()
+        val `passphrase`: kotlin.String?, 
+        val `hostKeySha256`: kotlin.String?) : CredentialSource()
         
     {
         
@@ -3806,6 +3938,7 @@ public object FfiConverterTypeCredentialSource : FfiConverterRustBuffer<Credenti
                 FfiConverterString.read(buf),
                 FfiConverterOptionalString.read(buf),
                 FfiConverterOptionalString.read(buf),
+                FfiConverterOptionalString.read(buf),
                 )
             4 -> CredentialSource.Default
             5 -> CredentialSource.GitHubOAuth(
@@ -3841,6 +3974,7 @@ public object FfiConverterTypeCredentialSource : FfiConverterRustBuffer<Credenti
                 + FfiConverterString.allocationSize(value.`privateKey`)
                 + FfiConverterOptionalString.allocationSize(value.`publicKey`)
                 + FfiConverterOptionalString.allocationSize(value.`passphrase`)
+                + FfiConverterOptionalString.allocationSize(value.`hostKeySha256`)
             )
         }
         is CredentialSource.Default -> {
@@ -3883,6 +4017,7 @@ public object FfiConverterTypeCredentialSource : FfiConverterRustBuffer<Credenti
                 FfiConverterString.write(value.`privateKey`, buf)
                 FfiConverterOptionalString.write(value.`publicKey`, buf)
                 FfiConverterOptionalString.write(value.`passphrase`, buf)
+                FfiConverterOptionalString.write(value.`hostKeySha256`, buf)
                 Unit
             }
             is CredentialSource.Default -> {
@@ -4903,6 +5038,24 @@ public object FfiConverterSequenceTypeRemoteInfo: FfiConverterRustBuffer<List<Re
     
 
         /**
+         * Parse a user-supplied SSH private key (OpenSSH or PEM), returning its
+         * normalised text, public half and fingerprint. Fails with a
+         * `GITNOTES_SSH_KEY <reason>` message when the key is unusable.
+         */
+    @Throws(BridgeException::class) fun `importSshKey`(`privateKey`: kotlin.String, `passphrase`: kotlin.String?): ImportedKey {
+            return FfiConverterTypeImportedKey.lift(
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_gitnotes_git2_fn_func_import_ssh_key(
+    
+        
+        FfiConverterString.lower(`privateKey`),
+        FfiConverterOptionalString.lower(`passphrase`),_status)
+}
+    )
+    }
+    
+
+        /**
          * Initialise a new repository at `path` (`bare` = push-ready local remote).
          */
     @Throws(BridgeException::class) fun `initRepo`(`path`: kotlin.String, `bare`: kotlin.Boolean)
@@ -4991,6 +5144,23 @@ public object FfiConverterSequenceTypeRemoteInfo: FfiConverterRustBuffer<List<Re
         FfiConverterString.lower(`filePath`),_status)
 }
     
+    
+
+        /**
+         * Connect to an SSH remote just far enough to read its host key, so the host
+         * app can show the fingerprint before the user trusts it. Never
+         * authenticates.
+         */
+    @Throws(BridgeException::class) fun `probeSshHostKey`(`url`: kotlin.String): HostKeyInfo {
+            return FfiConverterTypeHostKeyInfo.lift(
+    uniffiRustCallWithError(BridgeException) { _status ->
+    UniffiLib.uniffi_gitnotes_git2_fn_func_probe_ssh_host_key(
+    
+        
+        FfiConverterString.lower(`url`),_status)
+}
+    )
+    }
     
 
         /**

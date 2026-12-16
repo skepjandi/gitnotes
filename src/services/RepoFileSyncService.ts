@@ -2,6 +2,8 @@ import { GitHubService } from './GitHubService';
 import { StorageService } from './StorageService';
 import { NoteFormat } from '../models/Note';
 import { parseRepoPath } from '../utils/gitPathParser';
+import { isSshRepository } from './git/sshRepos';
+import { pullFromSingleRepo } from './RepoPullService';
 
 export interface SyncResult {
   total: number;
@@ -47,6 +49,22 @@ function buildGitHubContentsApiUrl(owner: string, repo: string, path: string, br
 class RepoFileSyncServiceClass {
   async syncRepoFiles(repoPath: string, branch?: string): Promise<SyncResult> {
     const result: SyncResult = { total: 0, created: 0, skipped: 0, errors: [] };
+
+    // An SSH repository has no hosting API behind it, so its files arrive by
+    // pulling the clone rather than through the GitHub Contents API.
+    if (await isSshRepository(repoPath)) {
+      try {
+        const pulled = await pullFromSingleRepo(repoPath);
+        const imported = pulled.notes + pulled.canvases + pulled.todos;
+        if (imported > 0) return { total: imported, created: imported, skipped: 0, errors: [] };
+        // Nothing new: report what is already here as skipped, like the hosted path does.
+        const existing = (await StorageService.getAllNotes()).filter((note) => note.repo === repoPath).length;
+        return { total: existing, created: 0, skipped: existing, errors: [] };
+      } catch (error) {
+        result.errors.push(error instanceof Error ? error.message : String(error));
+        return result;
+      }
+    }
 
     const repoInfo = parseRepoPath(repoPath);
     if (!repoInfo) {

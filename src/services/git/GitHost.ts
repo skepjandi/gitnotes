@@ -13,6 +13,13 @@
 
 export type GitHostProvider = 'github' | 'gitlab' | 'gitea' | 'forgejo';
 
+/**
+ * Where a saved repository lives: one of the hosted providers (which expose a
+ * REST API), or `'ssh'` for an arbitrary SSH remote that is only reachable
+ * through git itself.
+ */
+export type RepoProvider = GitHostProvider | 'ssh';
+
 /** Human-readable host label used in the UI. */
 export const GIT_HOST_LABELS: Record<GitHostProvider, string> = {
   github: 'GitHub',

@@ -1,4 +1,5 @@
 import { GitHubService } from './GitHubService';
+import { isSshRepository } from './git/sshRepos';
 import { NoteColor, NoteFormat } from '../models/Note';
 import * as FileSystem from 'expo-file-system/legacy';
 import { parseRepoPath } from '../utils/gitPathParser';
@@ -320,7 +321,7 @@ export async function deleteNoteFromGitHub(params: {
   const { repo: repoPath, branch, filePath, title, accountId } = params;
   const tokenOverride = await resolveToken(accountId);
 
-  if (!tokenOverride && !(await GitHubService.isAuthenticatedAsync())) {
+  if (!tokenOverride && !(await isSshRepository(repoPath)) && !(await GitHubService.isAuthenticatedAsync())) {
     return { success: false, error: 'GitHub not authenticated' };
   }
 
@@ -375,7 +376,7 @@ export async function syncNoteToGitHub(params: {
     return { success: false, error: `Refusing to write file exceeding 5 MB (${Math.round(content.length / 1024 / 1024)} MB) — possible data corruption` };
   }
 
-  if (!tokenOverride && !(await GitHubService.isAuthenticatedAsync())) {
+  if (!tokenOverride && !(await isSshRepository(repoPath)) && !(await GitHubService.isAuthenticatedAsync())) {
     return { success: false, error: 'GitHub not authenticated' };
   }
 

@@ -272,6 +272,7 @@ jest.mock('@/components/ai/ModelSelector', () => ({ ModelSelector: () => null })
 jest.mock('@/components/ai/ProviderConfigModal', () => ({ ProviderConfigModal: () => null }));
 jest.mock('@/components/ai/ChatRepoPickerModal', () => ({ ChatRepoPickerModal: () => null }));
 jest.mock('@/components/settings/CloneProgressModal', () => ({ CloneProgressModal: () => null }));
+jest.mock('@/components/settings/SshRepoModal', () => ({ SshRepoModal: () => null }));
 jest.mock('@/components/settings/OAuthPermissionModal', () => ({ OAuthPermissionModal: () => null }));
 jest.mock('@/components/HexColorPickerModal', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/settings/RewardCatalogModal', () => ({ __esModule: true, default: () => null }));

@@ -206,6 +206,7 @@ class GitEngineModule : Module() {
         privateKey = dict["privateKey"] as? String ?: "",
         publicKey = dict["publicKey"] as? String,
         passphrase = dict["passphrase"] as? String,
+        hostKeySha256 = dict["hostKeySha256"] as? String,
       )
       "default" -> CredentialSource.Default
       "none" -> CredentialSource.None
@@ -226,6 +227,7 @@ class GitEngineModule : Module() {
       "privateKey" to source.privateKey,
       "publicKey" to source.publicKey,
       "passphrase" to source.passphrase,
+      "hostKeySha256" to source.hostKeySha256,
     )
     is CredentialSource.Default -> mapOf("kind" to "default")
     is CredentialSource.GitHubOAuth -> mapOf(
@@ -304,6 +306,25 @@ class GitEngineModule : Module() {
       engineOp {
         val key = generateSshKey(passphrase)
         mapOf("publicKey" to key.publicKey, "privateKey" to key.privateKey)
+      }
+    }
+
+    AsyncFunction("importSshKey") Coroutine { privateKey: String, passphrase: String? ->
+      engineOp {
+        val key = importSshKey(privateKey, passphrase)
+        mapOf(
+          "privateKey" to key.privateKey,
+          "publicKey" to key.publicKey,
+          "keyType" to key.keyType,
+          "fingerprint" to key.fingerprint,
+        )
+      }
+    }
+
+    AsyncFunction("probeSshHostKey") Coroutine { url: String ->
+      engineOp {
+        val info = probeSshHostKey(url)
+        mapOf("host" to info.host, "keyType" to info.keyType, "fingerprint" to info.fingerprint)
       }
     }
 

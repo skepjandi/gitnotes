@@ -362,7 +362,8 @@ private func credentialSource(from dict: [String: Any]?) -> CredentialSource? {
       username: dict["username"] as? String ?? "git",
       privateKey: dict["privateKey"] as? String ?? "",
       publicKey: dict["publicKey"] as? String,
-      passphrase: dict["passphrase"] as? String
+      passphrase: dict["passphrase"] as? String,
+      hostKeySha256: dict["hostKeySha256"] as? String
     )
   case "default":
     return .default
@@ -380,12 +381,13 @@ private func credentialDict(_ source: CredentialSource) -> [String: Any]? {
     return ["kind": "none"]
   case .userPass(let username, let password):
     return ["kind": "userpass", "username": username, "password": password]
-  case .sshKey(let username, let privateKey, let publicKey, let passphrase):
+  case .sshKey(let username, let privateKey, let publicKey, let passphrase, let hostKeySha256):
     var dict: [String: Any] = [
       "kind": "ssh", "username": username, "privateKey": privateKey,
     ]
     if let publicKey { dict["publicKey"] = publicKey }
     if let passphrase { dict["passphrase"] = passphrase }
+    if let hostKeySha256 { dict["hostKeySha256"] = hostKeySha256 }
     return dict
   case .default:
     return ["kind": "default"]
@@ -453,6 +455,19 @@ public class GitEngineModule: Module {
     AsyncFunction("generateSshKey") { (passphrase: String?) -> [String: Any] in
       let key = try generateSshKey(passphrase: passphrase)
       return ["publicKey": key.publicKey, "privateKey": key.privateKey]
+    }.runOnQueue(engineQueue)
+
+    AsyncFunction("importSshKey") { (privateKey: String, passphrase: String?) -> [String: Any] in
+      let key = try importSshKey(privateKey: privateKey, passphrase: passphrase)
+      return [
+        "privateKey": key.privateKey, "publicKey": key.publicKey,
+        "keyType": key.keyType, "fingerprint": key.fingerprint,
+      ]
+    }.runOnQueue(engineQueue)
+
+    AsyncFunction("probeSshHostKey") { (url: String) -> [String: Any] in
+      let info = try probeSshHostKey(url: url)
+      return ["host": info.host, "keyType": info.keyType, "fingerprint": info.fingerprint]
     }.runOnQueue(engineQueue)
 
     AsyncFunction("clone") { (url: String, dest: String, repoId: String?, promise: Promise) in

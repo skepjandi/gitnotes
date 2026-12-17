@@ -222,7 +222,7 @@ Three tab bar variants:
 
 ## Sync Architecture
 
-GitNotēs uses **clone mode**: local git working tree with commit-on-save and write-through push. See [Sync Architecture](./sync-architecture.md) for full details.
+GitNotēs uses **clone mode**: local git working tree with working-tree-first saves; the user commits and pushes from the Git workspace or floating Git button, and pulls run automatically. See [Sync Architecture](./sync-architecture.md) for full details.
 
 ---
 

@@ -5,6 +5,7 @@
  * clone-mode saves depend on.
  */
 
+import { Directory } from 'expo-file-system';
 import * as FileSystem from 'expo-file-system/legacy';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { GitFsService } from './git/GitFsService';
@@ -193,5 +194,21 @@ export const CloneSyncService = {
 
   async listTree(repoPath: string, ref: string) {
     return GitFsService.listTree({ repoPath, ref });
+  },
+
+  /**
+   * Repo-relative paths of the files directly inside `folderPath` in the
+   * working tree, including saves that are not committed yet. A folder that
+   * does not exist yet yields an empty list; any other read failure propagates
+   * so a caller never mistakes an unreadable folder for an empty one.
+   */
+  async listFolderFiles(repoPath: string, folderPath: string): Promise<string[]> {
+    const info = parseRepoPath(repoPath);
+    if (!info) return [];
+    const relFolder = (toRepoRelativePath(folderPath) ?? '').replace(/\/+$/, '');
+    const dir = `${clonesRoot()}${info.owner}/${info.repo}${relFolder ? `/${relFolder}` : ''}`;
+    const folder = new Directory(dir);
+    if (!folder.exists) return [];
+    return folder.list().map((entry) => (relFolder ? `${relFolder}/${entry.name}` : entry.name));
   },
 };

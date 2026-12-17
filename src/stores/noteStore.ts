@@ -21,25 +21,21 @@ function pathsEqual(a: { owner: string; repo: string } | null, b: { owner: strin
 
 /**
  * Finds the first available collision-safe untitled filename in the repo clone.
- * Scans the given folder for existing `untitled<N>.<ext>` files and returns
- * the next available name, e.g. `untitled.md`, `untitled1.md`, `untitled2.md`.
+ * Saves are working-tree-first and every committed file is also on disk, so the
+ * working-tree folder is the only source of truth; no git ref is resolved, which
+ * keeps empty repos and unborn or stale branches from blocking the save.
+ * Returns `untitled.md`, `untitled1.md`, `untitled2.md`, … inside the folder.
  */
 async function findUntitledFilePath(
   repoPath: string,
-  branch: string,
   folderPath: string,
   format: NoteFormat,
 ): Promise<string> {
   const normalizedFolder = folderPath.replace(/\/+$/, '');
   const ext = getExtensionForFormat(format);
-  const prefix = `${normalizedFolder}/untitled`;
+  const prefix = normalizedFolder ? `${normalizedFolder}/untitled` : 'untitled';
 
-  const tree = await CloneSyncService.listTree(repoPath, branch);
-  const existing = new Set(
-    tree
-      .filter((e) => e.type === 'blob' && e.path.startsWith(prefix) && e.path.endsWith(ext))
-      .map((e) => e.path),
-  );
+  const existing = new Set(await CloneSyncService.listFolderFiles(repoPath, normalizedFolder));
 
   let counter = 0;
   let candidate = `${prefix}${ext}`;
@@ -155,7 +151,7 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
         const ext = getExtensionForFormat(format);
         filePath = `${normalizedFolderPath}/${slug}${ext}`;
       } else {
-        filePath = await findUntitledFilePath(repo, branch, normalizedFolderPath, format);
+        filePath = await findUntitledFilePath(repo, normalizedFolderPath, format);
       }
 
       const saveResult = await CloneSyncService.save({
@@ -215,10 +211,11 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
 
         if (oldPath && newPath && oldPath !== newPath) {
           const content = input.content ?? existingNote.content ?? '';
+          const renameBranch = existingNote.branch ?? await resolveDefaultBranch(existingNote.repo);
           const opId = gitOperationRegistry.begin({
             kind: 'rename',
             repo: existingNote.repo,
-            branch: existingNote.branch ?? 'main',
+            branch: renameBranch,
             path: newPath,
             entityIds: [existingNote.id],
             status: 'running',
@@ -228,7 +225,7 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
             const author = await CommitService.resolveAuthor();
             const commitResult = await commitRename({
               repo: existingNote.repo,
-              branch: existingNote.branch ?? 'main',
+              branch: renameBranch,
               prevFilePath: oldPath,
               filePath: newPath,
               content,

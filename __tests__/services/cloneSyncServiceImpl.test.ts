@@ -10,6 +10,14 @@ jest.mock('expo-file-system/legacy', () => ({
   deleteAsync: jest.fn(),
 }));
 
+const mockDirectory = { exists: true, list: jest.fn(() => [] as { name: string }[]) };
+const MockDirectory = jest.fn((_uri: string) => mockDirectory);
+jest.mock('expo-file-system', () => ({
+  Directory: function Directory(uri: string) {
+    return MockDirectory(uri);
+  },
+}));
+
 jest.mock('@/services/git/engine/GitEngine', () => ({
   stage: jest.fn(),
   remove: jest.fn(),
@@ -65,5 +73,47 @@ describe('CloneSyncService.save', () => {
       expect.stringContaining('outside.json'),
       expect.anything(),
     );
+  });
+});
+
+describe('CloneSyncService.listFolderFiles', () => {
+  beforeEach(() => {
+    MockDirectory.mockClear();
+    mockDirectory.exists = true;
+    mockDirectory.list.mockReset();
+    mockDirectory.list.mockReturnValue([]);
+  });
+
+  it('lists the working-tree folder as repo-relative paths', async () => {
+    mockDirectory.list.mockReturnValue([{ name: 'untitled.md' }, { name: 'a.md' }]);
+
+    const files = await CloneSyncService.listFolderFiles('owner/repo', 'notes/');
+
+    expect(MockDirectory).toHaveBeenCalledWith('file:///documents/GitNotes/owner/repo/notes');
+    expect(files).toEqual(['notes/untitled.md', 'notes/a.md']);
+  });
+
+  it('lists the repo root for an empty folder path', async () => {
+    mockDirectory.list.mockReturnValue([{ name: 'untitled.md' }]);
+
+    const files = await CloneSyncService.listFolderFiles('owner/repo', '');
+
+    expect(MockDirectory).toHaveBeenCalledWith('file:///documents/GitNotes/owner/repo');
+    expect(files).toEqual(['untitled.md']);
+  });
+
+  it('returns an empty list when the folder does not exist yet', async () => {
+    mockDirectory.exists = false;
+
+    await expect(CloneSyncService.listFolderFiles('owner/repo', 'notes')).resolves.toEqual([]);
+    expect(mockDirectory.list).not.toHaveBeenCalled();
+  });
+
+  it('propagates read errors instead of reporting an empty folder', async () => {
+    mockDirectory.list.mockImplementation(() => {
+      throw new Error('EACCES');
+    });
+
+    await expect(CloneSyncService.listFolderFiles('owner/repo', 'notes')).rejects.toThrow('EACCES');
   });
 });

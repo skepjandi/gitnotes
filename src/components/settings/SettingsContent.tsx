@@ -19,6 +19,7 @@ import {
   setLanguage,
   type LanguageCode,
 } from '../../i18n';
+import { HelpGuidesGroup, PlainLanguageGroup } from './HelpAndWording';
 import { ReminderSection } from './ReminderSection';
 import { PreviewSpacingRow } from './PreviewSpacingRow';
 import ContextMenu from '../ContextMenu';
@@ -685,6 +686,8 @@ export function SettingsContent(props: SettingsContentProps) {
           <Text style={[styles.settingLabel, { color: colors.text }]}>{t('settings.language')}</Text>
         </GroupRow>
       </Group>
+
+      <PlainLanguageGroup colors={colors} />
 
       <Group title={t('settings.security')}>
         <GroupRow
@@ -1700,6 +1703,8 @@ export function SettingsContent(props: SettingsContentProps) {
         {isPro && isAIEnabled ? <ReminderSection colors={colors} /> : null}
         </>
       ) : null}
+
+      <HelpGuidesGroup colors={colors} />
 
       <Group title={t('settings.about')}>
         <GroupRow

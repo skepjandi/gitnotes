@@ -245,6 +245,8 @@ Six languages: **English, Spanish, French, German, Japanese, Korean**.
 
 Translation files in `src/i18n/`. i18next framework. User preference stored in AsyncStorage.
 
+**Plain language (English only):** `src/i18n/plainEnglish.json` is an overlay containing only the English strings rewritten without Git jargon (glossary: repository → notebook, commit → save a version, push → upload, branch → version line, conflict → clash, token → access key, …). `applyPlainLanguage(enabled)` deep-merges it into the live `en` bundle, or merges a pristine copy back to restore the technical wording (i18next mutates the bundle object it was initialised with, hence the copy), then re-renders. Every overlay key must exist in `en.json` with identical `{{placeholders}}`; `__tests__/i18n/plainEnglish.test.ts` enforces this. Other locales keep their own wording.
+
 ---
 
 ## Key Conventions

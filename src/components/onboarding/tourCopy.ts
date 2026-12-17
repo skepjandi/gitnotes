@@ -21,7 +21,7 @@ export const TOUR_COPY = {
   'notes.eyebrow': 'Your notes, your repo',
   'notes.title': 'Notes that live in Git',
   'notes.body':
-    'Every note is a plain file in a repository you own. GitNotēs commits and syncs it for you, so your notes are versioned, portable and never locked in.',
+    'Every note is a plain file in a repository you own. GitNotēs helps you commit and sync it, so your notes are versioned, portable and never locked in.',
   'notes.stageEdit': 'Edit a note',
   'notes.stageCommit': 'Committed on your device',
   'notes.stagePush': 'Pushed to your repo',
@@ -32,7 +32,7 @@ export const TOUR_COPY = {
   'notes.p1.lead': 'Write anywhere',
   'notes.p1.text': 'Markdown, Org or Neorg, saved as ordinary files in your repository.',
   'notes.p2.lead': 'Works offline',
-  'notes.p2.text': 'Edits are committed on your device and pushed as soon as you are back online.',
+  'notes.p2.text': 'Edits are written to your device instantly. Commit and push them from the Git button when you are back online.',
   'notes.p3.lead': 'Nothing is lost',
   'notes.p3.text': 'Browse history, diffs and branches in the Git tab. Conflicts are resolved in the app.',
 

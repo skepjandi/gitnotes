@@ -749,7 +749,6 @@
     "useApi": "Use API",
     "clone": "Clone",
     "cloneModeDescription": "Clone (local working tree)",
-    "cloneWriteThroughHint": "Saves commit and push immediately when online. Offline changes queue and push automatically when you're back.",
     "download": "Download",
     "syncFrequently": "Sync frequently",
     "syncFrequentlySub": "Recommended for multi-device",

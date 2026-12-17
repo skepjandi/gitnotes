@@ -331,7 +331,6 @@
     "useApi": "API 사용",
     "clone": "클론",
     "cloneModeDescription": "클론(로컬 작업 트리)",
-    "cloneWriteThroughHint": "온라인일 때 즉시 저장 후 푸시합니다. 오프라인 변경 사항은 대기열에 추가되며, 다시 온라인 상태가 되면 자동으로 푸시됩니다.",
     "download": "다운로드",
     "syncFrequently": "자주 동기화",
     "syncFrequentlySub": "여러 기기에서 권장",

@@ -331,7 +331,6 @@
     "useApi": "API verwenden",
     "clone": "Klonen",
     "cloneModeDescription": "Klon (lokaler Arbeitsbaum)",
-    "cloneWriteThroughHint": "Speichert und pusht sofort, wenn online. Offline-Änderungen werden in die Warteschlange gestellt und automatisch gepusht, wenn Sie wieder online sind.",
     "download": "Herunterladen",
     "syncFrequently": "Häufig synchronisieren",
     "syncFrequentlySub": "Empfohlen für mehrere Geräte",

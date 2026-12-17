@@ -331,7 +331,6 @@
     "useApi": "Usar API",
     "clone": "Clonar",
     "cloneModeDescription": "Clon (árbol de trabajo local)",
-    "cloneWriteThroughHint": "Guarda y envía inmediatamente cuando hay conexión. Los cambios sin conexión se guardan y se envían automáticamente al volver.",
     "download": "Descargar",
     "syncFrequently": "Sincronizar con frecuencia",
     "syncFrequentlySub": "Recomendado para varios dispositivos",

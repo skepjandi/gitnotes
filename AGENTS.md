@@ -117,7 +117,7 @@ GitNotēs uses **clone mode** exclusively: a local git working tree with working
 - **Saving writes the file only.** `CloneSyncService.save` writes to the working tree under `<documentDirectory>/GitNotes/<owner>/<repo>/`. It does not stage, commit or push. Deletes are not staged either, so the user can review them in the Git workspace.
 - **Commit and push are user actions.** The floating Git button calls `commitAll` / `pushAll` (`src/services/git/multiRepoGitOps.ts`); the Git workspace (`CommitComposer`, `CommitsSection`, `RepoInfoSection`) calls `GitEngine.commit` / `GitEngine.pushWithIntegrate` directly. There is no write-through push, idle timer, online-transition push or background push; `tryPushNow` and `ClonePushTriggers` do not exist. Do not document or build on them.
 - **Pulls are automatic.** `ForegroundSyncService` pulls every tracked repo on foreground, network regain and a 30-minute interval; `BackgroundSyncService` (OS background task, at most every 30 minutes) drains `NoteSyncQueueService` and pulls, and never pushes.
-- **Conflicts.** A rejected push or diverged pull sends the user to `ConflictResolverScreen`.
+- **Conflicts.** A push that diverges with conflicts, or a pull that leaves them, sends the user to `ExploreConflictScreen` (conflicted files per repo). `ConflictResolveScreen` resolves one file (accept ours / theirs / both / edit); `conflictResolution.ts` then commits the resolution, pushes and pulls.
 
 ## Wiki documentation
 

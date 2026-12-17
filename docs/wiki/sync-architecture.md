@@ -51,7 +51,7 @@ Push is **user-initiated only**. `AppFloatingGitButton` is the only caller of `c
 pushAll (floating Git button / Git workspace)
   → push origin <branch>
     → Success: refresh git status
-    → Rejected (remote diverged): → ConflictResolverScreen
+    → Rejected with conflicts: → ExploreConflictScreen
     → Network error: reported to the user; they push again when back online
 ```
 
@@ -108,15 +108,13 @@ On iOS: `FileSystem.documentDirectory + "GitNotes/" + owner + "/" + repo + "/"`
 
 ### Conflict Resolution
 
-When a push is rejected (non-fast-forward) or the remote has diverged:
+When a push diverges with conflicts, or a pull leaves conflicted files:
 
 ```
-pushAll → rejected / diverged
-  → Navigate to ConflictResolverScreen
-    → User resolves: keep local / keep remote / manual merge
-      → On keep-local: force push (`git push --force`)
-      → On keep-remote: discard local changes, re-clone from remote
-      → On manual merge: user edits the conflicting file directly, then re-saves to the working tree for review
+pushAll / GitEngine.pushWithIntegrate → Conflicts
+  → ExploreConflictScreen (conflicted files for the repo)
+    → ConflictResolveScreen (one file): Accept ours / Accept theirs / Accept both / Edit
+      → conflictResolution.ts: commit "Resolve conflict: <file>" → GitEngine.push → pull (manualSync)
 ```
 
 ### Push Marker Preflight/Postflight Coordination
@@ -215,7 +213,7 @@ Notes without a sidecar are seeded from their text with a client id derived from
 | `BackgroundSyncService` | OS background sync task |
 | `ForegroundSyncService` | Foreground change monitoring |
 | `RepoPullService` | Pull changes from remote |
-| `ConflictResolverScreen` | User-facing conflict UI |
+| `ExploreConflictScreen` / `ConflictResolveScreen` | Conflicted-file list and per-file resolver |
 | `GitEngine.stage` | Stage files for commit (Rust) |
 | `GitSyncGate` | App-wide cycle mutex + per-repo push markers; preflight wait before pull |
 | `GitBranchCoordinator` | Checkout safety state machine; blocks checkout when files are staged/modified/conflicted |

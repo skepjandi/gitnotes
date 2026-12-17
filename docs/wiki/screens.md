@@ -373,17 +373,23 @@ Behavior:
 
 ### OnboardingScreen
 
-**Purpose:** First-run setup for new users, with standard provider configuration and direct GitHub connection from the welcome step.
+**Purpose:** First-run setup for new users, with standard provider configuration and direct GitHub connection from the welcome step. It opens with an audience question (`AudiencePicker`: "Are you a technical user?") that picks one of two flows and, at the same time, the app's wording (see Plain language below).
 
 **Welcome actions:** `Connect to GitHub` starts the OAuth flow immediately. `Custom Setup` advances to the provider and token configuration path. Quick Setup is not embedded in first-run onboarding.
 
-**Flow:** Welcome → Connect a Git Host → five tour pages → Pro summary. A fixed header holds Back (after the Welcome step) and Skip; a fixed footer holds the progress pills (`OnboardingProgress`) and the primary button, so they stay reachable on long pages. Step indices are derived from `TOUR_PAGE_IDS`, so adding a page needs no index changes.
+**Everyday flow** (user answered "No, I'm new to this"): `EverydayIntro` (what the app is, three plain points, link to the beginner guide) → `EverydayStorage` (explains a "storage service"; `Continue with GitHub` runs the OAuth flow, `Create a free GitHub account` opens github.com/signup, `Use GitLab, Gitea or another service` goes to the token step, `Help me choose` opens the guide) → the same five tour pages → Pro summary. Its footer button skips the optional token step. Back from the first step returns to the audience question. The step indices are computed from the choice (`STORAGE_STEP` is `-1` in the technical flow).
+
+**Plain language:** the answer is stored in `useLanguageStyleStore` (`plainLanguage`, `chosen`; AsyncStorage key `@gitnotes:plain_language`). It is hydrated in `App.tsx` before onboarding renders; the picker only shows while `chosen` is false, which also keeps it from reappearing when the screen remounts after the OAuth callback. Settings → Reset onboarding clears `chosen` so the question is asked again. Settings → Wording → *Plain language* switches the wording at any time.
+
+**Guides:** the onboarding intro, storage and token steps, the Pro summary, Settings → Help & guides (all nine guides), the conflict resolver header and the connect-host modal link to `https://gitnotes.org/guides/<slug>` through `openGuide`/`GuideLink` (`src/utils/guides.ts`). The slug list lives in `GUIDE_SLUGS` and must match the pages on the landing site.
+
+**Flow (technical):** Welcome → Connect a Git Host → five tour pages → Pro summary. A fixed header holds Back and Skip; a fixed footer holds the progress pills (`OnboardingProgress`) and the primary button, so they stay reachable on long pages. Step indices are derived from `TOUR_PAGE_IDS`, so adding a page needs no index changes.
 
 **Tour pages** (`src/components/onboarding/`): each page is a `TourPage` — a live demo card, then an eyebrow, title, body and icon-led points. Pages: `notes` (a note's edit → commit → push journey), `tabs` (the five tabs; the active tab's row is highlighted), `git` (the floating Git button: tap to review, hold to Stage / Commit / Push, colour legend), `ai` (the floating AI button: tap for a new chat, long-press for the hub), `capture` (thought dump, journal, canvases, templates, reminders, links). Pro-only features carry a PRO chip. The Git demo redraws the real button's three-arc ring with the same colours and states; the AI demo places its bubbles from `FLOATING_AI_HUB_ITEMS`, so the hub layout tracks the real one.
 
 **Demos and motion:** demos are scripted loops driven by `useDemoStage`. With the OS Reduce Motion setting on, loops stop and each demo rests on a complete state (for example the Git ring fully armed).
 
-**Copy:** English strings live in `tourCopy.ts` (`TOUR_COPY`) and are mirrored under `onboarding.tour.*` in `en.json`; a unit test keeps them identical. Other locales fall back to English for the tour.
+**Copy:** English strings live in `tourCopy.ts` (`TOUR_COPY`) and are mirrored under `onboarding.tour.*` in `en.json`; a unit test keeps them identical. Other locales fall back to English for the tour. Everyday users see the plain rewrite of the same keys from `plainEnglish.json`; the technical wording is the default.
 
 ### QuickSetupScreen
 

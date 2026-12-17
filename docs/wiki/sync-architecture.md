@@ -6,7 +6,7 @@ GitNotēs uses **clone mode**: local git working tree with working-tree-first sa
 
 ## Clone Mode
 
-Clone mode is designed for **offline-first** usage. Changes are written locally, then staged and committed by the user before being pushed asynchronously.
+Clone mode is designed for **offline-first** usage. Changes are written locally, then staged, committed and pushed by the user from the Git workspace or the floating Git button. Nothing is committed or pushed automatically when a note is saved.
 
 ### Save Flow
 
@@ -40,19 +40,19 @@ When editing a file from the Git → Files tab:
 
 ### Push Triggers
 
-After a local commit, push is triggered automatically by any of:
+Push is **user-initiated only**. The sole callers of `commitAll` / `pushAll` (`src/services/git/multiRepoGitOps.ts`) are in `AppFloatingGitButton` (hold the ring: release in the first third to stage, the second to commit, or hold to the end to commit and push) and the Git workspace actions. There is no write-through push, idle timer or online-transition push; `commitAndPushAll` is defined but has no caller.
 
-1. **Foreground-active transition** — `AppState` changes to `active`; the app came to the foreground
-2. **Online transition** — `NetInfo` fires an event indicating the device is now online
-3. **3-minute idle timer** — `ClonePushTriggers` fires after 3 minutes of no user activity
-4. **OS background task** — On iOS/Android, `expo-background-task` runs a sync job (up to 50 files per invocation)
+**Pulls are automatic**:
+
+1. **Foreground-active transition** — `ForegroundSyncService` pulls every tracked repo when the app returns to the foreground
+2. **OS background task** — `BackgroundSyncService` (`expo-background-task`, at most once per 30 minutes) drains the queue and pulls; it does not push
 
 ```
-tryPushNow (8 second budget)
-  → GitHub API push (git push origin <branch>)
-    → Success: clear pending queue
-    → 409 Conflict: → ConflictResolverScreen (blocks user)
-    → Network error: → re-queue, retry on next trigger
+pushAll (floating Git button / Git workspace)
+  → push origin <branch>
+    → Success: refresh git status
+    → Rejected (remote diverged): → ConflictResolverScreen
+    → Network error: reported to the user; they push again when back online
 ```
 
 ### Offline Queue
@@ -92,7 +92,6 @@ CloneSyncService.save (offline)
 Network restored (NetInfo online-transition)
   → NoteSyncQueueService.drain(repoId, activeBranch)
     → Only items matching active branch are returned (and HEAD verified)
-      → Push via tryPushNow
 ```
 
 **Queue pause semantics:** When the user switches to a different branch, `pauseForBranchSwitch(branch)` marks all that branch's pending items as `paused`. They are resumed (marked `pending` again) only when the user switches back to that branch and HEAD still matches — stale branch state produces an error, not silent fallback to `main`.
@@ -109,10 +108,10 @@ On iOS: `FileSystem.documentDirectory + "GitNotes/" + owner + "/" + repo + "/"`
 
 ### Conflict Resolution
 
-When `git push` returns 409 (non-fast-forward) or the remote has diverged:
+When a push is rejected (non-fast-forward) or the remote has diverged:
 
 ```
-tryPushNow → 409 Conflict
+pushAll → rejected / diverged
   → Navigate to ConflictResolverScreen
     → User resolves: keep local / keep remote / manual merge
       → On keep-local: force push (`git push --force`)
@@ -152,14 +151,13 @@ The event is distinct from the ordinary git-status refresh event. Status
 refreshes update git metadata, while checkout content refreshes invalidate
 branch-dependent UI and preserve queue branch isolation.
 
-### Push Trigger Sources (code references)
+### Sync Trigger Sources (code references)
 
 | Trigger | Location |
 |---------|----------|
-| AppState active | `App.ts` / foreground sync hooks |
-| NetInfo online | `useNetworkStatus` hook |
-| Idle timer | `ClonePushTriggers` |
-| Background task | `BackgroundSyncService` |
+| Push (user) | `AppFloatingGitButton`, Git workspace → `multiRepoGitOps.commitAll` / `pushAll` |
+| Pull on foreground | `ForegroundSyncService` |
+| Pull in background | `BackgroundSyncService` |
 
 ---
 

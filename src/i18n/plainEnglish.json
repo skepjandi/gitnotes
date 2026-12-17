@@ -1,0 +1,444 @@
+{
+  "tabs": {
+    "explore": "Versions"
+  },
+  "home": {
+    "bento": {
+      "thoughtDumpSub": "Capture fleeting thoughts, raw ideas, and stream-of-consciousness dumps. They stay as searchable Markdown files in your notebook and feed AI context."
+    }
+  },
+  "notes": {
+    "shaError": "Could not get the file's version ID from GitHub."
+  },
+  "noteHistory": {
+    "commitId": "Version ID",
+    "unavailable": {
+      "MissingBranch": "Version line information missing",
+      "NoRepositoryFound": "Notebook not found",
+      "ShallowClone": "Partly downloaded notebooks cannot load history"
+    },
+    "blobError": {
+      "RefNotFound": "Version not found",
+      "ShallowHistory": "Partial history cannot load this file",
+      "NativeUnavailable": "Version history engine unavailable"
+    }
+  },
+  "notesFilter": {
+    "repository": "Notebook",
+    "branch": "Version line"
+  },
+  "todos": {
+    "repositoryRequired": "Notebook Required",
+    "selectRepository": "Please select a notebook before saving."
+  },
+  "agents": {
+    "guide": {
+      "features": {
+        "git": "Review (what changed, save a version)"
+      }
+    }
+  },
+  "chat": {
+    "configRequiredBody": "Please set up a chat notebook in AI settings first.",
+    "storageRepoNotConfigured": "Chat storage notebook is not set up yet.",
+    "hints": {
+      "showRepos": "Show my notebooks",
+      "listPRs": "List open change requests"
+    }
+  },
+  "explore": {
+    "searchRepos": "Search notebooks...",
+    "loadingRepos": "Loading notebooks…",
+    "emptyTitleNoRepos": "No notebooks",
+    "emptySubtitleNoRepos": "Add a notebook in Settings to get started",
+    "pullRequests": "Change Requests",
+    "noPullRequests": "No change requests",
+    "permissionError": "Access denied — check your GitHub access key permissions"
+  },
+  "settings": {
+    "githubTools": {
+      "description": "Let AI manage issues, change requests, and notebooks via your active GitHub account."
+    },
+    "oauthFullAccessWarning": "OAuth grants access to all notebooks your GitHub account can reach. To limit access to selected notebooks, use the GitHub App or connect with a fine-grained access key.",
+    "changeToken": "Change Access Key",
+    "replaceActiveToken": "Replace Active Access Key",
+    "repositories": "Notebooks",
+    "noRepositories": "No notebooks added yet",
+    "crdtMerge": "Auto-combine note edits (CRDT)",
+    "crdtMergeDescription": "Combine edits from several devices automatically",
+    "addRepository": "Add Notebook",
+    "templatesRepository": "Templates notebook",
+    "disconnectTemplatesRepo": "Disconnect templates notebook",
+    "clone": "Local copy",
+    "cloneModeDescription": "Local copy (stored on this device)",
+    "cloneWriteThroughHint": "Saves create a version and upload immediately when online. Offline changes wait and upload automatically when you're back.",
+    "pauseForegroundSyncSub": "Debug: stops automatic downloads",
+    "floatingGitButton": "Show floating sync button",
+    "clonePushIdle": "Auto-upload on idle (3 min)",
+    "clonePushIdleSub": "Upload changes not uploaded yet after 3 minutes of inactivity",
+    "clonePushBackground": "Background-task upload",
+    "clonePushBackgroundSub": "Upload changes not uploaded yet when app enters background",
+    "yourGithubRepositories": "Your GitHub Notebooks",
+    "yourRepositories": "Your Notebooks",
+    "addRepositoryManually": "Add notebook manually",
+    "noMatchingRepositories": "No matching notebooks",
+    "noRepositoriesFound": "No notebooks found",
+    "branch": "Version line: {{branch}}",
+    "tokenDescription": "Your access key needs access to the notebook: a fine-grained access key with Contents: Read and write on each notebook (select your notebooks), or a classic access key with the repo scope.",
+    "openGithubTokenSettings": "Open GitHub access key settings",
+    "tokenTest": "Test access key",
+    "tokenTestOk": "Access key works — signed in as {{login}}",
+    "tokenTestInvalid": "GitHub rejected this access key — check you copied the full value (starts with ghp_ or github_pat_) and that it hasn't expired.",
+    "tokenMissingRepoScope": "Access key is missing the repo scope. Classic access keys need the full \"repo\" scope. Fine-grained access keys need Contents: Read and write.",
+    "tokenMissingContentsPermission": "Access key is missing Contents: Read and write permission. Update your fine-grained access key's notebook permissions.",
+    "tokenSamlError": "SAML single sign-on is active on your GitHub organization. The access key may be invalid or expired.",
+    "tokenNoRepoAccess": "Access key does not have access to this notebook. Choose \"All repositories\" or add this notebook in the access key settings.",
+    "tokenExpiredOrRevoked": "Access key has been revoked or has expired. Generate a new one in GitHub Settings.",
+    "tokenGuideTitle": "How to create an access key",
+    "tokenGuideStep1": "1. Tap \"Open GitHub access key settings\" below.",
+    "tokenGuideStep3": "3. Repository access: choose \"All repositories\", or \"Only select repositories\" and tick each notebook you want to sync.",
+    "tokenGuideStep5": "5. Generate, copy the access key (starts with github_pat_), and paste it here.",
+    "tokenGuideClassic": "Prefer a \"Classic token\"? Tick the \"repo\" scope — nothing else is required.",
+    "hideToken": "Hide access key",
+    "showToken": "Show access key",
+    "pasteToken": "Paste access key from clipboard",
+    "copyToken": "Copy access key to clipboard",
+    "saveToken": "Save Access Key",
+    "addRepoFirstForTemplates": "Add a notebook first under Notebooks to choose it as the templates notebook.",
+    "githubRequiredBody": "Connect a GitHub account before enabling local copy mode.",
+    "cloneEnabledTitle": "Local copy mode enabled",
+    "cloneEnabledBody": "{{name}} now syncs through a local copy on this device.\n\nUpload any offline edits to this local copy now?",
+    "pushEdits": "Upload edits",
+    "migrationIssuesBody": "Uploaded {{total}} item(s); {{failures}} failed (see console).",
+    "pushedEditsTitle": "Uploaded offline edits",
+    "pushedEditsBody": "{{total}} item(s) saved and uploaded to {{name}}.",
+    "unpushedCommitsTitle": "Versions Not Uploaded",
+    "unpushedCommitsBody": "{{name}} on version line \"{{branch}}\" has saved versions that are not uploaded yet. Please upload your changes.",
+    "largeRepoTitle": "Notebook too large",
+    "largeRepoCloneBlockedBody": "{{name}} is {{size}} MB — too large to download to this device. Try a partial download or free up storage.",
+    "nothingToSyncBody": "All custom templates are already in the templates notebook.",
+    "githubRequiredSyncBody": "Please connect your GitHub account in Settings to sync notebook files.",
+    "noFilesBody": "No .md, .norg, .org, or .pdf files found in this notebook.",
+    "autoSyncFailedBody": "Couldn't download existing files from {{name}}. You can retry from the Sync button.",
+    "addRepoFailedBody": "Failed to add notebook.",
+    "removeRepoTitle": "Remove Notebook",
+    "tokenRequired": "Please enter an access key",
+    "tokenInvalid": "Invalid access key. Please check and try again.",
+    "removeAccountBody": "The access key for this account will be deleted from this device. Notes/todos created under it stay locally.",
+    "removeTokenTitle": "Disconnect all services?",
+    "removeTokenBody": "This will remove all connected storage services and their credentials from this device. Continue?",
+    "cascadeRemoveWarning": "This will also remove {{count}} synced notebook(s) from this device.",
+    "writeAccessNotVerifiedBody": "Write access not verified. This notebook may be read-only. Add anyway?",
+    "transientAccessErrorBody": "GitHub notebook access could not be verified right now. Would you like to retry?",
+    "repositoryAccessTitle": "Notebook Access",
+    "selectHostManually": "Please select a storage service manually when multiple are connected.",
+    "syncFailedBody": "Failed to sync notebook files.",
+    "clonePhaseRetrying": "Retrying with a smaller download...",
+    "clonePhaseFailed": "Download failed",
+    "cloneFailedRetryError": "Download failed: {{error}}\n\nRetrying with minimal settings...",
+    "pullPhaseReading": "Reading notebook…",
+    "repoPathPlaceholder": "owner/notebook",
+    "sshKeyTitle": "Add Secure Key",
+    "sshKeyDescription": "Copy this secure key and add it to your GitHub account. Go to Settings → SSH keys → New key.",
+    "sshGenerating": "Generating secure key…",
+    "sshKeyError": "Failed to generate secure key."
+  },
+  "accounts": {
+    "noHosts": "This account isn't connected to any storage services yet.",
+    "addAnotherHost": "Add another service",
+    "connectFirstHost": "Connect a storage service",
+    "connectedHosts": "Connected services",
+    "removeBody": "This will remove {{login}} and every storage service connection saved on this device.",
+    "disconnectTitle": "Disconnect service?",
+    "disconnectAllHosts": "Disconnect all services"
+  },
+  "connectHost": {
+    "title": "Connect a storage service",
+    "providerLabel": "Service",
+    "tokenLabel": "Access key",
+    "tokenPlaceholder": "Paste access key…",
+    "repositoryScopedToken": "Single-notebook access key",
+    "repositoryScopedTokenHelp": "Use this for an access key restricted to one notebook. Enter the key owner's username and the notebook as owner/name. Only that notebook will appear in the picker.",
+    "forgejoUsernamePlaceholder": "Key owner's username",
+    "forgejoRepositoryLabel": "Notebook (owner/name)",
+    "forgejoRepositoryPlaceholder": "owner/notebook",
+    "connectHost": "Connect services with access keys",
+    "help": {
+      "github": "Your access key needs access to the notebook: a fine-grained access key with Contents: Read and write on each notebook (select your notebooks), or a classic access key with the repo scope."
+    },
+    "success": {
+      "testBody": "Access key accepted. Press Save to keep it."
+    },
+    "error": {
+      "tokenRequired": "Please enter an access key.",
+      "forgejoRepositoryDetailsRequired": "Enter the key owner's username and a notebook as owner/name.",
+      "invalidToken": "Access key rejected",
+      "invalidTokenBody": "The access key was rejected. It may be invalid, expired, or revoked — or lack the required notebook permissions. Check the key in your storage service's settings and update or regenerate it if needed.",
+      "networkBody": "Could not reach the storage service. Check your network and try again."
+    }
+  },
+  "sync": {
+    "localDeletedRemoteModified": "Deleted on this device, changed online",
+    "localModifiedRemoteDeleted": "Changed on this device, deleted online",
+    "conflictsTitle": "Sync Clashes",
+    "noConflicts": "No unresolved clashes",
+    "allResolvedTitle": "All clashes resolved",
+    "allResolvedBody": "Ready to save a version and upload the combined result.",
+    "commitAndPush": "Save & Upload",
+    "pushFailedTitle": "Upload failed",
+    "conflictNotFound": "Clash not found",
+    "tabMerged": "Combined",
+    "tabRemote": "Online",
+    "saveMerged": "Save combined",
+    "repoBusy": "Notebook is syncing. Please try again in a moment.",
+    "droppedBody": "Your change is saved locally but couldn't sync. Tap Mark ready to upload.",
+    "dropReasonConflict": "Sync clash: the note was modified on GitHub.",
+    "dropReasonNotFound": "The notebook or file could not be found on GitHub.",
+    "overlay": {
+      "pushing": "Uploading…",
+      "pulling": "Downloading…",
+      "includingPush": "including upload"
+    }
+  },
+  "onboarding": {
+    "steps": {
+      "welcomeDescription": "Your development notes, perfectly organized with built-in version history."
+    },
+    "tokenTitle": "Connect a Storage Service",
+    "tokenDescription": "Select your storage service and enter an access key with read/write notebook access. You can skip this and add it later in Settings.",
+    "tokenOpenLink": "Open access key settings",
+    "provider": {
+      "label": "Service"
+    },
+    "githubTools": {
+      "body": "Your AI can now list notebooks, create issues, open change requests, review changes, and post change request reviews using your connected GitHub account. All write operations respect your Action Mode setting."
+    },
+    "simple": {
+      "couldNotCreateRepo": "Could not create notebook. Please try again.",
+      "couldNotCloneRepo": "Could not download notebook. Please try again.",
+      "enterRepoName": "Please enter a notebook name.",
+      "repoAlreadyExists": "Notebook \"{{name}}\" already exists. Please choose a different name.",
+      "select": {
+        "description": "Sign in with GitHub and we'll create a private notebook for your notes — no configuration needed."
+      },
+      "repoName": {
+        "title": "Name Your Notebook",
+        "description": "We'll create a private notebook on GitHub to store your notes.",
+        "createButton": "Create Notebook"
+      },
+      "progress": {
+        "creatingTitle": "Creating Notebook",
+        "creatingBody": "Setting up your private GitHub notebook...",
+        "cloningTitle": "Downloading Notebook",
+        "cloningBody": "Downloading your new notebook..."
+      },
+      "done": {
+        "description": "Your notebook is ready. Start writing!"
+      },
+      "quickSetupBannerSub": "Sign in with GitHub and create a notebook in 30 seconds"
+    },
+    "invalidToken": "That access key did not work. Please check it and try again.",
+    "githubAuth": {
+      "pat": "Access key",
+      "oauth": "Sign in",
+      "oauthHint": "Opens GitHub in your browser. No access key needed.",
+      "appHint": "Install the GitNotēs GitHub App so it can reach your notebooks."
+    },
+    "tour": {
+      "welcome": {
+        "chipMarkdown": "Simple notes",
+        "chipGit": "Your own online notebook",
+        "chipAI": "AI helper built in"
+      },
+      "notes": {
+        "eyebrow": "Your notes, your notebook",
+        "title": "Notes you truly own",
+        "body": "Every note is an ordinary file in an online notebook that belongs to you. GitNotēs helps you save versions and back them up, so your notes are never locked in.",
+        "stageCommit": "Saved on your device",
+        "stagePush": "Backed up online",
+        "nodeCommit": "Saved version",
+        "nodeRepo": "Notebook",
+        "p1": {
+          "text": "Plain-text formats like Markdown or Org, saved as ordinary files in your notebook."
+        },
+        "p2": {
+          "text": "Edits are saved on your device instantly. Save a version and upload it with the sync button once you are back online."
+        },
+        "p3": {
+          "text": "Browse old versions and see what changed in the Versions tab. If two edits clash, the app helps you choose."
+        }
+      },
+      "tabs": {
+        "git": {
+          "lead": "Versions",
+          "text": "Your notebooks: waiting changes, past versions and clashes."
+        },
+        "settings": {
+          "text": "Accounts, notebooks, themes, AI and GitNotēs Pro."
+        }
+      },
+      "git": {
+        "eyebrow": "The sync button",
+        "title": "Back up with one thumb",
+        "body": "The round button floating over your notes is your shortcut for saving and backing up. It works for every connected notebook.",
+        "captionStage": "Release now to mark ready",
+        "captionCommit": "Release now to save a version",
+        "captionPush": "Hold to the end to upload",
+        "captionDone": "All backed up",
+        "stepStage": "Ready",
+        "stepCommit": "Save",
+        "stepPush": "Upload",
+        "legendStaged": "Ready",
+        "legendUnpushed": "Not uploaded",
+        "legendSynced": "Backed up",
+        "p1": {
+          "text": "Jumps to your waiting changes, files marked ready, or versions not uploaded yet."
+        },
+        "p2": {
+          "lead": "Hold to back up",
+          "text": "A ring fills over about 3 seconds. Release in the first third to mark files ready, the second to save a version, or hold to the end to upload."
+        },
+        "p3": {
+          "text": "Green for changes, amber for ready, accent for not uploaded yet, grey when backed up, red for a clash."
+        },
+        "p4": {
+          "text": "Hide it any time in Settings → Show floating sync button."
+        }
+      },
+      "capture": {
+        "body": "A few more ways to get ideas out of your head and into your notebook.",
+        "thought": {
+          "text": "Fleeting ideas, saved as notes"
+        }
+      },
+      "pro": {
+        "freeBody": "1 account and 1 notebook, with notes and backup.",
+        "more": "More notebooks and accounts"
+      }
+    }
+  },
+  "renderStyle": {
+    "disconnectTitle": "Disconnect render styles notebook?",
+    "disconnectBody": "Render styles will reset to theme defaults until you reconnect a notebook. The settings/render.json file in the notebook is left untouched.",
+    "changeRepo": "Change notebook",
+    "pickRepo": "Pick a notebook for render styles",
+    "tip": "Tip: pick the same notebook where you store notes so render styles travel with the content.",
+    "sheetTitle": "Pick a notebook",
+    "noRepoTitle": "Pick a notebook first",
+    "noRepoBody": "Render styles need a notebook to save to. Go back and pick one in Note rendering settings.",
+    "savedBody": "Render styles uploaded to {{owner}}/{{name}}/settings/render.json"
+  },
+  "editor": {
+    "folderNoRepoHint": "Select a notebook before choosing a folder."
+  },
+  "canvas": {
+    "repoRequiredTitle": "Notebook Required",
+    "repoRequiredBody": "Please select a notebook before saving."
+  },
+  "repo": {
+    "createFolderRemoteError": "Failed to create folder online.",
+    "branchPlaceholder": "Type version line name (e.g. main)"
+  },
+  "reminders": {
+    "repo": "Notebook",
+    "repoDescription": "Open the notes list filtered to a notebook",
+    "pickFolderBody": "Select a notebook and folder.",
+    "pickRepo": "Pick a notebook",
+    "pickRepoBody": "Select a notebook."
+  },
+  "hints": {
+    "settings": {
+      "syncFrequently": "Downloads updates from tracked notebooks when the app comes to the foreground, when network reconnects, and on the chosen interval. Recommended for multi-device use.",
+      "syncInterval": "How often the app automatically downloads new changes when sync frequently is enabled.",
+      "pauseForegroundSync": "Stops automatic downloads when the app is in the foreground, allowing local changes to drift from the online copy. Useful for multi-device clash testing.",
+      "floatingGitButton": "Tap to mark ready, save a version, or upload. Hold for quick sync across all notebooks.",
+      "crdtMerge": "Combines edits made on several devices automatically instead of asking you to resolve clashes. Adds a .gitnotes/crdt file next to each note you save.",
+      "cloneMode": "Local copy mode syncs through a copy of your notebook stored on this device. Requires more storage but works fully offline with LFS support.",
+      "lfsFiles": "Large files handled by Git LFS (Large File Storage) are downloaded on demand. Download pending files to view them offline.",
+      "templatesRepo": "Connect a GitHub notebook to store and sync your custom note templates.",
+      "chatStorage": "Choose which notebook to store AI chat conversations in.",
+      "reminders": "Set up reminders to review a note, folder, notebook, or tag. The app sends a local notification at the scheduled time.",
+      "githubTools": "When enabled, your AI agent can list your notebooks, create issues, open change requests, review changes, and post reviews using your connected GitHub account. Uses the same access key you already set up.",
+      "disconnectAllHosts": "Removes every saved service connection and credential from this device."
+    }
+  },
+  "addRepo": {
+    "title": "Add notebook",
+    "providerLabel": "Service",
+    "failedTitle": "Could not add the notebook"
+  },
+  "gitProviders": {
+    "title": "Storage Services",
+    "footer": "Connect an access key for each service you want to sync with. Keys are stored in the device keystore.",
+    "disconnectBody": "Remove the saved access key for {{host}}{{login}}? Existing notebooks on this service will stop syncing.",
+    "tokenLabel": "Access key",
+    "tokenPlaceholder": "Paste your access key",
+    "invalidTokenTitle": "Invalid access key",
+    "invalidTokenBody": "Could not authenticate with that access key. Check the value and try again.",
+    "failedTitle": "Could not save the access key"
+  },
+  "thoughtDump": {
+    "repoPickerDescription": "Thought dumps are saved as Markdown in the thoughts/ folder of the selected notebook.",
+    "noRepoConfiguredTitle": "No notebook set up",
+    "noRepoConfiguredBody": "Add a GitHub notebook to start saving thought dumps.",
+    "noAuthBody": "Sign in to save thought dumps to a notebook.",
+    "errorNoRepo": "No notebook selected. Choose where thought dumps are saved.",
+    "errorWriteFailed": "Couldn't save the thought dump. Check your network and notebook write access.",
+    "errorInvalidRepo": "The selected notebook is no longer available. Choose another save location."
+  },
+  "paywall": {
+    "features": {
+      "githubTools": {
+        "description": "Manage issues and notebooks from AI chat"
+      },
+      "multiHost": {
+        "title": "Multi-service sync"
+      },
+      "unlimitedRepos": {
+        "title": "Unlimited notebooks",
+        "description": "Add as many notebooks as your workflow needs"
+      }
+    },
+    "featureDescriptions": {
+      "githubTools": "Give the AI context from your GitHub notebooks"
+    }
+  },
+  "pro": {
+    "lockedBody": "This feature requires GitNotēs Pro. Upgrade to unlock unlimited accounts, notebooks, AI, and more."
+  },
+  "publishSite": {
+    "hosts": {
+      "github": {
+        "steps": "Unzip into a notebook and enable Pages"
+      }
+    }
+  },
+  "review": {
+    "stage": "Mark ready",
+    "unstage": "Unmark",
+    "stageAll": "Mark all ready",
+    "unstageAll": "Unmark all",
+    "section_staged": "Ready to save",
+    "section_untracked": "New files",
+    "truncated": "Changes view truncated",
+    "detached": "Not on a version line",
+    "notARepo": "Not under version history",
+    "notARepoHint": "This workspace folder isn't tracked by version history.",
+    "clean": "No unsaved changes",
+    "commitPlaceholder": "Version note",
+    "commit": "Save version ({{count}})"
+  },
+  "sshRepo": {
+    "linkLabel": "Add a notebook with a secure key",
+    "title": "Add secure-key notebook",
+    "urlLabel": "Secure address (SSH URL)",
+    "add": "Add notebook",
+    "invalidUrl": "Enter a secure address (SSH URL) such as git@host:owner/repo.git or ssh://git@host:2222/owner/repo.git",
+    "hostKeyRejected": "The server's secure key was not trusted, so nothing was added.",
+    "failedTitle": "Could not add the notebook"
+  },
+  "sshTrust": {
+    "unknownTitle": "Trust this server?",
+    "changedTitle": "Server key changed"
+  }
+}

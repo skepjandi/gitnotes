@@ -16,6 +16,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-16
 
+### feat(onboarding): beginner onboarding, plain-language wording and in-app guides
+
+**What:** Onboarding now starts by asking whether you are a technical user. Technical users get the existing flow. Everyday users get an explained intro, a "where should your notes be kept?" step (GitHub first, free-account link, other services) and the same tour in plain words. The answer sets **Settings → Wording → Plain language**, a toggle that swaps Git terms for everyday ones across the English UI (repository → notebook, commit → save a version, push → upload, conflict → clash, token → access key) and can be flipped at any time; other languages are unchanged. Settings has a new **Help & guides** section, and onboarding, the connect-host modal and the conflict resolver link to the beginner guides on gitnotes.org/guides. Corrected the tour claim that edits are committed and pushed automatically (they are written to the device; saving a version and uploading is done from the Git button).
+
 ### chore(release): bump app version to 1.9.0
 
 **What:** Updated the package and Expo app versions to 1.9.0. Includes adding repositories from any SSH server with key import and host-key pinning ([#1897](https://github.com/skepjandi/gitnotes/pull/1897)), and Mermaid diagram rendering in Markdown ([#1896](https://github.com/skepjandi/gitnotes/pull/1896)).

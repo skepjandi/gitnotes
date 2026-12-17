@@ -13,6 +13,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useTheme, useTokens } from '../contexts/ThemeContext';
 import { Modal } from './ui';
+import { GuideLink } from './ui/GuideLink';
 import { useAccounts } from '../contexts/AccountsContext';
 import { GIT_HOST_API_BASES, GIT_HOST_LABELS, type GitHostProvider } from '../services/git/GitHost';
 import type { ForgejoRepositoryTokenTarget } from '../services/AccountStorage';
@@ -279,6 +280,7 @@ export function ConnectHostModal({
             {t('connectHost.attachingTo', { login: accountLoginHint })}
           </Text>
         ) : null}
+        <GuideLink slug="connect-your-account" testID="connect-host-guide" />
 
         <Text
           style={{

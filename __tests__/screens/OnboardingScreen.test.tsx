@@ -173,6 +173,7 @@ jest.mock('../../src/services/GitHubAppService', () => ({
 
 import OnboardingScreen from '@/screens/OnboardingScreen';
 import { TOUR_PAGE_IDS } from '@/components/onboarding/OnboardingTour';
+import { useLanguageStyleStore } from '@/stores/languageStyleStore';
 
 describe('OnboardingScreen', () => {
   afterEach(() => {
@@ -180,6 +181,7 @@ describe('OnboardingScreen', () => {
   });
 
   beforeEach(() => {
+    useLanguageStyleStore.setState({ plainLanguage: false, chosen: true, hydrated: true });
     process.env.EXPO_PUBLIC_GITHUB_OAUTH_CLIENT_ID = 'test-client-id';
     mockConnectHost.mockReset();
     mockRefreshAccounts.mockResolvedValue(undefined);
@@ -1164,12 +1166,10 @@ describe('OnboardingScreen', () => {
   });
 
   describe('back navigation and tour footer', () => {
-    it('shows Back only after the Welcome step and returns to it', async () => {
+    it('returns from Welcome to the audience question and shows Back from then on', async () => {
       const { getByTestId, queryByTestId } = render(
         <OnboardingScreen onComplete={mockOnComplete} onSkip={mockOnSkip} />
       );
-      expect(queryByTestId('onboarding.button.back')).toBeNull();
-
       await act(async () => {
         fireEvent.press(getByTestId('onboarding.button.next'));
       });
@@ -1181,7 +1181,12 @@ describe('OnboardingScreen', () => {
         fireEvent.press(getByTestId('onboarding.button.back'));
       });
       expect(getByTestId('onboarding.button.connect-github')).toBeTruthy();
-      expect(queryByTestId('onboarding.button.back')).toBeNull();
+
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.button.back'));
+      });
+      expect(getByTestId('onboarding.page.audience')).toBeTruthy();
+      expect(queryByTestId('onboarding.button.connect-github')).toBeNull();
     });
 
     it('steps back through tour pages', async () => {
@@ -1226,6 +1231,93 @@ describe('OnboardingScreen', () => {
       });
       expect(getByText('Next')).toBeTruthy();
       expect(queryByText('Skip for Now')).toBeNull();
+    });
+  });
+
+  describe('audience question', () => {
+    beforeEach(() => {
+      useLanguageStyleStore.setState({ plainLanguage: false, chosen: false, hydrated: true });
+    });
+
+    it('asks first and keeps the technical flow for technical users', async () => {
+      const { getByTestId, queryByTestId } = render(
+        <OnboardingScreen onComplete={mockOnComplete} onSkip={mockOnSkip} />
+      );
+      expect(getByTestId('onboarding.page.audience')).toBeTruthy();
+      expect(queryByTestId('onboarding.button.connect-github')).toBeNull();
+
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.audience.technical'));
+      });
+
+      expect(getByTestId('onboarding.button.connect-github')).toBeTruthy();
+      expect(getByTestId('onboarding.button.custom-setup')).toBeTruthy();
+      expect(useLanguageStyleStore.getState()).toMatchObject({ plainLanguage: false, chosen: true });
+    });
+
+    it('walks everyday users through an explained intro and a storage step, then the shared tour', async () => {
+      const { getByTestId, queryByTestId } = render(
+        <OnboardingScreen onComplete={mockOnComplete} onSkip={mockOnSkip} />
+      );
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.audience.everyday'));
+      });
+
+      expect(useLanguageStyleStore.getState()).toMatchObject({ plainLanguage: true, chosen: true });
+      expect(getByTestId('onboarding.page.welcome-everyday')).toBeTruthy();
+      expect(queryByTestId('onboarding.button.custom-setup')).toBeNull();
+
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.button.next'));
+      });
+      expect(getByTestId('onboarding.page.storage')).toBeTruthy();
+      expect(getByTestId('onboarding.button.connect-github')).toBeTruthy();
+
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.button.next'));
+      });
+      expect(getByTestId('onboarding.page.notes')).toBeTruthy();
+
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.button.back'));
+      });
+      expect(getByTestId('onboarding.page.storage')).toBeTruthy();
+    });
+
+    it('lets everyday users pick another storage service and continue to the tour', async () => {
+      const { getByTestId } = render(
+        <OnboardingScreen onComplete={mockOnComplete} onSkip={mockOnSkip} />
+      );
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.audience.everyday'));
+      });
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.button.next'));
+      });
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.button.use-another-service'));
+      });
+      await waitFor(() => {
+        expect(getByTestId('onboarding.provider.dropdown')).toBeTruthy();
+      });
+
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.button.next'));
+      });
+      expect(getByTestId('onboarding.page.notes')).toBeTruthy();
+    });
+
+    it('skipping the question finishes onboarding without recording a choice', async () => {
+      const { getByTestId } = render(
+        <OnboardingScreen onComplete={mockOnComplete} onSkip={mockOnSkip} />
+      );
+      await act(async () => {
+        fireEvent.press(getByTestId('onboarding.audience.skip'));
+      });
+      await waitFor(() => {
+        expect(mockOnSkip).toHaveBeenCalledTimes(1);
+      });
+      expect(useLanguageStyleStore.getState().chosen).toBe(false);
     });
   });
 });

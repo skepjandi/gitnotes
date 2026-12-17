@@ -40,6 +40,7 @@ import type { GitHubAppCredentialRecord } from '../services/git/contracts/GitHub
 import type { CredentialKind } from '../services/git/contracts';
 import { OAUTH_CALLBACK_URL, WORKER_BASE_URL } from '../types/worker';
 import { OnboardingService } from '../services/OnboardingService';
+import { useLanguageStyleStore } from '../stores/languageStyleStore';
 import { HapticService } from '../utils/haptics';
 import { createThrottledEmitter } from '../utils/progressThrottle';
 import { useTemplateStore } from '../stores/templateStore';
@@ -1541,7 +1542,7 @@ export default function SettingsScreen() {
     HapticService.warning();
     Alert.alert(t('settings.resetOnboardingTitle'), t('settings.resetOnboardingBody'), [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('common.reset'), onPress: async () => { await OnboardingService.resetOnboarding(); HapticService.success(); Alert.alert(t('common.success'), t('settings.resetOnboardingSuccess')); } },
+      { text: t('common.reset'), onPress: async () => { await OnboardingService.resetOnboarding(); await useLanguageStyleStore.getState().resetChoice(); HapticService.success(); Alert.alert(t('common.success'), t('settings.resetOnboardingSuccess')); } },
     ]);
   }, [t]);
 

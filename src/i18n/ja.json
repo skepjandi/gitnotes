@@ -331,7 +331,6 @@
     "useApi": "APIを使用",
     "clone": "クローン",
     "cloneModeDescription": "クローン（ローカル作業ツリー）",
-    "cloneWriteThroughHint": "オンライン時にコミットを保存し、即座にプッシュします。オフライン時の変更はキューに入り、再接続時に自動的にプッシュされます。",
     "download": "ダウンロード",
     "syncFrequently": "頻繁に同期",
     "syncFrequentlySub": "複数デバイスで推奨",

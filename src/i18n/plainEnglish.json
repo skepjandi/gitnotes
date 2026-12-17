@@ -71,7 +71,6 @@
     "disconnectTemplatesRepo": "Disconnect templates notebook",
     "clone": "Local copy",
     "cloneModeDescription": "Local copy (stored on this device)",
-    "cloneWriteThroughHint": "Saves create a version and upload immediately when online. Offline changes wait and upload automatically when you're back.",
     "pauseForegroundSyncSub": "Debug: stops automatic downloads",
     "floatingGitButton": "Show floating sync button",
     "clonePushIdle": "Auto-upload on idle (3 min)",

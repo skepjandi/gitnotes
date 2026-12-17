@@ -331,7 +331,6 @@
     "useApi": "Utiliser l'API",
     "clone": "Cloner",
     "cloneModeDescription": "Clone (arborescence de travail locale)",
-    "cloneWriteThroughHint": "Enregistre et pousse immédiatement en ligne. Les modifications hors ligne se mettent en file d'attente et sont poussées automatiquement à votre retour.",
     "download": "Télécharger",
     "syncFrequently": "Synchroniser fréquemment",
     "syncFrequentlySub": "Recommandé pour plusieurs appareils",

@@ -50,7 +50,7 @@ export function EverydayIntro() {
         <Text
           accessibilityRole="header"
           className="text-center"
-          style={{ color: colors.text, fontSize: 30, fontWeight: '800', letterSpacing: -0.7, lineHeight: 36 }}
+          style={{ color: colors.text, fontSize: 30, fontWeight: '600', letterSpacing: -0.7, lineHeight: 36 }}
         >
           {t('onboarding.everyday.introTitle', { defaultValue: 'Welcome to GitNot\u0113s' })}
         </Text>
@@ -72,7 +72,7 @@ export function EverydayIntro() {
               <Ionicons name={point.icon} size={20} color={colors.accent} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>
+              <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>
                 {t(`onboarding.everyday.intro.${point.key}.lead`, { defaultValue: point.leadDefault })}
               </Text>
               <Text className="mt-0.5 leading-5" style={{ color: colors.textSecondary, fontSize: 14 }}>
@@ -116,7 +116,7 @@ export function EverydayStorage({ isLoading, error, onContinueWithGitHub, onUseA
         <Text
           accessibilityRole="header"
           className="text-center"
-          style={{ color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: -0.6, lineHeight: 34 }}
+          style={{ color: colors.text, fontSize: 28, fontWeight: '600', letterSpacing: -0.6, lineHeight: 34 }}
         >
           {t('onboarding.everyday.storageTitle', { defaultValue: 'Where should your notes be kept?' })}
         </Text>
@@ -149,7 +149,7 @@ export function EverydayStorage({ isLoading, error, onContinueWithGitHub, onUseA
           }
         />
         {error ? (
-          <Text className="text-[13px] text-center" style={{ color: '#FF3B30' }}>
+          <Text className="text-sm text-center" style={{ color: '#FF3B30' }}>
             {error}
           </Text>
         ) : null}

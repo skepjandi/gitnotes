@@ -50,7 +50,7 @@ export function AudiencePicker({ onPick, onSkip }: AudiencePickerProps) {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={['top', 'bottom']}>
-      <View className="flex-row items-center justify-end px-5 pt-2.5" style={{ minHeight: 48 }}>
+      <View className="flex-row items-center justify-end px-5 pt-3" style={{ minHeight: 48 }}>
         <Button
           variant="ghost"
           label={t('onboarding.audience.skip', { defaultValue: 'Skip' })}
@@ -66,7 +66,7 @@ export function AudiencePicker({ onPick, onSkip }: AudiencePickerProps) {
         <Text
           accessibilityRole="header"
           className="text-center"
-          style={{ color: colors.text, fontSize: 30, fontWeight: '800', letterSpacing: -0.6, lineHeight: 36 }}
+          style={{ color: colors.text, fontSize: 30, fontWeight: '600', letterSpacing: -0.6, lineHeight: 36 }}
         >
           {t('onboarding.audience.title', { defaultValue: 'Are you a technical user?' })}
         </Text>
@@ -86,7 +86,7 @@ export function AudiencePicker({ onPick, onSkip }: AudiencePickerProps) {
               onPress={() => onPick(option.id)}
               activeOpacity={0.85}
             >
-              <Surface elevation="raised" radius="lg" style={{ padding: 18 }}>
+              <Surface elevation="raised" radius="lg" style={{ padding: 20 }}>
                 <View className="flex-row items-center gap-4">
                   <View
                     className="items-center justify-center rounded-full"
@@ -95,7 +95,7 @@ export function AudiencePicker({ onPick, onSkip }: AudiencePickerProps) {
                     <Ionicons name={option.icon} size={26} color={colors.accent} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>
+                    <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>
                       {t(option.titleKey, { defaultValue: option.titleDefault })}
                     </Text>
                     <Text className="mt-1 leading-5" style={{ color: colors.textSecondary, fontSize: 14 }}>

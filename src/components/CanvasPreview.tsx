@@ -154,7 +154,7 @@ export default function CanvasPreview({ canvasId }: CanvasPreviewProps) {
     () =>
       matchFont({
         fontFamily: 'serif',
-        fontSize: 18,
+        fontSize: 20,
         fontWeight: 'normal' as const,
       }),
     [],

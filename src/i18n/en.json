@@ -63,7 +63,7 @@
     },
     "format": {
       "markdown": "Markdown",
-      "org": "Org mode",
+      "org": "Org Mode",
       "neorg": "Neorg",
       "pickerTitle": "Choose note format",
       "remember": "Remember my choice"
@@ -406,7 +406,7 @@
     "aiNotConfiguredBody": "Please set up an AI model in Settings before starting a chat.",
     "renameTitle": "Rename chat",
     "renameBody": "Enter a new title for this chat",
-    "defaultNewChatTitle": "New chat",
+    "defaultNewChatTitle": "New Chat",
     "renaming": "Renaming chat…",
     "renameFailed": "Rename failed",
     "couldNotRename": "Could not rename chat.",
@@ -603,7 +603,7 @@
     "emptySubtitleNoRepos": "Add a repo in Settings to get started",
     "emptySubtitleNoMatches": "Try a different search",
     "browseFiles": "Browse files",
-    "pullRequests": "Pull requests",
+    "pullRequests": "Pull Requests",
     "issues": "Issues",
     "noPullRequests": "No pull requests",
     "noIssues": "No issues",

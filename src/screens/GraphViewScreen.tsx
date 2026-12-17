@@ -519,7 +519,7 @@ export default function GraphViewScreen() {
                 {selectedNode.note.title}
               </Text>
             </View>
-            <Text className="text-sm mt-1.5 ml-[24px]" style={{ color: colors.textSecondary }}>
+            <Text className="text-sm mt-1.5 ml-[22px]" style={{ color: colors.textSecondary }}>
               {selectedNode.connections.size} connection{selectedNode.connections.size !== 1 ? 's' : ''}
             </Text>
             <View className="flex-row gap-2 mt-4">
@@ -537,7 +537,7 @@ export default function GraphViewScreen() {
 
       <View className="flex-row items-center justify-center py-2 px-4 gap-3" style={{ backgroundColor: colors.surface }}>
         <View className="flex-row items-center gap-1.5">
-          <View className="w-2.5 h-2.5 rounded-[4px]" style={{ backgroundColor: colors.primary }} />
+          <View className="w-2.5 h-2.5 rounded-[5px]" style={{ backgroundColor: colors.primary }} />
           <Text className="text-xs" style={{ color: colors.textSecondary }}>Notes</Text>
         </View>
         <View className="flex-row items-center gap-1.5">

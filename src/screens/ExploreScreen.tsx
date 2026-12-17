@@ -306,7 +306,7 @@ export default function ExploreScreen() {
       >
         <BlurView intensity={60} tint={isDark ? 'dark' : 'light'} style={{ overflow: 'hidden' }}>
             <View style={{ paddingTop: insets.top }}>
-            <View className="flex-row items-center gap-2 px-4 py-3" testID="explore.header">
+            <View className="flex-row items-center gap-2 px-4 py-2.5" testID="explore.header">
               <Pressable
                 onPress={() => navigation.goBack()}
                 hitSlop={8}
@@ -335,7 +335,7 @@ export default function ExploreScreen() {
                   </Heading>
                   <Ionicons name="chevron-down" size={14} style={{ color: colors.textSecondary }} />
                   <Text
-                    className="text-xs"
+                    className="text-[11px]"
                     style={{ color: colors.textSecondary, flexShrink: 1 }}
                     numberOfLines={1}
                     testID="explore.header.remote"
@@ -353,21 +353,21 @@ export default function ExploreScreen() {
                   >
                     {repo.name}
                   </Heading>
-                  <Text className="text-xs" style={{ color: colors.textSecondary }} numberOfLines={1} testID="explore.header.remote">
+                  <Text className="text-[11px]" style={{ color: colors.textSecondary }} numberOfLines={1} testID="explore.header.remote">
                     {(repo as RepoLike).remoteUrl ?? repo.path}
                   </Text>
                 </View>
               )}
               {activeBranch && (
                 <View className="rounded px-2 py-0.5" style={{ backgroundColor: `${colors.success}26` }} testID="explore.header.branch">
-                  <Text className="text-xs font-semibold" style={{ color: colors.success }}>
+                  <Text className="text-[11px] font-semibold" style={{ color: colors.success }}>
                     {activeBranch}
                   </Text>
                 </View>
               )}
               {status && (
                 <View className="rounded px-2 py-0.5" testID="explore.header.aheadbehind" style={{ backgroundColor: colors.surfaceSecondary }}>
-                  <Text className="text-xs font-semibold" style={{ color: colors.textSecondary }}>
+                  <Text className="text-[11px] font-semibold" style={{ color: colors.textSecondary }}>
                     ↑{status.ahead} ↓{status.behind}
                   </Text>
                 </View>
@@ -443,7 +443,7 @@ export default function ExploreScreen() {
                     alignItems: 'center',
                     gap: 12,
                     paddingHorizontal: 16,
-                    paddingVertical: 16,
+                    paddingVertical: 14,
                     borderBottomWidth: StyleSheet.hairlineWidth,
                     borderBottomColor: colors.border,
                     backgroundColor: isSelected ? `${colors.success}1A` : 'transparent',
@@ -477,11 +477,11 @@ export default function ExploreScreen() {
                         style={{
                           paddingHorizontal: 6,
                           paddingVertical: 2,
-                          borderRadius: 4,
+                          borderRadius: 6,
                           backgroundColor: `${colors.error}22`,
                         }}
                       >
-                        <Text className="text-xs font-semibold" style={{ color: colors.error }}>
+                        <Text className="text-[10px] font-semibold" style={{ color: colors.error }}>
                           conflict
                         </Text>
                       </View>
@@ -492,11 +492,11 @@ export default function ExploreScreen() {
                         style={{
                           paddingHorizontal: 6,
                           paddingVertical: 2,
-                          borderRadius: 4,
+                          borderRadius: 6,
                           backgroundColor: `${colors.success}22`,
                         }}
                       >
-                        <Text className="text-xs font-semibold" style={{ color: colors.success }}>
+                        <Text className="text-[10px] font-semibold" style={{ color: colors.success }}>
                           {entry.uncommitted} change{entry.uncommitted === 1 ? '' : 's'}
                         </Text>
                       </View>
@@ -507,11 +507,11 @@ export default function ExploreScreen() {
                         style={{
                           paddingHorizontal: 6,
                           paddingVertical: 2,
-                          borderRadius: 4,
+                          borderRadius: 6,
                           backgroundColor: `${colors.success}33`,
                         }}
                       >
-                        <Text className="text-xs font-semibold" style={{ color: colors.success }}>
+                        <Text className="text-[10px] font-semibold" style={{ color: colors.success }}>
                           {entry.staged} staged
                         </Text>
                       </View>
@@ -522,11 +522,11 @@ export default function ExploreScreen() {
                         style={{
                           paddingHorizontal: 6,
                           paddingVertical: 2,
-                          borderRadius: 4,
+                          borderRadius: 6,
                           backgroundColor: `${colors.primary}22`,
                         }}
                       >
-                        <Text className="text-xs font-semibold" style={{ color: colors.primary }}>
+                        <Text className="text-[10px] font-semibold" style={{ color: colors.primary }}>
                           {entry.ahead}↑
                         </Text>
                       </View>

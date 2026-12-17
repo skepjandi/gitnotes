@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 10,
+    gap: 8,
     marginBottom: 16,
   },
   presetSwatch: {
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   input: {
-    fontSize: 13,
+    fontSize: 14,
     paddingVertical: 6,
     paddingHorizontal: 8,
     borderWidth: StyleSheet.hairlineWidth,
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: StyleSheet.hairlineWidth,
     marginRight: 'auto',
   },
@@ -250,17 +250,17 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   cancelText: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '500',
   },
   confirmButton: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   confirmText: {
     color: '#ffffff',
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '600',
   },
 });

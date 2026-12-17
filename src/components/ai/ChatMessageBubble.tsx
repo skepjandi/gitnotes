@@ -88,7 +88,7 @@ function TextRow({ message, isStreaming, onLongPress }: ChatMessageBubbleProps) 
       strong: { color: colors.text },
       li: { color: colors.text },
       codespan: { color: colors.text, backgroundColor: codeBackground },
-      code: { backgroundColor: codeBackground, borderRadius: 10 },
+      code: { backgroundColor: codeBackground, borderRadius: 8 },
       blockquote: { backgroundColor: 'transparent', borderLeftColor: colors.border },
     }),
     [colors.text, colors.border, codeBackground],
@@ -143,8 +143,8 @@ function TextRow({ message, isStreaming, onLongPress }: ChatMessageBubbleProps) 
             borderWidth: 1,
             borderColor: colors.border,
             borderRadius: command ? 999 : USER_BUBBLE_RADIUS,
-            paddingHorizontal: 14,
-            paddingVertical: 10,
+            paddingHorizontal: 16,
+            paddingVertical: 12,
           }}
         >
           <Text
@@ -183,9 +183,9 @@ function TextRow({ message, isStreaming, onLongPress }: ChatMessageBubbleProps) 
                   }
                   size={11}
                   color={colors.textSecondary}
-                  style={{ marginRight: 3 }}
+                  style={{ marginRight: 4 }}
                 />
-                <Text style={{ color: colors.textSecondary, fontSize: 11 }} numberOfLines={1}>
+                <Text style={{ color: colors.textSecondary, fontSize: 12 }} numberOfLines={1}>
                   {ctx.name}
                 </Text>
               </View>

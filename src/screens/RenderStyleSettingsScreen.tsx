@@ -92,19 +92,19 @@ export default function RenderStyleSettingsScreen() {
         <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text className="text-[17px] font-semibold" style={{ color: colors.text }}>Note rendering</Text>
+        <Text className="text-base font-semibold" style={{ color: colors.text }}>Note rendering</Text>
         <View className="w-6" />
       </View>
 
       <ScrollView contentContainerClassName="pb-8">
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Storage</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Storage</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           {binding ? (
             <>
               <View className="flex-row items-center gap-3 px-4 py-3">
                 <Ionicons name="cloud-outline" size={18} color={colors.textSecondary} />
                 <View className="flex-1">
-                  <Text className="text-[15px] font-medium" style={{ color: colors.text }}>{binding.owner}/{binding.name}</Text>
+                  <Text className="text-base font-medium" style={{ color: colors.text }}>{binding.owner}/{binding.name}</Text>
                   <Text className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
                     settings/render.json on {binding.branch}
                   </Text>
@@ -113,17 +113,17 @@ export default function RenderStyleSettingsScreen() {
               </View>
               <TouchableOpacity className="flex-row items-center gap-3 px-4 py-3" onPress={() => setShowRepoPicker(true)}>
                 <Ionicons name="repeat" size={18} color={colors.primary} />
-                <Text className="text-[15px] font-medium" style={{ color: colors.primary }}>Change repo</Text>
+                <Text className="text-base font-medium" style={{ color: colors.primary }}>Change repo</Text>
               </TouchableOpacity>
               <TouchableOpacity className="flex-row items-center gap-3 px-4 py-3" onPress={handleClearBinding}>
                 <Ionicons name="close-circle-outline" size={18} color={colors.error} />
-                <Text className="text-[15px] font-medium" style={{ color: colors.error }}>Disconnect</Text>
+                <Text className="text-base font-medium" style={{ color: colors.error }}>Disconnect</Text>
               </TouchableOpacity>
             </>
           ) : (
             <TouchableOpacity className="flex-row items-center gap-3 px-4 py-3" onPress={() => setShowRepoPicker(true)}>
               <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
-              <Text className="text-[15px] font-medium" style={{ color: colors.primary }}>Pick a repo for render styles</Text>
+              <Text className="text-base font-medium" style={{ color: colors.primary }}>Pick a repo for render styles</Text>
             </TouchableOpacity>
           )}
           {error ? <Text className="text-xs px-4 pt-1" style={{ color: colors.error }}>{error}</Text> : null}
@@ -132,7 +132,7 @@ export default function RenderStyleSettingsScreen() {
           </Text>
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Formats</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Formats</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           {RENDER_FORMATS.map((fmt) => {
             const hasOverrides = !!settings.formats[fmt] && Object.keys(settings.formats[fmt] ?? {}).length > 0;
@@ -140,13 +140,13 @@ export default function RenderStyleSettingsScreen() {
             return (
               <TouchableOpacity
                 key={fmt}
-                className="flex-row items-center px-4 py-3.5 border-b"
+                className="flex-row items-center px-4 py-4 border-b"
                 style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}
                 onPress={() => navigation.navigate('RenderStyleEditor', { format: fmt })}
               >
                 <View className="flex-1">
                   <View className="flex-row items-center gap-2 flex-wrap">
-                    <Text className="text-[15px] font-medium" style={{ color: colors.text }}>{formatLabel(fmt)}</Text>
+                    <Text className="text-base font-medium" style={{ color: colors.text }}>{formatLabel(fmt)}</Text>
                     {isBeta ? <Chip label="BETA" /> : null}
                   </View>
                   <Text className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
@@ -204,7 +204,7 @@ function RepoPickerSheet(props: RepoPickerProps) {
         className="border-tl-2xl border-tr-2xl border max-h-[80%]"
         style={{ backgroundColor: colors.surface, borderColor: colors.border, borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
       >
-        <View className="flex-row justify-between items-center px-4 py-3.5 border-b" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
+        <View className="flex-row justify-between items-center px-4 py-4 border-b" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
           <Text className="text-base font-semibold" style={{ color: colors.text }}>Pick a repo</Text>
           <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Ionicons name="close" size={22} color={colors.textSecondary} />
@@ -219,25 +219,25 @@ function RepoPickerSheet(props: RepoPickerProps) {
 
           {discovered.length > 0 ? (
             <>
-              <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-3 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>
+              <Text className="text-xs font-semibold px-4 mt-3 mb-2" style={{ color: colors.textSecondary }}>
                 {discovered.length === 1 ? 'Existing render styles repo found' : `${discovered.length} repos already host render styles`}
               </Text>
               {discovered.map((d) => (
                 <TouchableOpacity
                   key={`${d.owner}/${d.name}`}
-                  className="flex-row items-center px-4 py-3.5 border-b"
+                  className="flex-row items-center px-4 py-4 border-b"
                   style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}
                   onPress={() => onSelect(d.owner, d.name, d.branch)}
                 >
                   <Ionicons name="cloud-done-outline" size={18} color={colors.primary} />
-                  <Text className="text-[15px] font-medium flex-1 ml-2" style={{ color: colors.text }}>{d.label}</Text>
+                  <Text className="text-base font-medium flex-1 ml-2" style={{ color: colors.text }}>{d.label}</Text>
                   <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
                 </TouchableOpacity>
               ))}
             </>
           ) : null}
 
-          <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Your repos</Text>
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Your repos</Text>
           {repositories.length === 0 ? (
             <Text className="text-xs leading-[18px] px-4 pt-2 pb-3" style={{ color: colors.textSecondary }}>
               Add a repo from Settings → Repositories first.
@@ -246,12 +246,12 @@ function RepoPickerSheet(props: RepoPickerProps) {
             repositories.map((r) => (
               <TouchableOpacity
                 key={`${r.owner}/${r.name}`}
-                className="flex-row items-center px-4 py-3.5 border-b"
+                className="flex-row items-center px-4 py-4 border-b"
                 style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}
                 onPress={() => onSelect(r.owner, r.name, 'main')}
               >
                 <Ionicons name="git-branch-outline" size={18} color={colors.text} />
-                <Text className="text-[15px] font-medium flex-1 ml-2" style={{ color: colors.text }}>{r.label}</Text>
+                <Text className="text-base font-medium flex-1 ml-2" style={{ color: colors.text }}>{r.label}</Text>
                 <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
               </TouchableOpacity>
             ))

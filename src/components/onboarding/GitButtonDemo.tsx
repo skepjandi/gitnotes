@@ -64,8 +64,8 @@ export function GitButtonDemo() {
 
   return (
     <DemoFrame testID="onboarding.demo.git" height={262} accessibilityLabel={tx(CAPTIONS[stage])}>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingVertical: 14 }}>
-        <Text style={{ color: colors.text, fontSize: 14, fontWeight: '700' }}>{tx(CAPTIONS[stage])}</Text>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 16 }}>
+        <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>{tx(CAPTIONS[stage])}</Text>
 
         <View style={{ width: CANVAS, height: CANVAS, alignItems: 'center', justifyContent: 'center' }}>
           <Svg width={CANVAS} height={CANVAS} style={{ position: 'absolute' }}>
@@ -113,7 +113,7 @@ export function GitButtonDemo() {
                   alignItems: 'center',
                 }}
               >
-                <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>3</Text>
+                <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '600' }}>3</Text>
               </View>
             ) : null}
           </Surface>
@@ -127,14 +127,14 @@ export function GitButtonDemo() {
                 key={step.key}
                 style={{
                   paddingHorizontal: 12,
-                  paddingVertical: 5,
+                  paddingVertical: 4,
                   borderRadius: 999,
                   backgroundColor: armed ? step.color : 'transparent',
                   borderWidth: 1,
                   borderColor: armed ? step.color : colors.border,
                 }}
               >
-                <Text style={{ fontSize: 12, fontWeight: '800', color: armed ? '#FFFFFF' : colors.textSecondary }}>
+                <Text style={{ fontSize: 12, fontWeight: '600', color: armed ? '#FFFFFF' : colors.textSecondary }}>
                   {index + 1}  {tx(step.key)}
                 </Text>
               </View>
@@ -144,9 +144,9 @@ export function GitButtonDemo() {
 
         <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap', justifyContent: 'center', paddingHorizontal: 12 }}>
           {legend.map((item) => (
-            <View key={item.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <View key={item.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: item.color }} />
-              <Text style={{ fontSize: 11, color: colors.textSecondary }}>{tx(item.key)}</Text>
+              <Text style={{ fontSize: 12, color: colors.textSecondary }}>{tx(item.key)}</Text>
             </View>
           ))}
         </View>

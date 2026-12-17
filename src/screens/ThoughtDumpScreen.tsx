@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
   },
   repoPickerValue: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
     marginRight: 8,
   },
   emptyContainer: {
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   dumpText: {
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 22,
   },
   dumpFooter: {
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   modalTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '600',
   },
   modalActions: {

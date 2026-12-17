@@ -218,7 +218,7 @@ export function AddBridgeModal({ visible, initialLink, onClose, onSaved }: AddBr
   return (
     <Modal visible={visible} onRequestClose={onClose} bottomSheet contentStyle={{ padding: spacing[5] }}>
       <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 520 }}>
-        <Text style={{ color: colors.text, fontSize: type.lg, fontWeight: '700', marginBottom: spacing[2] }}>
+        <Text style={{ color: colors.text, fontSize: type.lg, fontWeight: '600', marginBottom: spacing[2] }}>
           {phase === 'input' ? t('agents.add.title') : t('agents.confirm.title')}
         </Text>
         {phase === 'confirm' && draft ? renderConfirm(draft) : renderInput()}

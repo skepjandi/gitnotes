@@ -72,7 +72,7 @@ export function PermissionCard({ request, onResolve }: PermissionCardProps) {
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing[1], gap: spacing[1] }}>
         <Ionicons name="hand-left-outline" size={14} color={colors.warning} />
-        <Text style={{ color: colors.warning, ...CHAT_TYPE.caption, fontWeight: '700', letterSpacing: 0.4 }}>
+        <Text style={{ color: colors.warning, ...CHAT_TYPE.caption, fontWeight: '600' }}>
           {t('chat.permissionRequired').toUpperCase()}
         </Text>
       </View>

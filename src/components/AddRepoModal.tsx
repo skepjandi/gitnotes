@@ -124,7 +124,7 @@ export function AddRepoModal({ visible, onClose, onAdded, colors }: AddRepoModal
       visible={visible}
       onRequestClose={onClose}
       bottomSheet
-      contentStyle={{ padding: 16, paddingBottom: 34, backgroundColor: colors.background }}
+      contentStyle={{ padding: 16, paddingBottom: 32, backgroundColor: colors.background }}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <Text style={{ fontSize: type.lg ?? 18, fontWeight: '600', color: colors.text }}>

@@ -52,7 +52,7 @@ function ColorField({ label, value, onChange }: ColorFieldProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
-    <View className="flex-row items-center justify-between px-4 py-2.5 gap-3">
+    <View className="flex-row items-center justify-between px-4 py-3 gap-3">
       <Text className="text-sm flex-1" style={{ color: colors.text }}>{label}</Text>
       <View className="flex-row items-center gap-2">
         <Pressable
@@ -62,7 +62,7 @@ function ColorField({ label, value, onChange }: ColorFieldProps) {
           style={({ pressed }) => ({
             width: 22,
             height: 22,
-            borderRadius: 6,
+            borderRadius: 4,
             borderWidth: 1,
             backgroundColor: value || colors.background,
             borderColor: colors.border,
@@ -70,7 +70,7 @@ function ColorField({ label, value, onChange }: ColorFieldProps) {
           })}
         />
         <TextInput
-          className="w-[110px] text-[13px] border rounded-lg px-2.5 py-1.5"
+          className="w-[110px] text-sm border rounded-lg px-3 py-1.5"
           style={{ color: colors.text, borderColor: colors.border, backgroundColor: colors.background }}
           placeholder="#rrggbb"
           placeholderTextColor={colors.textSecondary}
@@ -184,10 +184,10 @@ export default function RenderStyleEditorScreen() {
         <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text className="text-[17px] font-semibold" style={{ color: colors.text }}>{formatLabel(format)}</Text>
+        <Text className="text-base font-semibold" style={{ color: colors.text }}>{formatLabel(format)}</Text>
         <TouchableOpacity onPress={handleSave} disabled={isSaving || !dirty}>
           <Text
-            className="text-[15px] font-semibold"
+            className="text-base font-semibold"
             style={{ color: dirty ? colors.primary : colors.textSecondary, opacity: isSaving ? 0.5 : 1 }}
           >
             Save
@@ -200,12 +200,12 @@ export default function RenderStyleEditorScreen() {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Live preview</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Live preview</Text>
         <View className="rounded-sm mx-3 p-4 border" style={{ backgroundColor: colors.surface, borderColor: colors.border }}>
           <MarkdownPreview value={sample} format={format} overrides={localOverrides} />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Headings</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Headings</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="H1 color"
@@ -224,7 +224,7 @@ export default function RenderStyleEditorScreen() {
           />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Body</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Body</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="Body text color"
@@ -238,7 +238,7 @@ export default function RenderStyleEditorScreen() {
           />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Code</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Code</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="Code block bg"
@@ -262,7 +262,7 @@ export default function RenderStyleEditorScreen() {
           />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Blockquote / divider</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Blockquote / divider</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="Blockquote bar color"
@@ -281,7 +281,7 @@ export default function RenderStyleEditorScreen() {
           />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Table</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Table</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="Border color"
@@ -300,7 +300,7 @@ export default function RenderStyleEditorScreen() {
           />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Math</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Math</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="Text color"
@@ -314,7 +314,7 @@ export default function RenderStyleEditorScreen() {
           />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Frontmatter</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Frontmatter</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="Background"
@@ -333,7 +333,7 @@ export default function RenderStyleEditorScreen() {
           />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Checkbox</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Checkbox</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="Checked color"
@@ -352,7 +352,7 @@ export default function RenderStyleEditorScreen() {
           />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Image caption</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Image caption</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="Caption color"
@@ -366,7 +366,7 @@ export default function RenderStyleEditorScreen() {
           />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Wiki link</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Wiki link</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="Link color"
@@ -375,7 +375,7 @@ export default function RenderStyleEditorScreen() {
           />
         </View>
 
-        <Text className="text-xs font-semibold uppercase tracking-wide px-4 mt-4 mb-2" style={{ color: colors.textSecondary, letterSpacing: 0.5 }}>Syntax highlight</Text>
+        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Syntax highlight</Text>
         <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
           <ColorField
             label="Keyword"

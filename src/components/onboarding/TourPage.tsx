@@ -17,13 +17,13 @@ export function ProChip() {
       style={{
         paddingHorizontal: 6,
         paddingVertical: 1,
-        borderRadius: 6,
+        borderRadius: 4,
         backgroundColor: `${colors.accent}22`,
         borderWidth: 1,
         borderColor: `${colors.accent}55`,
       }}
     >
-      <Text style={{ color: colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 0.6 }}>
+      <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '600' }}>
         {tx('proBadge')}
       </Text>
     </View>
@@ -74,7 +74,7 @@ function TourPointRow({ icon, lead, text, pro, highlighted }: TourPointRowProps)
         alignItems: 'flex-start',
         gap: 12,
         paddingVertical: 8,
-        paddingHorizontal: 10,
+        paddingHorizontal: 12,
         marginHorizontal: -10,
         borderRadius: 12,
         backgroundColor: highlighted ? `${colors.accent}14` : 'transparent',
@@ -94,7 +94,7 @@ function TourPointRow({ icon, lead, text, pro, highlighted }: TourPointRowProps)
       </View>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>{lead}</Text>
+          <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{lead}</Text>
           {pro ? <ProChip /> : null}
         </View>
         <Text style={{ color: colors.textSecondary, fontSize: 14, lineHeight: 20, marginTop: 1 }}>{text}</Text>
@@ -140,9 +140,7 @@ export function TourPage({ testID, eyebrow, title, body, demo, points, highlight
         style={{
           color: colors.accent,
           fontSize: 12,
-          fontWeight: '800',
-          letterSpacing: 1.1,
-          textTransform: 'uppercase',
+          fontWeight: '600',
           marginTop: 24,
         }}
       >
@@ -150,13 +148,13 @@ export function TourPage({ testID, eyebrow, title, body, demo, points, highlight
       </Text>
       <Text
         accessibilityRole="header"
-        style={{ color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: -0.6, lineHeight: 33, marginTop: 6 }}
+        style={{ color: colors.text, fontSize: 28, fontWeight: '600', letterSpacing: -0.6, lineHeight: 33, marginTop: 6 }}
       >
         {title}
       </Text>
-      <Text style={{ color: colors.textSecondary, fontSize: 16, lineHeight: 23, marginTop: 10 }}>{body}</Text>
+      <Text style={{ color: colors.textSecondary, fontSize: 16, lineHeight: 23, marginTop: 8 }}>{body}</Text>
       {points && points.length > 0 ? (
-        <View style={{ marginTop: 14 }}>
+        <View style={{ marginTop: 16 }}>
           {points.map((point, index) => (
             <TourPointRow key={point.lead} {...point} highlighted={highlightIndex === index} />
           ))}

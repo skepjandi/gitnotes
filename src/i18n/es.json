@@ -1043,7 +1043,7 @@
   "onboarding": {
     "steps": {
       "welcomeTitle": "Welcome to GitNotēs",
-      "welcomeDescription": "Your development notes, perfectly organized with Git integration.",
+      "welcomeDescription": "Your development notes, organized in Git.",
       "connectGitHub": "Conectar con GitHub",
       "customSetup": "Configuración personalizada",
       "nextCustomSetup": "Siguiente: Configuración personalizada",
@@ -1118,8 +1118,8 @@
         "seedingBody": "Creando tu nota de bienvenida..."
       },
       "done": {
-        "title": "¡Todo Listo!",
-        "description": "Tu repositorio de notas está listo. ¡Empieza a escribir!",
+        "title": "Todo listo",
+        "description": "Tu repositorio de notas está listo. Empieza a escribir.",
         "getStartedButton": "Comenzar"
       },
       "error": {

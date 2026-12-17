@@ -31,7 +31,7 @@ export function BulkActionBar({
   return (
     <View
       testID="bulk-action-bar.container"
-      className="absolute left-3 right-3 flex-row items-center gap-3 py-2.5 px-3 rounded-sm"
+      className="absolute left-3 right-3 flex-row items-center gap-3 py-3 px-3 rounded-sm"
       style={[
         {
           backgroundColor: colors.surface,
@@ -77,7 +77,7 @@ export function BulkActionBar({
       </Text>
       <TouchableOpacity
         testID="bulk-action-bar.button.delete"
-        className="flex-row items-center gap-1.5 px-3.5 py-2 rounded-sm"
+        className="flex-row items-center gap-1.5 px-4 py-2 rounded-sm"
         style={{ backgroundColor: colors.error }}
         onPress={onDelete}
         accessibilityLabel={`Delete ${count} ${noun}`}

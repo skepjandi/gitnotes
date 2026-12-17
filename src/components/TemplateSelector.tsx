@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   searchInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 10,
+    borderRadius: 8,
     paddingHorizontal: 12,
     height: 40,
   },
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   templateDescription: {
-    fontSize: 13,
+    fontSize: 14,
     marginBottom: 6,
   },
   templateTags: {
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   tagChipText: {
-    fontSize: 11,
+    fontSize: 12,
   },
   emptyState: {
     padding: 40,

@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-17
+
+### fix(ui): unslop pass — shared type/spacing/radius scales, visible flat-theme chips, quieter labels
+
+**What:** The flat theme's selected `Chip` (e.g. Settings → Preview spacing) had no visible selected state because flat elevation draws nothing; it now gets a surface step and an accent hairline. Uppercase/tracked labels are sentence case, weights are capped at 600, 9–11px text is 12px, and off-scale font sizes, off-grid padding/margin/gap and stray radii moved onto the shared type, 4px and radius scales (circles, note-content renderers and the opt-in neo-brutalist/retrofuturistic branches untouched). The `Group`/`ScreenHeader` badge uses the theme accent instead of hardcoded `bg-blue-500`; the git button's unpushed-commits halo honors Reduce Motion and loses its default glow; text `✓`/`✗` marks became Ionicons; the daily quote is no longer italic; the Settings Quick setup row uses neutral text roles. English UI strings are sentence case, and the exclamation marks and "perfectly" were removed from onboarding copy. Existing failures unrelated to this change: `gitHostRepositoryListing` (Gitea/Forgejo) and the OnboardingTour AI-demo test. ([#1899](https://github.com/skepjandi/gitnotes/pull/1899))
+
 ## 2026-12-16
 
 ### feat(onboarding): beginner onboarding, plain-language wording and in-app guides

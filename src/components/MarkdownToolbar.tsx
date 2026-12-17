@@ -33,7 +33,7 @@ export function MarkdownToolbar({ onFormat, format }: Props) {
             key={label}
             testID={btnTestID}
             onPress={() => onFormat(action)}
-            style={[styles.button, { backgroundColor: colors.surfaceSecondary, paddingHorizontal: spacing[2] + 2, paddingVertical: spacing[1] + 1, borderRadius: radii.sm }]}
+            style={[styles.button, { backgroundColor: colors.surfaceSecondary, paddingHorizontal: spacing[3], paddingVertical: spacing[1], borderRadius: radii.sm }]}
             accessibilityLabel={label}
             accessibilityRole="button"
             accessibilityState={{ disabled: false }}

@@ -64,9 +64,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 12,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    fontWeight: '600',
   },
   row: {
     gap: 12,

@@ -31,7 +31,7 @@ function PlanCardImpl({ entries }: PlanCardProps) {
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing[2] }}>
         <Ionicons name="list-outline" size={16} color={colors.primary} />
-        <Text style={{ color: colors.primary, fontWeight: '700', fontSize: type.sm, marginLeft: spacing[1] }}>
+        <Text style={{ color: colors.primary, fontWeight: '600', fontSize: type.sm, marginLeft: spacing[1] }}>
           {t('chat.planTitle')}
         </Text>
       </View>
@@ -44,7 +44,7 @@ function PlanCardImpl({ entries }: PlanCardProps) {
             testID={`chat-plan.entry.${entry.status}`}
             accessible
             accessibilityLabel={`${t(PLAN_STATUS_LABEL_KEYS[entry.status])}: ${entry.content}`}
-            style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 3 }}
+            style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 4 }}
           >
             <Ionicons
               name={PLAN_STATUS_ICONS[entry.status]}

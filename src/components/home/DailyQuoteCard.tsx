@@ -19,7 +19,7 @@ interface DailyQuoteCardProps {
  * Replaces the original "card" design.
  *
  * Layout:
- *   [“] Quote text in italics…                      [↻]
+ *   [“] Quote text…                      [↻]
  *       — Philosopher Name
  *       Small AI-personalized description tied to your journals
  *
@@ -133,14 +133,13 @@ const styles = StyleSheet.create({
   },
   quoteIcon: {
     marginTop: 4,
-    fontSize: 20,
+    fontSize: 18,
     lineHeight: 22,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   quoteText: {
     flex: 1,
-    fontSize: 15,
-    fontStyle: 'italic',
+    fontSize: 16,
     lineHeight: 22,
     fontWeight: '500',
   },
@@ -155,22 +154,20 @@ const styles = StyleSheet.create({
     marginLeft: TYPOGRAPHY_LEFT,
   },
   description: {
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     marginTop: 4,
     marginLeft: TYPOGRAPHY_LEFT,
     marginRight: 0,
   },
   loadingText: {
-    fontSize: 13,
-    fontStyle: 'italic',
+    fontSize: 14,
   },
   errorText: {
-    fontSize: 13,
-    fontStyle: 'italic',
+    fontSize: 14,
   },
   retryText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
 });

@@ -139,7 +139,7 @@ export default function ExploreDiffScreen() {
             className="rounded px-2 py-0.5"
             style={{ backgroundColor: resolveStatusTone(colors, meta.tone).bg }}
           >
-            <Text className="text-[10px] font-semibold" style={{ color: resolveStatusTone(colors, meta.tone).fg }}>
+            <Text className="text-xs font-semibold" style={{ color: resolveStatusTone(colors, meta.tone).fg }}>
               {meta.label}
             </Text>
           </View>
@@ -191,7 +191,7 @@ export default function ExploreDiffScreen() {
               {notice}
             </Text>
           )}
-          <Text className="mb-1.5 text-center text-[11px]" style={{ color: colors.textSecondary }}>
+          <Text className="mb-1.5 text-center text-xs" style={{ color: colors.textSecondary }}>
             Tap +/− lines to select them for partial staging.
           </Text>
           <View className="flex-row gap-2">

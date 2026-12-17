@@ -98,7 +98,7 @@ export function ConflictsSection({ repo, active, chromeTopInset = 0 }: SectionPr
         <View className="rounded-sm p-4" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }} testID="explore.conflicts.card">
           <View className="flex-row items-center gap-2">
             <Ionicons name="warning-outline" size={20} color={colors.error} />
-            <Text className="text-sm font-bold" style={{ color: colors.text }}>
+            <Text className="text-sm font-semibold" style={{ color: colors.text }}>
               {entries?.length} conflicted file(s)
             </Text>
           </View>

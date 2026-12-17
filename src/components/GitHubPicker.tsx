@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   selectorRow: {
-    marginBottom: 10,
+    marginBottom: 8,
   },
   selectorLabel: {
     fontSize: 12,
@@ -512,16 +512,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
   },
   valueText: {
-    fontSize: 15,
+    fontSize: 16,
     flex: 1,
   },
   placeholderText: {
-    fontSize: 15,
+    fontSize: 16,
     flex: 1,
   },
   linkTypeRow: {
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
     gap: 6,
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
   openButton: {
     borderWidth: 1,
     borderRadius: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -592,24 +592,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderBottomWidth: 1,
   },
   sheetTitle: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '600',
   },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
     gap: 8,
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
     paddingVertical: 4,
   },
   loader: {
@@ -620,29 +620,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    fontSize: 15,
+    fontSize: 16,
   },
   listItem: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: 10,
+    gap: 8,
   },
   listItemInfo: {
     flex: 1,
   },
   listItemTitle: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '500',
   },
   listItemSub: {
-    fontSize: 13,
+    fontSize: 14,
     marginTop: 2,
   },
   issueNumber: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: 'monospace',
     minWidth: 36,
   },

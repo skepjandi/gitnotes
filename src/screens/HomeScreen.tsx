@@ -326,7 +326,7 @@ export default function HomeScreen() {
           accessibilityRole="button"
           onPress={() => navigation.navigate('Calendar', {})}
           style={({ pressed }) => [
-            { height: 60, borderRadius: 18, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, opacity: pressed ? 0.92 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] },
+            { height: 60, borderRadius: 16, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, opacity: pressed ? 0.92 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] },
           ]}
         >
           <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: colors.primary + '1F' }}>
@@ -382,8 +382,8 @@ export default function HomeScreen() {
         fullWidth
         contentStyle={{ minWidth: 320, maxWidth: 420 }}
       >
-        <Text className="text-lg font-bold text-center mb-4" style={{ color: colors.text }}>{t('home.format.pickerTitle')}</Text>
-        <View style={{ gap: 10 }}>
+        <Text className="text-lg font-semibold text-center mb-4" style={{ color: colors.text }}>{t('home.format.pickerTitle')}</Text>
+        <View style={{ gap: 8 }}>
           {FORMAT_OPTIONS.map((option) => (
             <Card
               key={option.value}

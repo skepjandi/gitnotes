@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   headerBtn: { paddingHorizontal: 8, paddingVertical: 4, minWidth: 60 },
   headerBtnText: { fontSize: 16, color: '#8e8e93' },
   insertBtn: { color: '#007AFF', fontWeight: '600', textAlign: 'right' },
-  headerTitle: { fontSize: 17, fontWeight: '600', color: '#fff' },
+  headerTitle: { fontSize: 16, fontWeight: '600', color: '#fff' },
   body: {
     flex: 1,
     alignItems: 'center',
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF3B30',
   },
   statusText: {
-    fontSize: 15,
+    fontSize: 16,
     color: '#8e8e93',
     textAlign: 'center',
   },
@@ -290,10 +290,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   transcriptContent: {
-    padding: 14,
+    padding: 16,
   },
   transcriptText: {
-    fontSize: 17,
+    fontSize: 16,
     lineHeight: 25,
     color: '#fff',
   },
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     color: '#8e8e93',
   },
   placeholder: {
-    fontSize: 17,
+    fontSize: 16,
     color: '#636366',
   },
 });

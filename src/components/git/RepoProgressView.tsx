@@ -33,10 +33,10 @@ export default function RepoProgressView({ lines, running }: RepoProgressViewPro
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
           <View className="flex-row items-baseline">
-            <Text className="font-mono text-[11px] text-slate-500">
+            <Text className="font-mono text-xs text-slate-500">
               {timeLabel(item.time)}{' '}
             </Text>
-            <Text className={`font-mono text-[11px] flex-shrink ${TONE_COLOR[item.tone]}`}>
+            <Text className={`font-mono text-xs flex-shrink ${TONE_COLOR[item.tone]}`}>
               {item.text}
             </Text>
           </View>
@@ -44,7 +44,7 @@ export default function RepoProgressView({ lines, running }: RepoProgressViewPro
         ListFooterComponent={
           running ? (
             <View className="flex-row items-baseline">
-              <Text className="font-mono text-[11px] text-slate-400">…</Text>
+              <Text className="font-mono text-xs text-slate-400">…</Text>
             </View>
           ) : null
         }

@@ -41,7 +41,7 @@ export default function GitErrorBanner({
     >
       <View className="flex-row items-center gap-2">
         <Ionicons name={KIND_ICON[failure.kind]} size={16} color="#e07a7a" />
-        <Text className="flex-1 text-sm font-bold text-destructive">{failure.label}</Text>
+        <Text className="flex-1 text-sm font-semibold text-destructive">{failure.label}</Text>
         <Pressable
           onPress={onDismiss}
           hitSlop={8}

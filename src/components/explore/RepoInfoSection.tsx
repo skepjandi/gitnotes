@@ -177,9 +177,9 @@ export function RepoInfoSection({ repo, status, active, onChanged, chromeTopInse
       <View className="rounded-sm p-3" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}>
         <View className="flex-row items-center gap-2 pb-2" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
           <Ionicons name="information-circle-outline" size={16} color={colors.accent} />
-          <Text className="text-sm font-bold" style={{ color: colors.text }}>Repository</Text>
+          <Text className="text-sm font-semibold" style={{ color: colors.text }}>Repository</Text>
           <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: `${colors.accent}26` }}>
-            <Text className="text-[10px] font-semibold" style={{ color: colors.accent }}>{repo.provider}</Text>
+            <Text className="text-xs font-semibold" style={{ color: colors.accent }}>{repo.provider}</Text>
           </View>
         </View>
         <View className="mt-1">
@@ -220,7 +220,7 @@ export function RepoInfoSection({ repo, status, active, onChanged, chromeTopInse
           {syncResult}
         </Text>
       )}
-      <Text className="mt-2 text-center text-[11px]" style={{ color: colors.textSecondary }}>
+      <Text className="mt-2 text-center text-xs" style={{ color: colors.textSecondary }}>
         Sync pushes the current branch (integrating remote changes when needed). It never force-pushes.
       </Text>
 
@@ -250,7 +250,7 @@ export function RepoInfoSection({ repo, status, active, onChanged, chromeTopInse
         {busy === 'remove' ? <ActivityIndicator size="small" color={colors.error} /> : null}
         <ButtonText style={{ color: colors.error }}>Remove repository…</ButtonText>
       </Button>
-      <Text className="mt-2 pb-24 text-center text-[11px]" style={{ color: colors.textSecondary }}>
+      <Text className="mt-2 pb-24 text-center text-xs" style={{ color: colors.textSecondary }}>
         Repair rebuilds a damaged index and prunes corrupt objects. Remove deletes the local clone after two confirmations.
       </Text>
     </View>

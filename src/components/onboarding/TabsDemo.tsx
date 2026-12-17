@@ -56,7 +56,7 @@ export function TabsDemo({ activeIndex }: TabsDemoProps) {
                 />
                 <Text
                   style={{
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: active ? '800' : '500',
                     color: active ? colors.accent : colors.textSecondary,
                   }}

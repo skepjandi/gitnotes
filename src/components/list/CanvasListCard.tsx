@@ -69,7 +69,7 @@ export default function CanvasListCard({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
     overflow: 'hidden',
     marginVertical: 8,
@@ -88,17 +88,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 6,
   },
   footerText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     flex: 1,
     minWidth: 0,
   },
   dimensionsBadge: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     fontFamily: 'monospace',
   },

@@ -137,13 +137,13 @@ export function ChangesSection({ repo, active, onChanged, chromeTopInset = 0, on
           >
             <View className="flex-row items-center gap-2">
               <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: toneStyle.bg }}>
-                <Text className="text-[10px] font-semibold" style={{ color: toneStyle.fg }}>{meta.label}</Text>
+                <Text className="text-xs font-semibold" style={{ color: toneStyle.fg }}>{meta.label}</Text>
               </View>
               <Text className="min-w-0 flex-1 text-sm font-semibold" style={{ color: colors.text }} numberOfLines={1}>
                 {item.path}
               </Text>
               {diff && (
-                <Text className="text-[11px] font-mono" style={{ color: colors.textSecondary }}>
+                <Text className="text-xs font-mono" style={{ color: colors.textSecondary }}>
                   <Text style={{ color: colors.success }}>+{diff.added}</Text>{' '}
                   <Text style={{ color: colors.error }}>−{diff.deleted}</Text>
                 </Text>
@@ -155,7 +155,7 @@ export function ChangesSection({ repo, active, onChanged, chromeTopInset = 0, on
               </View>
             )}
             {diff?.isBinary && (
-              <Text className="mt-1 text-[11px]" style={{ color: colors.textSecondary }}>binary file</Text>
+              <Text className="mt-1 text-xs" style={{ color: colors.textSecondary }}>binary file</Text>
             )}
           </Pressable>
           {!item.staged && (

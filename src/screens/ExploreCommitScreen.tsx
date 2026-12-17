@@ -191,7 +191,7 @@ export default function ExploreCommitScreen() {
         </View>
         {commit && commit.parentCount > 1 && (
           <View className="rounded px-2 py-0.5" style={{ backgroundColor: `${colors.accent}26` }}>
-            <Text className="text-[10px] font-semibold" style={{ color: colors.accent }}>merge</Text>
+            <Text className="text-xs font-semibold" style={{ color: colors.accent }}>merge</Text>
           </View>
         )}
       </View>
@@ -211,15 +211,15 @@ export default function ExploreCommitScreen() {
           <View className="rounded-lg p-4" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}>
             <View className="flex-row items-center gap-2">
               <View className="rounded px-2 py-0.5" style={{ backgroundColor: colors.elevated }}>
-                <Text className="text-[11px] font-mono" style={{ color: colors.text }} testID="explore-commit.shortid">
+                <Text className="text-xs font-mono" style={{ color: colors.text }} testID="explore-commit.shortid">
                   {shortIdOf(commit)}
                 </Text>
               </View>
-              <Text className="text-[11px]" style={{ color: colors.textSecondary }}>
+              <Text className="text-xs" style={{ color: colors.textSecondary }}>
                 {relativeTime(commit.authorTime * 1000)}
               </Text>
             </View>
-            <Text className="mt-3 text-base font-bold" style={{ color: colors.text }} testID="explore-commit.summary">
+            <Text className="mt-3 text-base font-semibold" style={{ color: colors.text }} testID="explore-commit.summary">
               {commit.summary || '(no message)'}
             </Text>
             {commit.message !== commit.summary && commit.message.length > 0 && (
@@ -334,7 +334,7 @@ export default function ExploreCommitScreen() {
                       >
                         {diff.path}
                       </Text>
-                      <Text className="text-[11px] font-mono">
+                      <Text className="text-xs font-mono">
                         <Text className="font-mono" style={{ color: colors.success }}>+{diff.added ?? 0}</Text>
                         <Text style={{ color: colors.textSecondary }}> </Text>
                         <Text className="font-mono" style={{ color: colors.error }}>−{diff.deleted ?? 0}</Text>
@@ -343,7 +343,7 @@ export default function ExploreCommitScreen() {
                     <View className="mt-2">
                       {diff.isBinary ? (
                         <Text
-                          className="rounded px-2 py-1.5 text-[11px] italic"
+                          className="rounded px-2 py-1.5 text-xs italic"
                           style={{ backgroundColor: colors.surfaceSecondary, color: colors.textSecondary }}
                         >
                           binary file
@@ -352,7 +352,7 @@ export default function ExploreCommitScreen() {
                         <DiffLineList lines={diff.lines.slice(0, MAX_LINES_PER_FILE)} />
                       )}
                       {truncated && (
-                        <Text className="mt-1 text-[10px] italic" style={{ color: colors.textSecondary }}>
+                        <Text className="mt-1 text-xs italic" style={{ color: colors.textSecondary }}>
                           {diff.lines.length - MAX_LINES_PER_FILE} more lines not shown
                         </Text>
                       )}

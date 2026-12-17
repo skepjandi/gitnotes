@@ -155,8 +155,8 @@ export function BranchesSection({ repo, active, onChanged, chromeTopInset = 0, b
     (item: BranchInfo) => {
       if (renaming === item.name && !item.isRemote) {
         return (
-          <View className="mx-4 mb-2 rounded-sm px-3 py-2.5" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }} testID={`explore.branch.rename.${item.name}`}>
-            <Text className="text-[11px]" style={{ color: colors.textSecondary }}>Rename "{item.name}"</Text>
+          <View className="mx-4 mb-2 rounded-sm px-3 py-3" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }} testID={`explore.branch.rename.${item.name}`}>
+            <Text className="text-xs" style={{ color: colors.textSecondary }}>Rename "{item.name}"</Text>
             <View className="mt-1.5 flex-row items-center gap-2">
               <View className="flex-1">
                 <Input>
@@ -181,7 +181,7 @@ export function BranchesSection({ repo, active, onChanged, chromeTopInset = 0, b
         );
       }
       return (
-        <View className="mx-4 mb-2 rounded-sm px-3 py-2.5" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}>
+        <View className="mx-4 mb-2 rounded-sm px-3 py-3" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}>
           <View className="flex-row items-center gap-2">
             <Ionicons name="git-branch-outline" size={14} color={item.isRemote ? colors.textSecondary : colors.accent} />
             <Text className="min-w-0 flex-1 text-sm font-semibold" numberOfLines={1} style={{ color: colors.text }}>
@@ -189,19 +189,19 @@ export function BranchesSection({ repo, active, onChanged, chromeTopInset = 0, b
             </Text>
             {item.isCurrent && (
               <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: `${colors.success}26` }}>
-                <Text className="text-[10px] font-semibold" style={{ color: colors.success }} testID={`explore.branch.current.${item.name}`}>
+                <Text className="text-xs font-semibold" style={{ color: colors.success }} testID={`explore.branch.current.${item.name}`}>
                   current
                 </Text>
               </View>
             )}
             {item.isRemote && (
               <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: colors.surfaceSecondary }}>
-                <Text className="text-[10px] font-semibold" style={{ color: colors.textSecondary }}>remote</Text>
+                <Text className="text-xs font-semibold" style={{ color: colors.textSecondary }}>remote</Text>
               </View>
             )}
           </View>
           <View className="mt-1.5 flex-row flex-wrap items-center justify-between gap-2">
-            <Text className="min-w-0 flex-1 text-[11px]" style={{ color: colors.textSecondary }}>
+            <Text className="min-w-0 flex-1 text-xs" style={{ color: colors.textSecondary }}>
               {item.upstream ? `upstream ${item.upstream} · ` : ''}
               {`ahead ${item.ahead} · behind ${item.behind}`}
             </Text>
@@ -275,8 +275,8 @@ export function BranchesSection({ repo, active, onChanged, chromeTopInset = 0, b
     ({ item }: { item: BranchRow }) =>
       item.kind === 'header' ? (
         <View className="flex-row items-center justify-between px-4 pb-1 pt-3">
-          <Text className="text-xs font-bold uppercase tracking-wide" style={{ color: colors.textSecondary }}>{item.title}</Text>
-          <Text className="text-[11px]" style={{ color: colors.textSecondary }}>{item.count}</Text>
+          <Text className="text-xs font-semibold " style={{ color: colors.textSecondary }}>{item.title}</Text>
+          <Text className="text-xs" style={{ color: colors.textSecondary }}>{item.count}</Text>
         </View>
       ) : (
         renderBranch(item.branch)

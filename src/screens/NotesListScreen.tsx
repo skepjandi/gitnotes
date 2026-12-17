@@ -638,7 +638,7 @@ export default function NotesListScreen() {
             <OfflineBanner />
 
             {error ? (
-              <View className="mx-3 mb-1 p-2.5 rounded-sm border-l-4" style={{ backgroundColor: colors.error + '20', borderLeftColor: colors.error }}>
+              <View className="mx-3 mb-1 p-3 rounded-sm border-l-4" style={{ backgroundColor: colors.error + '20', borderLeftColor: colors.error }}>
                 <Text className="text-xs flex-1" style={{ color: colors.error }} numberOfLines={2}>{error}</Text>
                 <TouchableOpacity onPress={clearError} className="ml-3 px-3 py-1.5 rounded-md border" style={{ borderColor: colors.error }}>
                   <Text className="text-xs font-semibold" style={{ color: colors.error }}>{t('common.dismiss')}</Text>
@@ -699,7 +699,7 @@ export default function NotesListScreen() {
               </IconButton>
               {activeFilterCount > 0 ? (
                 <View className="absolute top-0.5 right-0.5 min-w-3.5 h-3.5 px-0.5 rounded-full items-center justify-center" style={{ backgroundColor: colors.primary }}>
-                  <Text className="text-white font-bold" style={{ fontSize: 9 }}>{activeFilterCount}</Text>
+                  <Text className="text-white font-semibold" style={{ fontSize: 12 }}>{activeFilterCount}</Text>
                 </View>
               ) : null}
             </View>

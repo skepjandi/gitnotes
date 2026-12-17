@@ -14,7 +14,7 @@ export function OfflineBanner() {
 
   return (
     <View
-      className="mx-4 mb-3 px-3.5 py-2.5 rounded-[14px] border"
+      className="mx-4 mb-3 px-4 py-3 rounded-[16px] border"
       style={{ backgroundColor: `${colors.error}20`, borderColor: `${colors.error}33` }}
       accessible
       accessibilityLabel={t('sync.offlineBanner')}

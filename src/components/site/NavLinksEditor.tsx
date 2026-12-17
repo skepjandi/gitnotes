@@ -43,7 +43,7 @@ export default function NavLinksEditor({ links, onChange }: Props) {
                 placeholderTextColor={colors.textSecondary}
                 maxLength={40}
                 accessibilityLabel={t('publishSite.navLabel')}
-                className="rounded-sm px-3 py-2 text-[15px] w-[34%]"
+                className="rounded-sm px-3 py-2 text-base w-[34%]"
                 style={inputStyle}
               />
               <TextInput
@@ -55,7 +55,7 @@ export default function NavLinksEditor({ links, onChange }: Props) {
                 autoCorrect={false}
                 keyboardType="url"
                 accessibilityLabel={t('publishSite.navUrl')}
-                className="rounded-sm px-3 py-2 text-[15px] flex-1"
+                className="rounded-sm px-3 py-2 text-base flex-1"
                 style={inputStyle}
               />
               <Pressable
@@ -83,7 +83,7 @@ export default function NavLinksEditor({ links, onChange }: Props) {
           testID="publish-site.nav-links.add"
         >
           <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
-          <Text className="text-[15px] font-medium" style={{ color: colors.primary }}>
+          <Text className="text-base font-medium" style={{ color: colors.primary }}>
             {t('publishSite.addLink')}
           </Text>
         </Pressable>

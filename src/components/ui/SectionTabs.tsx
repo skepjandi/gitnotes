@@ -45,7 +45,7 @@ export function SectionTabs({ tabs, value, onChange, testID, renderLabel }: Sect
             testID={`explore.tab.${tab.id}`}
             onPress={() => onChange(tab.id)}
             style={{
-              paddingHorizontal: 14,
+              paddingHorizontal: 16,
               paddingVertical: 8,
               borderBottomWidth: 2,
               borderBottomColor: isActive ? activeColor : 'transparent',
@@ -53,7 +53,7 @@ export function SectionTabs({ tabs, value, onChange, testID, renderLabel }: Sect
           >
             <Text
               style={{
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: isActive ? '600' : '500',
                 color: isActive ? activeColor : colors.textSecondary,
               }}

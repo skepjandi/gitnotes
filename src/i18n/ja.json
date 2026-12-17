@@ -1044,7 +1044,7 @@
   "onboarding": {
     "steps": {
       "welcomeTitle": "Welcome to GitNotēs",
-      "welcomeDescription": "Your development notes, perfectly organized with Git integration.",
+      "welcomeDescription": "Your development notes, organized in Git.",
       "connectGitHub": "GitHubに接続",
       "customSetup": "カスタムセットアップ",
       "nextCustomSetup": "次へ: カスタムセットアップ",

@@ -21,7 +21,7 @@ export function MentionPalette({ results, onSelect }: MentionPaletteProps) {
     <View
       testID="chat-input.mention-palette"
       style={{
-        borderRadius: 14,
+        borderRadius: 16,
         borderWidth: 1,
         borderColor: colors.border,
         backgroundColor: colors.elevated,

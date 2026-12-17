@@ -113,9 +113,9 @@ export function RemotesSection({ repo, active, onChanged, chromeTopInset = 0 }: 
     ({ item }: { item: RemoteInfo }) => {
       if (editing === item.name) {
         return (
-          <View className="mx-4 mb-2 rounded-sm px-3 py-2.5" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }} testID={`explore.remote.edit.${item.name}`}>
-            <Text className="text-[11px]" style={{ color: colors.textSecondary }}>Set URL for "{item.name}"</Text>
-            <Text className="mt-1 text-[10px] font-mono" style={{ color: colors.textSecondary }} numberOfLines={2}>
+          <View className="mx-4 mb-2 rounded-sm px-3 py-3" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }} testID={`explore.remote.edit.${item.name}`}>
+            <Text className="text-xs" style={{ color: colors.textSecondary }}>Set URL for "{item.name}"</Text>
+            <Text className="mt-1 text-xs font-mono" style={{ color: colors.textSecondary }} numberOfLines={2}>
               current: {item.url ?? '(no URL)'}
             </Text>
             <View className="mt-1.5 flex-row items-center gap-2">
@@ -142,7 +142,7 @@ export function RemotesSection({ repo, active, onChanged, chromeTopInset = 0 }: 
         );
       }
       return (
-        <View className="mx-4 mb-2 rounded-sm px-3 py-2.5" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}>
+        <View className="mx-4 mb-2 rounded-sm px-3 py-3" style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}>
           <View className="flex-row items-center gap-2">
             <Ionicons name="cloud-outline" size={14} color={colors.accent} />
             <Text className="text-sm font-semibold" style={{ color: colors.text }}>{item.name}</Text>
@@ -163,16 +163,16 @@ export function RemotesSection({ repo, active, onChanged, chromeTopInset = 0 }: 
               <ButtonText>Remove</ButtonText>
             </Button>
           </View>
-          <Text className="mt-1 text-[11px] font-mono" style={{ color: colors.textSecondary }} numberOfLines={2} testID={`explore.remote.url.${item.name}`}>
+          <Text className="mt-1 text-xs font-mono" style={{ color: colors.textSecondary }} numberOfLines={2} testID={`explore.remote.url.${item.name}`}>
             {item.url ?? '(no URL)'}
           </Text>
           {(item.fetchSpecs?.length ?? 0) > 0 && (
-            <Text className="mt-1 text-[10px] font-mono" style={{ color: colors.textSecondary }} numberOfLines={1}>
+            <Text className="mt-1 text-xs font-mono" style={{ color: colors.textSecondary }} numberOfLines={1}>
               fetch {item.fetchSpecs?.join(' ') ?? ''}
             </Text>
           )}
           {(item.pushSpecs?.length ?? 0) > 0 && (
-            <Text className="mt-0.5 text-[10px] font-mono" style={{ color: colors.textSecondary }} numberOfLines={1}>
+            <Text className="mt-0.5 text-xs font-mono" style={{ color: colors.textSecondary }} numberOfLines={1}>
               push {item.pushSpecs?.join(' ') ?? ''}
             </Text>
           )}

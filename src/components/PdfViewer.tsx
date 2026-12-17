@@ -33,8 +33,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: 16,
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 12,
+    borderRadius: 8,
     backgroundColor: '#007AFF',
   },
   openButtonText: {

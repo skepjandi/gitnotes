@@ -40,7 +40,7 @@ export function TextPromptModal({
 
   return (
     <Modal visible={visible} onRequestClose={onCancel} fullWidth accessibilityLabel={title}>
-      <Text style={{ color: colors.text, fontSize: type.lg, fontWeight: '700' }}>{title}</Text>
+      <Text style={{ color: colors.text, fontSize: type.lg, fontWeight: '600' }}>{title}</Text>
       {message ? (
         <Text style={{ color: colors.textSecondary, fontSize: type.sm, marginTop: spacing[1] }}>{message}</Text>
       ) : null}

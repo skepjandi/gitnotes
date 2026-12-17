@@ -64,7 +64,7 @@ export function IssuesSection({ repo, active, chromeTopInset = 0 }: SectionProps
         <Pressable
           accessibilityRole="button"
           testID={`explore.issue.${item.number}`}
-          className="mx-4 mb-2 rounded-sm px-3 py-2.5"
+          className="mx-4 mb-2 rounded-sm px-3 py-3"
           style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}
           onPress={() => HostService.openUrl(item.webUrl)}
         >
@@ -80,7 +80,7 @@ export function IssuesSection({ repo, active, chromeTopInset = 0 }: SectionProps
               </Text>
               <View className="mt-0.5 flex-row items-center gap-2">
                 {item.author && (
-                  <Text className="text-[11px]" style={{ color: colors.textSecondary }} numberOfLines={1}>
+                  <Text className="text-xs" style={{ color: colors.textSecondary }} numberOfLines={1}>
                     {item.author}
                   </Text>
                 )}
@@ -92,14 +92,14 @@ export function IssuesSection({ repo, active, chromeTopInset = 0 }: SectionProps
                         className="rounded px-1.5 py-0.5"
                         style={{ backgroundColor: `${colors.accent}26` }}
                       >
-                        <Text className="text-[10px] font-semibold" style={{ color: colors.accent }} numberOfLines={1}>
+                        <Text className="text-xs font-semibold" style={{ color: colors.accent }} numberOfLines={1}>
                           {label}
                         </Text>
                       </View>
                     ))}
                     {item.labels.length > 3 && (
                       <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: colors.surfaceSecondary }}>
-                        <Text className="text-[10px]" style={{ color: colors.textSecondary }}>+{item.labels.length - 3}</Text>
+                        <Text className="text-xs" style={{ color: colors.textSecondary }}>+{item.labels.length - 3}</Text>
                       </View>
                     )}
                   </View>
@@ -189,7 +189,7 @@ export function IssuesSection({ repo, active, chromeTopInset = 0 }: SectionProps
                   accessibilityRole="button"
                 >
                   <Text
-                    className="text-[13px] font-semibold"
+                    className="text-sm font-semibold"
                     style={{ color: active ? '#fff' : colors.accent }}
                   >
                     {s === 'open' ? 'Open' : 'Closed'}

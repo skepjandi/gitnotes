@@ -55,7 +55,7 @@ export function NotePickerModal({
       visible={visible}
       onRequestClose={handleClose}
       bottomSheet
-      contentStyle={{ padding: 16, paddingBottom: 34, maxHeight: '70%' }}
+      contentStyle={{ padding: 16, paddingBottom: 36, maxHeight: '70%' }}
     >
       <View
         style={[
@@ -119,7 +119,7 @@ export function NotePickerModal({
             />
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text
-                style={{ color: colors.text, fontSize: 15 }}
+                style={{ color: colors.text, fontSize: 16 }}
                 numberOfLines={1}
               >
                 {item.title}
@@ -159,10 +159,10 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     borderWidth: 1,
-    borderRadius: 18,
+    borderRadius: 16,
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    fontSize: 15,
+    paddingVertical: 12,
+    fontSize: 16,
     minHeight: 44,
   },
   row: {

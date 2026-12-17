@@ -28,7 +28,7 @@
     "branch": "Version line"
   },
   "todos": {
-    "repositoryRequired": "Notebook Required",
+    "repositoryRequired": "Notebook required",
     "selectRepository": "Please select a notebook before saving."
   },
   "agents": {
@@ -60,13 +60,13 @@
       "description": "Let AI manage issues, change requests, and notebooks via your active GitHub account."
     },
     "oauthFullAccessWarning": "OAuth grants access to all notebooks your GitHub account can reach. To limit access to selected notebooks, use the GitHub App or connect with a fine-grained access key.",
-    "changeToken": "Change Access Key",
-    "replaceActiveToken": "Replace Active Access Key",
+    "changeToken": "Change access key",
+    "replaceActiveToken": "Replace active access key",
     "repositories": "Notebooks",
     "noRepositories": "No notebooks added yet",
     "crdtMerge": "Auto-combine note edits (CRDT)",
     "crdtMergeDescription": "Combine edits from several devices automatically",
-    "addRepository": "Add Notebook",
+    "addRepository": "Add notebook",
     "templatesRepository": "Templates notebook",
     "disconnectTemplatesRepo": "Disconnect templates notebook",
     "clone": "Local copy",
@@ -78,8 +78,8 @@
     "clonePushIdleSub": "Upload changes not uploaded yet after 3 minutes of inactivity",
     "clonePushBackground": "Background-task upload",
     "clonePushBackgroundSub": "Upload changes not uploaded yet when app enters background",
-    "yourGithubRepositories": "Your GitHub Notebooks",
-    "yourRepositories": "Your Notebooks",
+    "yourGithubRepositories": "Your GitHub notebooks",
+    "yourRepositories": "Your notebooks",
     "addRepositoryManually": "Add notebook manually",
     "noMatchingRepositories": "No matching notebooks",
     "noRepositoriesFound": "No notebooks found",
@@ -103,7 +103,7 @@
     "showToken": "Show access key",
     "pasteToken": "Paste access key from clipboard",
     "copyToken": "Copy access key to clipboard",
-    "saveToken": "Save Access Key",
+    "saveToken": "Save access key",
     "addRepoFirstForTemplates": "Add a notebook first under Notebooks to choose it as the templates notebook.",
     "githubRequiredBody": "Connect a GitHub account before enabling local copy mode.",
     "cloneEnabledTitle": "Local copy mode enabled",
@@ -112,7 +112,7 @@
     "migrationIssuesBody": "Uploaded {{total}} item(s); {{failures}} failed (see console).",
     "pushedEditsTitle": "Uploaded offline edits",
     "pushedEditsBody": "{{total}} item(s) saved and uploaded to {{name}}.",
-    "unpushedCommitsTitle": "Versions Not Uploaded",
+    "unpushedCommitsTitle": "Versions not uploaded",
     "unpushedCommitsBody": "{{name}} on version line \"{{branch}}\" has saved versions that are not uploaded yet. Please upload your changes.",
     "largeRepoTitle": "Notebook too large",
     "largeRepoCloneBlockedBody": "{{name}} is {{size}} MB — too large to download to this device. Try a partial download or free up storage.",
@@ -121,7 +121,7 @@
     "noFilesBody": "No .md, .norg, .org, or .pdf files found in this notebook.",
     "autoSyncFailedBody": "Couldn't download existing files from {{name}}. You can retry from the Sync button.",
     "addRepoFailedBody": "Failed to add notebook.",
-    "removeRepoTitle": "Remove Notebook",
+    "removeRepoTitle": "Remove notebook",
     "tokenRequired": "Please enter an access key",
     "tokenInvalid": "Invalid access key. Please check and try again.",
     "removeAccountBody": "The access key for this account will be deleted from this device. Notes/todos created under it stay locally.",
@@ -130,7 +130,7 @@
     "cascadeRemoveWarning": "This will also remove {{count}} synced notebook(s) from this device.",
     "writeAccessNotVerifiedBody": "Write access not verified. This notebook may be read-only. Add anyway?",
     "transientAccessErrorBody": "GitHub notebook access could not be verified right now. Would you like to retry?",
-    "repositoryAccessTitle": "Notebook Access",
+    "repositoryAccessTitle": "Notebook access",
     "selectHostManually": "Please select a storage service manually when multiple are connected.",
     "syncFailedBody": "Failed to sync notebook files.",
     "clonePhaseRetrying": "Retrying with a smaller download...",
@@ -138,7 +138,7 @@
     "cloneFailedRetryError": "Download failed: {{error}}\n\nRetrying with minimal settings...",
     "pullPhaseReading": "Reading notebook…",
     "repoPathPlaceholder": "owner/notebook",
-    "sshKeyTitle": "Add Secure Key",
+    "sshKeyTitle": "Add secure key",
     "sshKeyDescription": "Copy this secure key and add it to your GitHub account. Go to Settings → SSH keys → New key.",
     "sshGenerating": "Generating secure key…",
     "sshKeyError": "Failed to generate secure key."
@@ -180,7 +180,7 @@
   "sync": {
     "localDeletedRemoteModified": "Deleted on this device, changed online",
     "localModifiedRemoteDeleted": "Changed on this device, deleted online",
-    "conflictsTitle": "Sync Clashes",
+    "conflictsTitle": "Sync clashes",
     "noConflicts": "No unresolved clashes",
     "allResolvedTitle": "All clashes resolved",
     "allResolvedBody": "Ready to save a version and upload the combined result.",
@@ -202,7 +202,7 @@
   },
   "onboarding": {
     "steps": {
-      "welcomeDescription": "Your development notes, perfectly organized with built-in version history."
+      "welcomeDescription": "Your development notes, organized with built-in version history."
     },
     "tokenTitle": "Connect a Storage Service",
     "tokenDescription": "Select your storage service and enter an access key with read/write notebook access. You can skip this and add it later in Settings.",
@@ -222,18 +222,18 @@
         "description": "Sign in with GitHub and we'll create a private notebook for your notes — no configuration needed."
       },
       "repoName": {
-        "title": "Name Your Notebook",
+        "title": "Name your notebook",
         "description": "We'll create a private notebook on GitHub to store your notes.",
-        "createButton": "Create Notebook"
+        "createButton": "Create notebook"
       },
       "progress": {
-        "creatingTitle": "Creating Notebook",
+        "creatingTitle": "Creating notebook",
         "creatingBody": "Setting up your private GitHub notebook...",
-        "cloningTitle": "Downloading Notebook",
+        "cloningTitle": "Downloading notebook",
         "cloningBody": "Downloading your new notebook..."
       },
       "done": {
-        "description": "Your notebook is ready. Start writing!"
+        "description": "Your notebook is ready. Start writing."
       },
       "quickSetupBannerSub": "Sign in with GitHub and create a notebook in 30 seconds"
     },
@@ -332,7 +332,7 @@
     "folderNoRepoHint": "Select a notebook before choosing a folder."
   },
   "canvas": {
-    "repoRequiredTitle": "Notebook Required",
+    "repoRequiredTitle": "Notebook required",
     "repoRequiredBody": "Please select a notebook before saving."
   },
   "repo": {
@@ -368,7 +368,7 @@
     "failedTitle": "Could not add the notebook"
   },
   "gitProviders": {
-    "title": "Storage Services",
+    "title": "Storage services",
     "footer": "Connect an access key for each service you want to sync with. Keys are stored in the device keystore.",
     "disconnectBody": "Remove the saved access key for {{host}}{{login}}? Existing notebooks on this service will stop syncing.",
     "tokenLabel": "Access key",

@@ -1043,7 +1043,7 @@
   "onboarding": {
     "steps": {
       "welcomeTitle": "Welcome to GitNotēs",
-      "welcomeDescription": "Your development notes, perfectly organized with Git integration.",
+      "welcomeDescription": "Your development notes, organized in Git.",
       "connectGitHub": "Se connecter à GitHub",
       "customSetup": "Configuration personnalisée",
       "nextCustomSetup": "Suivant : configuration personnalisée",

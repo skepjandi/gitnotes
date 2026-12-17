@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   headerTitle: {
-    fontWeight: '700',
+    fontWeight: '600',
   },
   headerSubtitle: {
     marginTop: 2,
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     gap: 6,
   },
   contentContainer: {

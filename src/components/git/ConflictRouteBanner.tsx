@@ -28,7 +28,7 @@ export default function ConflictRouteBanner({
     >
       <View className="flex-row items-center gap-2">
         <Ionicons name="git-merge-outline" size={16} color="#d97706" />
-        <Text className="flex-1 text-sm font-bold text-amber-600">
+        <Text className="flex-1 text-sm font-semibold text-amber-600">
           {fileCount} conflicted file{fileCount === 1 ? '' : 's'}
         </Text>
         <Pressable

@@ -72,7 +72,7 @@ function PlanTile({ plan, width }: { plan: PlanTileData; width: number }) {
         <Ionicons name={plan.icon} size={ROW.icon} color={colors.primary} />
       </View>
       <View style={styles.textBlock}>
-        <Text numberOfLines={1} style={{ fontSize: ROW.titleSize, fontWeight: '700', color: colors.text }}>
+        <Text numberOfLines={1} style={{ fontSize: ROW.titleSize, fontWeight: '600', color: colors.text }}>
           {plan.title}
         </Text>
         {plan.priceLine ? (

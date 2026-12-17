@@ -102,7 +102,7 @@ export function AIHubDemo() {
 
   return (
     <DemoFrame testID="onboarding.demo.ai" height={FRAME_HEIGHT} accessibilityLabel={tx(CAPTIONS[stage])}>
-      <Text style={{ position: 'absolute', left: 16, top: 14, color: colors.text, fontSize: 14, fontWeight: '700' }}>
+      <Text style={{ position: 'absolute', left: 16, top: 14, color: colors.text, fontSize: 14, fontWeight: '600' }}>
         {tx(CAPTIONS[stage])}
       </Text>
       {FLOATING_AI_HUB_ITEMS.map((item, index) => (

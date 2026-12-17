@@ -143,7 +143,7 @@ export default function OAuthCallbackScreen() {
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
       <View className="flex-1 items-center justify-center gap-4 px-8">
-        <Text className="text-xl font-bold" style={{ color: colors.text }}>
+        <Text className="text-xl font-semibold" style={{ color: colors.text }}>
           {title}
         </Text>
         <Text className="text-base text-center" style={{ color: colors.textSecondary }}>

@@ -132,7 +132,7 @@ export function OpenSessionsList({ bridge, refreshToken, onOpenThread, embedded 
               {session.attached ? (
                 <View
                   testID={`open-sessions.in-use.${session.connectionId}`}
-                  style={{ backgroundColor: `${colors.warning}22`, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }}
+                  style={{ backgroundColor: `${colors.warning}22`, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 }}
                 >
                   <Text style={{ color: colors.warning, fontSize: type.xs, fontWeight: '600' }}>{t('agents.sessions.inUse')}</Text>
                 </View>

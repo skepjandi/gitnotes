@@ -13,8 +13,8 @@
  * - annotation: light pink background
  * - replace: light purple background
  *
- * Each command card: checkbox (left), content preview, accept (✓) and
- * discard (✗) buttons (right).
+ * Each command card: checkbox (left), content preview, accept and
+ * discard buttons (right).
  *
  * Control bar at bottom: "Accept Checked", "Accept All", "Discard All".
  */
@@ -22,6 +22,7 @@
 import React, { useMemo, useRef } from 'react';
 import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import { useDraftStore, type DraftCommand } from '../../stores/draftStore';
+import { Ionicons } from '@expo/vector-icons';
 
 interface DraftLayerProps {
   /** Pixel width of the atlas region (for positioning). */
@@ -136,7 +137,7 @@ export function DraftLayerRenderer({
               { backgroundColor: cmd.checked ? '#10b981' : '#ffffff' },
             ]}
           >
-            {cmd.checked && <Text style={styles.checkmark}>✓</Text>}
+            {cmd.checked && <Ionicons name="checkmark" size={14} color="#ffffff" />}
           </TouchableOpacity>
 
           {/* Discard button (top-right, X) */}
@@ -144,7 +145,7 @@ export function DraftLayerRenderer({
             onPress={() => discardCommand(cmd.id)}
             style={styles.discardButton}
           >
-            <Text style={styles.discardText}>✕</Text>
+            <Ionicons name="close" size={16} color="#ffffff" />
           </TouchableOpacity>
 
           {/* Kind label */}
@@ -208,11 +209,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkmark: {
-    color: '#ffffff',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
   discardButton: {
     position: 'absolute',
     right: 4,
@@ -224,18 +220,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  discardText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
   kindLabel: {
     position: 'absolute',
     left: 10,
     top: 28,
     fontSize: 14,
     color: '#000000',
-    fontWeight: 'bold',
+    fontWeight: '600',
   },
   contentPreview: {
     position: 'absolute',
@@ -257,21 +248,21 @@ const styles = StyleSheet.create({
   acceptCheckedButton: {
     padding: 12,
     backgroundColor: '#10b981',
-    borderRadius: 6,
+    borderRadius: 4,
   },
   acceptAllButton: {
     padding: 12,
     backgroundColor: '#3b82f6',
-    borderRadius: 6,
+    borderRadius: 4,
   },
   discardAllButton: {
     padding: 12,
     backgroundColor: '#6b7280',
-    borderRadius: 6,
+    borderRadius: 4,
   },
   buttonText: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '600',
   },
 });

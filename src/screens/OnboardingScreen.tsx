@@ -391,7 +391,7 @@ export default function OnboardingScreen({
       <View className="flex-row gap-2" style={{ width: '100%' }}>
         <TouchableOpacity
           testID="onboarding.github-auth.pat"
-          className="flex-1 items-center px-3 py-2.5 rounded-lg border"
+          className="flex-1 items-center px-3 py-3 rounded-lg border"
           style={{
             borderColor:
               githubAuthMethod === 'pat' ? colors.accent : colors.border,
@@ -430,7 +430,7 @@ export default function OnboardingScreen({
 
         <TouchableOpacity
           testID="onboarding.github-auth.oauth"
-          className="flex-1 items-center px-3 py-2.5 rounded-lg border"
+          className="flex-1 items-center px-3 py-3 rounded-lg border"
           style={{
             borderColor:
               githubAuthMethod === 'oauth' ? colors.accent : colors.border,
@@ -471,7 +471,7 @@ export default function OnboardingScreen({
 
         <TouchableOpacity
           testID="onboarding.github-auth.app"
-          className="flex-1 items-center px-3 py-2.5 rounded-lg border"
+          className="flex-1 items-center px-3 py-3 rounded-lg border"
           style={{
             borderColor:
               githubAuthMethod === 'app' ? colors.accent : colors.border,
@@ -510,7 +510,7 @@ export default function OnboardingScreen({
 
         <TouchableOpacity
           testID="onboarding.github-auth.quick"
-          className="flex-1 items-center px-3 py-2.5 rounded-lg border"
+          className="flex-1 items-center px-3 py-3 rounded-lg border"
           style={{
             borderColor:
               githubAuthMethod === 'quick' ? colors.accent : colors.border,
@@ -615,7 +615,7 @@ export default function OnboardingScreen({
             </TouchableOpacity>
           </View>
           {tokenError ? (
-            <Text className="text-[13px] text-center mt-2" style={{ color: '#FF3B30' }}>
+            <Text className="text-sm text-center mt-2" style={{ color: '#FF3B30' }}>
               {tokenError}
             </Text>
           ) : null}
@@ -684,7 +684,7 @@ export default function OnboardingScreen({
 
       {githubAuthError ? (
         <Text
-          className="text-[13px] text-center"
+          className="text-sm text-center"
           style={{ color: '#FF3B30' }}
         >
           {githubAuthError}
@@ -707,7 +707,7 @@ export default function OnboardingScreen({
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View className="flex-row items-center justify-between px-5 pt-2.5" style={{ minHeight: 48 }}>
+        <View className="flex-row items-center justify-between px-5 pt-3" style={{ minHeight: 48 }}>
           <Button
             variant="ghost"
             label={tx('back')}
@@ -750,7 +750,7 @@ export default function OnboardingScreen({
                 <Text
                   accessibilityRole="header"
                   className="text-center"
-                  style={{ color: colors.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.8, lineHeight: 37 }}
+                  style={{ color: colors.text, fontSize: 32, fontWeight: '600', letterSpacing: -0.8, lineHeight: 37 }}
                 >
                   {t('onboarding.steps.welcomeTitle')}
                 </Text>
@@ -768,7 +768,7 @@ export default function OnboardingScreen({
                       style={{ backgroundColor: `${colors.accent}1A` }}
                     >
                       <Ionicons name={chip.icon} size={14} color={colors.accent} />
-                      <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '700' }}>
+                      <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '600' }}>
                         {tx(chip.label)}
                       </Text>
                     </View>
@@ -797,7 +797,7 @@ export default function OnboardingScreen({
                   }
                 />
                 {githubAuthError ? (
-                  <Text className="text-[13px] text-center" style={{ color: '#FF3B30' }}>
+                  <Text className="text-sm text-center" style={{ color: '#FF3B30' }}>
                     {githubAuthError}
                   </Text>
                 ) : null}
@@ -838,7 +838,7 @@ export default function OnboardingScreen({
               </Surface>
 
               <Text
-                className="text-[28px] font-bold text-center"
+                className="text-[28px] font-semibold text-center"
                 style={{ color: colors.text }}
               >
                 {t('onboarding.tokenTitle', {
@@ -974,7 +974,7 @@ export default function OnboardingScreen({
 
                   {tokenError ? (
                     <Text
-                      className="text-[13px] text-center mt-2"
+                      className="text-sm text-center mt-2"
                       style={{ color: '#FF3B30' }}
                     >
                       {tokenError}

@@ -449,7 +449,7 @@ export default function GraphViewScreen() {
                         opacity: nodeAlpha,
                         borderRadius: 12,
                         borderWidth: 2,
-                        padding: 10,
+                        padding: 12,
                         borderColor: isHighlighted ? colors.primary : getNodeColor(node),
                         backgroundColor: colors.surface,
                         shadowColor: '#000',
@@ -459,10 +459,10 @@ export default function GraphViewScreen() {
                         elevation: 5,
                       }}
                     >
-                      <Text className="text-[13px] font-bold mb-1" style={{ color: colors.text }} numberOfLines={1}>
+                      <Text className="text-sm font-semibold mb-1" style={{ color: colors.text }} numberOfLines={1}>
                         {node.note.title}
                       </Text>
-                      <Text className="text-[11px] leading-[15px] flex-1" style={{ color: colors.textSecondary }} numberOfLines={isExpanded ? 10 : 3}>
+                      <Text className="text-xs leading-[15px] flex-1" style={{ color: colors.textSecondary }} numberOfLines={isExpanded ? 10 : 3}>
                         {dims.displayContent}
                       </Text>
                       {dims.isLong && (
@@ -472,7 +472,7 @@ export default function GraphViewScreen() {
                           onPress={() => toggleNodeExpanded(node.id)}
                           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         >
-                          <Text className="text-white text-[11px] font-bold">
+                          <Text className="text-white text-xs font-semibold">
                             {isExpanded ? '▲' : '▼'}
                           </Text>
                         </TouchableOpacity>
@@ -488,7 +488,7 @@ export default function GraphViewScreen() {
                           elevation: 3,
                         }}
                       >
-                        <Text className="text-[10px] font-bold" style={{ color: colors.text }}>
+                        <Text className="text-xs font-semibold" style={{ color: colors.text }}>
                           {node.connections.size}
                         </Text>
                       </View>
@@ -513,22 +513,22 @@ export default function GraphViewScreen() {
               elevation: 5,
             }}
           >
-            <View className="flex-row items-center gap-2.5">
+            <View className="flex-row items-center gap-2">
               <View className="w-3 h-3 rounded-full" style={{ backgroundColor: getNodeColor(selectedNode) }} />
-              <Text className="text-[17px] font-bold flex-1" style={{ color: colors.text }} numberOfLines={1}>
+              <Text className="text-base font-semibold flex-1" style={{ color: colors.text }} numberOfLines={1}>
                 {selectedNode.note.title}
               </Text>
             </View>
-            <Text className="text-[13px] mt-1.5 ml-[22px]" style={{ color: colors.textSecondary }}>
+            <Text className="text-sm mt-1.5 ml-[22px]" style={{ color: colors.textSecondary }}>
               {selectedNode.connections.size} connection{selectedNode.connections.size !== 1 ? 's' : ''}
             </Text>
-            <View className="flex-row gap-2.5 mt-3.5">
+            <View className="flex-row gap-2 mt-4">
               <TouchableOpacity
-                className="flex-1 py-3 px-5 rounded-[10px] items-center"
+                className="flex-1 py-3 px-5 rounded-[8px] items-center"
                 style={{ backgroundColor: colors.primary }}
                 onPress={handleOpenNote}
               >
-                <Text className="text-white font-bold text-[15px]">Open Note</Text>
+                <Text className="text-white font-semibold text-base">Open Note</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -544,8 +544,8 @@ export default function GraphViewScreen() {
           <View className="w-5 h-0.5" style={{ backgroundColor: colors.border }} />
           <Text className="text-xs" style={{ color: colors.textSecondary }}>Links</Text>
         </View>
-        <Text className="text-[11px]" style={{ color: colors.textSecondary }}>·</Text>
-        <Text className="text-[11px]" style={{ color: colors.textSecondary }}>
+        <Text className="text-xs" style={{ color: colors.textSecondary }}>·</Text>
+        <Text className="text-xs" style={{ color: colors.textSecondary }}>
           Drag nodes to move them
         </Text>
       </View>

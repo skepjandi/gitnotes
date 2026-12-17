@@ -1043,7 +1043,7 @@
   "onboarding": {
     "steps": {
       "welcomeTitle": "Welcome to GitNotēs",
-      "welcomeDescription": "Your development notes, perfectly organized with Git integration.",
+      "welcomeDescription": "Your development notes, organized in Git.",
       "connectGitHub": "GitHub에 연결",
       "customSetup": "사용자 지정 설정",
       "nextCustomSetup": "다음: 사용자 지정 설정",

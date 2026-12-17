@@ -33,7 +33,7 @@ export function ImageThumbnails({ images, onRemove, onPress }: ImageThumbnailsPr
               source={{ uri: image.uri }}
               contentFit="cover"
               accessibilityLabel={image.name}
-              style={{ width: THUMB, height: THUMB, borderRadius: 10, backgroundColor: colors.border }}
+              style={{ width: THUMB, height: THUMB, borderRadius: 8, backgroundColor: colors.border }}
             />
           </Pressable>
           <Pressable

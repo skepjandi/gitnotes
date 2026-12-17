@@ -54,7 +54,7 @@ export function EmptyState({
           </View>
         </View>
         <Text
-          className="text-[19px] font-bold mt-5 text-center"
+          className="text-lg font-semibold mt-5 text-center"
           style={{ color: colors.text, letterSpacing: -0.3 }}
         >
           {title}

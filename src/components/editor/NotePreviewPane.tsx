@@ -177,16 +177,14 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   pdfErrorText: {
-    fontSize: 13,
+    fontSize: 14,
     marginTop: 8,
     marginHorizontal: 12,
     textAlign: 'center',
   },
   livePreviewLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: 12,
   },
   loadingOverlay: {
@@ -196,9 +194,9 @@ const styles = StyleSheet.create({
   loadingPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
   },

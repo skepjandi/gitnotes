@@ -15,6 +15,7 @@
 
 import { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -92,8 +93,8 @@ export default function AppCallbackScreen() {
       return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
           <View className="flex-1 items-center justify-center gap-4 px-8">
-            <Text className="text-3xl" style={{ color: '#34C759' }}>✓</Text>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
+            <Ionicons name="checkmark" size={32} color={colors.success} />
+            <Text className="text-xl font-semibold" style={{ color: colors.text }}>
               GitHub App Connected
             </Text>
             <Text className="text-base text-center" style={{ color: colors.textSecondary }}>
@@ -108,8 +109,8 @@ export default function AppCallbackScreen() {
       return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
           <View className="flex-1 items-center justify-center gap-4 px-8">
-            <Text className="text-3xl" style={{ color: '#FF9500' }}>✗</Text>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
+            <Ionicons name="close" size={32} color={colors.warning} />
+            <Text className="text-xl font-semibold" style={{ color: colors.text }}>
               Installation Denied
             </Text>
             <Text className="text-base text-center" style={{ color: colors.textSecondary }}>
@@ -125,7 +126,7 @@ export default function AppCallbackScreen() {
         <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
           <View className="flex-1 items-center justify-center gap-4 px-8">
             <Text className="text-3xl" style={{ color: '#FF9500' }}>!</Text>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
+            <Text className="text-xl font-semibold" style={{ color: colors.text }}>
               Already Installed
             </Text>
             <Text className="text-base text-center" style={{ color: colors.textSecondary }}>
@@ -140,8 +141,8 @@ export default function AppCallbackScreen() {
       return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
           <View className="flex-1 items-center justify-center gap-4 px-8">
-            <Text className="text-3xl" style={{ color: '#FF3B30' }}>✗</Text>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
+            <Ionicons name="close" size={32} color={colors.error} />
+            <Text className="text-xl font-semibold" style={{ color: colors.text }}>
               Wrong App
             </Text>
             <Text className="text-base text-center" style={{ color: colors.textSecondary }}>
@@ -156,8 +157,8 @@ export default function AppCallbackScreen() {
       return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
           <View className="flex-1 items-center justify-center gap-4 px-8">
-            <Text className="text-3xl" style={{ color: '#FF3B30' }}>✗</Text>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
+            <Ionicons name="close" size={32} color={colors.error} />
+            <Text className="text-xl font-semibold" style={{ color: colors.text }}>
               Owner Not Allowed
             </Text>
             <Text className="text-base text-center" style={{ color: colors.textSecondary }}>
@@ -172,8 +173,8 @@ export default function AppCallbackScreen() {
       return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
           <View className="flex-1 items-center justify-center gap-4 px-8">
-            <Text className="text-3xl" style={{ color: '#FF3B30' }}>✗</Text>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
+            <Ionicons name="close" size={32} color={colors.error} />
+            <Text className="text-xl font-semibold" style={{ color: colors.text }}>
               Account Limit Reached
             </Text>
             <Text className="text-base text-center" style={{ color: colors.textSecondary }}>
@@ -188,8 +189,8 @@ export default function AppCallbackScreen() {
       return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
           <View className="flex-1 items-center justify-center gap-4 px-8">
-            <Text className="text-3xl" style={{ color: '#FF3B30' }}>✗</Text>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
+            <Ionicons name="close" size={32} color={colors.error} />
+            <Text className="text-xl font-semibold" style={{ color: colors.text }}>
               Repository Selection Changed
             </Text>
             <Text className="text-base text-center" style={{ color: colors.textSecondary }}>
@@ -205,8 +206,8 @@ export default function AppCallbackScreen() {
       return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
           <View className="flex-1 items-center justify-center gap-4 px-8">
-            <Text className="text-3xl" style={{ color: '#FF3B30' }}>✗</Text>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
+            <Ionicons name="close" size={32} color={colors.error} />
+            <Text className="text-xl font-semibold" style={{ color: colors.text }}>
               Invalid Callback
             </Text>
             <Text className="text-base text-center" style={{ color: colors.textSecondary }}>
@@ -221,8 +222,8 @@ export default function AppCallbackScreen() {
       return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
           <View className="flex-1 items-center justify-center gap-4 px-8">
-            <Text className="text-3xl" style={{ color: '#FF3B30' }}>✗</Text>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
+            <Ionicons name="close" size={32} color={colors.error} />
+            <Text className="text-xl font-semibold" style={{ color: colors.text }}>
               Setup Failed
             </Text>
             <Text className="text-base text-center" style={{ color: colors.textSecondary }}>
@@ -237,8 +238,8 @@ export default function AppCallbackScreen() {
       return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
           <View className="flex-1 items-center justify-center gap-4 px-8">
-            <Text className="text-3xl" style={{ color: '#FF3B30' }}>✗</Text>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
+            <Ionicons name="close" size={32} color={colors.error} />
+            <Text className="text-xl font-semibold" style={{ color: colors.text }}>
               Unknown Error
             </Text>
             <Button label="Back to Settings" onPress={handleDone} className="mt-4" />

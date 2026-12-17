@@ -32,7 +32,7 @@ export function OAuthPermissionModal({ visible, onClose, onConfirm }: OAuthPermi
     <Modal visible={visible} onRequestClose={onClose} accessibilityLabel="GitHub OAuth permissions">
       <View className="gap-4">
         <View className="flex-row items-center justify-between">
-          <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700' }}>
+          <Text style={{ color: colors.text, fontSize: 22, fontWeight: '600' }}>
             GitHub permissions
           </Text>
           <TouchableOpacity testID="oauth-permissions.close" onPress={onClose}>
@@ -88,8 +88,8 @@ function PermissionRow({ title, description, value, disabled, onValueChange, tes
   return (
     <View className="flex-row items-center gap-3 rounded-lg border p-3" style={{ borderColor: colors.border }}>
       <View className="flex-1 gap-1">
-        <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600' }}>{title}</Text>
-        <Text style={{ color: colors.textSecondary, fontSize: 13, lineHeight: 18 }}>{description}</Text>
+        <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{title}</Text>
+        <Text style={{ color: colors.textSecondary, fontSize: 14, lineHeight: 20 }}>{description}</Text>
       </View>
       <Toggle testID={testID} value={value} disabled={disabled} onValueChange={onValueChange} />
     </View>

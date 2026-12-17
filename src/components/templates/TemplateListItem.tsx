@@ -25,11 +25,11 @@ export function TemplateListItem({ template, pinned, onTogglePin, onEdit, onDele
       className="flex-row items-center p-3 border gap-3"
       style={{ backgroundColor: colors.surface, borderColor: colors.border, borderRadius: RADII.sm }}
     >
-      <View className="w-9 h-9 rounded-[10px] items-center justify-center" style={{ backgroundColor: colors.primary + '20' }}>
+      <View className="w-9 h-9 rounded-[8px] items-center justify-center" style={{ backgroundColor: colors.primary + '20' }}>
         <Ionicons name={template.icon} size={20} color={colors.primary} />
       </View>
       <View className="flex-1 min-w-0">
-        <Text className="text-[15px] font-semibold" style={{ color: colors.text }} numberOfLines={1}>
+        <Text className="text-base font-semibold" style={{ color: colors.text }} numberOfLines={1}>
           {template.name}
         </Text>
         <Text className="text-xs mt-0.5" style={{ color: colors.textSecondary }} numberOfLines={1}>

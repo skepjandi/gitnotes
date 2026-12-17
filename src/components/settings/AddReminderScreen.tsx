@@ -486,7 +486,7 @@ export function AddReminderScreen() {
                         flex: 1,
                         minWidth: 0,
                         paddingVertical: spacing[2],
-                        borderRadius: 14,
+                        borderRadius: 16,
                         alignItems: 'center',
                         justifyContent: 'center',
                         backgroundColor: isSelected
@@ -502,7 +502,7 @@ export function AddReminderScreen() {
                         numberOfLines={1}
                         style={{
                           fontSize: type.xs,
-                          fontWeight: '700',
+                          fontWeight: '600',
                           color: isSelected ? '#fff' : colors.text,
                         }}
                       >
@@ -538,7 +538,7 @@ export function AddReminderScreen() {
               </Text>
               <View className="flex-row items-center gap-1">
                 <Text
-                  className="text-[15px]"
+                  className="text-base"
                   style={{ color: colors.textSecondary }}
                 >
                   {formatTime(selectedTime)}
@@ -563,7 +563,7 @@ export function AddReminderScreen() {
             minHeight: 54,
             opacity: submitState === 'saving' ? 0.85 : 1,
           }}
-          textStyle={{ color: '#fff', fontWeight: '700' }}
+          textStyle={{ color: '#fff', fontWeight: '600' }}
           leadingIcon={
             submitState === 'saving' ? (
               <ActivityIndicator size="small" color="#fff" />
@@ -590,7 +590,7 @@ export function AddReminderScreen() {
         visible={showTimePicker}
         onRequestClose={() => setShowTimePicker(false)}
         bottomSheet
-        contentStyle={{ padding: 16, paddingBottom: 34 }}
+        contentStyle={{ padding: 16, paddingBottom: 36 }}
       >
         <View className="flex-row justify-between items-center mb-4">
           <Text
@@ -643,7 +643,7 @@ export function AddReminderScreen() {
         visible={showTagPicker}
         onRequestClose={() => setShowTagPicker(false)}
         bottomSheet
-        contentStyle={{ padding: 16, paddingBottom: 34, maxHeight: '70%' }}
+        contentStyle={{ padding: 16, paddingBottom: 36, maxHeight: '70%' }}
       >
         <View className="flex-row justify-between items-center mb-4">
           <Text

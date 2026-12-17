@@ -273,10 +273,10 @@ const styles = StyleSheet.create({
   formatBadge: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 4,
   },
   formatBadgeText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     fontFamily: 'monospace',
   },
@@ -298,11 +298,11 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   tagText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
   },
   moreTagsText: {
-    fontSize: 10,
+    fontSize: 12,
     marginLeft: 4,
   },
   repoContainer: {
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   repoItem: {
     flexDirection: 'row',

@@ -84,7 +84,7 @@ export function getMarkdownStyles(
   return {
     text: { fontSize: 16, lineHeight, color: bodyColor },
     h1: { fontSize: 28, lineHeight: 36, fontWeight: h1Weight, marginTop: headingTop, marginBottom: block, paddingBottom: 6, color: h1Color },
-    h2: { fontSize: 22, lineHeight: 30, fontWeight: h2Weight, marginTop: headingTop, marginBottom: block, paddingBottom: 5, color: h2Color },
+    h2: { fontSize: 22, lineHeight: 30, fontWeight: h2Weight, marginTop: headingTop, marginBottom: block, paddingBottom: 4, color: h2Color },
     h3: { fontSize: 18, lineHeight: 26, fontWeight: h3Weight, marginTop: headingTop, marginBottom: block, color: h3Color },
     paragraph: { paddingVertical: 0, marginTop: 0, marginBottom: block },
     codespan: {

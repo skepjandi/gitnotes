@@ -55,7 +55,7 @@ export function ScreenHeader(props: ScreenHeaderProps) {
       <View className="flex-1">
         <View className="flex-row items-center gap-2">
           <Text
-            className="text-2xl font-bold flex-shrink-1"
+            className="text-2xl font-semibold flex-shrink-1"
             style={{ color: colors.text }}
             numberOfLines={1}
           >
@@ -63,7 +63,7 @@ export function ScreenHeader(props: ScreenHeaderProps) {
           </Text>
           {badge && (
             <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: colors.accent }}>
-              <Text className="text-[10px] font-extrabold" style={{ color: readableInk(colors.accent), letterSpacing: 0.5 }}>
+              <Text className="text-xs font-semibold" style={{ color: readableInk(colors.accent) }}>
                 {badge}
               </Text>
             </View>

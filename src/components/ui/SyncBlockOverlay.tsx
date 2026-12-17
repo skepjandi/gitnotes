@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   cancelButton: {
     marginTop: 8,
     paddingHorizontal: 24,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 999,
   },
 });

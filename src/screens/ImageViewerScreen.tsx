@@ -110,7 +110,7 @@ export default function ImageViewerScreen() {
             {title || fileName}
           </Text>
           {metaLine ? (
-            <Text className="text-[11px] mt-0.5" style={{ color: colors.textSecondary }} numberOfLines={1}>
+            <Text className="text-xs mt-0.5" style={{ color: colors.textSecondary }} numberOfLines={1}>
               {metaLine}
             </Text>
           ) : null}

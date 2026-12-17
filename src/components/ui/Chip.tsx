@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react';
-import { Pressable, StyleProp, Text, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
 import { Surface } from './Surface';
-import { useTokens } from '../../contexts/ThemeContext';
+import { useTheme, useTokens } from '../../contexts/ThemeContext';
 
 export interface ChipProps {
   label?: string;
@@ -17,7 +17,16 @@ export interface ChipProps {
 
 export function Chip(props: ChipProps) {
   const { label, active = false, onPress, onLongPress, leading, trailing, style, children, testID } = props;
+  const { style: themeStyle } = useTheme();
   const { colors, spacing, type } = useTokens();
+  const flatStyle: ViewStyle | undefined =
+    themeStyle === 'flat'
+      ? {
+          backgroundColor: active ? colors.surfaceSecondary : 'transparent',
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: active ? colors.accent : colors.border,
+        }
+      : undefined;
 
   const surface = (
     <Surface
@@ -32,6 +41,7 @@ export function Chip(props: ChipProps) {
           alignItems: 'center',
           gap: spacing[1],
         },
+        flatStyle,
         style,
       ]}
     >

@@ -256,7 +256,7 @@ export function ConnectHostModal({
       visible={visible}
       onRequestClose={onClose}
       bottomSheet
-      contentStyle={{ padding: 16, paddingBottom: 34, backgroundColor: colors.background }}
+      contentStyle={{ padding: 16, paddingBottom: 32, backgroundColor: colors.background }}
     >
       <ScrollView keyboardShouldPersistTaps="handled">
         <Text
@@ -273,7 +273,7 @@ export function ConnectHostModal({
           <Text
             style={{
               color: colors.textSecondary,
-              fontSize: 13,
+              fontSize: 14,
               marginBottom: spacing[3],
             }}
           >
@@ -285,7 +285,7 @@ export function ConnectHostModal({
         <Text
           style={{
             color: colors.textSecondary,
-            fontSize: 13,
+            fontSize: 14,
             marginBottom: spacing[2],
           }}
         >
@@ -312,7 +312,7 @@ export function ConnectHostModal({
                 <Text
                   style={{
                     color: isSelected ? colors.primary : colors.text,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: '600',
                   }}
                 >
@@ -328,7 +328,7 @@ export function ConnectHostModal({
             <Text
               style={{
                 color: colors.textSecondary,
-                fontSize: 13,
+                fontSize: 14,
                 marginBottom: spacing[2],
               }}
             >
@@ -393,7 +393,7 @@ export function ConnectHostModal({
                 <Text
                   style={{
                     color: colors.textSecondary,
-                    fontSize: 13,
+                    fontSize: 14,
                     marginTop: spacing[3],
                     marginBottom: spacing[2],
                   }}
@@ -422,7 +422,7 @@ export function ConnectHostModal({
                 <Text
                   style={{
                     color: colors.textSecondary,
-                    fontSize: 13,
+                    fontSize: 14,
                     marginTop: spacing[3],
                     marginBottom: spacing[2],
                   }}
@@ -456,7 +456,7 @@ export function ConnectHostModal({
         <Text
           style={{
             color: colors.textSecondary,
-            fontSize: 13,
+            fontSize: 14,
             marginBottom: spacing[2],
           }}
         >
@@ -501,7 +501,7 @@ export function ConnectHostModal({
               justifyContent: 'center',
             }}
           >
-            <Text style={{ color: colors.text, fontSize: 13, fontWeight: '600' }}>
+            <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>
               {tokenVisible ? t('connectHost.hide') : t('connectHost.show')}
             </Text>
           </TouchableOpacity>

@@ -130,7 +130,7 @@ export function ChatInputBar({
         <View
           testID="chat-input.slash-palette"
           style={{
-            borderRadius: 14,
+            borderRadius: 16,
             borderWidth: 1,
             borderColor: colors.border,
             backgroundColor: colors.elevated,
@@ -192,7 +192,7 @@ export function ChatInputBar({
                   borderColor: colors.border,
                   borderRadius: 999,
                   paddingHorizontal: spacing[2],
-                  paddingVertical: 3,
+                  paddingVertical: 4,
                   marginRight: spacing[2],
                 }}
               >

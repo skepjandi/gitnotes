@@ -229,7 +229,7 @@ export const ChatRepoPickerModal: React.FC<ChatRepoPickerModalProps> = ({
           elevation="flat"
           inset={isSelected}
           radius="md"
-          className="flex-row items-center justify-between p-3.5"
+          className="flex-row items-center justify-between p-4"
           style={[
             isSelected && { borderColor: colors.primary, borderWidth: 1 },
             !isSelected && { borderWidth: 1, borderColor: 'transparent' },
@@ -269,7 +269,7 @@ export const ChatRepoPickerModal: React.FC<ChatRepoPickerModalProps> = ({
       contentStyle={{ height: '85%' }}
     >
       <View className="flex-1">
-        <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-border" style={{ borderBottomWidth: StyleSheet.hairlineWidth }}>
+        <View className="flex-row items-center justify-between px-4 py-4 border-b border-border" style={{ borderBottomWidth: StyleSheet.hairlineWidth }}>
           <View className="w-8 items-end">
             {(visible && (isLoadingGithubRepos || isAuthenticated === true)) && (
               <TouchableOpacity
@@ -355,7 +355,7 @@ export const ChatRepoPickerModal: React.FC<ChatRepoPickerModalProps> = ({
                   ) : (
                     <Ionicons name="refresh-outline" size={18} color="#fff" />
                   )}
-                  <Text style={{ color: '#fff', fontSize: 15, fontWeight: '600' }}>Reload</Text>
+                  <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>Reload</Text>
                 </TouchableOpacity>
                 {onGoToSettings && (
                   <Button variant="secondary" onPress={onGoToSettings}>
@@ -392,7 +392,7 @@ export const ChatRepoPickerModal: React.FC<ChatRepoPickerModalProps> = ({
               </View>
 
               {noLocalButHasGithub && !searchQuery.trim() && (
-                <Text className="text-xs font-semibold uppercase tracking-wide mb-2 text-text-secondary">
+                <Text className="text-xs font-semibold mb-2 text-text-secondary">
                   Available on GitHub — tap to add
                 </Text>
               )}
@@ -423,7 +423,7 @@ export const ChatRepoPickerModal: React.FC<ChatRepoPickerModalProps> = ({
         >
           {initError && (
             <View
-              className="flex-row items-start gap-2 p-2.5 rounded-lg mb-2.5"
+              className="flex-row items-start gap-2 p-3 rounded-lg mb-2"
               style={{
                 backgroundColor: colors.error + '1A',
                 borderWidth: StyleSheet.hairlineWidth,

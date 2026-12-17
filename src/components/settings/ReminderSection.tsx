@@ -59,7 +59,7 @@ export function ReminderSection({ colors }: ReminderSectionProps) {
           leading={
             <Text
               style={{
-                fontSize: 15,
+                fontSize: 16,
                 fontWeight: '500',
                 color: colors.textSecondary,
               }}
@@ -116,7 +116,7 @@ export function ReminderSection({ colors }: ReminderSectionProps) {
               {item.entityLabel}
             </Text>
             <Text
-              className="text-[15px]"
+              className="text-sm"
               style={{ color: colors.textSecondary }}
             >
               {formatReminderSchedule(item)}

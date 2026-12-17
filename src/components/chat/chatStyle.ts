@@ -2,7 +2,7 @@ import { Platform, StyleSheet, type ViewStyle } from 'react-native';
 
 export const CHAT_TYPE = {
   body: { fontSize: 16, lineHeight: 24 },
-  status: { fontSize: 13, lineHeight: 18 },
+  status: { fontSize: 14, lineHeight: 18 },
   caption: { fontSize: 12, lineHeight: 16 },
 } as const;
 

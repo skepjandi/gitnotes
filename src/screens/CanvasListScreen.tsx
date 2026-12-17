@@ -250,7 +250,7 @@ export default function CanvasListScreen() {
         ListEmptyComponent={
           <View className="items-center justify-center pt-15 px-6">
             <Ionicons name="easel-outline" size={48} color={colors.textSecondary} />
-            <Text className="text-xl font-bold mt-4 mb-1.5" style={{ color: colors.text }}>{t('canvases.emptyTitle')}</Text>
+            <Text className="text-xl font-semibold mt-4 mb-1.5" style={{ color: colors.text }}>{t('canvases.emptyTitle')}</Text>
             <Text className="text-base text-center mb-5" style={{ color: colors.textSecondary }}>
               {t('canvases.emptySubtitle')}
             </Text>
@@ -346,11 +346,11 @@ export default function CanvasListScreen() {
             style={{ width: '100%' }}
           >
             <View className="w-full rounded-lg p-5" style={{ backgroundColor: colors.surface }} onStartShouldSetResponder={() => true}>
-            <Text className="text-lg font-bold text-center mb-3" style={{ color: colors.text }}>{t('canvases.newCanvas')}</Text>
+            <Text className="text-lg font-semibold text-center mb-3" style={{ color: colors.text }}>{t('canvases.newCanvas')}</Text>
 
             <TextInput
               testID="canvas-list.input.title"
-              className="border rounded-sm px-3 py-2.5 text-base mb-3.5"
+              className="border rounded-sm px-3 py-3 text-base mb-4"
               style={{ backgroundColor: colors.background, color: colors.text, borderColor: colors.border }}
               value={canvasTitle}
               onChangeText={setCanvasTitle}
@@ -381,11 +381,11 @@ export default function CanvasListScreen() {
               );
             })}
 
-            <Text className="text-xs font-semibold uppercase mt-2 mb-2" style={{ color: colors.textSecondary }}>{t('canvases.customSize')}</Text>
+            <Text className="text-xs font-semibold mt-2 mb-2" style={{ color: colors.textSecondary }}>{t('canvases.customSize')}</Text>
             <View className="flex-row items-center gap-2 mb-3">
               <TextInput
                 testID="canvas-list.input.custom-width"
-                className="flex-1 border rounded-sm px-3 py-2.5 text-base font-mono"
+                className="flex-1 border rounded-sm px-3 py-3 text-base font-mono"
                 style={{ backgroundColor: colors.background, color: colors.text, borderColor: colors.border }}
                 value={customW}
                 onChangeText={setCustomW}
@@ -397,7 +397,7 @@ export default function CanvasListScreen() {
               <Text className="text-lg font-semibold" style={{ color: colors.textSecondary }}>×</Text>
               <TextInput
                 testID="canvas-list.input.custom-height"
-                className="flex-1 border rounded-sm px-3 py-2.5 text-base font-mono"
+                className="flex-1 border rounded-sm px-3 py-3 text-base font-mono"
                 style={{ backgroundColor: colors.background, color: colors.text, borderColor: colors.border }}
                 value={customH}
                 onChangeText={setCustomH}
@@ -483,14 +483,12 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     alignSelf: 'center',
-    marginTop: 10,
+    marginTop: 8,
     marginBottom: 8,
   },
   viewModeTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -501,8 +499,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: 10,
+    paddingVertical: 16,
+    borderRadius: 8,
     gap: 12,
   },
   viewModeLabel: {

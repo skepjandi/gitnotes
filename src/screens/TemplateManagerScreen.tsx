@@ -252,7 +252,7 @@ export default function TemplateManagerScreen() {
     <SafeAreaView edges={['bottom']} className="flex-1" style={{ backgroundColor: colors.background }}>
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: isTablet ? 24 : 16, paddingTop: 16, paddingBottom: 40, gap: 10, flexGrow: 1 }}
+        contentContainerStyle={{ paddingHorizontal: isTablet ? 24 : 16, paddingTop: 16, paddingBottom: 40, gap: 8, flexGrow: 1 }}
         style={{ paddingTop: headerHeight }}
         keyboardShouldPersistTaps="handled"
         refreshControl={
@@ -269,7 +269,7 @@ export default function TemplateManagerScreen() {
           activeOpacity={0.8}
         >
           <Ionicons name="add" size={18} color="#fff" />
-          <Text className="text-white text-[15px] font-semibold">{t('templates.newTemplate')}</Text>
+          <Text className="text-white text-base font-semibold">{t('templates.newTemplate')}</Text>
         </TouchableOpacity>
 
         {allTemplates.length === 0

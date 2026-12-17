@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     fontSize: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
     paddingHorizontal: 12,
     width: '100%',
     height: 44,
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   actionBtn: {
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
@@ -516,7 +516,7 @@ const styles = StyleSheet.create({
   },
   apiTypeButton: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',

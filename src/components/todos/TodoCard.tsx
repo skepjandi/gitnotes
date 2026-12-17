@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   todoNotes: {
-    fontSize: 13,
+    fontSize: 14,
     marginBottom: 6,
   },
   todoMeta: {
@@ -166,32 +166,30 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   priorityText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    textTransform: 'uppercase',
   },
   expiredBadge: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 5,
+    borderRadius: 4,
     marginRight: 6,
   },
   expiredText: {
     color: '#ffffff',
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontWeight: '600',
   },
   deadlineBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 10,
-    gap: 3,
+    borderRadius: 8,
+    gap: 4,
   },
   deadlineText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
   },
   reminderBadge: {
@@ -199,13 +197,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 10,
-    gap: 3,
+    borderRadius: 8,
+    gap: 4,
     backgroundColor: '#FF950020',
   },
   reminderBadgeText: {
     color: '#FF9500',
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
   },
   tagsContainer: {
@@ -217,12 +215,12 @@ const styles = StyleSheet.create({
     paddingRight: 6,
   },
   tagBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   tagText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
   },
 });

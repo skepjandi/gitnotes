@@ -157,7 +157,7 @@ export function CommitComposer({ repo, changedPaths, statuses, stagedCount, onCo
         <Heading className="text-sm" style={{ color: colors.text }}>Commit</Heading>
         {stagedCount > 0 && (
           <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: `${colors.accent}26` }} testID="explore.commit-composer.staged-count">
-            <Text className="text-[10px] font-semibold" style={{ color: colors.accent }}>{stagedCount} staged</Text>
+            <Text className="text-xs font-semibold" style={{ color: colors.accent }}>{stagedCount} staged</Text>
           </View>
         )}
         {message.length > 0 && (

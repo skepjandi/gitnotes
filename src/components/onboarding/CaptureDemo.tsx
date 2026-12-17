@@ -32,7 +32,7 @@ export function CaptureDemo() {
 
   return (
     <DemoFrame testID="onboarding.demo.capture">
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 12 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 12 }}>
         {TILES.map((tile, index) => {
           const spotlight = !reduceMotion && index === active;
           return (
@@ -43,7 +43,7 @@ export function CaptureDemo() {
                 flexGrow: 1,
                 gap: 8,
                 padding: 12,
-                borderRadius: 14,
+                borderRadius: 16,
                 borderWidth: 1.5,
                 borderColor: spotlight ? colors.accent : colors.border,
                 backgroundColor: spotlight ? `${colors.accent}14` : 'transparent',
@@ -54,7 +54,7 @@ export function CaptureDemo() {
                 {tile.pro ? <ProChip /> : null}
               </View>
               <View>
-                <Text style={{ color: colors.text, fontSize: 14, fontWeight: '700' }}>{tx(tile.lead)}</Text>
+                <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>{tx(tile.lead)}</Text>
                 <Text style={{ color: colors.textSecondary, fontSize: 12, lineHeight: 16, marginTop: 1 }}>
                   {tx(tile.text)}
                 </Text>

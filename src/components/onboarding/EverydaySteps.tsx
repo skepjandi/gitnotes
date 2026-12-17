@@ -3,7 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../contexts/ThemeContext';
 import { openGuide } from '../../utils/guides';
-import { Button, Surface } from '../ui';
+import { readableInk } from '../../theme/tokens';
+import { Button } from '../ui';
 import type { IoniconName } from './TourPage';
 
 const GITHUB_SIGNUP_URL = 'https://github.com/signup';
@@ -44,13 +45,10 @@ export function EverydayIntro() {
   return (
     <View className="flex-1 px-8 justify-center" testID="onboarding.page.welcome-everyday">
       <View className="items-center">
-        <Surface elevation="raised" radius="pill" className="w-[112px] h-[112px] items-center justify-center mb-6">
-          <Ionicons name="journal-outline" size={54} color={colors.accent} />
-        </Surface>
         <Text
           accessibilityRole="header"
           className="text-center"
-          style={{ color: colors.text, fontSize: 30, fontWeight: '600', letterSpacing: -0.7, lineHeight: 36 }}
+          style={{ color: colors.text, fontSize: 28, fontWeight: '600', lineHeight: 34 }}
         >
           {t('onboarding.everyday.introTitle', { defaultValue: 'Welcome to GitNot\u0113s' })}
         </Text>
@@ -65,11 +63,8 @@ export function EverydayIntro() {
       <View className="mt-7 gap-4">
         {INTRO_POINTS.map((point) => (
           <View key={point.key} className="flex-row items-start gap-3">
-            <View
-              className="items-center justify-center rounded-full"
-              style={{ width: 40, height: 40, backgroundColor: `${colors.accent}1A` }}
-            >
-              <Ionicons name={point.icon} size={20} color={colors.accent} />
+            <View className="items-center justify-center" style={{ width: 24, height: 24, marginTop: 2 }}>
+              <Ionicons name={point.icon} size={20} color={colors.textSecondary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>
@@ -110,13 +105,10 @@ export function EverydayStorage({ isLoading, error, onContinueWithGitHub, onUseA
   return (
     <View className="flex-1 px-8 justify-center" testID="onboarding.page.storage">
       <View className="items-center">
-        <Surface elevation="raised" radius="pill" className="w-[112px] h-[112px] items-center justify-center mb-6">
-          <Ionicons name="cloud-outline" size={54} color={colors.accent} />
-        </Surface>
         <Text
           accessibilityRole="header"
           className="text-center"
-          style={{ color: colors.text, fontSize: 28, fontWeight: '600', letterSpacing: -0.6, lineHeight: 34 }}
+          style={{ color: colors.text, fontSize: 28, fontWeight: '600', lineHeight: 34 }}
         >
           {t('onboarding.everyday.storageTitle', { defaultValue: 'Where should your notes be kept?' })}
         </Text>
@@ -142,14 +134,14 @@ export function EverydayStorage({ isLoading, error, onContinueWithGitHub, onUseA
           }
           leadingIcon={
             isLoading ? (
-              <ActivityIndicator color={colors.accent} size={18} />
+              <ActivityIndicator color={readableInk(colors.primary)} size={18} />
             ) : (
-              <Ionicons name="logo-github" size={20} color={colors.accent} />
+              <Ionicons name="logo-github" size={20} color={readableInk(colors.primary)} />
             )
           }
         />
         {error ? (
-          <Text className="text-sm text-center" style={{ color: '#FF3B30' }}>
+          <Text className="text-sm text-center" style={{ color: colors.error }}>
             {error}
           </Text>
         ) : null}

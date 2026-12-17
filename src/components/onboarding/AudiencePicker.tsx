@@ -20,7 +20,7 @@ interface AudienceOption {
 const OPTIONS: readonly AudienceOption[] = [
   {
     id: 'everyday',
-    icon: 'happy-outline',
+    icon: 'book-outline',
     titleKey: 'onboarding.audience.everydayTitle',
     titleDefault: 'No, I\u2019m new to this',
     bodyKey: 'onboarding.audience.everydayBody',
@@ -66,7 +66,7 @@ export function AudiencePicker({ onPick, onSkip }: AudiencePickerProps) {
         <Text
           accessibilityRole="header"
           className="text-center"
-          style={{ color: colors.text, fontSize: 30, fontWeight: '600', letterSpacing: -0.6, lineHeight: 36 }}
+          style={{ color: colors.text, fontSize: 28, fontWeight: '600', lineHeight: 34 }}
         >
           {t('onboarding.audience.title', { defaultValue: 'Are you a technical user?' })}
         </Text>
@@ -88,11 +88,8 @@ export function AudiencePicker({ onPick, onSkip }: AudiencePickerProps) {
             >
               <Surface elevation="raised" radius="lg" style={{ padding: 20 }}>
                 <View className="flex-row items-center gap-4">
-                  <View
-                    className="items-center justify-center rounded-full"
-                    style={{ width: 48, height: 48, backgroundColor: `${colors.accent}1A` }}
-                  >
-                    <Ionicons name={option.icon} size={26} color={colors.accent} />
+                  <View className="items-center justify-center" style={{ width: 32 }}>
+                    <Ionicons name={option.icon} size={24} color={colors.textSecondary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>

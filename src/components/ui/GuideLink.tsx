@@ -40,7 +40,7 @@ export function GuideLink({ slug, label, variant = 'link', testID }: GuideLinkPr
       testID={testID}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 }}
     >
-      <Ionicons name="book-outline" size={15} color={colors.accent} />
+      <Ionicons name="book-outline" size={16} color={colors.accent} />
       <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '600' }}>{text}</Text>
     </Pressable>
   );

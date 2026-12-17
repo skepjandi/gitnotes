@@ -20,7 +20,7 @@ const GUIDE_ICONS: Record<GuideSlug, keyof typeof Ionicons.glyphMap> = {
   'connect-your-account': 'link-outline',
   'saving-and-syncing': 'sync-outline',
   'fixing-clashes': 'git-compare-outline',
-  'ai-assistant': 'sparkles-outline',
+  'ai-assistant': 'chatbubble-ellipses-outline',
   'capture-and-organize': 'albums-outline',
   'publish-your-notes': 'globe-outline',
   glossary: 'book-outline',
@@ -86,7 +86,7 @@ export function HelpGuidesGroup({ colors }: { colors: Colors }) {
           testID={`settings.row.guide-${slug}`}
           onPress={() => openGuide(slug)}
           accessibilityRole="link"
-          trailing={<Ionicons name="open-outline" size={18} color={colors.accent} />}
+          trailing={<Ionicons name="open-outline" size={18} color={colors.textSecondary} />}
         >
           <View className="flex-row items-center gap-3">
             <Ionicons name={GUIDE_ICONS[slug]} size={20} color={colors.textSecondary} />
@@ -100,9 +100,9 @@ export function HelpGuidesGroup({ colors }: { colors: Colors }) {
         testID="settings.row.guides-all"
         onPress={() => openGuide()}
         accessibilityRole="link"
-        trailing={<Ionicons name="open-outline" size={18} color={colors.accent} />}
+        trailing={<Ionicons name="open-outline" size={18} color={colors.textSecondary} />}
       >
-        <Text style={[styles.settingLabel, { color: colors.primary }]}>
+        <Text style={[styles.settingLabel, { color: colors.text }]}>
           {t('settings.helpGuides.browseAll', { defaultValue: 'Browse all guides' })}
         </Text>
       </GroupRow>

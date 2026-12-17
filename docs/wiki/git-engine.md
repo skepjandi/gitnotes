@@ -611,8 +611,9 @@ await FileSystem.writeAsStringAsync(fullPath, content);
 Key integration points:
 - **`CloneSyncService.save()`** (`src/services/cloneSyncServiceImpl.ts`) — writes the file without staging it
 - **`CommitService`** or **`commitOps.ts`** — stages and creates explicit commits
-- **`ConflictResolverScreen`** — calls `GitEngine.conflicts()`, `GitEngine.getConflictBlobs()`, `GitEngine.markConflictResolved()`
-- **`BackgroundSyncService`** / **`ForegroundSyncService`** — call `GitEngine.push()` and `GitEngine.pull()`
+- **`ExploreConflictScreen`** — calls `GitEngine.conflicts()`
+- **`ConflictResolveScreen`** / **`conflictResolution.ts`** — call `GitEngine.getConflictBlobs()`, then commit, `GitEngine.push()` and pull
+- **`BackgroundSyncService`** / **`ForegroundSyncService`** — pull only; they never push
 
 ## Why Rust?
 

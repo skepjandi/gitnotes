@@ -9,6 +9,7 @@ import ja from './ja.json';
 import de from './de.json';
 import ko from './ko.json';
 import fr from './fr.json';
+import plainEnglish from './plainEnglish.json';
 
 const LANGUAGE_KEY = 'i18n_language';
 
@@ -87,3 +88,20 @@ getSavedLanguage().then((lng) => {
 });
 
 export default i18n;
+
+let technicalEnglish: typeof en | null = null;
+
+/**
+ * Everyday-wording overlay: English only. i18next deep-merges into the bundle
+ * object it was initialised with (that is `en`), so a pristine copy is taken
+ * before the first overlay and merged back to restore the technical wording.
+ * Re-renders every translated component. Other locales keep their own wording.
+ */
+export function applyPlainLanguage(enabled: boolean): void {
+  if (!enabled && !technicalEnglish) return;
+  technicalEnglish ??= JSON.parse(JSON.stringify(en)) as typeof en;
+  i18n.addResourceBundle('en', 'translation', enabled ? plainEnglish : technicalEnglish, true, true);
+  if (i18n.isInitialized) {
+    void i18n.changeLanguage(i18n.language);
+  }
+}

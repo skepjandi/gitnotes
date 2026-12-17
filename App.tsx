@@ -32,6 +32,7 @@ import { BacklinksProvider } from './src/contexts/BacklinksContext';
 import AppNavigator from './src/navigation/AppNavigator';
 import { OnboardingService } from './src/services/OnboardingService';
 import { initializeOnLaunch } from './src/services/ReviewPromptService';
+import { useLanguageStyleStore } from './src/stores/languageStyleStore';
 import { NotificationService } from './src/services/NotificationService';
 import * as Notifications from 'expo-notifications';
 import { useReminderStore, type ReminderNavigationFilter } from './src/stores/reminderStore';
@@ -114,6 +115,8 @@ export function AppRoot({
       console.warn('[App] tier-limit enforcement failed:', error);
     });
     if (overFreeCap) await entitlementReady;
+    // Everyday-wording preference must be applied before onboarding or any screen renders its first strings.
+    await useLanguageStyleStore.getState().hydrate();
     const completed = await OnboardingService.isOnboardingCompleted();
     // Unblock navigation immediately — do not await notification permission first.
     setShowOnboarding(!completed);

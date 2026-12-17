@@ -888,7 +888,27 @@
     "sshKeyDescription": "Copy this key and add it to your GitHub account. Go to Settings → SSH keys → New key.",
     "openSshSettings": "Add to GitHub",
     "sshGenerating": "Generating SSH key…",
-    "sshKeyError": "Failed to generate SSH key."
+    "sshKeyError": "Failed to generate SSH key.",
+    "wording": {
+      "title": "Wording",
+      "plainLanguage": "Plain language",
+      "plainLanguageDescription": "Use everyday words instead of Git terms such as commit, push and repository. English only."
+    },
+    "helpGuides": {
+      "title": "Help & guides",
+      "browseAll": "Browse all guides",
+      "items": {
+        "getting-started": "Getting started",
+        "where-to-store-your-notes": "Where to store your notes",
+        "connect-your-account": "Connect your account",
+        "saving-and-syncing": "Saving and syncing",
+        "fixing-clashes": "Fixing clashes",
+        "ai-assistant": "AI assistant",
+        "capture-and-organize": "Capture and organize",
+        "publish-your-notes": "Publish your notes",
+        "glossary": "Plain-English glossary"
+      }
+    }
   },
   "accounts": {
     "title": "Accounts",
@@ -1132,7 +1152,7 @@
       "notes": {
         "eyebrow": "Your notes, your repo",
         "title": "Notes that live in Git",
-        "body": "Every note is a plain file in a repository you own. GitNotēs commits and syncs it for you, so your notes are versioned, portable and never locked in.",
+        "body": "Every note is a plain file in a repository you own. GitNotēs helps you commit and sync it, so your notes are versioned, portable and never locked in.",
         "stageEdit": "Edit a note",
         "stageCommit": "Committed on your device",
         "stagePush": "Pushed to your repo",
@@ -1146,7 +1166,7 @@
         },
         "p2": {
           "lead": "Works offline",
-          "text": "Edits are committed on your device and pushed as soon as you are back online."
+          "text": "Edits are written to your device instantly. Commit and push them from the Git button when you are back online."
         },
         "p3": {
           "lead": "Nothing is lost",
@@ -1283,6 +1303,50 @@
         "reminder": "You can upgrade any time in Settings → GitNotēs Pro.",
         "settings": "Open Settings"
       }
+    },
+    "audience": {
+      "title": "Are you a technical user?",
+      "subtitle": "This decides how much we explain. Both options give you the same app.",
+      "everydayTitle": "No, I’m new to this",
+      "everydayBody": "We’ll explain every step in plain words, with no jargon, and show you how to get set up from scratch.",
+      "technicalTitle": "Yes, I know Git",
+      "technicalBody": "I’m comfortable with repositories, commits and access tokens. Keep it short and use the proper terms.",
+      "skip": "Skip",
+      "changeLater": "You can switch any time in Settings → Plain language."
+    },
+    "everyday": {
+      "introTitle": "Welcome to GitNotēs",
+      "introBody": "A notes app where your notes belong to you. They are kept in your own online notebook, so they are safe and you can open them anywhere.",
+      "intro": {
+        "write": {
+          "lead": "Write like normal",
+          "text": "Type notes, to-do lists and drawings, just like any other notes app."
+        },
+        "backup": {
+          "lead": "Backed up when you choose",
+          "text": "Your edits are saved on your device straight away. When you are ready, the sync button backs them up online."
+        },
+        "yours": {
+          "lead": "Always yours",
+          "text": "Your notes are ordinary files in an online account you control. Nothing is locked inside our app."
+        }
+      },
+      "guideGettingStarted": "New here? Read the beginner’s guide",
+      "storageTitle": "Where should your notes be kept?",
+      "storageBody": "Your notes are stored in a free online account that you own, called a storage service. We recommend GitHub: it is free, private and takes about a minute to set up.",
+      "continueWithGitHub": "Continue with GitHub",
+      "createAccount": "Create a free GitHub account",
+      "useAnotherService": "Use GitLab, Gitea or another service",
+      "helpMeChoose": "Not sure? Help me choose"
+    },
+    "guideConnect": "Step-by-step guide",
+    "guidesLink": "Browse the guides",
+    "invalidToken": "Invalid token. Please check and try again.",
+    "githubAuth": {
+      "pat": "PAT",
+      "oauth": "OAuth",
+      "oauthHint": "Opens GitHub in your browser. No token needed.",
+      "appHint": "Install the GitNotēs GitHub App for repository access."
     }
   },
   "renderStyle": {
@@ -1523,7 +1587,8 @@
       "githubTools": "When enabled, your AI agent can list your repos, create issues, open pull requests, review diff changes, and post reviews using your connected GitHub account. Uses the same token you already set up.",
       "dailyQuotePersonalization": "When on, AI reads your journal notes to personalize the quotes shown on your home screen. Turn off to see a random quote each day.",
       "dailyQuoteShowSources": "Show the original book or work the quote was taken from, displayed next to the author name.",
-      "disconnectAllHosts": "Removes every saved host connection and credential from this device."
+      "disconnectAllHosts": "Removes every saved host connection and credential from this device.",
+      "plainLanguage": "Replaces Git terms such as commit, push and repository with everyday words like save a version, upload and notebook. Turn it off to see the original terms. Your notes are not changed."
     },
     "title": "Hint"
   },
@@ -1897,5 +1962,8 @@
     "changedBody": "{{server}} now presents a different host key.\n\nPinned: {{expected}}\nNow: {{fingerprint}} ({{keyType}})\n\nThis can mean the server was reinstalled, or that someone is intercepting the connection. Only continue if you expected this.",
     "trust": "Trust",
     "trustNew": "Trust new key"
+  },
+  "guides": {
+    "learnMore": "Learn more in the guide"
   }
 }

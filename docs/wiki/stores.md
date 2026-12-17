@@ -261,6 +261,19 @@ Storage key `@gitnotes:publish_site`. Hydrate and `updateConfig` run values thro
 
 ---
 
+## Language Style Store (`src/stores/languageStyleStore.ts`)
+
+**Purpose:** Whether the app uses everyday wording ("save a version", "notebook") instead of Git terms ("commit", "repository"). Set by the onboarding audience question, changed in Settings → Wording → Plain language. Persisted under `@gitnotes:plain_language`; absent means "never chose" and the technical wording applies.
+
+**State:**
+- `plainLanguage: boolean`
+- `chosen: boolean` — true once the user picked in onboarding or Settings
+- `hydrated: boolean`
+
+**Key Actions:** `hydrate`, `setPlainLanguage`, `resetChoice` (next onboarding asks again; current wording stays until restart)
+
+---
+
 ## Git Operation Store (`src/stores/gitOperationStore.ts`)
 
 **Purpose:** Tracks in-flight git operations for progress display.

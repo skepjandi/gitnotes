@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/text';
 import { Heading } from '@/components/ui/heading';
 import { Button } from '@/components/ui/Button';
+import { GuideLink } from '@/components/ui/GuideLink';
 import * as GitEngine from '@/services/git/engine/GitEngine';
 import type { ConflictBlobs } from '@/services/git/engine/GitEngine';
 import { GitFsService } from '@/services/git/GitFsService';
@@ -207,6 +208,12 @@ export default function ConflictResolveScreen() {
             {path}
           </Text>
         </View>
+        <GuideLink
+          slug="fixing-clashes"
+          variant="icon"
+          label="Open the guide on fixing clashes"
+          testID="conflict-resolve.guide"
+        />
       </View>
 
       {loading ? (

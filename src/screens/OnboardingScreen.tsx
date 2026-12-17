@@ -38,6 +38,10 @@ import { OnboardingProgress } from '../components/onboarding/OnboardingProgress'
 import { OnboardingTour, TOUR_PAGE_IDS } from '../components/onboarding/OnboardingTour';
 import { ProPage } from '../components/onboarding/ProPage';
 import { useTourText } from '../components/onboarding/tourCopy';
+import { AudiencePicker, type OnboardingAudience } from '../components/onboarding/AudiencePicker';
+import { EverydayIntro, EverydayStorage } from '../components/onboarding/EverydaySteps';
+import { useLanguageStyleStore } from '../stores/languageStyleStore';
+import { openGuide } from '../utils/guides';
 
 interface OnboardingScreenProps {
   onComplete: () => void;
@@ -72,9 +76,16 @@ export default function OnboardingScreen({
   const [footerHeight, setFooterHeight] = useState(0);
   const tx = useTourText();
 
-  // Flow: 0 Welcome, 1 Connect Git Host, then one step per tour page, then the Pro summary.
+  // Technical flow: 0 Welcome, 1 Connect Git Host, then one step per tour page, then the Pro summary.
+  // Everyday flow: 0 Intro, 1 Where notes are kept, 2 Other service (optional), then the same tour and summary.
+  const plainLanguage = useLanguageStyleStore((s) => s.plainLanguage);
+  const audienceChosen = useLanguageStyleStore((s) => s.chosen);
+  const setPlainLanguage = useLanguageStyleStore((s) => s.setPlainLanguage);
+  const [showAudiencePicker, setShowAudiencePicker] = useState(!audienceChosen);
+  const isEveryday = plainLanguage;
   const HOST_STEP = 0;
-  const TOKEN_STEP = HOST_STEP + 1;
+  const STORAGE_STEP = isEveryday ? HOST_STEP + 1 : -1;
+  const TOKEN_STEP = isEveryday ? STORAGE_STEP + 1 : HOST_STEP + 1;
   const INFO_STEP_START = TOKEN_STEP + 1;
   const AI_STEP = INFO_STEP_START + TOUR_PAGE_IDS.length;
   const TOTAL_STEPS = AI_STEP + 1;
@@ -84,6 +95,15 @@ export default function OnboardingScreen({
   const { connectHost, refreshAccounts } = useAccounts();
 
   const [currentStep, setCurrentStep] = useState(0);
+
+  const handlePickAudience = useCallback(
+    (audience: OnboardingAudience) => {
+      void setPlainLanguage(audience === 'everyday');
+      setCurrentStep(0);
+      setShowAudiencePicker(false);
+    },
+    [setPlainLanguage],
+  );
 
   const [selectedProvider, setSelectedProvider] =
     useState<GitHostProvider>('github');
@@ -133,7 +153,9 @@ export default function OnboardingScreen({
   }, [onComplete]);
 
   const handleNext = useCallback(async () => {
-    if (currentStep < TOKEN_STEP) {
+    if (currentStep === STORAGE_STEP) {
+      setCurrentStep(INFO_STEP_START);
+    } else if (currentStep < TOKEN_STEP) {
       setCurrentStep(currentStep + 1);
     } else if (currentStep === TOKEN_STEP) {
       const normalizedInstanceUrl = instanceUrl.trim();
@@ -194,7 +216,7 @@ export default function OnboardingScreen({
         setCurrentStep(INFO_STEP_START);
       } else {
         setIsVerifying(false);
-        setTokenError(result.error ?? 'Invalid token. Please check and try again.');
+        setTokenError(result.error ?? t('onboarding.invalidToken', { defaultValue: 'Invalid token. Please check and try again.' }));
       }
     } else if (currentStep === AI_STEP) {
       await finish();
@@ -211,14 +233,23 @@ export default function OnboardingScreen({
     refreshAccounts,
     finish,
     AI_STEP,
+    STORAGE_STEP,
     TOKEN_STEP,
     INFO_STEP_START,
     t,
   ]);
 
   const handleBack = useCallback(() => {
+    if (currentStep === HOST_STEP) {
+      setShowAudiencePicker(true);
+      return;
+    }
+    if (isEveryday && currentStep === INFO_STEP_START) {
+      setCurrentStep(STORAGE_STEP);
+      return;
+    }
     setCurrentStep((step) => Math.max(HOST_STEP, step - 1));
-  }, [HOST_STEP]);
+  }, [HOST_STEP, STORAGE_STEP, INFO_STEP_START, currentStep, isEveryday]);
 
   const handleSkip = useCallback(async () => {
     await OnboardingService.completeOnboarding();
@@ -236,7 +267,7 @@ export default function OnboardingScreen({
       const backendUrl = resolveBackendUrl();
       const clientId = process.env.EXPO_PUBLIC_GITHUB_OAUTH_CLIENT_ID;
       if (!clientId) {
-        setGithubAuthError('OAuth not configured on this device');
+        setGithubAuthError(t('onboarding.simple.oauthNotConfigured'));
         return;
       }
       const redirectUri = OAUTH_CALLBACK_URL;
@@ -393,7 +424,7 @@ export default function OnboardingScreen({
                   : colors.textSecondary,
             }}
           >
-            PAT
+            {t('onboarding.githubAuth.pat', { defaultValue: 'PAT' })}
           </Text>
         </TouchableOpacity>
 
@@ -434,7 +465,7 @@ export default function OnboardingScreen({
                   : colors.textSecondary,
             }}
           >
-            OAuth
+            {t('onboarding.githubAuth.oauth', { defaultValue: 'OAuth' })}
           </Text>
         </TouchableOpacity>
 
@@ -616,7 +647,7 @@ export default function OnboardingScreen({
             className="text-xs text-center"
             style={{ color: colors.textSecondary }}
           >
-            Opens GitHub in your browser. No token needed.
+            {t('onboarding.githubAuth.oauthHint', { defaultValue: 'Opens GitHub in your browser. No token needed.' })}
           </Text>
         </View>
       )}
@@ -646,7 +677,7 @@ export default function OnboardingScreen({
             className="text-xs text-center"
             style={{ color: colors.textSecondary }}
           >
-            Install the GitNotēs GitHub App for repository access.
+            {t('onboarding.githubAuth.appHint', { defaultValue: 'Install the GitNotēs GitHub App for repository access.' })}
           </Text>
         </View>
       )}
@@ -662,6 +693,10 @@ export default function OnboardingScreen({
     </View>
   );
 
+  if (showAudiencePicker) {
+    return <AudiencePicker onPick={handlePickAudience} onSkip={handleSkip} />;
+  }
+
   return (
     <SafeAreaView
       className="flex-1"
@@ -673,17 +708,13 @@ export default function OnboardingScreen({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View className="flex-row items-center justify-between px-5 pt-2.5" style={{ minHeight: 48 }}>
-          {currentStep > HOST_STEP ? (
-            <Button
-              variant="ghost"
-              label={tx('back')}
-              testID="onboarding.button.back"
-              onPress={handleBack}
-              leadingIcon={<Ionicons name="chevron-back" size={18} color={colors.accent} />}
-            />
-          ) : (
-            <View />
-          )}
+          <Button
+            variant="ghost"
+            label={tx('back')}
+            testID="onboarding.button.back"
+            onPress={handleBack}
+            leadingIcon={<Ionicons name="chevron-back" size={18} color={colors.accent} />}
+          />
           <Button
             variant="ghost"
             label={tx('skip')}
@@ -697,7 +728,16 @@ export default function OnboardingScreen({
           keyboardShouldPersistTaps="handled"
         >
 
-          {currentStep === HOST_STEP ? (
+          {currentStep === HOST_STEP && isEveryday ? (
+            <EverydayIntro />
+          ) : currentStep === STORAGE_STEP ? (
+            <EverydayStorage
+              isLoading={isGithubAuthLoading}
+              error={githubAuthError}
+              onContinueWithGitHub={handleInitiateOAuth}
+              onUseAnotherService={() => setCurrentStep(TOKEN_STEP)}
+            />
+          ) : currentStep === HOST_STEP ? (
             <View className="flex-1 px-8 justify-center" testID="onboarding.page.welcome">
               <View className="items-center">
                 <Surface
@@ -814,6 +854,14 @@ export default function OnboardingScreen({
                     'Select your provider and enter a Personal Access Token with read/write repository access. You can skip this and add it later in Settings.',
                 })}
               </Text>
+              <Button
+                variant="ghost"
+                testID="onboarding.button.guide-connect"
+                onPress={() => openGuide('connect-your-account')}
+                label={t('onboarding.guideConnect', { defaultValue: 'Step-by-step guide' })}
+                leadingIcon={<Ionicons name="book-outline" size={16} color={colors.accent} />}
+                style={{ alignSelf: 'center', marginTop: 8 }}
+              />
 
               <View className="w-full gap-2 mt-6" style={{ paddingBottom: 20 }}>
                 <Text
@@ -937,11 +985,21 @@ export default function OnboardingScreen({
 
             </View>
           ) : isAIStep ? (
-            <ProPage
-              onOpenSettings={() =>
-                navigation.navigate('MainTabs', { screen: 'SettingsTab' })
-              }
-            />
+            <>
+              <ProPage
+                onOpenSettings={() =>
+                  navigation.navigate('MainTabs', { screen: 'SettingsTab' })
+                }
+              />
+              <Button
+                variant="ghost"
+                testID="onboarding.button.guides"
+                onPress={() => openGuide()}
+                label={t('onboarding.guidesLink', { defaultValue: 'Browse the guides' })}
+                leadingIcon={<Ionicons name="book-outline" size={16} color={colors.accent} />}
+                style={{ alignSelf: 'center', marginBottom: 16 }}
+              />
+            </>
           ) : (
             <OnboardingTour page={TOUR_PAGE_IDS[currentStep - INFO_STEP_START]} />
           )}
@@ -1016,11 +1074,13 @@ export default function OnboardingScreen({
                           : t('onboarding.skipForNow', {
                               defaultValue: 'Skip for Now',
                             })
-                        : currentStep === HOST_STEP
-                          ? t('onboarding.steps.nextCustomSetup', {
-                              defaultValue: 'Next: Custom Setup',
-                            })
-                          : t('common.next', { defaultValue: 'Next' })
+                        : currentStep === STORAGE_STEP
+                          ? t('onboarding.skipForNow', { defaultValue: 'Skip for Now' })
+                          : currentStep === HOST_STEP && !isEveryday
+                            ? t('onboarding.steps.nextCustomSetup', {
+                                defaultValue: 'Next: Custom Setup',
+                              })
+                            : t('common.next', { defaultValue: 'Next' })
                   }
                   trailingIcon={
                     isVerifying ? (

@@ -62,6 +62,7 @@ jest.mock('react-i18next', () => ({
     t: (key: string, opts?: { defaultValue?: string }) => opts?.defaultValue ?? key,
     i18n: { changeLanguage: jest.fn() },
   }),
+  initReactI18next: { type: '3rdParty', init: jest.fn() },
 }));
 
 jest.mock('@/contexts/ThemeContext', () => ({

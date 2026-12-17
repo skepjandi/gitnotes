@@ -40,7 +40,7 @@ When editing a file from the Git → Files tab:
 
 ### Push Triggers
 
-Push is **user-initiated only**. The sole callers of `commitAll` / `pushAll` (`src/services/git/multiRepoGitOps.ts`) are in `AppFloatingGitButton` (hold the ring: release in the first third to stage, the second to commit, or hold to the end to commit and push) and the Git workspace actions. There is no write-through push, idle timer or online-transition push; `commitAndPushAll` is defined but has no caller.
+Push is **user-initiated only**. `AppFloatingGitButton` is the only caller of `commitAll` / `pushAll` (`src/services/git/multiRepoGitOps.ts`): hold the ring and release in the first third to stage, the second to commit, or hold to the end to commit and push. The Git workspace (`CommitComposer`, `CommitsSection`, `RepoInfoSection`) calls `GitEngine.commit` / `GitEngine.pushWithIntegrate` directly. There is no write-through push, idle timer or online-transition push; `commitAndPushAll` is defined but has no caller.
 
 **Pulls are automatic**:
 

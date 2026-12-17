@@ -112,11 +112,12 @@ If you're uncertain about the impact of a change — **stop and ask**. It is alw
 
 ## Sync Architecture (Git Services) — source of truth
 
-GitNotēs uses **clone mode** exclusively: local git commits with write-through push.
+GitNotēs uses **clone mode** exclusively: a local git working tree with working-tree-first saves. Pushing is user-initiated; only pulls are automatic. Full detail: `docs/wiki/sync-architecture.md`.
 
-- User changes are **committed locally** (local git commit via `CloneSyncService.save`) and pushed **immediately when online** (8s budget via `tryPushNow`). If offline, changes queue in `NoteSyncQueueService` (branch-aware AsyncStorage queue) and push when connectivity returns. If a conflict is detected (409/non-fast-forward), the user is blocked on `ConflictResolverScreen` with editor-first UX — no separate push step needed.
-  Push is triggered by: foreground-active (AppState → active), online-transition (NetInfo), 3-minute idle timer (`ClonePushTriggers`), and OS background task (up to 50 files).
-  - Issues #925, #926, #927, #938 resolved.
+- **Saving writes the file only.** `CloneSyncService.save` writes to the working tree under `<documentDirectory>/GitNotes/<owner>/<repo>/`. It does not stage, commit or push. Deletes are not staged either, so the user can review them in the Git workspace.
+- **Commit and push are user actions.** The floating Git button calls `commitAll` / `pushAll` (`src/services/git/multiRepoGitOps.ts`); the Git workspace (`CommitComposer`, `CommitsSection`, `RepoInfoSection`) calls `GitEngine.commit` / `GitEngine.pushWithIntegrate` directly. There is no write-through push, idle timer, online-transition push or background push; `tryPushNow` and `ClonePushTriggers` do not exist. Do not document or build on them.
+- **Pulls are automatic.** `ForegroundSyncService` pulls every tracked repo on foreground, network regain and a 30-minute interval; `BackgroundSyncService` (OS background task, at most every 30 minutes) drains `NoteSyncQueueService` and pulls, and never pushes.
+- **Conflicts.** A rejected push or diverged pull sends the user to `ConflictResolverScreen`.
 
 ## Wiki documentation
 

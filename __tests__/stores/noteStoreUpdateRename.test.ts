@@ -8,7 +8,7 @@ jest.mock('@/services/StorageService', () => ({
 }));
 
 jest.mock('@/services/cloneSyncServiceImpl', () => ({
-  CloneSyncService: { save: jest.fn(), listTree: jest.fn() },
+  CloneSyncService: { save: jest.fn() },
   NoteSyncQueueService: { onMutationSucceeded: jest.fn(), onDroppedMutation: jest.fn() },
 }));
 
@@ -23,6 +23,7 @@ jest.mock('@/services/git/commitOps', () => ({
 jest.mock('@/services/git/defaultsPolicy', () => ({
   resolveDefaultFolder: jest.fn(() => 'notes/'),
   resolveDefaultRepo: jest.fn(),
+  resolveDefaultBranch: jest.fn(async () => 'main'),
 }));
 
 jest.mock('@/services/NoteGitHubSyncService', () => ({
@@ -87,5 +88,16 @@ describe('noteStore.updateNote rename detection', () => {
     expect(commitRename).toHaveBeenCalledWith(
       expect.objectContaining({ prevFilePath: 'notes/My Note.md', filePath: 'notes/renamed.md' }),
     );
+  });
+
+  it("renames on the repo's resolved branch when the note stores none", async () => {
+    const { resolveDefaultBranch } = jest.requireMock('@/services/git/defaultsPolicy');
+    resolveDefaultBranch.mockResolvedValueOnce('master');
+    const branchlessNote: Note = { ...importedNote, branch: undefined };
+    useNoteStore.setState({ notes: [branchlessNote], error: null });
+
+    await useNoteStore.getState().updateNote({ id: 'note-1', title: 'Renamed', content: 'new', repo: 'owner/repo' });
+
+    expect(commitRename).toHaveBeenCalledWith(expect.objectContaining({ branch: 'master' }));
   });
 });

@@ -616,11 +616,11 @@ export class GitFsService {
   }
 
   /**
-   * Recursive tree listing of the clone's checked-out worktree. Output mirrors
-   * `GitHubService.getTreeRecursiveOrThrow` so the Phase 2 swap is a transport
-   * change, not a shape change — except `sha`, which a worktree listing cannot
-   * provide without hashing every file (clone-mode consumers match on
-   * path/type only). Throws when no clone exists on disk.
+   * Recursive listing of the committed tree at `opts.ref`. Output mirrors
+   * `GitHubService.getTreeRecursiveOrThrow`, except `sha` is the entry's git
+   * object id. Uncommitted working-tree files are NOT included. Throws when no
+   * clone exists on disk or the ref does not resolve (empty repo, unborn or
+   * stale branch).
    */
   static async listTree(opts: ListOpts): Promise<GitTreeEntry[]> {
     const info = parseRepoPath(opts.repoPath);

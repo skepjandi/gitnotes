@@ -10,7 +10,7 @@ jest.mock('@/services/StorageService', () => ({
 }));
 
 jest.mock('@/services/cloneSyncServiceImpl', () => ({
-  CloneSyncService: { save: jest.fn(), listTree: jest.fn() },
+  CloneSyncService: { save: jest.fn(), listFolderFiles: jest.fn() },
   NoteSyncQueueService: {
     onMutationSucceeded: jest.fn(),
     onDroppedMutation: jest.fn(),
@@ -163,29 +163,39 @@ describe('noteStore.createNote filePath override', () => {
   });
 
   describe('untitled notes', () => {
-    const blob = (path: string) => ({ path, type: 'blob' as const, sha: 'x' });
     const create = () =>
       useNoteStore.getState().createNote({ title: '', content: 'body', repo: 'u/r', format: 'markdown' });
 
     beforeEach(() => {
       (StorageService.createNote as jest.Mock).mockImplementation(async (i) => ({ id: 'n', ...i }));
+      (CloneSyncService.listFolderFiles as jest.Mock).mockResolvedValue([]);
     });
 
-    it('lists the tree on the resolved branch and skips existing untitled files', async () => {
-      const { resolveDefaultBranch } = jest.requireMock('@/services/git/defaultsPolicy');
-      resolveDefaultBranch.mockResolvedValueOnce('master');
-      (CloneSyncService.listTree as jest.Mock).mockResolvedValue([blob('notes/untitled.md'), blob('notes/untitled1.md')]);
-
+    it('uses untitled.md without resolving any git ref', async () => {
       await create();
 
-      expect(CloneSyncService.listTree).toHaveBeenCalledWith('u/r', 'master');
+      expect(CloneSyncService.listFolderFiles).toHaveBeenCalledWith('u/r', 'notes');
       expect(CloneSyncService.save).toHaveBeenCalledWith(
-        expect.objectContaining({ branch: 'master', filePath: 'notes/untitled2.md' }),
+        expect.objectContaining({ filePath: 'notes/untitled.md' }),
       );
     });
 
-    it('never overwrites an existing file when the tree cannot be listed', async () => {
-      (CloneSyncService.listTree as jest.Mock).mockRejectedValue(new Error('ref not found'));
+    it('skips untitled files already in the working tree, committed or not', async () => {
+      (CloneSyncService.listFolderFiles as jest.Mock).mockResolvedValue([
+        'notes/untitled.md',
+        'notes/untitled1.md',
+        'notes/other.md',
+      ]);
+
+      await create();
+
+      expect(CloneSyncService.save).toHaveBeenCalledWith(
+        expect.objectContaining({ filePath: 'notes/untitled2.md' }),
+      );
+    });
+
+    it('never overwrites a file when the folder cannot be read', async () => {
+      (CloneSyncService.listFolderFiles as jest.Mock).mockRejectedValue(new Error('EACCES'));
 
       const result = await create();
 

@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-17
 
+### fix(notes): saving a note with an empty title no longer fails or overwrites another untitled note
+
+**What:** "Failed to save note locally" kept returning for untitled notes. `createNote` named them by listing the committed git tree at a branch ref, which throws on an empty repo or an unborn or stale branch (the save failed), and which never sees working-tree saves that are not committed yet (a second untitled note reused `untitled.md` and overwrote the first). The name now comes from the working-tree folder (`CloneSyncService.listFolderFiles`) with no git ref involved; a missing folder counts as empty and any other read error aborts the save instead of risking an overwrite. `updateNote`'s rename path also uses the repo's resolved branch instead of a hard-coded `main` when the note stores none.
+
 ### fix(ui): unslop pass — shared type/spacing/radius scales, visible flat-theme chips, quieter labels
 
 **What:** The flat theme's selected `Chip` (e.g. Settings → Preview spacing) had no visible selected state because flat elevation draws nothing; it now gets a surface step and an accent hairline. Uppercase/tracked labels are sentence case, weights are capped at 600, 9–11px text is 12px, and off-scale font sizes, off-grid padding/margin/gap and stray radii moved onto the shared type, 4px and radius scales (circles, note-content renderers and the opt-in neo-brutalist/retrofuturistic branches untouched). The `Group`/`ScreenHeader` badge uses the theme accent instead of hardcoded `bg-blue-500`; the git button's unpushed-commits halo honors Reduce Motion and loses its default glow; text `✓`/`✗` marks became Ionicons; the daily quote is no longer italic; the Settings Quick setup row uses neutral text roles. English UI strings are sentence case, and the exclamation marks and "perfectly" were removed from onboarding copy. Existing failures unrelated to this change: `gitHostRepositoryListing` (Gitea/Forgejo) and the OnboardingTour AI-demo test. ([#1899](https://github.com/skepjandi/gitnotes/pull/1899))

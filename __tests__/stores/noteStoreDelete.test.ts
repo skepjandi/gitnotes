@@ -14,7 +14,7 @@ jest.mock('@/services/StorageService', () => ({
 jest.mock('@/services/cloneSyncServiceImpl', () => ({
   CloneSyncService: {
     save: jest.fn(),
-    listTree: jest.fn(),
+    listFolderFiles: jest.fn(async () => []),
   },
   NoteSyncQueueService: {
     onMutationSucceeded: jest.fn(),
@@ -125,7 +125,7 @@ describe('noteStore delete flows', () => {
         branch: 'main',
         filePath: 'notes/untitled.md',
       };
-      (CloneSyncService.listTree as jest.Mock).mockResolvedValue([]);
+      (CloneSyncService.listFolderFiles as jest.Mock).mockResolvedValue([]);
       (StorageService.createNote as jest.Mock).mockResolvedValue(createdNote);
 
       const result = await useNoteStore.getState().createNote({
@@ -160,8 +160,8 @@ describe('noteStore delete flows', () => {
         branch: 'main',
         filePath: 'notes/untitled1.md',
       };
-      (CloneSyncService.listTree as jest.Mock).mockResolvedValue([
-        { path: 'notes/untitled.md', type: 'blob', sha: 'abc' },
+      (CloneSyncService.listFolderFiles as jest.Mock).mockResolvedValue([
+        'notes/untitled.md',
       ]);
       (StorageService.createNote as jest.Mock).mockResolvedValue(createdNote);
 
@@ -191,9 +191,9 @@ describe('noteStore delete flows', () => {
         branch: 'main',
         filePath: 'notes/untitled2.md',
       };
-      (CloneSyncService.listTree as jest.Mock).mockResolvedValue([
-        { path: 'notes/untitled.md', type: 'blob', sha: 'abc' },
-        { path: 'notes/untitled1.md', type: 'blob', sha: 'def' },
+      (CloneSyncService.listFolderFiles as jest.Mock).mockResolvedValue([
+        'notes/untitled.md',
+        'notes/untitled1.md',
       ]);
       (StorageService.createNote as jest.Mock).mockResolvedValue(createdNote);
 
@@ -223,7 +223,7 @@ describe('noteStore delete flows', () => {
         branch: 'main',
         filePath: 'notes/untitled.norg',
       };
-      (CloneSyncService.listTree as jest.Mock).mockResolvedValue([]);
+      (CloneSyncService.listFolderFiles as jest.Mock).mockResolvedValue([]);
       (StorageService.createNote as jest.Mock).mockResolvedValue(createdNote);
 
       const result = await useNoteStore.getState().createNote({
@@ -241,7 +241,7 @@ describe('noteStore delete flows', () => {
     });
 
     it('save failure does not call StorageService.createNote', async () => {
-      (CloneSyncService.listTree as jest.Mock).mockResolvedValue([]);
+      (CloneSyncService.listFolderFiles as jest.Mock).mockResolvedValue([]);
       (CloneSyncService.save as jest.Mock).mockResolvedValue({ success: false, error: 'disk error' });
 
       const result = await useNoteStore.getState().createNote({

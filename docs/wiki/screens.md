@@ -80,7 +80,7 @@ The canonical route param types are in `src/navigation/types.ts`:
 | `ExploreDiff` | `{ repoId: string; path: string }` |
 | `ExploreCommit` | `{ repoId: string; commitId: string }` |
 | `ExploreFile` | `{ repoId: string; path: string }` |
-| `ConflictResolve` | `{ repoId: string; path: string }` *(in types, no screen component — navigation target only)* |
+| `ConflictResolve` | `{ repoId: string; path: string }` *(`ConflictResolveScreen`, opened per file from `ExploreConflictScreen`)* |
 | `PdfViewer` | `{ owner: string; repo: string; branch?; path: string; title? }` |
 | `QuickSetup` | `{ oauthState?: string | null }` |
 

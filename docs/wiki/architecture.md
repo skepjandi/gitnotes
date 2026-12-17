@@ -149,9 +149,9 @@ User edits note
       → CloneSyncService.save({ intent: 'upsert', content, filePath, ... })
         → FileSystem.writeAsStringAsync(fullPath, content)
           → User stages and commits from the Git workspace or floating Git button
-      → ForegroundSyncService / BackgroundSyncService triggers push
+      → User pushes (floating Git button → pushAll; Git workspace → GitEngine.pushWithIntegrate)
         → GitEngine.push(repoDir, 'origin', branch)
-          → 409 Conflict → ConflictResolverScreen
+          → Rejected with conflicts → ExploreConflictScreen
 ```
 
 > **Note:** `CloneSyncService.save()` writes the working-tree file without staging it. Users stage and commit from the Git workspace or floating Git button, then push through the normal clone-mode triggers. See [Sync Architecture](./sync-architecture.md) for full push trigger details.

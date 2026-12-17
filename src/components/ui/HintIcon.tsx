@@ -55,7 +55,7 @@ export function HintIcon(props: HintIconProps) {
           />
         </View>
 
-        <Text className="text-xl font-bold text-center mb-3" style={{ color: colors.text }}>
+        <Text className="text-xl font-semibold text-center mb-3" style={{ color: colors.text }}>
           {t('hints.title')}
         </Text>
 
@@ -69,7 +69,7 @@ export function HintIcon(props: HintIconProps) {
         <TouchableOpacity
           testID={`${testID}-close`}
           onPress={() => setVisible(false)}
-          className="py-3.5 rounded-xl items-center bg-primary"
+          className="py-4 rounded-xl items-center bg-primary"
         >
           <Text className="text-base font-semibold" style={{ color: colors.surface }}>
             {t('common.ok')}

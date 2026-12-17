@@ -72,7 +72,7 @@ export default function UnpushedCommitsModal({
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
             <Ionicons name="cloud-upload-outline" size={18} color="#3b82f6" />
-            <Text className="text-base font-bold text-foreground">
+            <Text className="text-base font-semibold text-foreground">
               Unpushed commits{ahead > 0 ? ` (${ahead})` : ''}
             </Text>
           </View>
@@ -104,11 +104,11 @@ export default function UnpushedCommitsModal({
                 </Text>
                 <View className="mt-1 flex-row items-center gap-2">
                   <View className="rounded bg-blue-100 px-1.5 py-0.5">
-                    <Text className="font-mono text-[11px] font-semibold text-blue-700">
+                    <Text className="font-mono text-xs font-semibold text-blue-700">
                       {item.shortId}
                     </Text>
                   </View>
-                  <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
+                  <Text className="text-xs text-muted-foreground" numberOfLines={1}>
                     {item.authorName} · {relativeTime(item.authorTime)}
                   </Text>
                 </View>

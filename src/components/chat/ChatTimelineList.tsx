@@ -90,9 +90,9 @@ function QueuedRow({ prompt, onCancel, onRetry }: QueuedRowProps) {
           backgroundColor: colors.elevated,
           borderWidth: 1,
           borderColor: failed ? colors.error : colors.border,
-          borderRadius: 18,
-          paddingHorizontal: 14,
-          paddingVertical: 10,
+          borderRadius: 16,
+          paddingHorizontal: 16,
+          paddingVertical: 12,
         }}
       >
         <Text style={{ color: colors.text, fontSize: type.md }}>{prompt.text}</Text>

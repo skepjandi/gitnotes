@@ -272,7 +272,7 @@ describe('OAuthCallbackScreen', () => {
       });
     });
 
-    it('shows "GitHub Connected" title on success', async () => {
+    it('shows "GitHub connected" title on success', async () => {
       mockExchangeCode.mockResolvedValueOnce({
         outcome: 'success',
         credential: {
@@ -295,11 +295,11 @@ describe('OAuthCallbackScreen', () => {
       const { getByText } = render(<OAuthCallbackScreen />);
 
       await waitFor(() => {
-        expect(getByText('GitHub Connected')).toBeTruthy();
+        expect(getByText('GitHub connected')).toBeTruthy();
       });
     });
 
-    it('shows "Sign-in Cancelled" title on denied', async () => {
+    it('shows "Sign-in cancelled" title on denied', async () => {
       mockUseRoute.mockReturnValue({
         params: { state: 'onboarding-state', error: 'access_denied', error_description: 'The user denied the request' },
       });
@@ -309,7 +309,7 @@ describe('OAuthCallbackScreen', () => {
       );
 
       await waitFor(() => {
-        expect(getByText('Sign-in Cancelled')).toBeTruthy();
+        expect(getByText('Sign-in cancelled')).toBeTruthy();
       });
     });
 
@@ -382,7 +382,7 @@ describe('OAuthCallbackScreen', () => {
       });
     });
 
-    it('shows "Sign-in Failed" title on backend_error', async () => {
+    it('shows "Sign-in failed" title on backend_error', async () => {
       mockExchangeCode.mockResolvedValueOnce({
         outcome: 'backend_error',
         code: 'exchange_denied',
@@ -392,11 +392,11 @@ describe('OAuthCallbackScreen', () => {
       const { getByText } = render(<OAuthCallbackScreen />);
 
       await waitFor(() => {
-        expect(getByText('Sign-in Failed')).toBeTruthy();
+        expect(getByText('Sign-in failed')).toBeTruthy();
       });
     });
 
-    it('shows "Account Limit Reached" title on free_tier_limit_reached', async () => {
+    it('shows "Account limit reached" title on free_tier_limit_reached', async () => {
       mockExchangeCode.mockResolvedValueOnce({
         outcome: 'free_tier_limit_reached',
       });
@@ -404,7 +404,7 @@ describe('OAuthCallbackScreen', () => {
       const { getByText } = render(<OAuthCallbackScreen />);
 
       await waitFor(() => {
-        expect(getByText('Account Limit Reached')).toBeTruthy();
+        expect(getByText('Account limit reached')).toBeTruthy();
       });
     });
   });

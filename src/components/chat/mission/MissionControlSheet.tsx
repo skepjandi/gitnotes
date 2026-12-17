@@ -47,8 +47,6 @@ function SectionHeader({ id, label }: { id: string; label: string }) {
         color: colors.textSecondary,
         fontSize: type.xs,
         fontWeight: '600',
-        letterSpacing: 0.8,
-        textTransform: 'uppercase',
         marginBottom: spacing[2],
       }}
     >
@@ -284,7 +282,7 @@ function SectionBody({
                 testID={`chat-mission.plan-entry.${entry.status}`}
                 accessible
                 accessibilityLabel={`${t(PLAN_STATUS_LABEL_KEYS[entry.status])}: ${entry.content}`}
-                style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 3 }}
+                style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 4 }}
               >
                 <Ionicons
                   name={PLAN_STATUS_ICONS[entry.status]}
@@ -449,7 +447,7 @@ export function MissionControlSheet({
     <Modal visible={visible} onRequestClose={onClose} bottomSheet accessibilityLabel={t('chat.mission.title')}>
       <View testID="chat-mission.sheet" style={{ maxHeight: '100%' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16 }}>
-          <Text style={{ flex: 1, color: colors.text, fontSize: type.lg, fontWeight: '700' }}>
+          <Text style={{ flex: 1, color: colors.text, fontSize: type.lg, fontWeight: '600' }}>
             {t('chat.mission.title')}
           </Text>
           <Pressable

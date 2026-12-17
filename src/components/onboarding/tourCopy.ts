@@ -100,7 +100,7 @@ export const TOUR_COPY = {
   'capture.eyebrow': 'Capture & create',
   'capture.title': 'More than a notes list',
   'capture.body': 'A few more ways to get ideas out of your head and into your repo.',
-  'capture.thought.lead': 'Thought Dump',
+  'capture.thought.lead': 'Thought dump',
   'capture.thought.text': 'Fleeting ideas, saved as Markdown',
   'capture.journal.lead': 'Journal',
   'capture.journal.text': 'A note per day, plus a calendar',
@@ -124,7 +124,7 @@ export const TOUR_COPY = {
   'pro.templates': 'Templates',
   'pro.more': 'More repositories and accounts',
   'pro.reminder': 'You can upgrade any time in Settings → GitNotēs Pro.',
-  'pro.settings': 'Open Settings',
+  'pro.settings': 'Open settings',
 } as const;
 
 export type TourCopyKey = keyof typeof TOUR_COPY;

@@ -128,7 +128,7 @@ export function FilesSection({ repo, active, chromeTopInset = 0, branchInvalidat
             <Text className="ml-2 min-w-0 flex-1 text-sm font-semibold" style={{ color: colors.text }} numberOfLines={1}>
               {item.name}
             </Text>
-            <Text className="mr-1 text-[11px]" style={{ color: colors.textSecondary }}>{item.fileCount}</Text>
+            <Text className="mr-1 text-xs" style={{ color: colors.textSecondary }}>{item.fileCount}</Text>
             <Ionicons
               name={item.expanded ? 'chevron-down' : 'chevron-forward'}
               size={14}
@@ -175,12 +175,12 @@ export function FilesSection({ repo, active, chromeTopInset = 0, branchInvalidat
           </Text>
           {isBinaryPath(item.path) && (
             <View className="mr-1.5 rounded px-1.5 py-0.5" style={{ backgroundColor: colors.surface }}>
-              <Text className="text-[10px] font-semibold" style={{ color: colors.textSecondary }}>binary</Text>
+              <Text className="text-xs font-semibold" style={{ color: colors.textSecondary }}>binary</Text>
             </View>
           )}
           {meta && toneStyle && (
             <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: toneStyle.bg }}>
-              <Text className="text-[10px] font-semibold" style={{ color: toneStyle.fg }}>{meta.label}</Text>
+              <Text className="text-xs font-semibold" style={{ color: toneStyle.fg }}>{meta.label}</Text>
             </View>
           )}
         </Pressable>

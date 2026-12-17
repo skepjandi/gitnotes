@@ -326,19 +326,19 @@ export default function RewardCatalogModal({
                           {iconName === 'TerminalMono' ? (
                             <Image
                               source={require('../../../assets/generated/alternate/terminal-mono/icon.png')}
-                              style={{ width: 48, height: 48, borderRadius: 10 }}
+                              style={{ width: 48, height: 48, borderRadius: 8 }}
                               accessibilityLabel={reward.name}
                             />
                           ) : iconName === 'AmberTerminal' ? (
                             <Image
                               source={require('../../../assets/generated/alternate/amber-terminal/icon.png')}
-                              style={{ width: 48, height: 48, borderRadius: 10 }}
+                              style={{ width: 48, height: 48, borderRadius: 8 }}
                               accessibilityLabel={reward.name}
                             />
                           ) : iconName === 'MonochromeGrid' ? (
                             <Image
                               source={require('../../../assets/generated/alternate/monochrome-grid/icon.png')}
-                              style={{ width: 48, height: 48, borderRadius: 10 }}
+                              style={{ width: 48, height: 48, borderRadius: 8 }}
                               accessibilityLabel={reward.name}
                             />
                           ) : (
@@ -420,15 +420,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 8,
     marginTop: 12,
   },
   shareButtonText: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '600',
   },
   shareError: {
-    fontSize: 13,
+    fontSize: 14,
     textAlign: 'center',
   },
   shareErrorContainer: {
@@ -465,8 +465,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 14,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: 12,
   },
   emptyText: {
@@ -528,7 +526,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   rewardMilestone: {
-    fontSize: 13,
+    fontSize: 14,
     marginTop: 2,
   },
   lockBadge: {
@@ -537,6 +535,6 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   lockText: {
-    fontSize: 13,
+    fontSize: 14,
   },
 });

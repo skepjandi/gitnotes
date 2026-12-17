@@ -78,7 +78,7 @@ export const SSHKeyModal = memo(function SSHKeyModal({
             </View>
             <View className="flex-row gap-2 mb-4 mx-2">
               <TouchableOpacity
-                className="flex-row items-center justify-center py-2.5 px-3 rounded-lg border flex-1 gap-1.5"
+                className="flex-row items-center justify-center py-3 px-3 rounded-lg border flex-1 gap-1.5"
                 style={{ borderColor: colors.border }}
                 onPress={() => onCopy(publicKey)}
               >
@@ -86,7 +86,7 @@ export const SSHKeyModal = memo(function SSHKeyModal({
                 <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '600' }}>{t('common.copy')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="flex-row items-center justify-center py-2.5 px-3 rounded-lg border flex-1 gap-1.5"
+                className="flex-row items-center justify-center py-3 px-3 rounded-lg border flex-1 gap-1.5"
                 style={{ borderColor: colors.border }}
                 onPress={onOpenSettings}
               >
@@ -255,23 +255,23 @@ const HostFilterSelector = memo(function HostFilterSelector({
         style={{
           borderColor: colors.border,
           backgroundColor: colors.surface,
-          paddingHorizontal: 14,
+          paddingHorizontal: 16,
           paddingVertical: 12,
-          borderRadius: 10,
-          gap: 10,
+          borderRadius: 8,
+          gap: 8,
           marginBottom: 8,
         }}
         onPress={() => setIsOpen(true)}
       >
         <Ionicons name="server-outline" size={18} color={colors.primary} />
-        <Text className="flex-1" style={{ color: colors.text, fontSize: 15, fontWeight: '500' }} numberOfLines={1}>
+        <Text className="flex-1" style={{ color: colors.text, fontSize: 16, fontWeight: '500' }} numberOfLines={1}>
           {selectedLabel}
         </Text>
         <Ionicons name="chevron-down" size={16} color={colors.textSecondary} />
       </TouchableOpacity>
       <Modal visible={isOpen} onRequestClose={() => setIsOpen(false)} bottomSheet accessibilityLabel={title}>
         <View className="flex-row justify-between items-center px-4 py-3 border-b" style={{ borderColor: colors.border }}>
-          <Text style={{ color: colors.text, fontSize: 17, fontWeight: '600' }}>{title}</Text>
+          <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{title}</Text>
           <TouchableOpacity onPress={() => setIsOpen(false)}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
@@ -378,7 +378,7 @@ const RepoPickerList = memo(function RepoPickerList({
         <SearchBar value={searchQuery} onChangeText={onSetRepoSearchQuery} placeholder={t('explore.searchRepos')} />
       </View>
       <View className="px-4 pb-3 gap-1.5">
-        <Text className="text-xs uppercase tracking-wide" style={{ color: colors.textSecondary }}>
+        <Text className="text-xs " style={{ color: colors.textSecondary }}>
           {t('settings.providerFilterLabel', { defaultValue: 'Filter by provider' })}
         </Text>
         <ProviderSelector
@@ -399,7 +399,7 @@ const RepoPickerList = memo(function RepoPickerList({
           title={t('settings.hostFilter.title', { defaultValue: 'Filter by host' })}
         />
       </View>
-      <Text className="text-xs font-semibold uppercase tracking-wide px-4 py-2.5 border-b" style={{ color: colors.textSecondary, borderColor: colors.border }}>
+      <Text className="text-xs font-semibold px-4 py-3 border-b" style={{ color: colors.textSecondary, borderColor: colors.border }}>
         {t('settings.yourRepositories')}
       </Text>
       {isLoading ? (
@@ -411,7 +411,7 @@ const RepoPickerList = memo(function RepoPickerList({
       ) : (
         groupedRepos.map(({ provider, repos }) => (
           <React.Fragment key={provider}>
-            <Text className="text-xs font-semibold uppercase tracking-wide px-4 py-2.5 border-b" style={{ color: colors.textSecondary, borderColor: colors.border }}>
+            <Text className="text-xs font-semibold px-4 py-3 border-b" style={{ color: colors.textSecondary, borderColor: colors.border }}>
               {GIT_HOST_LABELS[provider]} ({repos.length})
             </Text>
             {repos.map((repo) => {
@@ -422,16 +422,16 @@ const RepoPickerList = memo(function RepoPickerList({
                 <TouchableOpacity
                   key={repo.fullName}
                   testID="settings-modals.button.select-repo"
-                  className="flex-row items-center px-4 py-3.5 border-b gap-3"
+                  className="flex-row items-center px-4 py-4 border-b gap-3"
                   style={[{ borderColor: colors.border }, disabled && !isAddingThis && { opacity: 0.5 }]}
                   onPress={() => onSelectRepo(repo)}
                   disabled={disabled}
                 >
                   <Ionicons name={repo.isPrivate ? 'lock-closed-outline' : 'git-branch-outline'} size={18} color={colors.primary} />
                   <View className="flex-1">
-                    <Text style={{ color: colors.text, fontSize: 15, fontWeight: '500' }}>{repo.fullName}</Text>
+                    <Text style={{ color: colors.text, fontSize: 16, fontWeight: '500' }}>{repo.fullName}</Text>
                     {repo.description ? (
-                      <Text style={{ color: colors.textSecondary, fontSize: 13, marginTop: 2 }} numberOfLines={1}>
+                      <Text style={{ color: colors.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={1}>
                         {repo.description}
                       </Text>
                     ) : null}
@@ -465,7 +465,7 @@ const RepoPickerList = memo(function RepoPickerList({
               <View key={unavailable.provider} className="px-4 py-3 border-b gap-1" style={{ borderColor: colors.border }}>
                 <View className="flex-row items-center gap-2">
                   <Ionicons name="warning-outline" size={16} color={colors.textSecondary} />
-                  <Text style={{ color: colors.textSecondary, fontSize: 13, fontWeight: '500' }}>
+                  <Text style={{ color: colors.textSecondary, fontSize: 14, fontWeight: '500' }}>
                     {GIT_HOST_LABELS[unavailable.provider]}
                   </Text>
                 </View>
@@ -548,7 +548,7 @@ export function SettingsModals(props: SettingsModalsProps) {
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 + insets.bottom }}
         >
           <View className="px-4 pt-4 gap-2">
-            <Text className="text-xs uppercase tracking-wide" style={{ color: colors.textSecondary }}>
+            <Text className="text-xs " style={{ color: colors.textSecondary }}>
               {t('addRepo.hostLabel', 'Host')}
             </Text>
             {accountSummaries.length === 0 ? (
@@ -573,7 +573,7 @@ export function SettingsModals(props: SettingsModalsProps) {
                           key={host.id}
                           testID={`settings-modals.manual-host-${host.id}`}
                           onPress={() => onManualRepoHostIdChange(isSelected ? null : host.id)}
-                          className="flex-row items-center py-2.5 px-3 rounded-lg gap-2"
+                          className="flex-row items-center py-3 px-3 rounded-lg gap-2"
                           style={{
                             borderWidth: 1,
                             borderColor: isSelected ? colors.primary : colors.border,
@@ -588,7 +588,7 @@ export function SettingsModals(props: SettingsModalsProps) {
                           <Text
                             className="flex-1"
                             style={{
-                              fontSize: 13,
+                              fontSize: 14,
                               fontWeight: '500',
                               color: isSelected ? colors.primary : colors.text,
                             }}
@@ -692,14 +692,14 @@ export function SettingsModals(props: SettingsModalsProps) {
                 <TouchableOpacity
                   key={repo.id}
                   testID={`templates-repo-option-${repo.path}`}
-                  className="flex-row items-center px-4 py-3.5 border-b gap-3"
+                  className="flex-row items-center px-4 py-4 border-b gap-3"
                   style={{ borderColor: colors.border }}
                   onPress={() => onPickTemplatesRepo(repo)}
                 >
                   <Ionicons name="git-branch-outline" size={18} color={colors.primary} />
                   <View className="flex-1">
-                    <Text style={{ color: colors.text, fontSize: 15, fontWeight: '500' }} numberOfLines={1}>{repo.path}</Text>
-                    <Text style={{ color: colors.textSecondary, fontSize: 13, marginTop: 2 }} numberOfLines={1}>
+                    <Text style={{ color: colors.text, fontSize: 16, fontWeight: '500' }} numberOfLines={1}>{repo.path}</Text>
+                    <Text style={{ color: colors.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={1}>
                       {t('settings.branch', { branch: repo.branch || t('settings.branchDefault') })}
                     </Text>
                   </View>
@@ -775,7 +775,7 @@ export function SettingsModals(props: SettingsModalsProps) {
           <View className="flex-row gap-2 mb-2">
             <TouchableOpacity
               testID="settings-modals.button.paste-token"
-              className="flex-row items-center justify-center py-2.5 px-3 rounded-lg border flex-1 gap-1.5"
+              className="flex-row items-center justify-center py-3 px-3 rounded-lg border flex-1 gap-1.5"
               style={{ borderColor: colors.border }}
               onPress={onPasteToken}
               accessibilityLabel={t('settings.pasteToken')}
@@ -785,7 +785,7 @@ export function SettingsModals(props: SettingsModalsProps) {
             </TouchableOpacity>
             <TouchableOpacity
               testID="settings-modals.button.copy-token"
-              className="flex-row items-center justify-center py-2.5 px-3 rounded-lg border flex-1 gap-1.5"
+              className="flex-row items-center justify-center py-3 px-3 rounded-lg border flex-1 gap-1.5"
               style={[{ borderColor: colors.border }, { opacity: tokenInput.trim() ? 1 : 0.4 }]}
               onPress={onCopyToken}
               disabled={!tokenInput.trim()}
@@ -798,7 +798,7 @@ export function SettingsModals(props: SettingsModalsProps) {
           {onTestToken ? (
             <TouchableOpacity
               testID="settings-modals.button.test-token"
-              className="flex-row items-center justify-center py-2.5 px-3 rounded-lg border mb-2 gap-1.5"
+              className="flex-row items-center justify-center py-3 px-3 rounded-lg border mb-2 gap-1.5"
               style={[{ borderColor: colors.border }, { opacity: tokenInput.trim() ? 1 : 0.4 }]}
               onPress={onTestToken}
               disabled={isTestingToken || !tokenInput.trim()}
@@ -811,11 +811,11 @@ export function SettingsModals(props: SettingsModalsProps) {
             </TouchableOpacity>
           ) : null}
           {tokenTestResult ? (
-            <Text style={{ color: tokenTestResult.ok ? '#34C759' : '#FF3B30', fontSize: 13, marginBottom: 10 }}>
+            <Text style={{ color: tokenTestResult.ok ? '#34C759' : '#FF3B30', fontSize: 14, marginBottom: 8 }}>
               {tokenTestResult.text}
             </Text>
           ) : null}
-          {tokenError ? <Text style={{ color: '#FF3B30', fontSize: 13, marginBottom: 10 }}>{tokenError}</Text> : null}
+          {tokenError ? <Text style={{ color: '#FF3B30', fontSize: 14, marginBottom: 8 }}>{tokenError}</Text> : null}
           <Button
             testID="settings-modals.button.save-token"
             label={tokenModalMode === 'add' ? t('settings.addAccount') : t('settings.saveToken')}

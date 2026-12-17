@@ -90,6 +90,6 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   saveButtonBusy: {
-    borderRadius: 6,
+    borderRadius: 4,
   },
 });

@@ -31,7 +31,7 @@ export function ProPage({ onOpenSettings }: ProPageProps) {
       demo={
         <Surface elevation="raised" radius="lg" style={{ width: '100%', padding: 16, gap: 4 }}>
           {PRO_FEATURES.map((feature) => (
-            <View key={feature.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 7 }}>
+            <View key={feature.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
               <View
                 style={{
                   width: 30,
@@ -44,7 +44,7 @@ export function ProPage({ onOpenSettings }: ProPageProps) {
               >
                 <Ionicons name={feature.icon} size={16} color={colors.accent} />
               </View>
-              <Text style={{ flex: 1, color: colors.text, fontSize: 15, fontWeight: '600' }}>{tx(feature.label)}</Text>
+              <Text style={{ flex: 1, color: colors.text, fontSize: 16, fontWeight: '600' }}>{tx(feature.label)}</Text>
               <Ionicons name="checkmark" size={18} color={colors.accent} />
             </View>
           ))}
@@ -58,7 +58,7 @@ export function ProPage({ onOpenSettings }: ProPageProps) {
         onPress={onOpenSettings}
         style={{ alignSelf: 'flex-start', marginTop: 8, paddingVertical: 8 }}
       >
-        <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}>{tx('pro.settings')}</Text>
+        <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '600' }}>{tx('pro.settings')}</Text>
       </TouchableOpacity>
     </TourPage>
   );

@@ -28,7 +28,7 @@ export function NotesInGitDemo() {
 
   return (
     <DemoFrame testID="onboarding.demo.notes" height={212} accessibilityLabel={tx(CAPTIONS[stage])}>
-      <View style={{ flex: 1, paddingHorizontal: 20, justifyContent: 'center', gap: 22 }}>
+      <View style={{ flex: 1, paddingHorizontal: 20, justifyContent: 'center', gap: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {NODES.map((node, index) => {
             const reached = index <= stage;
@@ -56,7 +56,7 @@ export function NotesInGitDemo() {
                     style={{
                       marginTop: 6,
                       fontSize: 12,
-                      fontWeight: '700',
+                      fontWeight: '600',
                       color: reached ? colors.text : colors.textSecondary,
                     }}
                   >
@@ -69,7 +69,7 @@ export function NotesInGitDemo() {
                       flex: 1,
                       height: 3,
                       borderRadius: 2,
-                      marginBottom: 18,
+                      marginBottom: 20,
                       backgroundColor: index < stage ? colors.accent : colors.border,
                     }}
                   />
@@ -79,7 +79,7 @@ export function NotesInGitDemo() {
           })}
         </View>
         <View style={{ alignItems: 'center', gap: 6 }}>
-          <Text style={{ color: colors.text, fontSize: 14, fontWeight: '700' }}>{tx(CAPTIONS[stage])}</Text>
+          <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>{tx(CAPTIONS[stage])}</Text>
           <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{tx('notes.hosts')}</Text>
         </View>
       </View>

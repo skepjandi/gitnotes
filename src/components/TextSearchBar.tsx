@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   matchCount: {
-    fontSize: 13,
+    fontSize: 14,
     minWidth: 40,
     textAlign: 'center',
   },

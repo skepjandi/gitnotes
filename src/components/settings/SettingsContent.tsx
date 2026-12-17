@@ -473,7 +473,7 @@ export function SettingsContent(props: SettingsContentProps) {
           {/* Default styles */}
           <Text
             testID="settings.heading.style.default"
-            className="text-xs font-semibold uppercase tracking-wide px-4 pt-3 pb-1"
+            className="text-xs font-semibold px-4 pt-3 pb-1"
             style={{ color: colors.textSecondary }}
           >
             {t('settings.styleGroups.default')}
@@ -498,7 +498,7 @@ export function SettingsContent(props: SettingsContentProps) {
           {/* Pro styles */}
           <Text
             testID="settings.heading.style.pro"
-            className="text-xs font-semibold uppercase tracking-wide px-4 pt-3 pb-1"
+            className="text-xs font-semibold px-4 pt-3 pb-1"
             style={{ color: colors.textSecondary }}
           >
             {t('settings.styleGroups.pro')}
@@ -527,7 +527,7 @@ export function SettingsContent(props: SettingsContentProps) {
           {/* Referral Rewards styles */}
           <Text
             testID="settings.heading.style.referral-rewards"
-            className="text-xs font-semibold uppercase tracking-wide px-4 pt-3 pb-1"
+            className="text-xs font-semibold px-4 pt-3 pb-1"
             style={{ color: colors.textSecondary }}
           >
             {t('settings.styleGroups.referralRewards')}
@@ -593,7 +593,7 @@ export function SettingsContent(props: SettingsContentProps) {
             isProLoading ? (
               <ActivityIndicator size="small" color={colors.textSecondary} />
             ) : isPro ? (
-              <View testID="settings.swatch.accent-color" style={{ width: 24, height: 24, borderRadius: 6, backgroundColor: accentColor ?? colors.accent }} />
+              <View testID="settings.swatch.accent-color" style={{ width: 24, height: 24, borderRadius: 4, backgroundColor: accentColor ?? colors.accent }} />
             ) : (
               <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
             )
@@ -627,7 +627,7 @@ export function SettingsContent(props: SettingsContentProps) {
                   {appIconPreviewSource ? (
                     <Image
                       source={appIconPreviewSource}
-                      style={{ width: 28, height: 28, borderRadius: 6 }}
+                      style={{ width: 28, height: 28, borderRadius: 4 }}
                     />
                   ) : null}
                 </View>
@@ -865,14 +865,14 @@ export function SettingsContent(props: SettingsContentProps) {
                                 {GIT_HOST_LABELS[host.provider]}
                               </Text>
                               {isHostActive ? (
-                                <View style={{ paddingHorizontal: 6, minHeight: 18, alignItems: 'center', justifyContent: 'center', borderRadius: 6, backgroundColor: colors.primary }}>
-                                  <Text style={{ color: '#ffffff', fontSize: 9, fontWeight: '800', letterSpacing: 0.6 }}>
+                                <View style={{ paddingHorizontal: 6, minHeight: 18, alignItems: 'center', justifyContent: 'center', borderRadius: 4, backgroundColor: colors.primary }}>
+                                  <Text style={{ color: '#ffffff', fontSize: 12, fontWeight: '600' }}>
                                     {t('accounts.active').toUpperCase()}
                                   </Text>
                                 </View>
                               ) : null}
                             </View>
-                            <Text numberOfLines={1} style={{ fontSize: type.xs, color: colors.textSecondary, fontFamily: 'Menlo', marginTop: 3 }}>
+                            <Text numberOfLines={1} style={{ fontSize: type.xs, color: colors.textSecondary, fontFamily: 'Menlo', marginTop: 4 }}>
                               {idLabel}
                             </Text>
                           </GroupRow>
@@ -1069,10 +1069,10 @@ export function SettingsContent(props: SettingsContentProps) {
         <GroupRow
           testID="settings.button.quick-setup"
           onPress={onQuickSetup}
-          leading={<Ionicons name="rocket-outline" size={20} color={colors.primary} />}
+          leading={<Ionicons name="rocket-outline" size={20} color={colors.textSecondary} />}
           trailing={<Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />}
         >
-          <Text style={[styles.settingLabel, { color: colors.primary }]}>
+          <Text style={[styles.settingLabel, { color: colors.text }]}>
             {t('settings.quickSetup')}
           </Text>
         </GroupRow>
@@ -1741,10 +1741,10 @@ export function SettingsContent(props: SettingsContentProps) {
       visible={showTimeoutPicker}
       onRequestClose={() => setShowTimeoutPicker(false)}
       bottomSheet
-      contentStyle={{ padding: 16, paddingBottom: 34 }}
+      contentStyle={{ padding: 16, paddingBottom: 36 }}
     >
       <View className="flex-row justify-between items-center mb-3">
-        <Text style={{ color: colors.text, fontSize: 17, fontWeight: '600' }}>{t('settings.lockTimeout')}</Text>
+        <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.lockTimeout')}</Text>
         <TouchableOpacity onPress={() => setShowTimeoutPicker(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
@@ -1772,10 +1772,10 @@ export function SettingsContent(props: SettingsContentProps) {
       visible={showLanguagePicker}
       onRequestClose={() => setShowLanguagePicker(false)}
       bottomSheet
-      contentStyle={{ padding: 16, paddingBottom: 34 }}
+      contentStyle={{ padding: 16, paddingBottom: 36 }}
     >
       <View className="flex-row justify-between items-center mb-3">
-        <Text style={{ color: colors.text, fontSize: 17, fontWeight: '600' }}>{t('settings.language')}</Text>
+        <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.language')}</Text>
         <TouchableOpacity onPress={() => setShowLanguagePicker(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
@@ -1807,28 +1807,28 @@ export function SettingsContent(props: SettingsContentProps) {
       visible={showResetAIMemoryModal}
       onRequestClose={() => setShowResetAIMemoryModal(false)}
       bottomSheet
-      contentStyle={{ padding: 16, paddingBottom: 34 }}
+      contentStyle={{ padding: 16, paddingBottom: 36 }}
     >
       <View className="flex-row justify-between items-center mb-3">
-        <Text style={{ color: colors.text, fontSize: 17, fontWeight: '600' }}>{t('settings.resetAIMemoryConfirm')}</Text>
+        <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.resetAIMemoryConfirm')}</Text>
         <TouchableOpacity onPress={() => setShowResetAIMemoryModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
-      <Text style={{ color: colors.textSecondary, fontSize: 15, marginBottom: 20 }}>
+      <Text style={{ color: colors.textSecondary, fontSize: 16, marginBottom: 20 }}>
         {t('settings.resetAIMemoryMessage')}
       </Text>
       <TouchableOpacity
         testID="settings.button.confirm-reset-ai-memory"
         onPress={() => { void confirmResetAIMemory(); }}
-        className="rounded-lg items-center py-3.5"
+        className="rounded-lg items-center py-3"
         style={{ backgroundColor: colors.error }}
       >
         <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>{t('common.reset')}</Text>
       </TouchableOpacity>
       <TouchableOpacity
         onPress={() => setShowResetAIMemoryModal(false)}
-        className="mt-3 py-3.5 rounded-lg items-center"
+        className="mt-3 py-3 rounded-lg items-center"
         style={{ backgroundColor: colors.surface }}
       >
         <Text style={{ color: colors.text, fontSize: 16 }}>{t('common.cancel')}</Text>

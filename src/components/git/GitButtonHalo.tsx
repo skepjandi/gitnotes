@@ -11,6 +11,7 @@ import Animated, {
 
 import { GIT_BUTTON_SIZE, HALO_COLOR, HALO_RING_SIZE } from './gitButtonGeometry';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface GitButtonHaloProps {
   /** Whether the halo should pulse (true when the repo has unpushed commits). */
@@ -31,9 +32,10 @@ export default function GitButtonHalo({ active, color = HALO_COLOR, testID }: Gi
   const isNeoBrutalist = themeStyle === 'neo-brutalist';
   const isRetrofuturistic = themeStyle === 'retrofuturistic';
   const pulse = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (active) {
+    if (active && !reduceMotion) {
       pulse.value = withRepeat(
         withSequence(
           withTiming(0, { duration: 0 }),
@@ -45,7 +47,7 @@ export default function GitButtonHalo({ active, color = HALO_COLOR, testID }: Gi
     } else {
       pulse.value = withTiming(0, { duration: 240 });
     }
-  }, [active, pulse]);
+  }, [active, reduceMotion, pulse]);
 
   const innerRingStyle = useAnimatedStyle(() => {
     const baseOpacity = active ? interpolate(pulse.value, [0, 0.5, 1], [0.85, 0.35, 0.85]) : 0;
@@ -109,9 +111,9 @@ const styles = StyleSheet.create({
     borderWidth: 2.5,
     position: 'absolute',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 6,
-    elevation: 6,
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    elevation: 0,
   },
   outerRing: {
     width: HALO_RING_SIZE,
@@ -120,9 +122,9 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     position: 'absolute',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 10,
-    elevation: 3,
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    elevation: 0,
   },
 });
 

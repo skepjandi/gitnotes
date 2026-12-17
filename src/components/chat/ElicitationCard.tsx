@@ -195,7 +195,7 @@ export function ElicitationCard({ request, agentName, onResolve }: ElicitationCa
               minHeight: field.multiline ? 84 : 40,
               borderWidth: 1,
               borderColor: colors.border,
-              borderRadius: 10,
+              borderRadius: 8,
               paddingHorizontal: spacing[3],
               paddingVertical: spacing[2],
               textAlignVertical: field.multiline ? 'top' : 'center',
@@ -214,7 +214,7 @@ export function ElicitationCard({ request, agentName, onResolve }: ElicitationCa
       accessibilityRole="alert"
       style={{
         alignSelf: 'stretch',
-        borderRadius: 14,
+        borderRadius: 16,
         borderWidth: 1,
         borderColor: colors.warning,
         backgroundColor: colors.elevated,
@@ -226,7 +226,7 @@ export function ElicitationCard({ request, agentName, onResolve }: ElicitationCa
         <Ionicons name="help-circle-outline" size={15} color={colors.warning} />
         <Text
           testID="chat-elicitation.header"
-          style={{ color: colors.warning, fontSize: type.xs, fontWeight: '700', letterSpacing: 0.4 }}
+          style={{ color: colors.warning, fontSize: type.xs, fontWeight: '600' }}
         >
           {t('chat.elicitation.needsYou').toUpperCase()}
         </Text>
@@ -267,7 +267,7 @@ export function ElicitationCard({ request, agentName, onResolve }: ElicitationCa
           })
         : (
           <View style={{ gap: spacing[1] }}>
-            <Text testID="chat-elicitation.host" style={{ color: colors.text, fontSize: type.lg, fontWeight: '700' }}>
+            <Text testID="chat-elicitation.host" style={{ color: colors.text, fontSize: type.lg, fontWeight: '600' }}>
               {target?.host ?? t('chat.elicitation.unsafeUrl')}
             </Text>
             <Text testID="chat-elicitation.url" selectable style={{ color: colors.textSecondary, fontSize: type.xs }}>

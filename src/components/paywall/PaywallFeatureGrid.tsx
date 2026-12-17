@@ -175,7 +175,7 @@ export default function PaywallFeatureGrid() {
             </View>
             <Text
               numberOfLines={2}
-              style={{ fontSize: m.titleSize, fontWeight: '700', color: colors.text }}
+              style={{ fontSize: m.titleSize, fontWeight: '600', color: colors.text }}
             >
               {t(feat.titleKey)}
             </Text>

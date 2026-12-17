@@ -159,11 +159,11 @@ const styles = StyleSheet.create({
   },
   content: {
     gap: 4,
-    marginTop: 14,
+    marginTop: 16,
   },
   title: {
-    fontSize: 21,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '600',
     letterSpacing: -0.4,
   },
   titleCompact: {

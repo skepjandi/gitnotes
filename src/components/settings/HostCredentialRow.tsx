@@ -52,7 +52,7 @@ function ActionLabel({
       activeOpacity={0.7}
       style={{ paddingVertical: 4, paddingHorizontal: 2 }}
     >
-      <Text style={{ color, fontSize: 13, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color, fontSize: 14, fontWeight: '600' }}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -133,7 +133,7 @@ export function HostCredentialRow({
             trailing={
               <View className="flex-row items-center gap-2">
                 {appCredential?.accountAvatarUrl ? (
-                  <Image source={{ uri: appCredential.accountAvatarUrl }} style={{ width: 20, height: 20, borderRadius: 5 }} />
+                  <Image source={{ uri: appCredential.accountAvatarUrl }} style={{ width: 20, height: 20, borderRadius: 4 }} />
                 ) : null}
                 {appLoading ? <ActivityIndicator size="small" color={colors.primary} /> : null}
                 <ActionLabel

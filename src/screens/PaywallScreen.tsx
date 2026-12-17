@@ -172,7 +172,7 @@ export default function PaywallScreen() {
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 40, paddingTop: Math.max(56, headerHeight - 24) }}
         testID="paywall.scroll"
       >
-        <Text className="text-3xl font-bold text-center" style={{ color: colors.text }}>
+        <Text className="text-3xl font-semibold text-center" style={{ color: colors.text }}>
           {t('paywall.subtitle')}
         </Text>
 
@@ -186,7 +186,7 @@ export default function PaywallScreen() {
             <Text className="text-sm font-semibold" style={{ color: colors.text }}>
               {t('paywall.byok.title')}
             </Text>
-            <Text className="text-[13px] mt-1 leading-[18px]" style={{ color: colors.textSecondary }}>
+            <Text className="text-sm mt-1 leading-[18px]" style={{ color: colors.textSecondary }}>
               {t('paywall.byok.body')}
             </Text>
           </View>
@@ -199,7 +199,7 @@ export default function PaywallScreen() {
               <Text className="text-sm font-semibold" style={{ color: colors.error }}>
                 {t('paywall.purchaseError')}
               </Text>
-              <Text className="text-[13px] mt-1 leading-[18px]" style={{ color: colors.textSecondary }}>
+              <Text className="text-sm mt-1 leading-[18px]" style={{ color: colors.textSecondary }}>
                 {error}
               </Text>
               <Button
@@ -264,7 +264,7 @@ export default function PaywallScreen() {
 
             {restoreNotice === 'nothing' ? (
               <Surface elevation="raised" radius="md" className="mt-4 p-4" testID="paywall.restore-nothing">
-                <Text className="text-[13px] text-center leading-[18px]" style={{ color: colors.textSecondary }}>
+                <Text className="text-sm text-center leading-[18px]" style={{ color: colors.textSecondary }}>
                   {t('paywall.nothingToRestore')}
                 </Text>
               </Surface>

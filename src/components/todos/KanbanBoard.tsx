@@ -74,7 +74,7 @@ function KanbanColumn({ column, todos, onPress }: KanbanColumnProps) {
             {todo.text}
           </Text>
           {todo.dueDate && (
-            <Text style={{ color: colors.textSecondary, fontSize: 11, marginTop: 4 }}>
+            <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 4 }}>
               Due: {new Date(todo.dueDate).toLocaleDateString()}
             </Text>
           )}

@@ -315,17 +315,17 @@ const styles = StyleSheet.create({
   folderSelector: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
-    gap: 10,
+    gap: 8,
   },
   folderSelectorLabel: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '500',
   },
   folderSelectorText: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
     textAlign: 'right',
   },
   folderSelectorDisabled: {
@@ -359,16 +359,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   formatChipText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '500',
     fontFamily: 'monospace',
   },
   canvasChipsRow: {},
   canvasChipsLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: 6,
   },
   canvasChipsScroll: {
@@ -378,13 +376,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
     borderWidth: 1,
   },
   canvasChipText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '500',
     maxWidth: 120,
   },

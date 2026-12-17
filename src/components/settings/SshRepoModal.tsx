@@ -101,7 +101,7 @@ export const SshRepoModal = memo(function SshRepoModal({
         contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 16 + insets.bottom }}
       >
         <View className="gap-1">
-          <Text className="text-xs uppercase tracking-wide" style={{ color: colors.textSecondary }}>
+          <Text className="text-xs" style={{ color: colors.textSecondary }}>
             {t('sshRepo.urlLabel')}
           </Text>
           <Input
@@ -118,7 +118,7 @@ export const SshRepoModal = memo(function SshRepoModal({
         </View>
 
         <View className="gap-1">
-          <Text className="text-xs uppercase tracking-wide" style={{ color: colors.textSecondary }}>
+          <Text className="text-xs" style={{ color: colors.textSecondary }}>
             {t('sshRepo.keyLabel')}
           </Text>
           <Input
@@ -138,7 +138,7 @@ export const SshRepoModal = memo(function SshRepoModal({
         </View>
 
         <View className="gap-1">
-          <Text className="text-xs uppercase tracking-wide" style={{ color: colors.textSecondary }}>
+          <Text className="text-xs" style={{ color: colors.textSecondary }}>
             {t('sshRepo.passphraseLabel')}
           </Text>
           <Input
@@ -158,7 +158,7 @@ export const SshRepoModal = memo(function SshRepoModal({
         </View>
 
         {shownError ? (
-          <Text testID="ssh-repo-modal.error" style={{ color: colors.error, fontSize: 13 }}>
+          <Text testID="ssh-repo-modal.error" style={{ color: colors.error, fontSize: 14 }}>
             {shownError}
           </Text>
         ) : null}

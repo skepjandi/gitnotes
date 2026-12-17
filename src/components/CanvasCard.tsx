@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   thumbnailCompact: {
-    borderRadius: 6,
+    borderRadius: 4,
   },
   mainContent: {
     flex: 1,
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   title: {
     fontSize: 18,
@@ -199,11 +199,11 @@ const styles = StyleSheet.create({
   dimensionsBadge: {
     alignSelf: 'flex-start',
     paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingVertical: 4,
+    borderRadius: 4,
   },
   dimensionsText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     fontFamily: 'monospace',
   },
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginRight: 12,
-    marginBottom: 2,
+    marginBottom: 4,
     gap: 4,
   },
   repoText: {

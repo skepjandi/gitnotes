@@ -9,7 +9,7 @@
  * Layout:
  * - Header: "N pending commands"
  * - Scrollable list of commands (kind icon, content preview, confidence)
- * - Per-command: checkbox, accept button (✓), discard button (✗)
+ * - Per-command: checkbox, accept button, discard button
  * - Footer: Batch Accept Checked, Batch Accept All, Discard All
  *
  * Pattern reference: CanvasEditorContent.tsx (React Native view composition).
@@ -24,6 +24,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useDraftStore, type DraftCommand } from '../../stores/draftStore';
+import { Ionicons } from '@expo/vector-icons';
 
 interface AcceptDiscardBarProps {
   applyCommand: (cmd: DraftCommand) => void;
@@ -66,7 +67,7 @@ export function AcceptDiscardBar({
               onPress={() => toggleChecked(cmd.id)}
               style={[styles.checkbox, cmd.checked && styles.checkboxChecked]}
             >
-              {cmd.checked && <Text style={styles.checkmark}>✓</Text>}
+              {cmd.checked && <Ionicons name="checkmark" size={16} color="#ffffff" />}
             </TouchableOpacity>
 
             {/* Command info */}
@@ -88,13 +89,13 @@ export function AcceptDiscardBar({
                 onPress={() => acceptSingle(cmd.id, applyCommand, pushUndo)}
                 style={styles.acceptBtn}
               >
-                <Text style={styles.actionText}>✓</Text>
+                <Ionicons name="checkmark" size={18} color="#ffffff" />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => discardCommand(cmd.id)}
                 style={styles.discardBtn}
               >
-                <Text style={styles.actionText}>✗</Text>
+                <Ionicons name="close" size={18} color="#ffffff" />
               </TouchableOpacity>
             </View>
           </View>
@@ -147,7 +148,7 @@ const styles = StyleSheet.create({
   },
   headerText: {
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '600',
     color: '#1f2937',
   },
   list: {
@@ -174,19 +175,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#10b981',
     borderColor: '#10b981',
   },
-  checkmark: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
   commandInfo: {
     flex: 1,
     marginRight: 12,
   },
   commandKind: {
     fontSize: 12,
-    fontWeight: 'bold',
-    textTransform: 'uppercase',
+    fontWeight: '600',
     color: '#6b7280',
     marginBottom: 4,
   },
@@ -219,11 +214,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actionText: {
-    color: '#ffffff',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
   batchControls: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -236,7 +226,7 @@ const styles = StyleSheet.create({
   batchBtn: {
     flex: 1,
     padding: 12,
-    borderRadius: 6,
+    borderRadius: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -255,6 +245,6 @@ const styles = StyleSheet.create({
   batchBtnText: {
     color: '#ffffff',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '600',
   },
 });

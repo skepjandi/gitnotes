@@ -154,7 +154,7 @@ export default function ReviewScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing[4], marginBottom: spacing[1] }}>
           <Text
             accessibilityRole="header"
-            style={{ flex: 1, color: colors.textSecondary, fontSize: type.xs, fontWeight: '600', letterSpacing: 0.8, textTransform: 'uppercase' }}
+            style={{ flex: 1, color: colors.textSecondary, fontSize: type.xs, fontWeight: '600' }}
           >
             {`${t(`review.section_${section}`)} ${files.length}`}
           </Text>

@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#ccc',
   },
   inputLabel: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '500',
     marginBottom: 6,
     marginTop: 12,
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 12,
     fontSize: 16,
   },
   inputMultiline: {
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
   },
   priorityOption: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     padding: 12,
-    gap: 10,
+    gap: 8,
   },
   deadlineCardHeader: {
     flexDirection: 'row',
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   deadlineCardTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
   deadlineCardRow: {
@@ -416,10 +416,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 12,
+    borderRadius: 8,
     borderWidth: 1,
-    gap: 7,
+    gap: 8,
   },
   deadlineSlotText: {
     fontSize: 14,
@@ -428,12 +428,12 @@ const styles = StyleSheet.create({
   addDeadlineButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
     borderRadius: 12,
     borderWidth: 1,
     marginTop: 8,
-    gap: 10,
+    gap: 8,
   },
   addDeadlineIcon: {
     width: 32,
@@ -443,14 +443,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addDeadlineText: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '500',
   },
   reminderPickerButton: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
     marginTop: 8,
@@ -470,8 +470,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
   reminderOptionText: {
     fontSize: 14,
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   },
   pickerWrapper: {
     marginTop: 12,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     overflow: 'hidden',
   },
@@ -491,8 +491,8 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 10,
+    paddingVertical: 16,
+    borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
   },
@@ -502,8 +502,8 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 10,
+    paddingVertical: 16,
+    borderRadius: 8,
     alignItems: 'center',
   },
   saveButtonText: {

@@ -156,13 +156,13 @@ export function StagingSection({ repo, active, onChanged, chromeTopInset = 0, on
           >
             <View className="flex-row items-center gap-2">
               <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: `${colors.accent}26` }}>
-                <Text className="text-[10px] font-semibold" style={{ color: colors.accent }}>staged</Text>
+                <Text className="text-xs font-semibold" style={{ color: colors.accent }}>staged</Text>
               </View>
               <Text className="min-w-0 flex-1 text-sm font-semibold" style={{ color: colors.text }} numberOfLines={1}>
                 {item.path}
               </Text>
               {diff && (
-                <Text className="text-[11px] font-mono" style={{ color: colors.textSecondary }}>
+                <Text className="text-xs font-mono" style={{ color: colors.textSecondary }}>
                   <Text style={{ color: colors.success }}>+{diff.added}</Text>{' '}
                   <Text style={{ color: colors.error }}>−{diff.deleted}</Text>
                 </Text>

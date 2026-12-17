@@ -106,7 +106,7 @@ describe('PublishSiteScreen', () => {
       fireEvent.press(getByTestId('publish-site.export'));
     });
 
-    expect(alert).toHaveBeenCalledWith('Pro Feature', expect.any(String), expect.any(Array));
+    expect(alert).toHaveBeenCalledWith('Pro feature', expect.any(String), expect.any(Array));
     alert.mockRestore();
   });
 

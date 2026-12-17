@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   checkboxMark: {
     color: '#fff',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   input: {
     flex: 1,

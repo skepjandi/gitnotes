@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
     paddingVertical: 4,
   },
   emptyText: {
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   modelDesc: {
-    fontSize: 13,
+    fontSize: 14,
     marginTop: 4,
   },
   modelStatus: {
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   },
   downloadBtnText: {
     color: '#FFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
 });

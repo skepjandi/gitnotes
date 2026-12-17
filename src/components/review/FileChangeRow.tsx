@@ -46,7 +46,7 @@ export function FileChangeRow({ file, section, expanded, disabled, onToggle, onS
         >
           <Text
             testID={`review.glyph.${file.path}`}
-            style={{ width: 20, color: glyphColor, fontSize: type.sm, fontWeight: '700' }}
+            style={{ width: 20, color: glyphColor, fontSize: type.sm, fontWeight: '600' }}
           >
             {GLYPHS[file.status]}
           </Text>

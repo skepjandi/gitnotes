@@ -141,7 +141,7 @@ function hexToRgba(hex: string, alpha: number): string {
 
 export default function CanvasThumbnail({ scene, width, height, background }: CanvasThumbnailProps) {
   const font = useMemo(
-    () => matchFont({ fontFamily: 'serif', fontSize: 20, fontWeight: 'normal' as const }),
+    () => matchFont({ fontFamily: 'serif', fontSize: 18, fontWeight: 'normal' as const }),
     [],
   );
 

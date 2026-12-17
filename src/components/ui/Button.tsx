@@ -22,7 +22,7 @@ interface ButtonSizeStyle {
 // tighter padding, smaller type. md keeps the original 44px touch target.
 const SIZE_STYLES: Record<ButtonSize, ButtonSizeStyle> = {
   xs: { minHeight: 28, contentClass: 'py-1 px-3', ghostClass: 'py-1 px-2 rounded-sm', radius: 'sm' },
-  sm: { minHeight: 36, contentClass: 'py-2 px-4', ghostClass: 'py-1.5 px-2.5 rounded-sm', radius: 'sm' },
+  sm: { minHeight: 36, contentClass: 'py-2 px-4', ghostClass: 'py-1.5 px-3 rounded-sm', radius: 'sm' },
   md: { minHeight: 44, contentClass: 'py-3 px-5', ghostClass: 'py-2 px-3 rounded-md', radius: 'md' },
 };
 

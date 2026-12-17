@@ -24,7 +24,7 @@ interface TocSheetProps {
 
 export function TocSheet({ visible, entries, colors, emptyLabel, entryTestID, onClose, onSelect }: TocSheetProps) {
   return (
-    <Modal visible={visible} onRequestClose={onClose} bottomSheet contentStyle={{ padding: 16, paddingBottom: 34 }}>
+    <Modal visible={visible} onRequestClose={onClose} bottomSheet contentStyle={{ padding: 16, paddingBottom: 36 }}>
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]}>Table of Contents</Text>
         <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -81,12 +81,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: 'rgba(128,128,128,0.15)',
   },
@@ -98,6 +98,6 @@ const styles = StyleSheet.create({
     width: 3,
     height: 20,
     borderRadius: 1.5,
-    marginRight: 10,
+    marginRight: 8,
   },
 });

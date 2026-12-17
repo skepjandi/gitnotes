@@ -372,15 +372,13 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '600' },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   clearButton: { paddingHorizontal: 4 },
-  clearText: { fontSize: 15, fontWeight: '500' },
+  clearText: { fontSize: 16, fontWeight: '500' },
   body: { padding: 16 },
   bodyContent: { paddingBottom: 16 },
   label: {
     fontSize: 12,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 10,
+    marginBottom: 8,
     marginTop: 4,
   },
   chipWrap: {
@@ -403,7 +401,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     marginRight: 8,
-    gap: 5,
+    gap: 4,
   },
   chipText: { fontSize: 14 },
   swatch: {
@@ -414,7 +412,7 @@ const styles = StyleSheet.create({
   bottomSpacer: { height: 24 },
   applyButton: {
     margin: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
   },

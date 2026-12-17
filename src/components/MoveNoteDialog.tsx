@@ -162,7 +162,7 @@ function DirectoryDropRow({ itemPath, onDrop, highlightColor, children }: Direct
       ref={ref}
       onLayout={onLayout}
       collapsable={false}
-      style={[exploreStyles.dropZone, isActive && { backgroundColor: highlightColor, borderRadius: 10 }]}
+      style={[exploreStyles.dropZone, isActive && { backgroundColor: highlightColor, borderRadius: 8 }]}
     >
       {children}
     </View>
@@ -612,12 +612,12 @@ const exploreStyles = StyleSheet.create({
   },
   headerBtn: { paddingHorizontal: 4, paddingVertical: 4, minWidth: 50 },
   headerBtnText: { fontSize: 16 },
-  headerTitle: { fontSize: 17, fontWeight: '600', flex: 1, textAlign: 'center' },
+  headerTitle: { fontSize: 16, fontWeight: '600', flex: 1, textAlign: 'center' },
   destinationBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
     gap: 8,
   },
   destinationLabel: { fontSize: 14, flex: 1 },
@@ -656,7 +656,7 @@ const exploreStyles = StyleSheet.create({
     height: 36,
     borderWidth: 1,
     borderRadius: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     fontSize: 14,
   },
   folderInputBtn: {
@@ -675,7 +675,7 @@ const exploreStyles = StyleSheet.create({
     borderWidth: 1,
     gap: 8,
   },
-  currentLocationText: { fontSize: 13, fontWeight: '500' },
+  currentLocationText: { fontSize: 14, fontWeight: '500' },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -684,8 +684,8 @@ const exploreStyles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   itemIcon: { marginRight: 12 },
-  itemName: { fontSize: 15, flex: 1, fontWeight: '400' },
-  itemMeta: { fontSize: 12, fontWeight: '500', textTransform: 'uppercase' },
+  itemName: { fontSize: 16, flex: 1, fontWeight: '400' },
+  itemMeta: { fontSize: 12, fontWeight: '500' },
   dropZone: { minHeight: 44 },
   listDropContainer: { flex: 1 },
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 40 },

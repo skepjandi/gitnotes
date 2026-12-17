@@ -294,8 +294,6 @@ export default function ChatThreadListScreen() {
           backgroundColor: colors.background,
           fontSize: 12,
           fontWeight: '600',
-          textTransform: 'uppercase',
-          letterSpacing: 0.6,
           paddingHorizontal: spacing[4],
           paddingTop: spacing[4],
           paddingBottom: spacing[1],

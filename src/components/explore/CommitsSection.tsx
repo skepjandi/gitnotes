@@ -161,24 +161,24 @@ export function CommitsSection({ repo, active, chromeTopInset = 0, refreshStatus
         onPress={() => navigation.navigate('ExploreCommit', { repoId: repo.id, commitId: item.id })}
         accessibilityRole="button"
         testID={`explore.commit.${item.shortId}`}
-        className="mx-4 mb-2 rounded-sm px-3 py-2.5"
+        className="mx-4 mb-2 rounded-sm px-3 py-3"
         style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}
       >
         <View className="flex-row items-center gap-2">
           <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: colors.elevated }}>
-            <Text className="text-[10px] font-mono" style={{ color: colors.text }}>{item.shortId}</Text>
+            <Text className="text-xs font-mono" style={{ color: colors.text }}>{item.shortId}</Text>
           </View>
           {(item.parentCount ?? 0) > 1 && (
             <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: `${colors.accent}26` }}>
-              <Text className="text-[10px] font-semibold" style={{ color: colors.accent }}>merge</Text>
+              <Text className="text-xs font-semibold" style={{ color: colors.accent }}>merge</Text>
             </View>
           )}
-          <Text className="text-[11px]" style={{ color: colors.textSecondary }}>{relativeTime((item.authorTime ?? 0) * 1000)}</Text>
+          <Text className="text-xs" style={{ color: colors.textSecondary }}>{relativeTime((item.authorTime ?? 0) * 1000)}</Text>
         </View>
         <Text className="mt-1 text-sm font-semibold" style={{ color: colors.text }} numberOfLines={2}>
           {item.summary || '(no message)'}
         </Text>
-        <Text className="mt-0.5 text-[11px]" style={{ color: colors.textSecondary }} numberOfLines={1}>
+        <Text className="mt-0.5 text-xs" style={{ color: colors.textSecondary }} numberOfLines={1}>
           {item.authorName} &lt;{item.authorEmail}&gt;
         </Text>
       </Pressable>

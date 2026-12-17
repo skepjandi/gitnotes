@@ -108,7 +108,7 @@ export default function PublishSiteScreen() {
         >
           <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={22} color={selected ? colors.primary : colors.textSecondary} />
           <View className="flex-1">
-            <Text className="text-[15px]" style={{ color: colors.text }} numberOfLines={1}>
+            <Text className="text-base" style={{ color: colors.text }} numberOfLines={1}>
               {item.title || t('common.untitled')}
             </Text>
             {item.tags.length ? (
@@ -139,7 +139,7 @@ export default function PublishSiteScreen() {
           trailing={<Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />}
         >
           <View>
-            <Text className="text-[15px]" style={{ color: colors.text }}>
+            <Text className="text-base" style={{ color: colors.text }}>
               {t('publishSite.customizeDesign')}
             </Text>
             <Text className="text-xs" style={{ color: colors.textSecondary }}>
@@ -169,7 +169,7 @@ export default function PublishSiteScreen() {
       </Group>
 
       <View className="px-4 flex-row items-center justify-between">
-        <Text className="text-sm font-semibold uppercase" style={{ color: colors.textSecondary, letterSpacing: 0.6 }}>
+        <Text className="text-sm font-semibold " style={{ color: colors.textSecondary }}>
           {t('publishSite.notes')}
         </Text>
         <View className="flex-row gap-4">
@@ -192,7 +192,7 @@ export default function PublishSiteScreen() {
           placeholder={t('publishSite.filterNotes')}
           placeholderTextColor={colors.textSecondary}
           accessibilityLabel={t('publishSite.filterNotes')}
-          className="rounded-sm px-3 py-2 text-[15px]"
+          className="rounded-sm px-3 py-2 text-base"
           style={{ color: colors.text, backgroundColor: colors.surfaceSecondary }}
         />
         <Text className="text-xs mt-2 px-1" style={{ color: colors.textSecondary }} testID="publish-site.count">
@@ -231,7 +231,7 @@ export default function PublishSiteScreen() {
             testID={`publish-site.host.${host.id}`}
           >
             <View>
-              <Text className="text-[15px]" style={{ color: colors.text }}>
+              <Text className="text-base" style={{ color: colors.text }}>
                 {t(`publishSite.hosts.${host.id}.name`)}
               </Text>
               <Text className="text-xs" style={{ color: colors.textSecondary }}>

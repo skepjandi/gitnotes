@@ -73,15 +73,15 @@ const styles = StyleSheet.create({
   },
   chip: {
     paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
     maxWidth: '100%',
   },
   chipText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
   },
   moreText: {
-    fontSize: 11,
+    fontSize: 12,
   },
 });

@@ -79,8 +79,6 @@ function SectionLabel({ children }: { children: string }) {
         color: colors.textSecondary,
         fontSize: 12,
         fontWeight: '600',
-        textTransform: 'uppercase',
-        letterSpacing: 0.6,
         paddingHorizontal: spacing[4],
         paddingTop: spacing[3],
         paddingBottom: spacing[1],
@@ -355,7 +353,7 @@ export function NewChatPicker({ visible, onClose, onSelectModel, onAgentThreadCr
           borderBottomColor: colors.border,
         }}
       >
-        <Text style={{ flex: 1, color: colors.text, fontSize: type.lg, fontWeight: '700' }}>
+        <Text style={{ flex: 1, color: colors.text, fontSize: type.lg, fontWeight: '600' }}>
           {t('agents.picker.title')}
         </Text>
         <Pressable testID="new-chat-picker.close" accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose} hitSlop={8}>

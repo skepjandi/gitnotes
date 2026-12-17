@@ -10,7 +10,7 @@ const ROW_CLASS = 'px-4 py-3';
 export function ControlLabel({ children }: { children: string }) {
   const { colors } = useTheme();
   return (
-    <Text className="text-[13px] font-semibold mb-2" style={{ color: colors.textSecondary }}>
+    <Text className="text-sm font-semibold mb-2" style={{ color: colors.textSecondary }}>
       {children}
     </Text>
   );
@@ -62,7 +62,7 @@ export function StepperRow(props: {
 
   return (
     <View className={`${ROW_CLASS} flex-row items-center justify-between`} testID={props.testID}>
-      <Text className="text-[15px]" style={{ color: colors.text }}>
+      <Text className="text-base" style={{ color: colors.text }}>
         {props.label}
       </Text>
       <View className="flex-row items-center gap-3">
@@ -76,7 +76,7 @@ export function StepperRow(props: {
         >
           <Ionicons name="remove-circle-outline" size={26} color={value <= min ? colors.border : colors.primary} />
         </Pressable>
-        <Text className="text-[15px] font-semibold min-w-[56px] text-center" style={{ color: colors.text }}>
+        <Text className="text-base font-semibold min-w-[56px] text-center" style={{ color: colors.text }}>
           {props.format ? props.format(value) : String(value)}
         </Text>
         <Pressable
@@ -104,11 +104,11 @@ export function ColorRow(props: { label: string; color: string; onPress: () => v
       className={`${ROW_CLASS} flex-row items-center justify-between`}
       testID={props.testID}
     >
-      <Text className="text-[15px]" style={{ color: colors.text }}>
+      <Text className="text-base" style={{ color: colors.text }}>
         {props.label}
       </Text>
       <View className="flex-row items-center gap-2">
-        <Text className="text-[13px]" style={{ color: colors.textSecondary }}>
+        <Text className="text-sm" style={{ color: colors.textSecondary }}>
           {props.color.toUpperCase()}
         </Text>
         <View
@@ -123,7 +123,7 @@ export function ToggleRow(props: { label: string; value: boolean; onChange: (val
   const { colors } = useTheme();
   return (
     <View className={`${ROW_CLASS} flex-row items-center justify-between`}>
-      <Text className="text-[15px] flex-1 pr-3" style={{ color: colors.text }}>
+      <Text className="text-base flex-1 pr-3" style={{ color: colors.text }}>
         {props.label}
       </Text>
       <Toggle
@@ -176,7 +176,7 @@ export function TextFieldRow(props: {
         autoCorrect={false}
         accessibilityLabel={props.label}
         testID={props.testID}
-        className="rounded-sm px-3 py-2 text-[15px]"
+        className="rounded-sm px-3 py-2 text-base"
         style={{
           color: colors.text,
           backgroundColor: colors.surfaceSecondary,

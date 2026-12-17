@@ -84,14 +84,14 @@ export function DiffLineList({ lines, showLineNumbers = false, selectedIndices, 
               />
             )}
             {showLineNumbers && (
-              <Text className="w-10 pr-2 text-right text-[10px]" style={{ color: colors.textSecondary }}>
+              <Text className="w-10 pr-2 text-right text-xs" style={{ color: colors.textSecondary }}>
                 {line.newLineno ?? line.oldLineno ?? ''}
               </Text>
             )}
-            <Text className="w-3 text-[11px] font-mono" style={{ color: tone?.color ?? colors.textSecondary }}>
+            <Text className="w-3 text-xs font-mono" style={{ color: tone?.color ?? colors.textSecondary }}>
               {linePrefix(line)}
             </Text>
-            <Text className="flex-1 text-[11px] font-mono" style={{ color: tone?.color ?? colors.text }} numberOfLines={1}>
+            <Text className="flex-1 text-xs font-mono" style={{ color: tone?.color ?? colors.text }} numberOfLines={1}>
               {line.content}
             </Text>
           </View>

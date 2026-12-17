@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderBottomWidth: 1,
     gap: 8,
   },
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '600',
     textAlign: 'center',
   },
@@ -441,8 +441,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 12,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     paddingHorizontal: 16,
     marginTop: 16,
     marginBottom: 8,
@@ -462,7 +460,7 @@ const styles = StyleSheet.create({
     maxWidth: 220,
   },
   chipText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '500',
   },
   footer: {
@@ -481,7 +479,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   footerButtonText: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '600',
   },
   folderTreeContainer: {

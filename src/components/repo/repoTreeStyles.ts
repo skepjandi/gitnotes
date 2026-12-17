@@ -13,7 +13,7 @@ export const treeStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   name: {
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 20,
     flex: 1,
     includeFontPadding: false,
@@ -22,7 +22,6 @@ export const treeStyles = StyleSheet.create({
   ext: {
     fontSize: 12,
     fontWeight: '500',
-    textTransform: 'uppercase',
   },
   fileMetaRow: {
     flexDirection: 'row',
@@ -30,7 +29,7 @@ export const treeStyles = StyleSheet.create({
     gap: 8,
   },
   size: {
-    fontSize: 11,
+    fontSize: 12,
   },
   center: {
     flex: 1,
@@ -45,25 +44,23 @@ export const treeStyles = StyleSheet.create({
     marginTop: 4,
   },
   emptySub: {
-    fontSize: 13,
+    fontSize: 14,
   },
 });
 
 export const dialogStyles = StyleSheet.create({
   title: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 14,
     marginBottom: 8,
   },
   label: {
     fontSize: 12,
     fontWeight: '500',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginTop: 4,
     marginBottom: 4,
   },

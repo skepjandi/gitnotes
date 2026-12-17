@@ -56,7 +56,7 @@ function FolderDropZone({ enabled, onDrop, highlightColor, children }: FolderDro
       ref={ref}
       onLayout={onLayout}
       collapsable={false}
-      style={[styles.dropZone, isActive && { backgroundColor: highlightColor, borderRadius: 10 }]}
+      style={[styles.dropZone, isActive && { backgroundColor: highlightColor, borderRadius: 8 }]}
     >
       {children}
     </View>

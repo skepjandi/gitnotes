@@ -104,7 +104,7 @@ function Step({ index, title, children }: { index: number; title: string; childr
           backgroundColor: `${colors.primary}1F`,
         }}
       >
-        <Text style={{ ...CHAT_TYPE.caption, color: colors.primary, fontWeight: '700' }}>{index}</Text>
+        <Text style={{ ...CHAT_TYPE.caption, color: colors.primary, fontWeight: '600' }}>{index}</Text>
       </View>
       <View style={{ flex: 1, gap: spacing[2] }}>
         <Text style={{ ...CHAT_TYPE.body, color: colors.text, fontWeight: '600' }}>{title}</Text>
@@ -122,8 +122,6 @@ function SectionTitle({ children }: { children: string }) {
         ...CHAT_TYPE.caption,
         color: colors.textSecondary,
         fontWeight: '600',
-        textTransform: 'uppercase',
-        letterSpacing: 0.6,
         marginTop: spacing[5],
         marginBottom: spacing[2],
       }}
@@ -280,7 +278,7 @@ export function BridgeSetupGuide({ visible, onClose, onTryDemo, demoBusy }: Brid
           borderBottomColor: colors.border,
         }}
       >
-        <Text style={{ flex: 1, color: colors.text, fontSize: 18, fontWeight: '700' }}>{t('agents.guide.title')}</Text>
+        <Text style={{ flex: 1, color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('agents.guide.title')}</Text>
         <Pressable
           testID="bridge-guide.close"
           accessibilityRole="button"

@@ -22,7 +22,7 @@ export function BacklinksSection({ noteId, onNavigateToNote }: BacklinksSectionP
     <View testID="note-viewer.button.navigate-note" style={[styles.container, { marginTop: spacing[4], paddingHorizontal: spacing[4] }]}>
       <Text
         accessibilityRole="text"
-        style={[styles.header, { fontSize: type.md, fontWeight: '700', marginBottom: spacing[2] }]}
+        style={[styles.header, { fontSize: type.md, fontWeight: '600', marginBottom: spacing[2] }]}
       >
         Backlinks ({backlinks.length})
       </Text>

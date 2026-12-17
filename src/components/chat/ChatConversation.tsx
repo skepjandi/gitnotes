@@ -234,7 +234,7 @@ export function ChatConversation({ threadId, onBack, embedded = false }: ChatCon
 
     const empty = (
       <View className="flex-1 justify-center items-center" style={{ paddingVertical: spacing[6] }}>
-        <Text className="text-xl font-bold mb-2 text-text" style={{ marginHorizontal: spacing[4], textAlign: 'center' }}>
+        <Text className="text-xl font-semibold mb-2 text-text" style={{ marginHorizontal: spacing[4], textAlign: 'center' }}>
           {agent
             ? t('chat.agentEmptyTitle', { agent: agent.agentName })
             : isDemo

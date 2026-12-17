@@ -542,19 +542,19 @@ const styles = StyleSheet.create({
   modalContent: {
     height: '85%',
     padding: 0,
-    paddingBottom: 34,
+    paddingBottom: 36,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   headerActions: {
     flexDirection: 'row',
@@ -575,18 +575,18 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   stateText: {
-    fontSize: 15,
+    fontSize: 16,
     textAlign: 'center',
   },
   closeButton: {
     marginTop: 8,
     paddingHorizontal: 20,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
   },
   closeButtonText: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '500',
   },
   sliderContainer: {
@@ -596,11 +596,9 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   sliderLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 10,
+    marginBottom: 8,
     paddingHorizontal: 16,
   },
   sliderTrack: {
@@ -627,7 +625,7 @@ const styles = StyleSheet.create({
   revisionCard: {
     width: CARD_WIDTH,
     height: CARD_WIDTH,
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
     padding: 8,
     justifyContent: 'flex-start',
@@ -636,17 +634,17 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   revisionCardIndexText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
   revisionCardDate: {
-    fontSize: 10,
+    fontSize: 12,
   },
   revisionCardTime: {
-    fontSize: 10,
+    fontSize: 12,
   },
   revisionCardMessage: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
     marginTop: 4,
     lineHeight: 14,
@@ -669,28 +667,28 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 16,
     paddingVertical: 6,
-    borderRadius: 6,
+    borderRadius: 4,
     borderWidth: 1,
   },
   loadMoreText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '500',
   },
   commitMeta: {
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
     gap: 2,
   },
   commitMessage: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
   },
   commitAuthor: {
     fontSize: 12,
   },
   commitIdLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'monospace',
   },
   previewSection: {
@@ -699,10 +697,8 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   previewLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: 6,
     paddingHorizontal: 16,
   },
@@ -723,7 +719,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
-    gap: 10,
+    gap: 8,
   },
   previewLoadingText: {
     fontSize: 14,
@@ -754,7 +750,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   dirtyNoticeText: {
-    fontSize: 13,
+    fontSize: 14,
     flex: 1,
   },
 });

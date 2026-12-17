@@ -253,7 +253,7 @@ export default function ExploreFileScreen() {
   return (
     <SafeAreaView edges={['top']} className="flex-1" style={{ flex: 1, backgroundColor: colors.background }} testID="explore-file.root">
       <View
-        className="flex-row items-center gap-2 px-4 py-2.5"
+        className="flex-row items-center gap-2 px-4 py-3"
         style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}
       >
         <Pressable
@@ -312,7 +312,7 @@ export default function ExploreFileScreen() {
               size={16}
               color={colors.accent}
             />
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>
+            <Text style={{ color: colors.accent, fontWeight: '600' }}>
               {mode === 'preview' ? 'Edit' : 'Preview'}
             </Text>
           </Pressable>
@@ -373,7 +373,7 @@ export default function ExploreFileScreen() {
               <Text
                 style={{
                   color: isSaving || !isDirty || isCheckingOut ? colors.textSecondary : colors.background,
-                  fontWeight: '700',
+                  fontWeight: '600',
                 }}
               >
                 {isSaving ? 'Saving…' : savedAt ? 'Saved' : 'Save'}

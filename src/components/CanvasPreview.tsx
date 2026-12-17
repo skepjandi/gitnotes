@@ -154,7 +154,7 @@ export default function CanvasPreview({ canvasId }: CanvasPreviewProps) {
     () =>
       matchFont({
         fontFamily: 'serif',
-        fontSize: 20,
+        fontSize: 18,
         fontWeight: 'normal' as const,
       }),
     [],
@@ -374,7 +374,7 @@ export default function CanvasPreview({ canvasId }: CanvasPreviewProps) {
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
     overflow: 'hidden',
     marginVertical: 8,
@@ -390,11 +390,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   footerText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     flex: 1,
   },

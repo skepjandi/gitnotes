@@ -239,7 +239,7 @@ export default function FloatingGitButton({
                     justifyContent: 'center',
                   }}
                 >
-                  <Text className="text-[10px] font-bold text-foreground">
+                  <Text className="text-xs font-semibold text-foreground">
                     {actionCount > 99 ? '99+' : actionCount}
                   </Text>
                 </View>

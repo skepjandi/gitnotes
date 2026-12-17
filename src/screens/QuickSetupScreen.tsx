@@ -328,7 +328,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
             >
               <Ionicons name="rocket-outline" size={72} color={colors.accent} />
             </Surface>
-            <Text className="text-[28px] font-bold text-center" style={{ color: colors.text }}>
+            <Text className="text-[28px] font-semibold text-center" style={{ color: colors.text }}>
               {t('onboarding.simple.select.title')}
             </Text>
             <Text className="text-base text-center leading-6 mt-3" style={{ color: colors.textSecondary }}>
@@ -345,7 +345,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
               />
             </View>
             {error ? (
-              <Text className="text-[13px] text-center mt-4" style={{ color: '#FF3B30' }}>
+              <Text className="text-sm text-center mt-4" style={{ color: '#FF3B30' }}>
                 {error}
               </Text>
             ) : null}
@@ -362,7 +362,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
             >
               <Ionicons name="logo-github" size={72} color={colors.accent} />
             </Surface>
-            <Text className="text-[28px] font-bold text-center" style={{ color: colors.text }}>
+            <Text className="text-[28px] font-semibold text-center" style={{ color: colors.text }}>
               {t('onboarding.simple.oauth.title')}
             </Text>
             <Text className="text-base text-center leading-6 mt-3" style={{ color: colors.textSecondary }}>
@@ -401,7 +401,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
             >
               <Ionicons name="folder-outline" size={72} color={colors.accent} />
             </Surface>
-            <Text className="text-[28px] font-bold text-center" style={{ color: colors.text }}>
+            <Text className="text-[28px] font-semibold text-center" style={{ color: colors.text }}>
               {t('onboarding.simple.repoName.title')}
             </Text>
             <Text className="text-base text-center leading-6 mt-3" style={{ color: colors.textSecondary }}>
@@ -420,7 +420,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
               containerStyle={{ width: '100%', marginTop: 20 }}
             />
             {error ? (
-              <Text className="text-[13px] text-center mt-3" style={{ color: '#FF3B30' }}>
+              <Text className="text-sm text-center mt-3" style={{ color: '#FF3B30' }}>
                 {error}
               </Text>
             ) : null}
@@ -440,7 +440,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
         return (
           <>
             <ActivityIndicator size="large" color={colors.accent} className="self-center mb-6" />
-            <Text className="text-xl font-bold text-center" style={{ color: colors.text }}>
+            <Text className="text-xl font-semibold text-center" style={{ color: colors.text }}>
               {t('onboarding.simple.progress.creatingTitle')}
             </Text>
             <Text className="text-base text-center leading-6 mt-3" style={{ color: colors.textSecondary }}>
@@ -453,7 +453,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
         return (
           <>
             <ActivityIndicator size="large" color={colors.accent} className="self-center mb-6" />
-            <Text className="text-xl font-bold text-center" style={{ color: colors.text }}>
+            <Text className="text-xl font-semibold text-center" style={{ color: colors.text }}>
               {t('onboarding.simple.progress.cloningTitle')}
             </Text>
             <Text className="text-base text-center leading-6 mt-3" style={{ color: colors.textSecondary }}>
@@ -466,7 +466,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
         return (
           <>
             <ActivityIndicator size="large" color={colors.accent} className="self-center mb-6" />
-            <Text className="text-xl font-bold text-center" style={{ color: colors.text }}>
+            <Text className="text-xl font-semibold text-center" style={{ color: colors.text }}>
               {t('onboarding.simple.progress.seedingTitle')}
             </Text>
             <Text className="text-base text-center leading-6 mt-3" style={{ color: colors.textSecondary }}>
@@ -485,7 +485,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
             >
               <Ionicons name="checkmark-circle" size={72} color={colors.accent} />
             </Surface>
-            <Text className="text-[28px] font-bold text-center" style={{ color: colors.text }}>
+            <Text className="text-[28px] font-semibold text-center" style={{ color: colors.text }}>
               {t('onboarding.simple.done.title')}
             </Text>
             <Text className="text-base text-center leading-6 mt-3" style={{ color: colors.textSecondary }}>
@@ -512,7 +512,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
             >
               <Ionicons name="alert-circle-outline" size={72} color={colors.accent} />
             </Surface>
-            <Text className="text-[28px] font-bold text-center" style={{ color: colors.text }}>
+            <Text className="text-[28px] font-semibold text-center" style={{ color: colors.text }}>
               {t('onboarding.simple.error.title')}
             </Text>
             <Text className="text-base text-center leading-6 mt-3" style={{ color: colors.textSecondary }}>

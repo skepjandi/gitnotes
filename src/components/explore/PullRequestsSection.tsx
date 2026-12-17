@@ -64,7 +64,7 @@ export function PullRequestsSection({ repo, active, chromeTopInset = 0 }: Sectio
         <Pressable
           accessibilityRole="button"
           testID={`explore.pr.${item.number}`}
-          className="mx-4 mb-2 rounded-sm px-3 py-2.5"
+          className="mx-4 mb-2 rounded-sm px-3 py-3"
           style={{ backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }}
           onPress={() => HostService.openUrl(item.webUrl)}
         >
@@ -80,13 +80,13 @@ export function PullRequestsSection({ repo, active, chromeTopInset = 0 }: Sectio
               </Text>
               <View className="mt-0.5 flex-row items-center gap-2">
                 {item.author && (
-                  <Text className="text-[11px]" style={{ color: colors.textSecondary }} numberOfLines={1}>
+                  <Text className="text-xs" style={{ color: colors.textSecondary }} numberOfLines={1}>
                     {item.author}
                   </Text>
                 )}
                 {item.draft && (
                   <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: colors.surfaceSecondary }}>
-                    <Text className="text-[10px] font-semibold" style={{ color: colors.textSecondary }}>DRAFT</Text>
+                    <Text className="text-xs font-semibold" style={{ color: colors.textSecondary }}>DRAFT</Text>
                   </View>
                 )}
               </View>
@@ -174,7 +174,7 @@ export function PullRequestsSection({ repo, active, chromeTopInset = 0 }: Sectio
                   accessibilityRole="button"
                 >
                   <Text
-                    className="text-[13px] font-semibold"
+                    className="text-sm font-semibold"
                     style={{
                       color: active ? '#fff' : colors.accent,
                     }}

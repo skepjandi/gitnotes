@@ -63,10 +63,8 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 12,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginBottom: 10,
+    fontWeight: '600',
+    marginBottom: 8,
     paddingHorizontal: 4,
   },
   column: {

@@ -240,7 +240,7 @@ export default function CalendarScreen() {
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
-                    paddingVertical: 10,
+                    paddingVertical: 12,
                     paddingHorizontal: 4,
                     borderBottomWidth: 1,
                     borderBottomColor: colors.border,

@@ -141,7 +141,7 @@ export default function SortPicker({ currentSort, onSortChange, entityType, size
           ) : (
             SORT_FIELDS.map(({ field, label }) => (
               <View key={field} style={{ gap: tokens.spacing[2] }}>
-                <Text style={{ color: colors.textSecondary, fontSize: 12, textTransform: 'uppercase' }}>{label}</Text>
+                <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{label}</Text>
                 <View style={{ flexDirection: 'row', gap: tokens.spacing[2] }}>
                   {(['desc', 'asc'] as SortDirection[]).map((direction) => {
                     const selected = currentSort.field === field && currentSort.direction === direction;

@@ -1823,10 +1823,10 @@ export default function SettingsScreen() {
         visible={showAppIconPicker}
         onRequestClose={() => setShowAppIconPicker(false)}
         bottomSheet
-        contentStyle={{ padding: 16, paddingBottom: 34 }}
+        contentStyle={{ padding: 16, paddingBottom: 36 }}
       >
         <View className="flex-row justify-between items-center mb-3">
-          <Text style={{ color: colors.text, fontSize: 17, fontWeight: '600' }}>
+          <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>
             {t('settings.appIcon.title', { defaultValue: 'App Icon' })}
           </Text>
           <TouchableOpacity onPress={appIconLoading ? undefined : () => setShowAppIconPicker(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} disabled={appIconLoading}>
@@ -1834,7 +1834,7 @@ export default function SettingsScreen() {
           </TouchableOpacity>
         </View>
         <ScrollView style={{ maxHeight: 500 }} contentContainerStyle={{ paddingBottom: 8 }}>
-          <Text style={{ color: colors.textSecondary, fontSize: 13, marginBottom: 16 }}>
+          <Text style={{ color: colors.textSecondary, fontSize: 14, marginBottom: 16 }}>
             {t('settings.appIcon.pickerHint', { defaultValue: 'Choose an alternate app icon' })}
           </Text>
           <Group>
@@ -1843,7 +1843,7 @@ export default function SettingsScreen() {
             disabled={appIconLoading}
             onPress={() => { void handleAppIconSelect(null); }}
             leading={
-              <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' }}>
+              <View style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' }}>
                 <Image
                   source={isDark ? require('../../assets/generated/icon-dark.png') : require('../../assets/generated/icon-light.png')}
                   style={{ width: 36, height: 36, borderRadius: 8 }}
@@ -1856,7 +1856,7 @@ export default function SettingsScreen() {
               {t('settings.appIcon.default', { defaultValue: 'Default' })}
             </Text>
           </GroupRow>
-          <Text style={{ color: colors.textSecondary, fontSize: 13, marginTop: 16, marginBottom: 8, paddingHorizontal: 16 }}>
+          <Text style={{ color: colors.textSecondary, fontSize: 14, marginTop: 16, marginBottom: 8, paddingHorizontal: 16 }}>
             Pro Icons
           </Text>
           {PRO_APP_ICON_OPTIONS.map((option) => {
@@ -1874,7 +1874,7 @@ export default function SettingsScreen() {
                       : openPaywall
                 }
                 leading={
-                  <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' }}>
+                  <View style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' }}>
                     <Image
                       source={getAppIconAsset(option.assetSlug, isDark)}
                       style={{ width: 36, height: 36, borderRadius: 8 }}
@@ -1900,7 +1900,7 @@ export default function SettingsScreen() {
           })}
           {REFERRAL_APP_ICON_OPTIONS.length > 0 && (
             <>
-              <Text style={{ color: colors.textSecondary, fontSize: 13, marginTop: 16, marginBottom: 8, paddingHorizontal: 16 }}>
+              <Text style={{ color: colors.textSecondary, fontSize: 14, marginTop: 16, marginBottom: 8, paddingHorizontal: 16 }}>
                 Referral Rewards
               </Text>
               {REFERRAL_APP_ICON_OPTIONS.map((option) => {
@@ -1912,7 +1912,7 @@ export default function SettingsScreen() {
                     disabled={appIconLoading || !unlocked}
                     onPress={unlocked ? () => { void handleAppIconSelect(option.name); } : undefined}
                     leading={
-                      <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' }}>
+                      <View style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' }}>
                         <Image
                           source={getAppIconAsset(option.assetSlug, isDark)}
                           style={{ width: 36, height: 36, borderRadius: 8 }}
@@ -1939,7 +1939,7 @@ export default function SettingsScreen() {
             testID="settings.button.app-icon.reset"
             disabled={appIconLoading}
             onPress={() => { void handleAppIconSelect(null); }}
-            className="mt-4 py-3.5 rounded-lg items-center"
+            className="mt-4 py-4 rounded-lg items-center"
             style={{ backgroundColor: colors.surface }}
           >
             <Text style={{ color: colors.text, fontSize: 16 }}>

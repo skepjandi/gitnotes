@@ -122,13 +122,13 @@ function formatChipLabel(format: NoteFormat | undefined): string | null {
 // Heights bumped for medium/small/pinned so the bottom repo-badge row has
 // breathing room — previously `vidwadeseram/test-notes` sat flush against
 // the tile's bottom border.
-const HEIGHT_FOR: Record<BentoSize, number> = { large: 200, medium: 144, small: 138, pinned: 138 };
-const PADDING_FOR: Record<BentoSize, number> = { large: 18, medium: 14, small: 12, pinned: 12 };
-const TITLE_SIZE: Record<BentoSize, number> = { large: 18, medium: 15, small: 13, pinned: 13 };
-const SUB_SIZE: Record<BentoSize, number> = { large: 13, medium: 12, small: 11, pinned: 11 };
+const HEIGHT_FOR: Record<BentoSize, number> = { large: 200, medium: 144, small: 140, pinned: 140 };
+const PADDING_FOR: Record<BentoSize, number> = { large: 20, medium: 16, small: 12, pinned: 12 };
+const TITLE_SIZE: Record<BentoSize, number> = { large: 18, medium: 16, small: 14, pinned: 14 };
+const SUB_SIZE: Record<BentoSize, number> = { large: 14, medium: 12, small: 12, pinned: 12 };
 const ICON_SIZE: Record<BentoSize, number> = { large: 28, medium: 22, small: 18, pinned: 18 };
-const RADIUS_FOR: Record<BentoSize, number> = { large: 20, medium: 16, small: 14, pinned: 16 };
-const THUMB_HEIGHT: Record<BentoSize, number> = { large: 110, medium: 70, small: 56, pinned: 76 };
+const RADIUS_FOR: Record<BentoSize, number> = { large: 20, medium: 16, small: 12, pinned: 16 };
+const THUMB_HEIGHT: Record<BentoSize, number> = { large: 112, medium: 72, small: 56, pinned: 76 };
 const TILE_WIDTH_HINT: Record<BentoSize, number> = { large: 320, medium: 160, small: 160, pinned: 176 };
 const SNIPPET_LINES: Record<BentoSize, number> = { large: 3, medium: 2, small: 1, pinned: 2 };
 const COLOR_STRIPE_WIDTH = 4;
@@ -283,7 +283,7 @@ export function BentoTile({ item, size, onPress, onLongPress, widthOverride, hid
           {filename ? `${filename} · ${relativeTime(item.updatedAt)}` : `PDF · ${relativeTime(item.updatedAt)}`}
         </Text>
         {!isPinned && folder ? (
-          <Text style={[styles.metaLine, { color: colors.textSecondary, fontSize: SUB_SIZE[size] - 1 }]} numberOfLines={1}>
+          <Text style={[styles.metaLine, { color: colors.textSecondary, fontSize: SUB_SIZE[size] }]} numberOfLines={1}>
             {folder}
           </Text>
         ) : null}
@@ -414,22 +414,21 @@ const styles = StyleSheet.create({
     right: 10,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 4,
     zIndex: 1,
   },
   formatChipText: {
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontWeight: '600',
     fontFamily: 'monospace',
   },
   body: {
     flexShrink: 1,
     minHeight: 24,
-    marginTop: 10,
+    marginTop: 8,
   },
   title: {
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: -0.2,
     includeFontPadding: false,
   },
@@ -454,23 +453,23 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   tagChip: {
-    borderRadius: 10,
+    borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 2,
     maxWidth: 110,
   },
   tagChipText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
   },
   repoBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: 4,
     maxWidth: 130,
   },
   repoText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
   },
   thumbWrap: {

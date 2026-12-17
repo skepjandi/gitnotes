@@ -93,7 +93,7 @@ export default function FileViewerScreen() {
           <Text className="text-base font-semibold" style={{ color: colors.text }} numberOfLines={1}>
             {title || fileName}
           </Text>
-          <Text className="text-[11px] mt-0.5" style={{ color: colors.textSecondary }} numberOfLines={1}>
+          <Text className="text-xs mt-0.5" style={{ color: colors.textSecondary }} numberOfLines={1}>
             {[classification.mode.toUpperCase(), formatBytes(size), branch ?? 'main'].filter(Boolean).join(' · ')}
           </Text>
         </View>

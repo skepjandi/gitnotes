@@ -51,8 +51,7 @@ export function ConfigOptionsMenu({ options, onChange, disabled }: ConfigOptions
           style={{
             color: colors.textSecondary,
             fontSize: type.xs,
-            fontWeight: '700',
-            letterSpacing: 0.4,
+            fontWeight: '600',
             paddingHorizontal: spacing[4],
             paddingTop: spacing[3],
             paddingBottom: spacing[1],

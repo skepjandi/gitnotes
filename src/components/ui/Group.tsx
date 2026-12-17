@@ -2,6 +2,7 @@ import React, { Fragment, ReactNode } from 'react';
 import { AccessibilityState, Pressable, StyleProp, Text, View, ViewStyle, StyleSheet } from 'react-native';
 import { Surface } from './Surface';
 import { useTheme, useTokens } from '../../contexts/ThemeContext';
+import { readableInk } from '../../theme/tokens';
 
 export interface GroupProps {
   title?: string;
@@ -28,14 +29,14 @@ export function Group(props: GroupProps) {
       {title && (
         <View className="flex-row items-center gap-2 ml-3">
           <Text
-            className="text-sm font-semibold uppercase tracking-wide"
-            style={{ color: colors.textSecondary, letterSpacing: 0.6 }}
+            className="text-sm font-medium"
+            style={{ color: colors.textSecondary }}
           >
             {title}
           </Text>
           {badge && (
-            <View className="bg-blue-500 px-2 py-0.5 rounded-md">
-              <Text className="text-white text-[10px] font-extrabold" style={{ letterSpacing: 0.5 }}>
+            <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: colors.accent }}>
+              <Text className="text-xs font-semibold" style={{ color: readableInk(colors.accent) }}>
                 {badge}
               </Text>
             </View>

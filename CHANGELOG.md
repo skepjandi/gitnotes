@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-20
 
+### chore(release): bump app version to 1.9.1
+
+**What:** Updated the package and Expo app versions to 1.9.1. Includes the Git file editor keyboard fix on Android ([#1904](https://github.com/skepjandi/gitnotes/pull/1904)) and the onboarding "Saved version" demo alignment fix ([#1905](https://github.com/skepjandi/gitnotes/pull/1905)).
+
 ### fix(explore): the Git file editor no longer hides the text you are typing behind the keyboard on Android
 
 **What:** With edge-to-edge enabled the Android window no longer resizes for the keyboard, so the Git → Files edit view kept its full height and the keyboard covered the lower half of the file. `ExploreFileScreen` now wraps its content in a `KeyboardAvoidingView` (`padding`, Android only; iOS keeps `automaticallyAdjustKeyboardInsets`) so the editor shrinks and the existing caret-reveal scrolls the cursor line into view.

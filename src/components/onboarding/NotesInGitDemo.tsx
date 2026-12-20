@@ -29,13 +29,13 @@ export function NotesInGitDemo() {
   return (
     <DemoFrame testID="onboarding.demo.notes" height={212} accessibilityLabel={tx(CAPTIONS[stage])}>
       <View style={{ flex: 1, paddingHorizontal: 20, justifyContent: 'center', gap: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
           {NODES.map((node, index) => {
             const reached = index <= stage;
             return (
               <View
                 key={node.label}
-                style={{ flex: index < NODES.length - 1 ? 1 : undefined, flexDirection: 'row', alignItems: 'center' }}
+                style={{ flex: index < NODES.length - 1 ? 1 : undefined, flexDirection: 'row', alignItems: 'flex-start' }}
               >
                 <View style={{ alignItems: 'center', width: 64 }}>
                   <View
@@ -55,7 +55,10 @@ export function NotesInGitDemo() {
                   <Text
                     style={{
                       marginTop: 6,
+                      minHeight: 30,
+                      textAlign: 'center',
                       fontSize: 12,
+                      lineHeight: 15,
                       fontWeight: '600',
                       color: reached ? colors.text : colors.textSecondary,
                     }}
@@ -69,7 +72,7 @@ export function NotesInGitDemo() {
                       flex: 1,
                       height: 3,
                       borderRadius: 2,
-                      marginBottom: 20,
+                      marginTop: 25,
                       backgroundColor: index < stage ? colors.accent : colors.border,
                     }}
                   />

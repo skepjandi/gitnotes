@@ -4,6 +4,7 @@
  * state, and the English copy in en.json stays in sync with tourCopy.ts.
  */
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { act, render, renderHook } from '@testing-library/react-native';
 import enLocale from '@/i18n/en.json';
 import { TOUR_COPY } from '@/components/onboarding/tourCopy';
@@ -12,6 +13,7 @@ import { OnboardingProgress } from '@/components/onboarding/OnboardingProgress';
 import { useDemoStage } from '@/components/onboarding/useDemoStage';
 
 let mockReduceMotion = false;
+let mockCopyOverrides: Record<string, string> = {};
 
 jest.mock('@/hooks/useReducedMotion', () => ({
   useReducedMotion: () => mockReduceMotion,
@@ -47,7 +49,7 @@ jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons' }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) => {
-      let text = String(options?.defaultValue ?? key);
+      let text = String(mockCopyOverrides[key] ?? options?.defaultValue ?? key);
       for (const [name, value] of Object.entries(options ?? {})) {
         text = text.replace(`{{${name}}}`, String(value));
       }
@@ -70,6 +72,7 @@ jest.mock('react-native-svg', () => {
 
 beforeEach(() => {
   mockReduceMotion = false;
+  mockCopyOverrides = {};
   jest.useFakeTimers();
 });
 
@@ -111,6 +114,22 @@ describe('useDemoStage', () => {
     act(() => jest.advanceTimersByTime(10_000));
     expect(result.current).toBe(2);
     expect(jest.getTimerCount()).toBe(0);
+  });
+});
+
+describe('notes demo with a wrapping plain-language label', () => {
+  it('keeps the connectors on the icon centre line and reserves two label lines', () => {
+    mockCopyOverrides = { 'onboarding.tour.notes.nodeCommit': 'Saved version' };
+    const { getByText, UNSAFE_root } = render(<OnboardingTour page="notes" />);
+
+    const labelStyle = StyleSheet.flatten(getByText('Saved version').props.style);
+    expect(labelStyle.textAlign).toBe('center');
+    expect(labelStyle.minHeight).toBeGreaterThanOrEqual(2 * Number(labelStyle.lineHeight));
+
+    const styles = UNSAFE_root.findAll(() => true).map((node) => StyleSheet.flatten(node.props.style) ?? {});
+    const icon = styles.find((style) => style.borderRadius === 26);
+    const connector = styles.find((style) => style.height === 3 && style.flex === 1);
+    expect(Math.abs(Number(connector?.marginTop) + 3 / 2 - Number(icon?.height) / 2)).toBeLessThanOrEqual(1);
   });
 });
 

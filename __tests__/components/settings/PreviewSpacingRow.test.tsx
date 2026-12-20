@@ -5,8 +5,6 @@ import { render } from '@testing-library/react-native';
 import { PreviewSpacingRow } from '../../../src/components/settings/PreviewSpacingRow';
 import { usePreviewSpacingStore } from '../../../src/stores/previewSpacingStore';
 
-import { SAFE_DEFAULT_TOKENS } from '../../../src/contexts/ThemeContext';
-
 let mockAccent = '#0a84ff';
 
 jest.mock('@/contexts/ThemeContext', () => {
@@ -72,6 +70,7 @@ describe('PreviewSpacingRow chips', () => {
 
     const selected = chipStyle(toJSON() as Json, 'relaxed');
     expect(selected.borderColor).toBe('rgb(10, 132, 255)');
+    const { SAFE_DEFAULT_TOKENS } = jest.requireActual('@/contexts/ThemeContext');
     expect(selected.backgroundColor).toBe(SAFE_DEFAULT_TOKENS.colors.surfaceSecondary);
   });
 });

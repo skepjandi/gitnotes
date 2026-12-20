@@ -36,11 +36,6 @@ export interface BuildElevationArgs {
   platform: Platform;
 }
 
-/** Hairline that separates a translucent bar from the content scrolling under it. */
-export function glassEdgeColor(isDark: boolean): string {
-  return isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)';
-}
-
 export function buildElevation(args: BuildElevationArgs): ElevationStyles {
   const { tier, inset, style, colors, platform } = args;
 

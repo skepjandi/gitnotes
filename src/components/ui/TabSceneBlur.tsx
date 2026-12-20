@@ -20,15 +20,20 @@ export function TabSceneBlurProvider({ children }: { children: ReactNode }) {
   return <SceneTargetsContext.Provider value={targets}>{children}</SceneTargetsContext.Provider>;
 }
 
-export function TabSceneBlurTarget({ routeKey, children }: { routeKey: string; children: ReactNode }) {
-  const targets = useContext(SceneTargetsContext);
-  const { colors } = useTokens();
-  if (!targets) return <>{children}</>;
+function sceneRef(targets: SceneTargets, routeKey: string): RefObject<View | null> {
   let ref = targets.get(routeKey);
   if (!ref) {
     ref = createRef<View | null>() as RefObject<View | null>;
     targets.set(routeKey, ref);
   }
+  return ref;
+}
+
+export function TabSceneBlurTarget({ routeKey, children }: { routeKey: string; children: ReactNode }) {
+  const targets = useContext(SceneTargetsContext);
+  const { colors } = useTokens();
+  if (!targets) return <>{children}</>;
+  const ref = sceneRef(targets, routeKey);
   return (
     <BlurTargetView ref={ref} style={{ flex: 1 }}>
       <View style={{ flex: 1, backgroundColor: colors.background }}>{children}</View>
@@ -39,5 +44,5 @@ export function TabSceneBlurTarget({ routeKey, children }: { routeKey: string; c
 export function useSceneBlurTarget(routeKey: string | undefined): RefObject<View | null> | null {
   const targets = useContext(SceneTargetsContext);
   if (!targets || !routeKey) return null;
-  return targets.get(routeKey) ?? null;
+  return sceneRef(targets, routeKey);
 }

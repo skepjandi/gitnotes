@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { Surface } from './Surface';
 import { useTheme, useTokens } from '../../contexts/ThemeContext';
 import { useResponsive } from '../../hooks/useResponsive';
-import { glassEdgeColor } from '../../theme/elevation';
 import { GlassBar } from './GlassBar';
 import { useSceneBlurTarget } from './TabSceneBlur';
 
@@ -104,7 +103,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                 }
               : {
                   borderWidth: 1,
-                  borderColor: glassEdgeColor(isDark),
+                  borderColor: colors.border,
                 }
           }
         >

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import React, { ReactNode, RefObject } from 'react';
+import { Platform, Pressable, StyleProp, View, ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,10 +8,36 @@ import { useTranslation } from 'react-i18next';
 import { Surface } from './Surface';
 import { useTheme, useTokens } from '../../contexts/ThemeContext';
 import { useResponsive } from '../../hooks/useResponsive';
+import { GlassBar } from './GlassBar';
+import { useSceneBlurTarget } from './TabSceneBlur';
 
 type IoniconName = keyof typeof Ionicons.glyphMap;
 
 export const TAB_BAR_BASE_HEIGHT = 84;
+
+const TAB_PILL_CLASS = 'flex-row items-center justify-around py-2 px-3 rounded-full overflow-hidden';
+
+interface TabPillProps {
+  solid: boolean;
+  sceneTarget: RefObject<View | null> | null;
+  style: StyleProp<ViewStyle>;
+  children: ReactNode;
+}
+
+function TabPill({ solid, sceneTarget, style, children }: TabPillProps) {
+  if (solid) {
+    return (
+      <View className={TAB_PILL_CLASS} style={style}>
+        {children}
+      </View>
+    );
+  }
+  return (
+    <GlassBar blurTarget={sceneTarget} className={TAB_PILL_CLASS} style={style}>
+      {children}
+    </GlassBar>
+  );
+}
 
 export function useTabBarHeight(): number {
   const insets = useSafeAreaInsets();
@@ -35,6 +61,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const { colors, spacing } = useTokens();
   const { isDark, style: themeStyle } = useTheme();
   const { t } = useTranslation();
+  const sceneTarget = useSceneBlurTarget(state.routes[state.index]?.key);
 
   const parentState = navigation?.getParent?.()?.getState();
   const parentRouteName = parentState?.routes?.[parentState.index]?.name;
@@ -56,8 +83,9 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           zIndex: 10000,
         }}
       >
-        <View
-          className="flex-row items-center justify-around py-2 px-3 rounded-full overflow-hidden"
+        <TabPill
+          solid={isRetrofuturistic || isNeoBrutalist}
+          sceneTarget={sceneTarget}
           style={
             isRetrofuturistic
               ? {
@@ -74,7 +102,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                   elevation: 0,
                 }
               : {
-                  backgroundColor: colors.surface,
+                  borderWidth: 1,
+                  borderColor: colors.border,
                 }
           }
         >
@@ -135,7 +164,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               </Pressable>
             );
           })}
-        </View>
+        </TabPill>
       </View>
     );
   }

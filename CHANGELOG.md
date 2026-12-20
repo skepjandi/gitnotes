@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-21
+
+### fix(android): frosted headers and tab bar, visible rims on dark surfaces
+
+**What:** Android drew the screen header and the floating tab bar as solid fills, so the blur iOS shows never appeared, and its raised surfaces (icon buttons, search pill, cards) used a shadow-coloured border that is invisible on the near-black dark palettes. Headers and the neumorphic tab bar now blur the content behind them on Android 12+ through `expo-blur`'s `BlurTargetView` (Home, Notes, Git, Todos and Settings; the tab bar blurs the focused scene). Screens without a blur source and Android 11 and below get a near-opaque tint of the surface colour. Dark surfaces get a light rim and light surfaces a shadow-tinted edge, so circles and pills read the way they do on iOS.
+
 ## 2026-12-20
 
 ### chore(release): bump app version to 1.9.1

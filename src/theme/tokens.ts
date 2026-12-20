@@ -347,6 +347,13 @@ function relativeLuminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+// True when a 6-digit hex colour is closer to black than to white. Anything else
+// (rgba, named, partial overrides) is treated as light.
+export function isDarkColor(hex: string | undefined): boolean {
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return false;
+  return relativeLuminance(hex) < 0.18;
+}
+
 // WCAG 2.x contrast ratio between two 6-digit hex colors, 1 (none) to 21.
 export function contrastRatio(a: string, b: string): number {
   const first = relativeLuminance(a);

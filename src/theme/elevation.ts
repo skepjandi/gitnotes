@@ -1,4 +1,4 @@
-import { Palette, ThemeStyle } from './tokens';
+import { isDarkColor, Palette, ThemeStyle } from './tokens';
 
 export type ElevationTier = 'subtle' | 'raised' | 'floating';
 export type Platform = 'ios' | 'android' | 'web';
@@ -141,11 +141,20 @@ export function buildElevation(args: BuildElevationArgs): ElevationStyles {
     };
   }
 
-  // iOS shadows don't work on Android — use Material elevation + border for edge definition
+  // iOS-style shadows don't render on Android, so depth is carried by Material elevation
+  // plus an edge. The edge has to read against the surface: a shadow-coloured border
+  // disappears on the near-black dark palettes, so dark surfaces get a light rim.
   const elevationVal = tier === 'subtle' ? 2 : tier === 'raised' ? 4 : 8;
   const borderWidth = tier === 'subtle' ? 0.5 : tier === 'raised' ? 1 : 1.5;
-  // lightColor (white) is invisible on light surfaces; use shadow at low opacity instead
-  const borderColor = inset ? darkColor : `${darkColor}50`;
+  const darkSurface = isDarkColor(colors.surface);
+  const rim = tier === 'subtle' ? 0.1 : tier === 'raised' ? 0.13 : 0.17;
+  const borderColor = darkSurface
+    ? inset
+      ? 'rgba(0,0,0,0.6)'
+      : `rgba(255,255,255,${rim})`
+    : inset
+      ? darkColor
+      : `${darkColor}80`;
   return {
     outer: {
       elevation: elevationVal,

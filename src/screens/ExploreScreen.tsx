@@ -15,13 +15,14 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 
 import { Text } from '@/components/ui/text';
 import { Heading } from '@/components/ui/heading';
 import { Button, ButtonText } from '@/components/ui/Button';
 import { SectionTabs } from '@/components/ui/SectionTabs';
 import { Modal } from '@/components/ui/Modal';
+import { BlurScope, BlurSource } from '@/components/ui/BlurScope';
+import { GlassBar } from '@/components/ui/GlassBar';
 import { useGitRepoStatus } from '@/hooks/useGitRepoStatus';
 import { useAllReposStatus } from '@/hooks/useAllReposStatus';
 import { useRepoStore } from '@/stores/repoStore';
@@ -51,7 +52,7 @@ import { ConflictsSection } from '@/components/explore/ConflictsSection';
 import { RepoInfoSection } from '@/components/explore/RepoInfoSection';
 import { IssuesSection } from '@/components/explore/IssuesSection';
 import { PullRequestsSection } from '@/components/explore/PullRequestsSection';
-import { useTheme, useTokens } from '@/contexts/ThemeContext';
+import { useTokens } from '@/contexts/ThemeContext';
 import { CheckoutSafetyProvider } from '@/contexts/CheckoutSafetyContext';
 import { getActiveBranch } from '@/services/git/activeBranchStore';
 
@@ -68,7 +69,6 @@ const EXPLORE_TAB_ROW_HEIGHT = 44;
  */
 export default function ExploreScreen() {
   const navigation = useNavigation<NavigationProp>();
-  const { isDark } = useTheme();
   const { colors } = useTokens();
   const insets = useSafeAreaInsets();
   const repos = useRepoStore((state) => state.repositories);
@@ -287,11 +287,14 @@ export default function ExploreScreen() {
   };
 
   return (
+    <BlurScope>
     <SafeAreaView edges={[]} className="flex-1" style={{ flex: 1, backgroundColor: colors.background }} testID="explore.root">
       <CheckoutSafetyProvider>
+      <BlurSource style={{ flex: 1 }}>
       <View className="flex-1" style={{ flex: 1 }} testID={`explore.section.${section}`}>
         {renderSection()}
       </View>
+      </BlurSource>
 
       <View
         pointerEvents="box-none"
@@ -304,7 +307,7 @@ export default function ExploreScreen() {
           }
         }}
       >
-        <BlurView intensity={60} tint={isDark ? 'dark' : 'light'} style={{ overflow: 'hidden' }}>
+        <GlassBar style={{ overflow: 'hidden' }}>
             <View style={{ paddingTop: insets.top }}>
             <View className="flex-row items-center gap-2 px-4 py-2.5" testID="explore.header">
               <Pressable
@@ -393,7 +396,7 @@ export default function ExploreScreen() {
               }}
             />
             </View>
-        </BlurView>
+        </GlassBar>
       </View>
 
       <Modal
@@ -540,5 +543,6 @@ export default function ExploreScreen() {
       </Modal>
       </CheckoutSafetyProvider>
     </SafeAreaView>
+    </BlurScope>
   );
 }

@@ -53,6 +53,7 @@ import { ProviderConfigModal } from '../components/ai/ProviderConfigModal';
 import { ChatRepoPickerModal } from '../components/ai/ChatRepoPickerModal';
 import { ConnectHostModal } from '../components/ConnectHostModal';
 import { Group, GroupRow, ScreenHeader, useScreenHeaderHeight, useTabBarHeight } from '../components/ui';
+import { BlurScope, BlurSource } from '../components/ui/BlurScope';
 import { SettingsContent } from '../components/settings/SettingsContent';
 import { SettingsModals } from '../components/settings/SettingsModals';
 import { SSHKeyModal } from '../components/settings/SettingsModals';
@@ -1567,8 +1568,9 @@ export default function SettingsScreen() {
   const chatStorageLabel = chatRepoName ? (chatRepoOwner ? `${chatRepoOwner}/${chatRepoName}` : chatRepoName) : t('settings.notSet');
 
   return (
+    <BlurScope>
     <SafeAreaView edges={[]} className="flex-1" style={{ backgroundColor: colors.background }}>
-      <View style={{ flex: 1 }}>
+      <BlurSource style={{ flex: 1 }}>
       <SettingsContent
         colors={colors}
         headerHeight={headerHeight}
@@ -1959,8 +1961,9 @@ export default function SettingsScreen() {
         currentIcon={appIcon}
         appIconSupported={appIconSupported}
       />
-      </View>
+      </BlurSource>
       <ScreenHeader title={t('settings.title')} />
     </SafeAreaView>
+    </BlurScope>
   );
 }

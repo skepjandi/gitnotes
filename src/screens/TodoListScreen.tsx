@@ -16,6 +16,7 @@ import { syncTodoToGitHub } from '../services/TodoGitHubSyncService';
 import { syncNow } from '../services/git/manualSync';
 import { IconButton, ScreenHeader, useScreenHeaderHeight, useTabBarHeight } from '../components/ui';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
+import { BlurScope, BlurSource } from '../components/ui/BlurScope';
 import { OfflineBanner } from '../components/ui/OfflineBanner';
 import { EntityFilterModal } from '../components/EntityFilterModal';
 import { FilterBar, FilterChip } from '../components/FilterBar';
@@ -516,6 +517,7 @@ export default function TodoListScreen() {
   );
 
   return (
+    <BlurScope>
     <SafeAreaView edges={[]} className="flex-1" style={{ backgroundColor: colors.background }}>
       <EntityFilterModal
         visible={showFilterModal}
@@ -524,6 +526,7 @@ export default function TodoListScreen() {
         repositories={repositories}
       />
 
+      <BlurSource style={{ flex: 1 }}>
       {viewMode === 'kanban' ? (
         <View style={{ paddingTop: headerBlurHeight, flex: 1 }}>
           <KanbanBoard onSelect={openEditModal} />
@@ -559,6 +562,7 @@ export default function TodoListScreen() {
           }
         />
       )}
+      </BlurSource>
 
       <TodoEditorModal
         visible={showAddModal || editingTodo !== null}
@@ -688,5 +692,6 @@ export default function TodoListScreen() {
         }
       />
     </SafeAreaView>
+    </BlurScope>
   );
 }

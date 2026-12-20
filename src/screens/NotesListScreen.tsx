@@ -19,6 +19,7 @@ import ColorPicker from '../components/ColorPicker';
 import { OfflineBanner } from '../components/ui/OfflineBanner';
 import { IconButton, ScreenHeader, useScreenHeaderHeight, useTabBarHeight } from '../components/ui';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
+import { BlurScope, BlurSource } from '../components/ui/BlurScope';
 import { requireRepo } from '../utils/requireRepo';
 import { HapticService } from '../utils/haptics';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -510,6 +511,7 @@ export default function NotesListScreen() {
   }
 
   return (
+    <BlurScope>
     <SafeAreaView edges={[]} className="flex-1" style={{ backgroundColor: colors.background }}>
       {isDeleting ? <GitHubActivityIndicator /> : null}
 
@@ -525,7 +527,7 @@ export default function NotesListScreen() {
         }}
       />
 
-      <View style={{ flex: 1 }}>
+      <BlurSource style={{ flex: 1 }}>
         <FlatList
           ref={listRef}
           data={displayNotes}
@@ -577,7 +579,7 @@ export default function NotesListScreen() {
           }
           ListEmptyComponent={<NotesEmptyState isFiltered={!!searchQuery || activeFilterCount > 0} onCreate={handleAddNote} />}
         />
-      </View>
+      </BlurSource>
 
       <NotesFilterModal
         visible={showFilterModal}
@@ -716,5 +718,6 @@ export default function NotesListScreen() {
       />
 
     </SafeAreaView>
+    </BlurScope>
   );
 }

@@ -22,6 +22,7 @@ import { BottomTabParamList } from './types';
 import { useResponsive } from '../hooks/useResponsive';
 import { useTheme } from '../contexts/ThemeContext';
 import { TabBar } from '../components/ui';
+import { TabSceneBlurProvider, TabSceneBlurTarget } from '../components/ui/TabSceneBlur';
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
@@ -160,17 +161,14 @@ export default function TabNavigator({
   const isPaywallVisible = rootRouteName === 'Paywall';
 
 return (
+    <TabSceneBlurProvider>
     <Tab.Navigator
-      screenLayout={
-        observeInteractiveMarker
-          ? ({ children }) => (
-              <>
-                {children}
-                {navigationReady ? React.createElement(observeInteractiveMarker) : null}
-              </>
-            )
-          : undefined
-      }
+      screenLayout={({ route, children }) => (
+        <TabSceneBlurTarget routeKey={route.key}>
+          {children}
+          {observeInteractiveMarker && navigationReady ? React.createElement(observeInteractiveMarker) : null}
+        </TabSceneBlurTarget>
+      )}
       tabBar={
         isPaywallVisible
           ? () => null
@@ -223,5 +221,6 @@ return (
         options={{ title: t('canvases.title'), tabBarButton: () => null, tabBarItemStyle: { display: 'none' } }}
       />
     </Tab.Navigator>
+    </TabSceneBlurProvider>
   );
 }

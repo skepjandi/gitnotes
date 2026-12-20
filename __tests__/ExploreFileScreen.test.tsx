@@ -7,6 +7,8 @@ jest.mock('react-native-marked', () => ({
 }));
 
 const mockAlert = jest.fn();
+const mockScrollTo = jest.fn();
+let mockPlatformOS = 'ios';
 const mockFileText = jest.fn();
 const mockFileExists = jest.fn().mockReturnValue(true);
 const mockFileWrite = jest.fn();
@@ -30,12 +32,20 @@ jest.mock('react-native', () => {
     Text: 'Text',
     TextInput: ({ testID, ...rest }: { testID?: string; [key: string]: unknown }) =>
       React.createElement('TextInput', { testID, ...rest }),
-    ScrollView: 'ScrollView',
+    ScrollView: React.forwardRef((props: Record<string, unknown>, ref: React.Ref<unknown>) => {
+      React.useImperativeHandle(ref, () => ({ scrollTo: mockScrollTo }));
+      return React.createElement('ScrollView', props);
+    }),
     Pressable: 'Pressable',
     ActivityIndicator: 'ActivityIndicator',
     SafeAreaView: 'SafeAreaView',
     Alert: { alert: mockAlert },
-    Platform: { OS: 'ios', select: (obj: Record<string, unknown>) => (obj.ios ?? obj.default) },
+    Platform: {
+      get OS() {
+        return mockPlatformOS;
+      },
+      select: (obj: Record<string, unknown>) => obj[mockPlatformOS] ?? obj.default,
+    },
     StyleSheet: { create: (style: unknown) => style, flatten: fn },
     AppState: { addEventListener: fn, removeEventListener: fn, currentState: 'active' },
     Keyboard: { dismiss: fn, addListener: fn, removeListener: fn },
@@ -229,6 +239,8 @@ describe('ExploreFileScreen', () => {
     mockFileText.mockResolvedValue('Hello world');
     mockServiceUpdate.mockResolvedValue(undefined);
     mockServiceUpdate.mockClear();
+    mockScrollTo.mockClear();
+    mockPlatformOS = 'ios';
   });
 
   describe('happy path', () => {
@@ -855,6 +867,56 @@ describe('ExploreFileScreen', () => {
 
       const toggleAgain = getByTestId('explore-file.mode-toggle');
       expect(toggleAgain).toBeTruthy();
+    });
+  });
+
+  describe('keyboard avoidance', () => {
+    async function openEditor() {
+      setupRoute('repo-1', 'notes/hello.txt');
+      const utils = render(<ExploreFileScreen />);
+      const editor = await waitFor(() => utils.getByTestId('explore-file.editor'), { timeout: 3000 });
+      return { ...utils, editor };
+    }
+
+    it('pads the editor by the keyboard height on Android, where the window no longer resizes', async () => {
+      mockPlatformOS = 'android';
+      const { UNSAFE_getByType } = await openEditor();
+
+      const avoider = UNSAFE_getByType('KeyboardAvoidingView' as never);
+      expect(avoider.props.behavior).toBe('padding');
+      expect(avoider.findAllByProps({ testID: 'explore-file.editor' }).length).toBeGreaterThan(0);
+    });
+
+    it('leaves iOS to automaticallyAdjustKeyboardInsets', async () => {
+      const { UNSAFE_getByType } = await openEditor();
+
+      expect(UNSAFE_getByType('KeyboardAvoidingView' as never).props.behavior).toBeUndefined();
+    });
+
+    it('scrolls the caret line above the keyboard when the viewport shrinks', async () => {
+      mockPlatformOS = 'android';
+      const longText = Array.from({ length: 80 }, (_, i) => `line ${i}`).join('\n');
+      mockFileText.mockResolvedValue(longText);
+      const { editor, UNSAFE_getAllByType } = await openEditor();
+      const editorScroll = UNSAFE_getAllByType('ScrollView' as never).find(
+        (node) => node.props.keyboardDismissMode === 'interactive',
+      )!;
+
+      await act(async () => {
+        fireEvent(editor, 'layout', { nativeEvent: { layout: { width: 360, height: 1600 } } });
+        fireEvent(editor, 'contentSizeChange', { nativeEvent: { contentSize: { width: 360, height: 1624 } } });
+        fireEvent(editor, 'selectionChange', {
+          nativeEvent: { selection: { start: longText.length, end: longText.length } },
+        });
+        fireEvent(editorScroll, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 800 } } });
+      });
+      mockScrollTo.mockClear();
+
+      await act(async () => {
+        fireEvent(editorScroll, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 400 } } });
+      });
+
+      expect(mockScrollTo).toHaveBeenCalledWith({ y: 1624 - 12 + 24 - 400, animated: true });
     });
   });
 });

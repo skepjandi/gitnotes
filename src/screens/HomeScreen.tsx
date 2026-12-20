@@ -25,6 +25,7 @@ import {
 } from '../services/JournalService';
 import { useResponsive } from '../hooks/useResponsive';
 import { Button, Card, Modal, ScreenHeader, useScreenHeaderHeight, useTabBarHeight } from '../components/ui';
+import { BlurScope, BlurSource } from '../components/ui/BlurScope';
 import { BentoRecent } from '../components/home/BentoRecent';
 import { QuickAccessShelf } from '../components/home/QuickAccessShelf';
 import { HomeTile } from '../components/home/HomeTile';
@@ -291,7 +292,9 @@ export default function HomeScreen() {
   );
 
   return (
+    <BlurScope>
     <SafeAreaView edges={[]} className="flex-1" style={{ backgroundColor: colors.background }}>
+      <BlurSource style={{ flex: 1 }}>
       <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingTop: headerHeight, paddingBottom: tabBarHeight + 20 }} showsVerticalScrollIndicator={false}>
       <PrivacyNoticeCallout />
       <DailyQuoteCard quote={quote} isLoading={quoteLoading} error={quoteError} onRefresh={quoteRefresh} />
@@ -442,10 +445,12 @@ export default function HomeScreen() {
         onSelect={handleColorSelect}
       />
       </ScrollView>
+      </BlurSource>
       <ScreenHeader
         title={t(`home.greeting.${greetingPeriod(now)}`)}
         subtitle={now.toLocaleDateString(i18n.language, { weekday: 'long', month: 'long', day: 'numeric' })}
       />
     </SafeAreaView>
+    </BlurScope>
   );
 }

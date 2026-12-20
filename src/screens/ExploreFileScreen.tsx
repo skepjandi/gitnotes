@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -252,256 +252,258 @@ export default function ExploreFileScreen() {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1" style={{ flex: 1, backgroundColor: colors.background }} testID="explore-file.root">
-      <View
-        className="flex-row items-center gap-2 px-4 py-3"
-        style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}
-      >
-        <Pressable
-          onPress={handleBack}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          testID="explore-file.back"
+      <KeyboardAvoidingView behavior={Platform.OS === 'android' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <View
+          className="flex-row items-center gap-2 px-4 py-3"
+          style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}
         >
-          <Ionicons name="chevron-back" size={22} color={colors.text} />
-        </Pressable>
-        <View className="min-w-0 flex-1">
-          <Heading className="text-lg" style={{ color: colors.text }} numberOfLines={1}>
-            {fileName}
-          </Heading>
-          <Text className="text-xs font-mono" style={{ color: colors.textSecondary }} numberOfLines={1}>
-            {filePath}
-          </Text>
-        </View>
-
-        {mode === 'preview' && tocEntries.length > 0 && (
           <Pressable
-            onPress={() => setShowToc(true)}
-            hitSlop={6}
+            onPress={handleBack}
+            hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Table of contents"
-            testID="explore-file.toc-toggle"
-            style={styles.headerAction}
+            accessibilityLabel="Go back"
+            testID="explore-file.back"
           >
-            <Ionicons name="list" size={18} color={colors.accent} />
+            <Ionicons name="chevron-back" size={22} color={colors.text} />
           </Pressable>
-        )}
-
-        {!loading && !error && content != null && !isReadOnly && eligibleForPreview && (
-          <Pressable
-            onPress={() => setMode(mode === 'preview' ? 'edit' : 'preview')}
-            hitSlop={6}
-            accessibilityRole="button"
-            accessibilityLabel={mode === 'preview' ? 'Switch to edit mode' : 'Switch to preview mode'}
-            testID="explore-file.mode-toggle"
-            style={({ pressed }) => [
-              styles.headerAction,
-              {
-                backgroundColor: mode === 'edit'
-                  ? colors.accent + '1a'
-                  : colors.accent + '12',
-                borderColor: mode === 'edit'
-                  ? colors.accent + '66'
-                  : colors.accent + '33',
-                opacity: pressed ? 0.72 : 1,
-              },
-            ]}
-          >
-            <Ionicons
-              name={mode === 'preview' ? 'create-outline' : 'eye-outline'}
-              size={16}
-              color={colors.accent}
-            />
-            <Text style={{ color: colors.accent, fontWeight: '600' }}>
-              {mode === 'preview' ? 'Edit' : 'Preview'}
+          <View className="min-w-0 flex-1">
+            <Heading className="text-lg" style={{ color: colors.text }} numberOfLines={1}>
+              {fileName}
+            </Heading>
+            <Text className="text-xs font-mono" style={{ color: colors.textSecondary }} numberOfLines={1}>
+              {filePath}
             </Text>
-          </Pressable>
-        )}
+          </View>
 
-        {!loading && !error && content != null && !isReadOnly && mode === 'edit' && (
-          <>
+          {mode === 'preview' && tocEntries.length > 0 && (
             <Pressable
-              onPress={handleCancel}
+              onPress={() => setShowToc(true)}
               hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel="Cancel editing"
-              testID="explore-file.cancel"
-              disabled={isSaving}
-              style={({ pressed }) => [
-                styles.headerAction,
-                {
-                  backgroundColor: isSaving ? colors.surfaceSecondary : colors.error + '10',
-                  borderColor: isSaving ? colors.border : colors.error + '44',
-                  opacity: pressed && !isSaving ? 0.72 : 1,
-                },
-              ]}
+              accessibilityLabel="Table of contents"
+              testID="explore-file.toc-toggle"
+              style={styles.headerAction}
             >
-              <Ionicons
-                name="close-outline"
-                size={16}
-                color={isSaving ? colors.textSecondary : colors.error}
-              />
-              <Text style={{ color: isSaving ? colors.textSecondary : colors.error, fontWeight: '600' }}>
-                Cancel
-              </Text>
+              <Ionicons name="list" size={18} color={colors.accent} />
             </Pressable>
+          )}
+
+          {!loading && !error && content != null && !isReadOnly && eligibleForPreview && (
             <Pressable
-              onPress={handleSave}
-              hitSlop={8}
+              onPress={() => setMode(mode === 'preview' ? 'edit' : 'preview')}
+              hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel="Save changes"
-              testID="explore-file.save"
-              disabled={isSaving || !isDirty || isCheckingOut}
+              accessibilityLabel={mode === 'preview' ? 'Switch to edit mode' : 'Switch to preview mode'}
+              testID="explore-file.mode-toggle"
               style={({ pressed }) => [
                 styles.headerAction,
                 {
-                  backgroundColor: isSaving || !isDirty || isCheckingOut
-                    ? colors.surfaceSecondary
-                    : colors.accent,
-                  borderColor: isSaving || !isDirty || isCheckingOut
-                    ? colors.border
-                    : colors.accent,
-                  opacity: pressed && !(isSaving || !isDirty || isCheckingOut) ? 0.8 : 1,
+                  backgroundColor: mode === 'edit'
+                    ? colors.accent + '1a'
+                    : colors.accent + '12',
+                  borderColor: mode === 'edit'
+                    ? colors.accent + '66'
+                    : colors.accent + '33',
+                  opacity: pressed ? 0.72 : 1,
                 },
               ]}
             >
               <Ionicons
-                name={savedAt ? 'checkmark-circle-outline' : 'save-outline'}
+                name={mode === 'preview' ? 'create-outline' : 'eye-outline'}
                 size={16}
-                color={isSaving || !isDirty || isCheckingOut ? colors.textSecondary : colors.background}
+                color={colors.accent}
               />
-              <Text
-                style={{
-                  color: isSaving || !isDirty || isCheckingOut ? colors.textSecondary : colors.background,
-                  fontWeight: '600',
-                }}
-              >
-                {isSaving ? 'Saving…' : savedAt ? 'Saved' : 'Save'}
+              <Text style={{ color: colors.accent, fontWeight: '600' }}>
+                {mode === 'preview' ? 'Edit' : 'Preview'}
               </Text>
             </Pressable>
-          </>
+          )}
+
+          {!loading && !error && content != null && !isReadOnly && mode === 'edit' && (
+            <>
+              <Pressable
+                onPress={handleCancel}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel="Cancel editing"
+                testID="explore-file.cancel"
+                disabled={isSaving}
+                style={({ pressed }) => [
+                  styles.headerAction,
+                  {
+                    backgroundColor: isSaving ? colors.surfaceSecondary : colors.error + '10',
+                    borderColor: isSaving ? colors.border : colors.error + '44',
+                    opacity: pressed && !isSaving ? 0.72 : 1,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name="close-outline"
+                  size={16}
+                  color={isSaving ? colors.textSecondary : colors.error}
+                />
+                <Text style={{ color: isSaving ? colors.textSecondary : colors.error, fontWeight: '600' }}>
+                  Cancel
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={handleSave}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Save changes"
+                testID="explore-file.save"
+                disabled={isSaving || !isDirty || isCheckingOut}
+                style={({ pressed }) => [
+                  styles.headerAction,
+                  {
+                    backgroundColor: isSaving || !isDirty || isCheckingOut
+                      ? colors.surfaceSecondary
+                      : colors.accent,
+                    borderColor: isSaving || !isDirty || isCheckingOut
+                      ? colors.border
+                      : colors.accent,
+                    opacity: pressed && !(isSaving || !isDirty || isCheckingOut) ? 0.8 : 1,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name={savedAt ? 'checkmark-circle-outline' : 'save-outline'}
+                  size={16}
+                  color={isSaving || !isDirty || isCheckingOut ? colors.textSecondary : colors.background}
+                />
+                <Text
+                  style={{
+                    color: isSaving || !isDirty || isCheckingOut ? colors.textSecondary : colors.background,
+                    fontWeight: '600',
+                  }}
+                >
+                  {isSaving ? 'Saving…' : savedAt ? 'Saved' : 'Save'}
+                </Text>
+              </Pressable>
+            </>
+          )}
+        </View>
+
+        {error ? (
+          <View className="flex-1 items-center justify-center px-8" style={{ flex: 1 }}>
+            <Ionicons name="alert-circle-outline" size={40} color={colors.error} />
+            <Text className="mt-2 text-center text-sm" style={{ color: colors.error }} testID="explore-file.error">{error}</Text>
+          </View>
+        ) : loading ? (
+          <View className="flex-1 items-center justify-center gap-2" style={{ flex: 1 }}>
+            <ActivityIndicator size="small" color={colors.accent} />
+            <Text style={{ color: colors.textSecondary }}>Reading file…</Text>
+          </View>
+        ) : isBinary ? (
+          <View className="flex-1 items-center justify-center px-8" style={{ flex: 1 }}>
+            <Ionicons name="cube-outline" size={44} color={colors.textSecondary} />
+            <Text className="mt-2 text-center" style={{ color: colors.textSecondary }} testID="explore-file.binary-message">
+              Binary file — no textual preview available.
+            </Text>
+          </View>
+        ) : content == null ? (
+          <View className="flex-1 items-center justify-center px-8" style={{ flex: 1 }}>
+            <Ionicons name="document-outline" size={40} color={colors.textSecondary} />
+            <Text className="mt-2 text-center text-sm" style={{ color: colors.textSecondary }}>
+              Empty file.
+            </Text>
+          </View>
+        ) : isLfsPointer ? (
+          <View className="flex-1 items-center justify-center px-8" style={{ flex: 1 }}>
+            <Ionicons name="git-branch-outline" size={44} color={colors.textSecondary} />
+            <Text className="mt-2 text-center" style={{ color: colors.textSecondary }} testID="explore-file.lfs-pointer-message">
+              LFS pointer file — content is stored in Git LFS.
+            </Text>
+          </View>
+        ) : mode === 'preview' && eligibleForPreview ? (
+          <ScrollView
+            ref={previewScrollRef}
+            className="flex-1"
+            contentContainerClassName="px-4 pb-10"
+            testID="explore-file.preview-content"
+          >
+            <FileContentRenderer
+              content={content}
+              path={filePath}
+              classification={fileLanguage}
+              isDark={isDark}
+              colors={colors}
+              onOpenNote={handleOpenLinkedFile}
+              previewScrollRef={previewScrollRef}
+              headingPositions={headingPositions}
+            />
+          </ScrollView>
+        ) : (
+          <ScrollView
+            ref={editorScrollRef}
+            className="flex-1"
+            keyboardDismissMode="interactive"
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
+            contentContainerStyle={{ paddingBottom: EDITOR_BOTTOM_PADDING }}
+            {...editorScrollHandlers}
+          >
+            <TextInput
+              testID="explore-file.editor"
+              style={{
+                flex: 1,
+                color: colors.text,
+                fontSize: EDITOR_FONT_SIZE,
+                lineHeight: EDITOR_LINE_HEIGHT,
+                paddingHorizontal: 16,
+                paddingVertical: EDITOR_PADDING_VERTICAL,
+                fontFamily: 'monospace',
+              }}
+              onLayout={(event: LayoutChangeEvent) => {
+                editorWidth.current = event.nativeEvent.layout.width;
+              }}
+              onContentSizeChange={(event) => {
+                editorContentHeight.current = event.nativeEvent.contentSize.height;
+                reportCaret();
+              }}
+              onSelectionChange={(event) => {
+                caretEnd.current = event.nativeEvent.selection.end;
+                reportCaret();
+              }}
+              value={editorText}
+              onChangeText={(text) => {
+                setEditorText(text);
+                setIsDirty(text !== content);
+                setSavedAt(null);
+              }}
+              multiline
+              scrollEnabled={false}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="default"
+              placeholder="Empty file"
+              placeholderTextColor={colors.textSecondary}
+              editable={!isSaving && !isCheckingOut}
+            />
+          </ScrollView>
         )}
-      </View>
 
-      {error ? (
-        <View className="flex-1 items-center justify-center px-8" style={{ flex: 1 }}>
-          <Ionicons name="alert-circle-outline" size={40} color={colors.error} />
-          <Text className="mt-2 text-center text-sm" style={{ color: colors.error }} testID="explore-file.error">{error}</Text>
-        </View>
-      ) : loading ? (
-        <View className="flex-1 items-center justify-center gap-2" style={{ flex: 1 }}>
-          <ActivityIndicator size="small" color={colors.accent} />
-          <Text style={{ color: colors.textSecondary }}>Reading file…</Text>
-        </View>
-      ) : isBinary ? (
-        <View className="flex-1 items-center justify-center px-8" style={{ flex: 1 }}>
-          <Ionicons name="cube-outline" size={44} color={colors.textSecondary} />
-          <Text className="mt-2 text-center" style={{ color: colors.textSecondary }} testID="explore-file.binary-message">
-            Binary file — no textual preview available.
-          </Text>
-        </View>
-      ) : content == null ? (
-        <View className="flex-1 items-center justify-center px-8" style={{ flex: 1 }}>
-          <Ionicons name="document-outline" size={40} color={colors.textSecondary} />
-          <Text className="mt-2 text-center text-sm" style={{ color: colors.textSecondary }}>
-            Empty file.
-          </Text>
-        </View>
-      ) : isLfsPointer ? (
-        <View className="flex-1 items-center justify-center px-8" style={{ flex: 1 }}>
-          <Ionicons name="git-branch-outline" size={44} color={colors.textSecondary} />
-          <Text className="mt-2 text-center" style={{ color: colors.textSecondary }} testID="explore-file.lfs-pointer-message">
-            LFS pointer file — content is stored in Git LFS.
-          </Text>
-        </View>
-      ) : mode === 'preview' && eligibleForPreview ? (
-        <ScrollView
-          ref={previewScrollRef}
-          className="flex-1"
-          contentContainerClassName="px-4 pb-10"
-          testID="explore-file.preview-content"
-        >
-          <FileContentRenderer
-            content={content}
-            path={filePath}
-            classification={fileLanguage}
-            isDark={isDark}
-            colors={colors}
-            onOpenNote={handleOpenLinkedFile}
-            previewScrollRef={previewScrollRef}
-            headingPositions={headingPositions}
-          />
-        </ScrollView>
-      ) : (
-        <ScrollView
-          ref={editorScrollRef}
-          className="flex-1"
-          keyboardDismissMode="interactive"
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          contentContainerStyle={{ paddingBottom: EDITOR_BOTTOM_PADDING }}
-          {...editorScrollHandlers}
-        >
-          <TextInput
-            testID="explore-file.editor"
-            style={{
-              flex: 1,
-              color: colors.text,
-              fontSize: EDITOR_FONT_SIZE,
-              lineHeight: EDITOR_LINE_HEIGHT,
-              paddingHorizontal: 16,
-              paddingVertical: EDITOR_PADDING_VERTICAL,
-              fontFamily: 'monospace',
-            }}
-            onLayout={(event: LayoutChangeEvent) => {
-              editorWidth.current = event.nativeEvent.layout.width;
-            }}
-            onContentSizeChange={(event) => {
-              editorContentHeight.current = event.nativeEvent.contentSize.height;
-              reportCaret();
-            }}
-            onSelectionChange={(event) => {
-              caretEnd.current = event.nativeEvent.selection.end;
-              reportCaret();
-            }}
-            value={editorText}
-            onChangeText={(text) => {
-              setEditorText(text);
-              setIsDirty(text !== content);
-              setSavedAt(null);
-            }}
-            multiline
-            scrollEnabled={false}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="default"
-            placeholder="Empty file"
-            placeholderTextColor={colors.textSecondary}
-            editable={!isSaving && !isCheckingOut}
-          />
-        </ScrollView>
-      )}
+        <TocSheet
+          visible={showToc}
+          entries={tocEntries}
+          colors={{ primary: colors.primary, text: colors.text, textSecondary: colors.textSecondary }}
+          emptyLabel="No headings in this file."
+          entryTestID="explore-file.toc-entry"
+          onClose={() => setShowToc(false)}
+          onSelect={handleTocSelect}
+        />
 
-      <TocSheet
-        visible={showToc}
-        entries={tocEntries}
-        colors={{ primary: colors.primary, text: colors.text, textSecondary: colors.textSecondary }}
-        emptyLabel="No headings in this file."
-        entryTestID="explore-file.toc-entry"
-        onClose={() => setShowToc(false)}
-        onSelect={handleTocSelect}
-      />
-
-      {saveError && (
-        <View
-          className="px-4 py-3"
-          style={{ borderTopWidth: 1, borderTopColor: colors.error }}
-        >
-          <Text style={{ color: colors.error }} testID="explore-file.save-error">
-            {saveError}
-          </Text>
-        </View>
-      )}
+        {saveError && (
+          <View
+            className="px-4 py-3"
+            style={{ borderTopWidth: 1, borderTopColor: colors.error }}
+          >
+            <Text style={{ color: colors.error }} testID="explore-file.save-error">
+              {saveError}
+            </Text>
+          </View>
+        )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-20
+
+### fix(explore): the Git file editor no longer hides the text you are typing behind the keyboard on Android
+
+**What:** With edge-to-edge enabled the Android window no longer resizes for the keyboard, so the Git → Files edit view kept its full height and the keyboard covered the lower half of the file. `ExploreFileScreen` now wraps its content in a `KeyboardAvoidingView` (`padding`, Android only; iOS keeps `automaticallyAdjustKeyboardInsets`) so the editor shrinks and the existing caret-reveal scrolls the cursor line into view.
+
 ## 2026-12-17
 
 ### fix(notes): saving a note with an empty title no longer fails or overwrites another untitled note

@@ -381,7 +381,7 @@ Behavior:
 
 **Plain language:** the answer is stored in `useLanguageStyleStore` (`plainLanguage`, `chosen`; AsyncStorage key `@gitnotes:plain_language`). It is hydrated in `App.tsx` before onboarding renders; the picker only shows while `chosen` is false, which also keeps it from reappearing when the screen remounts after the OAuth callback. Settings → Reset onboarding clears `chosen` so the question is asked again. Settings → Wording → *Plain language* switches the wording at any time.
 
-**Guides:** the onboarding intro, storage and token steps, the Pro summary, Settings → Help & guides (all nine guides), the conflict resolver header and the connect-host modal link to `https://gitnotes.org/guides/<slug>` through `openGuide`/`GuideLink` (`src/utils/guides.ts`). The slug list lives in `GUIDE_SLUGS` and must match the pages on the landing site.
+**Guides:** the onboarding intro, storage and token steps, the Pro summary, each Settings group that a guide explains (a help icon beside the group title: Quick setup, Repositories, Accounts, Sync, Sync engine, Templates, Publish site, AI, Providers and Wording), Settings → Help & guides (the guide index), the conflict resolver header and the connect-host modal link to `https://gitnotes.org/guides/<slug>` through `openGuide`/`GuideLink` (`src/utils/guides.ts`). The slug list lives in `GUIDE_SLUGS` and must match the pages on the landing site.
 
 **Flow (technical):** Welcome → Connect a Git Host → five tour pages → Pro summary. A fixed header holds Back and Skip; a fixed footer holds the progress pills (`OnboardingProgress`) and the primary button, so they stay reachable on long pages. Step indices are derived from `TOUR_PAGE_IDS`, so adding a page needs no index changes.
 

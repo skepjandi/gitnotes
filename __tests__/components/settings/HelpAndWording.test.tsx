@@ -58,7 +58,7 @@ describe('Settings wording and guides', () => {
     reactNative.Linking = { openURL: open };
     const { getByTestId } = render(<PlainLanguageGroup colors={colors} />);
 
-    fireEvent.press(getByTestId('group.guide-glossary'));
+    fireEvent.press(getByTestId('settings.group.wording.guide'));
     expect(open).toHaveBeenLastCalledWith('https://gitnotes.org/guides/glossary');
   });
 });

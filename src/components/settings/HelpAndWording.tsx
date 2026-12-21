@@ -21,7 +21,7 @@ export function PlainLanguageGroup({ colors }: { colors: Colors }) {
   const setPlainLanguage = useLanguageStyleStore((s) => s.setPlainLanguage);
 
   return (
-    <Group title={t('settings.wording.title', { defaultValue: 'Wording' })} guide="glossary">
+    <Group title={t('settings.wording.title', { defaultValue: 'Wording' })} guide="glossary" testID="settings.group.wording">
       <GroupRow
         testID="settings.row.plain-language"
         trailing={

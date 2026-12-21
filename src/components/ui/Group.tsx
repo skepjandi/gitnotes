@@ -49,7 +49,7 @@ export function Group(props: GroupProps) {
           )}
           {guide && (
             <View className="ml-auto mr-2">
-              <GuideLink slug={guide} variant="icon" label={t(`settings.helpGuides.items.${guide}`, { defaultValue: GUIDE_TITLES[guide] })} testID={`${testID ?? 'group'}.guide-${guide}`} />
+              <GuideLink slug={guide} variant="icon" label={t(`settings.helpGuides.items.${guide}`, { defaultValue: GUIDE_TITLES[guide] })} testID={testID ? `${testID}.guide` : undefined} />
             </View>
           )}
         </View>

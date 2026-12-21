@@ -736,7 +736,7 @@ export function SettingsContent(props: SettingsContentProps) {
         ) : null}
       </Group>
 
-      <Group title={t('accounts.title')} guide="connect-your-account">
+      <Group title={t('accounts.title')} guide="connect-your-account" testID="settings.group.accounts">
         {accountSummaries.length === 0 ? (
           <>
             {/* PAT-based Connect Host */}
@@ -1068,7 +1068,7 @@ export function SettingsContent(props: SettingsContentProps) {
         </GroupRow>
       </Group>
 
-      <Group title={t('settings.quickSetup')} guide="getting-started">
+      <Group title={t('settings.quickSetup')} guide="getting-started" testID="settings.group.quick-setup">
         <GroupRow
           testID="settings.button.quick-setup"
           onPress={onQuickSetup}
@@ -1081,7 +1081,7 @@ export function SettingsContent(props: SettingsContentProps) {
         </GroupRow>
       </Group>
 
-      <Group title={t('settings.repositories')} guide="where-to-store-your-notes">
+      <Group title={t('settings.repositories')} guide="where-to-store-your-notes" testID="settings.group.repositories">
         {repositories.length === 0 ? (
           <GroupRow>
             <View className="items-center gap-1.5 py-2">
@@ -1150,7 +1150,7 @@ export function SettingsContent(props: SettingsContentProps) {
       </Group>
 
       {repositories.length > 0 ? (
-        <Group title={t('settings.syncEngine')} guide="saving-and-syncing">
+        <Group title={t('settings.syncEngine')} guide="saving-and-syncing" testID="settings.group.sync-engine">
           {repositories.map((repo) => {
             const isCloning = cloningRepo === repo.path;
             const lfs = lfsPending[repo.path];
@@ -1206,7 +1206,7 @@ export function SettingsContent(props: SettingsContentProps) {
         </Group>
       ) : null}
 
-      <Group title={t('settings.templates')} guide="capture-and-organize">
+      <Group title={t('settings.templates')} guide="capture-and-organize" testID="settings.group.templates">
         <GroupRow
           testID="settings.button.templates-repo-picker"
           onPress={onOpenTemplatesRepoPicker}
@@ -1264,7 +1264,7 @@ export function SettingsContent(props: SettingsContentProps) {
       </Group>
 
       {onPublishSite ? (
-        <Group title={t('publishSite.title')} guide="publish-your-notes">
+        <Group title={t('publishSite.title')} guide="publish-your-notes" testID="settings.group.publish-site">
           <GroupRow
             testID={isPro ? 'settings.button.publish-site' : 'settings.row.publish-site-locked'}
             onPress={isPro ? onPublishSite : () => promptProUpgrade(t, onOpenPaywall)}
@@ -1285,7 +1285,7 @@ export function SettingsContent(props: SettingsContentProps) {
         </Group>
       ) : null}
 
-      <Group title={t('common.sync')} guide="saving-and-syncing">
+      <Group title={t('common.sync')} guide="saving-and-syncing" testID="settings.group.sync">
         <GroupRow
           testID="settings.row.floating-git-button"
           trailing={
@@ -1427,7 +1427,7 @@ export function SettingsContent(props: SettingsContentProps) {
         ) : null}
       </Group>
 
-      <Group title={t('settings.artificialIntelligence')} guide="ai-assistant">
+      <Group title={t('settings.artificialIntelligence')} guide="ai-assistant" testID="settings.group.ai">
         <GroupRow
           testID={isPro ? undefined : 'settings.row.ai-locked-enable'}
           onPress={isPro ? undefined : () => promptProUpgrade(t, onOpenPaywall)}
@@ -1647,7 +1647,7 @@ export function SettingsContent(props: SettingsContentProps) {
           </GroupRow>
         </Group>
 
-        <Group title={t('settings.providers')} guide="ai-assistant">
+        <Group title={t('settings.providers')} guide="ai-assistant" testID="settings.group.providers">
           {visibleProviders.map((provider) => {
             const availability = providerAvailability[provider.id];
             const isUnavailable = availability?.kind === 'unavailable';

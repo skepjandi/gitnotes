@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-21
 
+### fix(android): splash logo is no longer smaller than on iOS
+
+**What:** The Android splash logo was composited at 240dp on the plugin's fixed 288dp canvas, so it rendered smaller than the iOS splash. It is now 288dp, the canvas maximum. The logo's farthest pixel sits about 96dp from centre, exactly at the edge of Android 12's 192dp circular icon mask, so nothing is clipped. Rebuild the native project (`expo prebuild --clean`) to regenerate the drawables.
+
 ### chore(release): bump app version to 1.9.2
 
 **What:** Updated the package and Expo app versions to 1.9.2. Includes the self-hosted Gitea/Forgejo SSH clone fix ([#1911](https://github.com/skepjandi/gitnotes/pull/1911)).

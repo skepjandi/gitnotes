@@ -3,6 +3,8 @@ import { Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native'
 import { Surface } from './Surface';
 import { useTheme, useTokens } from '../../contexts/ThemeContext';
 
+const ACTIVE_BORDER_WIDTH = 1.5;
+
 export interface ChipProps {
   label?: string;
   active?: boolean;
@@ -19,11 +21,12 @@ export function Chip(props: ChipProps) {
   const { label, active = false, onPress, onLongPress, leading, trailing, style, children, testID } = props;
   const { style: themeStyle } = useTheme();
   const { colors, spacing, type } = useTokens();
+  const activeFill = /^#[0-9a-f]{6}$/i.test(colors.accent) ? `${colors.accent}1F` : colors.surfaceSecondary;
   const flatStyle: ViewStyle | undefined =
     themeStyle === 'flat'
       ? {
-          backgroundColor: active ? colors.surfaceSecondary : 'transparent',
-          borderWidth: StyleSheet.hairlineWidth,
+          backgroundColor: active ? activeFill : 'transparent',
+          borderWidth: active ? ACTIVE_BORDER_WIDTH : StyleSheet.hairlineWidth,
           borderColor: active ? colors.accent : colors.border,
         }
       : undefined;

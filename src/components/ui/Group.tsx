@@ -3,10 +3,15 @@ import { AccessibilityState, Pressable, StyleProp, Text, View, ViewStyle, StyleS
 import { Surface } from './Surface';
 import { useTheme, useTokens } from '../../contexts/ThemeContext';
 import { readableInk } from '../../theme/tokens';
+import { useTranslation } from 'react-i18next';
+import { GuideLink } from './GuideLink';
+import { GUIDE_TITLES, type GuideSlug } from '../../utils/guides';
 
 export interface GroupProps {
   title?: string;
   badge?: string;
+  /** Beginner guide that explains this group; shown as a help icon beside the title. */
+  guide?: GuideSlug;
   footer?: string;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
@@ -14,7 +19,8 @@ export interface GroupProps {
 }
 
 export function Group(props: GroupProps) {
-  const { title, badge, footer, style, children, testID } = props;
+  const { title, badge, guide, footer, style, children, testID } = props;
+  const { t } = useTranslation();
   const { style: themeStyle } = useTheme();
   const { colors, spacing } = useTokens();
   const items = React.Children.toArray(children).filter(Boolean);
@@ -39,6 +45,11 @@ export function Group(props: GroupProps) {
               <Text className="text-xs font-semibold" style={{ color: readableInk(colors.accent) }}>
                 {badge}
               </Text>
+            </View>
+          )}
+          {guide && (
+            <View className="ml-auto mr-2">
+              <GuideLink slug={guide} variant="icon" label={t(`settings.helpGuides.items.${guide}`, { defaultValue: GUIDE_TITLES[guide] })} testID={`${testID ?? 'group'}.guide-${guide}`} />
             </View>
           )}
         </View>

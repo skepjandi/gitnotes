@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-21
 
+### feat(settings): guides sit beside the settings they explain
+
+**What:** Settings → Help & guides used to list all nine beginner guides in one place. Each guide now has a help icon next to the title of the group it explains: Quick setup (Getting started), Repositories (Where to store your notes), Accounts (Connect your account), Sync and Sync engine (Saving and syncing), Templates (Capture and organize), Publish site (Publish your notes), AI and Providers (AI assistant), Wording (Glossary). Help & guides keeps one "Browse all guides" row.
+
 ### fix(android): frosted headers and tab bar, visible rims on dark surfaces
 
 **What:** Android drew the screen header and the floating tab bar as solid fills, so the blur iOS shows never appeared, and its raised surfaces (icon buttons, search pill, cards) used a shadow-coloured border that is invisible on the near-black dark palettes. Headers and the neumorphic tab bar now blur the content behind them on Android 12+ through `expo-blur`'s `BlurTargetView` (Home, Notes, Git, Todos and Settings; the tab bar blurs the focused scene). Screens without a blur source and Android 11 and below get a near-opaque tint of the surface colour. Dark surfaces get a light rim and light surfaces a shadow-tinted edge, so circles and pills read the way they do on iOS.

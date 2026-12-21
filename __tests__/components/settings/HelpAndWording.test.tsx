@@ -41,16 +41,24 @@ describe('Settings wording and guides', () => {
     expect(useLanguageStyleStore.getState()).toMatchObject({ plainLanguage: true, chosen: true });
   });
 
-  it('opens each guide on the website', () => {
+  it('links the full guide index from Help & guides, without listing every guide', () => {
     const open = jest.fn().mockResolvedValue(true);
     reactNative.Linking = { openURL: open };
-    const { getByTestId } = render(<HelpGuidesGroup colors={colors} />);
+    const { getByTestId, queryByTestId } = render(<HelpGuidesGroup colors={colors} />);
 
-    for (const slug of GUIDE_SLUGS) {
-      fireEvent.press(getByTestId(`settings.row.guide-${slug}`));
-      expect(open).toHaveBeenLastCalledWith(`https://gitnotes.org/guides/${slug}`);
-    }
     fireEvent.press(getByTestId('settings.row.guides-all'));
     expect(open).toHaveBeenLastCalledWith(guideUrl());
+    for (const slug of GUIDE_SLUGS) {
+      expect(queryByTestId(`settings.row.guide-${slug}`)).toBeNull();
+    }
+  });
+
+  it('puts the glossary guide next to the wording setting', () => {
+    const open = jest.fn().mockResolvedValue(true);
+    reactNative.Linking = { openURL: open };
+    const { getByTestId } = render(<PlainLanguageGroup colors={colors} />);
+
+    fireEvent.press(getByTestId('group.guide-glossary'));
+    expect(open).toHaveBeenLastCalledWith('https://gitnotes.org/guides/glossary');
   });
 });

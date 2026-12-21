@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-21
 
+### fix(git): cloning a self-hosted Gitea or Forgejo over SSH no longer dials the wrong host and port
+
+**What:** With SSH switched on for a Gitea/Forgejo host, the remote was built from the API URL, so `https://git.example.com:8443/api/v1` became `git@git.example.com:8443/api/v1:owner/repo.git`. libgit2 read that as port 22, so a server behind a reverse proxy or VPN (for example Netbird) that only forwards its web port timed out with `failed to connect to <host>: Connection timed out`. The remote is now `ssh://git@<host>[:<ssh port>]/owner/repo.git`. The SSH key sheet has an SSH port field (Gitea/Forgejo), says to add the key in the server's own key settings instead of GitHub's, and opens that page. `git@host:2200/owner/repo` is now refused instead of being read as port 22. Connection failures show guidance about the SSH port, the VPN or proxy and the host URL, and the self-hosted URL field explains the `/api/v1` form.
+
 ### feat(settings): guides sit beside the settings they explain
 
 **What:** Settings → Help & guides used to list all nine beginner guides in one place. Each guide now has a help icon next to the title of the group it explains: Quick setup (Getting started), Repositories (Where to store your notes), Accounts (Connect your account), Sync and Sync engine (Saving and syncing), Templates (Capture and organize), Publish site (Publish your notes), AI and Providers (AI assistant), Wording (Glossary). Help & guides keeps one "Browse all guides" row.

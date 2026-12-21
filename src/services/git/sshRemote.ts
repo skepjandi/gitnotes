@@ -54,10 +54,23 @@ export function parseSshUrl(input: string): ParsedSshUrl | null {
 
   const scpMatch = url.match(/^([^:/]+):(.+)$/);
   if (!scpMatch) return null;
-  if (/^\d+$/.test(scpMatch[2].split('/')[0]) && !scpMatch[1].includes('@')) return null;
+  // `git@host:2200/owner/repo` is a port written scp-style, which git reads as
+  // port 22 with a path starting `2200/`. Refuse it rather than dial the wrong port.
+  if (/^\d+$/.test(scpMatch[2].split('/')[0])) return null;
   const authority = parseAuthority(scpMatch[1]);
   if (!authority || authority.port !== DEFAULT_SSH_PORT) return null;
   return { ...authority, path: scpMatch[2] };
+}
+
+/**
+ * A port typed into a settings field: blank is "use the default" (`port: null`),
+ * anything else must be a whole number from 1 to 65535.
+ */
+export function parseSshPortInput(input: string): { valid: boolean; port: number | null } {
+  const text = input.trim();
+  if (text === '') return { valid: true, port: null };
+  const port = /^\d{1,5}$/.test(text) ? Number(text) : NaN;
+  return port >= 1 && port <= 65535 ? { valid: true, port } : { valid: false, port: null };
 }
 
 export function isSshUrl(url: string): boolean {

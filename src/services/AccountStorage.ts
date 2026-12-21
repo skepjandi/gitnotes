@@ -23,6 +23,8 @@ const PER_HOST_SSH_PRIVATE_PREFIX_WEB = '@gitnotes:ssh_private:';
 const PER_HOST_SSH_PUBLIC_PREFIX_WEB = '@gitnotes:ssh_public:';
 const USE_SSH_KEY_PREFIX_WEB = '@gitnotes:host_use_ssh:';
 const USE_SSH_KEY_PREFIX_NATIVE = 'gitnotes_host_use_ssh_';
+// Not a secret, so AsyncStorage on every platform.
+const HOST_SSH_PORT_KEY_PREFIX = '@gitnotes:host_ssh_port:';
 
 // Arbitrary-host SSH remotes: trusted host-key fingerprints (public data) and
 // the private key used for a server, both keyed by `host:port`.
@@ -911,12 +913,34 @@ export class AccountStorage {
     await writeHostUseSsh(hostId, useSsh);
   }
 
+  /**
+   * SSH port of a self-hosted host (Gitea/Forgejo), separate from the web port
+   * in its instance URL. `null` means the default port 22.
+   */
+  static async getHostSshPort(hostId: string): Promise<number | null> {
+    const raw = await AsyncStorage.getItem(HOST_SSH_PORT_KEY_PREFIX + hostId);
+    const port = raw === null ? NaN : Number(raw);
+    return Number.isInteger(port) && port >= 1 && port <= 65535 ? port : null;
+  }
+
+  static async setHostSshPort(hostId: string, port: number | null): Promise<void> {
+    if (port === null || port === 22) {
+      await AsyncStorage.removeItem(HOST_SSH_PORT_KEY_PREFIX + hostId);
+      return;
+    }
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('SSH port must be a number from 1 to 65535.');
+    }
+    await AsyncStorage.setItem(HOST_SSH_PORT_KEY_PREFIX + hostId, String(port));
+  }
+
   static async removeHostConnection(hostId: string): Promise<void> {
     const hosts = await listHostConnections();
     const remaining = hosts.filter((h) => h.id !== hostId);
     await writeHostConnections(remaining);
     await deleteHostToken(hostId);
     await deleteSshKey(hostId);
+    await AsyncStorage.removeItem(HOST_SSH_PORT_KEY_PREFIX + hostId).catch(() => undefined);
     const useSshKey = USE_SSH_KEY_PREFIX_NATIVE + hostId.replace(/[^A-Za-z0-9_]/g, '_');
     await SecureStore.deleteItemAsync(useSshKey).catch(() => undefined);
 

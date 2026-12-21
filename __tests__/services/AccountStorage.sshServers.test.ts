@@ -125,3 +125,23 @@ describe('per-server SSH keys', () => {
     await AccountStorage.deleteSshKey('host-1');
   });
 });
+
+describe('AccountStorage host SSH port', () => {
+  const HOST = 'account-1:forgejo:proxy';
+
+  it('is null until set, then round-trips', async () => {
+    expect(await AccountStorage.getHostSshPort(HOST)).toBeNull();
+    await AccountStorage.setHostSshPort(HOST, 2222);
+    expect(await AccountStorage.getHostSshPort(HOST)).toBe(2222);
+  });
+
+  it('clears on null or the default port', async () => {
+    await AccountStorage.setHostSshPort(HOST, 2222);
+    await AccountStorage.setHostSshPort(HOST, 22);
+    expect(await AccountStorage.getHostSshPort(HOST)).toBeNull();
+  });
+
+  it.each([0, 65536, 1.5, -1])('rejects %p', async (port) => {
+    await expect(AccountStorage.setHostSshPort(HOST, port)).rejects.toThrow('SSH port');
+  });
+});

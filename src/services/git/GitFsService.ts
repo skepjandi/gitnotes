@@ -3,6 +3,7 @@ import { parseRepoPath } from '../../utils/gitPathParser';
 import { clone as nativeClone } from './engine/GitEngine';
 import * as GitEngine from './engine/GitEngine';
 import { StorageService } from '../StorageService';
+import { AccountStorage } from '../AccountStorage';
 import { autoMergeCrdtConflicts } from './conflictResolution';
 import { makeGitFs, type PromiseFsClient } from './gitFs';
 import { gitHttp } from './gitHttp';
@@ -269,15 +270,46 @@ export interface RemoteUrlOptions {
   useSsh: boolean;
   provider: string;
   instanceBaseUrl: string | null;
+  /**
+   * SSH port of a self-hosted server. It is NOT the web port in
+   * `instanceBaseUrl`: a Forgejo/Gitea web UI on 3000 or behind a reverse proxy
+   * on 443 still serves SSH on its own port. Omitted or 22 means the default.
+   */
+  sshPort?: number | null;
 }
 
 function stripApiV1Suffix(url: string): string {
   return url.replace(/\/api\/v1\/?$/, '');
 }
 
+const URL_HOST_PATTERN = /^[a-z][a-z0-9+.-]*:\/\/(?:[^/@]*@)?(\[[^\]]+\]|[^/:?#]+)/i;
+
+/** Host of a self-hosted instance URL (`https://host:8443/sub/api/v1` -> `host`). */
+function hostOfInstanceUrl(instanceBaseUrl: string): string | null {
+  return instanceBaseUrl.trim().match(URL_HOST_PATTERN)?.[1] ?? null;
+}
+
+/**
+ * `ssh://git@host[:port]/owner/repo.git` for a self-hosted Gitea/Forgejo. The
+ * web URL's port and path prefix (`/api/v1`, a sub-path proxy) never belong in
+ * an SSH remote, and the scp form `git@host:owner/repo` cannot carry a port.
+ */
+function selfHostedSshUrl(
+  owner: string,
+  repo: string,
+  instanceBaseUrl: string,
+  sshPort: number | null | undefined,
+): string | null {
+  const host = hostOfInstanceUrl(instanceBaseUrl);
+  if (!host) return null;
+  const port = Number.isInteger(sshPort) && sshPort! >= 1 && sshPort! <= 65535 && sshPort !== 22 ? `:${sshPort}` : '';
+  return `ssh://git@${host}${port}/${owner}/${repo}.git`;
+}
+
 /**
  * Constructs the git remote URL for a repository.
- * SCP-style SSH URLs: git@github.com:owner/repo.git
+ * GitHub/GitLab SSH: git@github.com:owner/repo.git
+ * Self-hosted SSH:   ssh://git@host[:sshPort]/owner/repo.git
  * HTTPS URLs: https://github.com/owner/repo.git
  */
 export function remoteUrlForHost(
@@ -285,13 +317,13 @@ export function remoteUrlForHost(
   repo: string,
   opts: RemoteUrlOptions,
 ): string {
-  const { useSsh, provider, instanceBaseUrl } = opts;
+  const { useSsh, provider, instanceBaseUrl, sshPort } = opts;
   if (useSsh) {
     if (provider === 'github') return `git@github.com:${owner}/${repo}.git`;
     if (provider === 'gitlab') return `git@gitlab.com:${owner}/${repo}.git`;
     if (instanceBaseUrl) {
-      const host = instanceBaseUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
-      return `git@${host}:${owner}/${repo}.git`;
+      const url = selfHostedSshUrl(owner, repo, instanceBaseUrl, sshPort);
+      if (url) return url;
     }
     return `git@github.com:${owner}/${repo}.git`;
   }
@@ -310,6 +342,33 @@ async function savedSshRemoteUrl(opts: Pick<CloneOpts, 'repoId' | 'repoPath'>): 
   const repos = await StorageService.getSavedRepositories();
   const repo = repos.find((entry) => (opts.repoId ? entry.id === opts.repoId : entry.path === opts.repoPath));
   return repo?.provider === 'ssh' ? repo.remoteUrl : undefined;
+}
+
+/**
+ * The SSH remote of a repo on a connected host that has SSH switched on (and a
+ * key), or undefined when it should clone over HTTPS. Every clone entry point
+ * — add, lazy pull-reader clone, corruption recovery, re-clone — reaches
+ * `clone` without a URL, so selecting the endpoint here keeps them all on the
+ * host's configured SSH endpoint instead of silently falling back to HTTPS.
+ */
+async function connectedHostSshRemoteUrl(
+  opts: Pick<CloneOpts, 'repoId' | 'repoPath'>,
+  owner: string,
+  repo: string,
+): Promise<string | undefined> {
+  const repos = await StorageService.getSavedRepositories();
+  const saved = repos.find((entry) => (opts.repoId ? entry.id === opts.repoId : entry.path === opts.repoPath));
+  if (!saved?.hostId || saved.provider === 'ssh') return undefined;
+  if (!(await AccountStorage.getHostUseSsh(saved.hostId))) return undefined;
+  if (!(await AccountStorage.getSshKey(saved.hostId))) return undefined;
+  const host = await AccountStorage.getHostConnection(saved.hostId);
+  if (!host) return undefined;
+  return remoteUrlForHost(owner, repo, {
+    useSsh: true,
+    provider: host.provider,
+    instanceBaseUrl: host.instanceBaseUrl,
+    sshPort: await AccountStorage.getHostSshPort(saved.hostId),
+  });
 }
 
 /**
@@ -394,6 +453,7 @@ export class GitFsService {
         const remoteUrl =
           opts.remoteUrlOverride ??
           (await savedSshRemoteUrl(opts)) ??
+          (await connectedHostSshRemoteUrl(opts, info.owner, info.repo)) ??
           remoteUrlForHost(info.owner, info.repo, {
             useSsh: false,
             provider: opts.provider ?? 'github',

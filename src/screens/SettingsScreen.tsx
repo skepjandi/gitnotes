@@ -56,7 +56,8 @@ import { Group, GroupRow, ScreenHeader, useScreenHeaderHeight, useTabBarHeight }
 import { BlurScope, BlurSource } from '../components/ui/BlurScope';
 import { SettingsContent } from '../components/settings/SettingsContent';
 import { SettingsModals } from '../components/settings/SettingsModals';
-import { SSHKeyModal } from '../components/settings/SettingsModals';
+import { SSHKeyModal, SshPortModal } from '../components/settings/SettingsModals';
+import { parseSshPortInput } from '../services/git/sshRemote';
 import { SshRepoModal, type SshRepoSubmission } from '../components/settings/SshRepoModal';
 import { parseSshKeyImportProblem, SshHostKeyError } from '../services/git/sshRemote';
 import { OAuthPermissionModal, type OAuthScope } from '../components/settings/OAuthPermissionModal';
@@ -240,6 +241,10 @@ export default function SettingsScreen() {
   const [sshModalHostId, setSshModalHostId] = useState<string | null>(null);
   const [sshKeyData, setSshKeyData] = useState<{ publicKey: string; privateKey: string } | null>(null);
   const [sshGenerating, setSshGenerating] = useState(false);
+  const [sshPortInput, setSshPortInput] = useState('');
+  const [hostSshPort, setHostSshPortState] = useState<Record<string, number | null>>({});
+  const [sshPortEditHostId, setSshPortEditHostId] = useState<string | null>(null);
+  const [sshPortEditInput, setSshPortEditInput] = useState('');
   const [hostUseSsh, setHostUseSsh] = useState<Record<string, boolean>>({});
   const [appIcon, setAppIcon] = useState<AppIconName | null>(null);
   const [appIconSupported, setAppIconSupported] = useState(false);
@@ -261,8 +266,13 @@ export default function SettingsScreen() {
 
   const loadHostUseSsh = useCallback(async (hosts: Array<{ id: string }>) => {
     const results: Record<string, boolean> = {};
-    await Promise.all(hosts.map(async (h) => { results[h.id] = await AccountStorage.getHostUseSsh(h.id); }));
+    const ports: Record<string, number | null> = {};
+    await Promise.all(hosts.map(async (h) => {
+      results[h.id] = await AccountStorage.getHostUseSsh(h.id);
+      ports[h.id] = await AccountStorage.getHostSshPort(h.id);
+    }));
     setHostUseSsh(results);
+    setHostSshPortState(ports);
   }, []);
 
   useEffect(() => {
@@ -1221,6 +1231,7 @@ export default function SettingsScreen() {
     const useSsh = await AccountStorage.getHostUseSsh(hostId);
     if (!useSsh) {
       setSshModalHostId(hostId);
+      setSshPortInput('');
       setSshGenerating(true);
       setShowSSHModal(true);
       try {
@@ -1262,13 +1273,31 @@ export default function SettingsScreen() {
 
   const handleSaveSSHKey = useCallback(async () => {
     if (!sshModalHostId || !sshKeyData) return;
+    const { port } = parseSshPortInput(sshPortInput);
     await AccountStorage.setSshKey(sshModalHostId, sshKeyData);
+    await AccountStorage.setHostSshPort(sshModalHostId, port);
     await AccountStorage.setHostUseSsh(sshModalHostId, true);
+    setHostSshPortState((prev) => ({ ...prev, [sshModalHostId]: port }));
     setShowSSHModal(false);
     setSshKeyData(null);
     setSshModalHostId(null);
     HapticService.success();
-  }, [sshModalHostId, sshKeyData]);
+  }, [sshModalHostId, sshKeyData, sshPortInput]);
+
+  const handleEditSshPort = useCallback((hostId: string) => {
+    setSshPortEditInput(hostSshPort[hostId] ? String(hostSshPort[hostId]) : '');
+    setSshPortEditHostId(hostId);
+  }, [hostSshPort]);
+
+  const handleSaveSshPort = useCallback(async () => {
+    if (!sshPortEditHostId) return;
+    const { valid, port } = parseSshPortInput(sshPortEditInput);
+    if (!valid) return;
+    await AccountStorage.setHostSshPort(sshPortEditHostId, port);
+    setHostSshPortState((prev) => ({ ...prev, [sshPortEditHostId]: port }));
+    setSshPortEditHostId(null);
+    HapticService.success();
+  }, [sshPortEditHostId, sshPortEditInput]);
 
   const handleCopySSHPublicKey = useCallback(async (publicKey: string) => {
     try {
@@ -1280,9 +1309,20 @@ export default function SettingsScreen() {
     }
   }, []);
 
+  const sshModalHost = useMemo(
+    () => accountSummaries.flatMap((summary) => summary.hosts).find((host) => host.id === sshModalHostId) ?? null,
+    [accountSummaries, sshModalHostId],
+  );
+
   const handleOpenSSHSettings = useCallback(() => {
+    const instanceUrl = sshModalHost?.instanceBaseUrl;
+    const isSelfHosted = sshModalHost?.provider === 'gitea' || sshModalHost?.provider === 'forgejo';
+    if (isSelfHosted && instanceUrl) {
+      Linking.openURL(`${instanceUrl.replace(/\/api\/v1\/?$/, '').replace(/\/+$/, '')}/user/settings/keys`);
+      return;
+    }
     Linking.openURL('https://github.com/settings/keys');
-  }, []);
+  }, [sshModalHost]);
 
   const handleAppIconSelect = useCallback(async (name: AppIconName) => {
     setAppIconLoading(true);
@@ -1710,6 +1750,8 @@ export default function SettingsScreen() {
         syncHealth={syncHealth}
         onToggleSSH={handleToggleSSH}
         hostUseSsh={hostUseSsh}
+        hostSshPort={hostSshPort}
+        onEditSshPort={handleEditSshPort}
         appIcon={appIcon}
         appIconPreviewSource={getAppIconPreviewAsset(appIcon, isDark)}
         appIconSupported={appIconSupported}
@@ -1799,10 +1841,21 @@ export default function SettingsScreen() {
         visible={showSSHModal}
         generating={sshGenerating}
         publicKey={sshKeyData?.publicKey ?? null}
+        provider={sshModalHost?.provider ?? null}
+        sshPort={sshPortInput}
+        onSshPortChange={setSshPortInput}
         onCopy={handleCopySSHPublicKey}
         onOpenSettings={handleOpenSSHSettings}
         onSave={handleSaveSSHKey}
         onClose={() => { setShowSSHModal(false); setSshKeyData(null); setSshModalHostId(null); }}
+        colors={colors}
+      />
+      <SshPortModal
+        visible={sshPortEditHostId !== null}
+        port={sshPortEditInput}
+        onChangePort={setSshPortEditInput}
+        onSave={() => void handleSaveSshPort()}
+        onClose={() => setSshPortEditHostId(null)}
         colors={colors}
       />
       <ConnectHostModal

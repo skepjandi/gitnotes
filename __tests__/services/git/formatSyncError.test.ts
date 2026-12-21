@@ -61,4 +61,18 @@ describe('formatSyncError', () => {
       expect(formatSyncError('Permission denied (publickey)')).toContain('SSH key not recognized');
     });
   });
+
+  describe('unreachable server', () => {
+    it.each([
+      'git error: failed to connect to proxy.example.com: Connection timed out; class=Os (2)',
+      'failed to connect to 10.0.0.1: Operation timed out',
+      'failed to resolve address for git.example.com/api/v1: nodename nor servname provided',
+    ])('points at the address, VPN or proxy and SSH port for %p', (raw) => {
+      const message = formatSyncError(raw);
+
+      expect(message).toContain("Couldn't reach the server");
+      expect(message).toContain('SSH port');
+      expect(message).not.toContain('No connection');
+    });
+  });
 });

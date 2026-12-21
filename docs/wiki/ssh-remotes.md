@@ -13,6 +13,24 @@
 
 The older per-host key flow (a key *generated* per connected provider, toggled in Settings) is unchanged.
 
+## Self-hosted Gitea / Forgejo behind a proxy or VPN
+
+Two SSH entry points exist and they differ on ports:
+
+| Entry point | Remote URL | Port |
+|---|---|---|
+| Per-host SSH toggle (Settings → host → SSH), clone via `remoteUrlForHost` (`GitFsService.ts`) | GitHub/GitLab: `git@github.com:owner/repo.git`. Gitea/Forgejo: `ssh://git@<host>[:<sshPort>]/owner/repo.git` | The host's **SSH port**, saved by `AccountStorage.setHostSshPort` (the key modal's *SSH port* field). Empty means 22 |
+| Add a repository by SSH URL | the URL as typed | the `:port` in an `ssh://` URL |
+
+Rules that matter when a reverse proxy or VPN (Netbird, Tailscale, Cloudflare Tunnel) is in front of the server:
+
+- The web address you connect with (`https://git.example.com:8443/api/v1`) is **not** the SSH endpoint. `remoteUrlForHost` keeps only its host name; the web port, `/api/v1` and any sub-path prefix are dropped. SSH always uses the separate SSH port setting.
+- The proxy must forward that TCP port to the server's SSH service. A web-only proxy leaves the port filtered, and libgit2 waits for the OS connect timeout (about 75 s on iOS and macOS) before reporting `failed to connect to <host>: … timed out`.
+- `git@host:2200/owner/repo` is **not** a port. scp-style syntax has no port, so git reads it as port 22 and a path starting `2200/`. `parseSshUrl` rejects it; write `ssh://git@host:2200/owner/repo.git`.
+- A token (HTTPS) clone needs no SSH setup. If SSH is switched on for a host, every clone of that host uses SSH; switch it off in Settings to clone over HTTPS.
+
+Unreachable-server failures (`failed to connect to …`, `failed to resolve address …`, connect timeouts) get guidance appended in `RepoImportService` (`connectionHint.ts`: SSH port and proxy/VPN for SSH, VPN/proxy and host URL for HTTPS) and a dedicated message in `formatSyncError`.
+
 ## Why host-key pinning is mandatory
 
 libgit2 refuses an SSH connection whose host key is not in `~/.ssh/known_hosts` unless a `certificate_check` callback accepts it. Mobile devices have no `known_hosts`, so an SSH remote cannot connect at all without that callback. The engine therefore installs one on every SSH operation (`rust/src/engine/hostkey.rs`) and pins the server's SHA-256 fingerprint.

@@ -256,6 +256,7 @@ jest.mock('@/components/settings/SettingsContent', () => ({
 jest.mock('@/components/settings/SettingsModals', () => ({
   SettingsModals: () => null,
   SSHKeyModal: () => null,
+  SshPortModal: () => null,
 }));
 jest.mock('@/components/ConnectHostModal', () => ({ ConnectHostModal: () => null }));
 jest.mock('@/components/ai/ModelSelector', () => ({ ModelSelector: () => null }));

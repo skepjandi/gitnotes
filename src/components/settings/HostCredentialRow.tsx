@@ -21,6 +21,9 @@ export type HostCredentialRowProps = {
   patLoading: boolean;
   patError: string | null;
   onToggleSSH: () => void;
+  /** Self-hosted Gitea/Forgejo only: the saved SSH port (`null` = default 22) and its editor. */
+  sshPort?: number | null;
+  onEditSshPort?: () => void;
   onOAuthPress: () => void;
   onAppPress: () => void;
   onPatPress: () => void;
@@ -71,6 +74,8 @@ export function HostCredentialRow({
   patLoading,
   patError,
   onToggleSSH,
+  sshPort,
+  onEditSshPort,
   onOAuthPress,
   onAppPress,
   onPatPress,
@@ -98,6 +103,24 @@ export function HostCredentialRow({
               {sshEnabled ? 'Enabled for Git operations' : 'Use HTTPS for Git operations'}
             </Text>
           </GroupRow>
+          {sshEnabled && onEditSshPort ? (
+            <GroupRow
+              leading={<Ionicons name="swap-horizontal-outline" size={19} color={colors.textSecondary} />}
+              trailing={
+                <ActionLabel
+                  label={t('common.edit')}
+                  color={colors.primary}
+                  onPress={onEditSshPort}
+                  testID={`settings.button.edit-ssh-port.${hostId}`}
+                />
+              }
+            >
+              <Text style={{ color: colors.text, fontSize: type.sm, fontWeight: '600' }}>{t('settings.sshPortLabel')}</Text>
+              <Text style={{ color: colors.textSecondary, fontSize: type.xs, marginTop: 2 }}>
+                {sshPort ? String(sshPort) : t('settings.sshPortDefault')}
+              </Text>
+            </GroupRow>
+          ) : null}
         </View>
       );
     case 'oauth':

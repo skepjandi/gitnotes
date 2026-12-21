@@ -1,6 +1,8 @@
 import { GitFsService, remoteUrlForHost } from '@/services/git/GitFsService';
+import { parseSshUrl } from '@/services/git/sshRemote';
 import { autoMergeCrdtConflicts } from '@/services/git/conflictResolution';
 import { StorageService } from '@/services/StorageService';
+import { AccountStorage } from '@/services/AccountStorage';
 import * as GitEngine from '@/services/git/engine/GitEngine';
 import * as KeepAwake from 'expo-keep-awake';
 
@@ -221,7 +223,40 @@ describe('remoteUrlForHost', () => {
     });
   });
 
-  describe('SSH URLs (unchanged — out of scope for this fix)', () => {
+  describe('self-hosted Gitea/Forgejo SSH', () => {
+    const ssh = (instanceBaseUrl: string, sshPort?: number | null) =>
+      remoteUrlForHost('alice', 'notes', { useSsh: true, provider: 'forgejo', instanceBaseUrl, sshPort });
+
+    it('drops /api/v1 so the host is not corrupted', () => {
+      expect(ssh('https://git.example.com/api/v1')).toBe('ssh://git@git.example.com/alice/notes.git');
+    });
+
+    it('never reuses the web port or a sub-path prefix as the SSH endpoint', () => {
+      expect(ssh('https://proxy.example.com:8443/forgejo/api/v1')).toBe('ssh://git@proxy.example.com/alice/notes.git');
+      expect(ssh('http://100.64.0.5:3000/api/v1/')).toBe('ssh://git@100.64.0.5/alice/notes.git');
+    });
+
+    it('uses the configured SSH port', () => {
+      expect(ssh('https://git.example.com/api/v1', 2222)).toBe('ssh://git@git.example.com:2222/alice/notes.git');
+    });
+
+    it.each([22, null, undefined, 0, 70000, 1.5])('treats SSH port %p as the default', (port) => {
+      expect(ssh('https://git.example.com/api/v1', port as number | null | undefined)).toBe(
+        'ssh://git@git.example.com/alice/notes.git',
+      );
+    });
+
+    it('keeps IPv6 hosts bracketed', () => {
+      expect(ssh('http://[fd00::1]:3000/api/v1', 2222)).toBe('ssh://git@[fd00::1]:2222/alice/notes.git');
+    });
+
+    it('produces a URL the SSH parser maps to the intended server and port', () => {
+      const parsed = parseSshUrl(ssh('https://proxy.example.com:8443/api/v1', 2200));
+      expect(parsed).toMatchObject({ user: 'git', host: 'proxy.example.com', port: 2200, path: '/alice/notes.git' });
+    });
+  });
+
+  describe('SSH URLs (GitHub / GitLab keep the scp form)', () => {
     it('returns GitHub SSH URL', () => {
       const url = remoteUrlForHost('owner', 'repo', {
         useSsh: true,
@@ -298,5 +333,80 @@ describe('GitFsService.clone remote selection', () => {
     await GitFsService.clone({ repoPath: 'owner/repo', branch: 'main', repoId: 'github:1', provider: 'github' });
 
     expect(clone).toHaveBeenCalledWith('https://github.com/owner/repo.git', expect.any(String), 'github:1');
+  });
+});
+
+describe('GitFsService.clone on a connected self-hosted host with SSH enabled', () => {
+  const clone = GitEngine.clone as jest.MockedFunction<typeof GitEngine.clone>;
+  const HOST_ID = 'account-1:forgejo:proxy';
+  const hostedRepo = {
+    id: 'forgejo:1',
+    name: 'notes',
+    path: 'alice/notes',
+    provider: 'forgejo' as const,
+    hostId: HOST_ID,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(KeepAwake.activateKeepAwakeAsync).mockResolvedValue(undefined);
+    jest.mocked(KeepAwake.deactivateKeepAwake).mockResolvedValue(undefined);
+    clone.mockResolvedValue('');
+    jest.mocked(StorageService.getSavedRepositories).mockResolvedValue([hostedRepo]);
+    jest.spyOn(AccountStorage, 'getHostUseSsh').mockResolvedValue(true);
+    jest.spyOn(AccountStorage, 'getSshKey').mockResolvedValue({ privateKey: 'PRIV', publicKey: 'PUB' });
+    jest.spyOn(AccountStorage, 'getHostSshPort').mockResolvedValue(2222);
+    jest.spyOn(AccountStorage, 'getHostConnection').mockResolvedValue({
+      id: HOST_ID,
+      accountId: 'account-1',
+      provider: 'forgejo',
+      instanceBaseUrl: 'https://proxy.example.com:8443/api/v1',
+      hostLogin: 'alice',
+      hostUserId: 1,
+      name: 'Forgejo',
+      email: null,
+      avatarUrl: null,
+      addedAt: 1,
+    });
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('uses the configured SSH endpoint for a lazy or recovery clone that supplies no URL', async () => {
+    await GitFsService.clone({ repoPath: 'alice/notes', branch: 'main', repoId: 'forgejo:1', provider: 'forgejo' });
+
+    expect(clone).toHaveBeenCalledWith(
+      'ssh://git@proxy.example.com:2222/alice/notes.git',
+      expect.any(String),
+      'forgejo:1',
+    );
+  });
+
+  it('clones over HTTPS when SSH is off for the host', async () => {
+    jest.spyOn(AccountStorage, 'getHostUseSsh').mockResolvedValue(false);
+
+    await GitFsService.clone({
+      repoPath: 'alice/notes',
+      branch: 'main',
+      repoId: 'forgejo:1',
+      provider: 'forgejo',
+      instanceBaseUrl: 'https://proxy.example.com:8443/api/v1',
+    });
+
+    expect(clone).toHaveBeenCalledWith('https://proxy.example.com:8443/alice/notes.git', expect.any(String), 'forgejo:1');
+  });
+
+  it('clones over HTTPS when SSH is on but the host has no key', async () => {
+    jest.spyOn(AccountStorage, 'getSshKey').mockResolvedValue(null);
+
+    await GitFsService.clone({
+      repoPath: 'alice/notes',
+      branch: 'main',
+      repoId: 'forgejo:1',
+      provider: 'forgejo',
+      instanceBaseUrl: 'https://proxy.example.com:8443/api/v1',
+    });
+
+    expect(clone).toHaveBeenCalledWith('https://proxy.example.com:8443/alice/notes.git', expect.any(String), 'forgejo:1');
   });
 });

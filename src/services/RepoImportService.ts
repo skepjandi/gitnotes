@@ -7,6 +7,7 @@ import { resolveBranch } from './git/branchResolver';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { GitFsService, remoteUrlForHost } from './git/GitFsService';
 import { telemetryService } from './TelemetryService';
+import { withConnectionHint, type ConnectionHintContext } from './git/connectionHint';
 import {
   DEV_BUNDLE_LOAD_RETRY_MESSAGE,
   isDevBundleLoadError,
@@ -92,6 +93,7 @@ async function runImport(
   onProgress: CloneProgressCallback | undefined,
 ): Promise<ImportRepoResult> {
   const label = repoName ?? repoPath;
+  let hintContext: ConnectionHintContext = { ssh: false, sshPortConfigurable: false };
   try {
     const repos = await StorageService.getSavedRepositories();
     const repo = repos.find((entry) => entry.path === repoPath);
@@ -115,9 +117,12 @@ async function runImport(
       }
       if (hostConnection) {
         const useSsh = await AccountStorage.getHostUseSsh(hostConnection.id);
+        const selfHostedWeb = hostConnection.provider === 'gitea' || hostConnection.provider === 'forgejo';
+        hintContext = { ssh: false, sshPortConfigurable: selfHostedWeb };
         if (useSsh && repo?.id) {
           const sshKeys = await AccountStorage.getSshKey(hostConnection.id);
           if (sshKeys) {
+            hintContext = { ssh: true, sshPortConfigurable: selfHostedWeb };
             await setCredential(repo.id, {
               kind: 'SSH',
               username: 'git',
@@ -131,6 +136,7 @@ async function runImport(
                 useSsh: true,
                 provider: hostConnection.provider,
                 instanceBaseUrl: hostConnection.instanceBaseUrl,
+                sshPort: await AccountStorage.getHostSshPort(hostConnection.id),
               });
             }
           }
@@ -161,7 +167,11 @@ async function runImport(
     if (isDevBundleLoadError(error)) {
       return { ok: false, error: `${label}: ${DEV_BUNDLE_LOAD_RETRY_MESSAGE}`, retryable: true };
     }
-    return { ok: false, error: `${label}: ${classified.message}`, retryable: classified.retryable };
+    return {
+      ok: false,
+      error: `${label}: ${withConnectionHint(classified.message, hintContext)}`,
+      retryable: classified.retryable,
+    };
   }
 }
 

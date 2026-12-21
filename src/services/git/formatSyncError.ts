@@ -31,6 +31,14 @@ const MATCHERS: Matcher[] = [
     message: "This SSH server's host key isn't trusted yet. Sync again and confirm its fingerprint to continue.",
   },
   {
+    // libgit2 never reached the server. Distinct from "No connection": the
+    // device is usually online, and the cause is the host address, SSH port,
+    // or a VPN/reverse proxy that doesn't forward them.
+    needles: ['failed to connect to', 'failed to resolve address', 'connection timed out', 'operation timed out'],
+    message:
+      "Couldn't reach the server. Check the host address, that your VPN or proxy is connected, and, for SSH, the SSH port in Settings.",
+  },
+  {
     needles: ['push rejected', 'not a simple fast-forward', 'non-fast-forward', 'one or more branches were not updated', 'fetch first'],
     message: 'Someone else changed this. Pull and try again.',
   },

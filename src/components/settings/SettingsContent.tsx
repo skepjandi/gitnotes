@@ -176,6 +176,8 @@ onRemoveAccount: (id: string, login: string) => void;
   syncHealth: ForegroundSyncHealth;
   onToggleSSH: (hostId: string) => void;
   hostUseSsh: Record<string, boolean>;
+  hostSshPort?: Record<string, number | null>;
+  onEditSshPort?: (hostId: string) => void;
   appIcon: AppIconName | null;
   appIconPreviewSource?: number;
   appIconSupported: boolean;
@@ -301,6 +303,8 @@ export function SettingsContent(props: SettingsContentProps) {
     syncHealth,
     onToggleSSH,
     hostUseSsh,
+    hostSshPort,
+    onEditSshPort,
     appIcon,
     appIconPreviewSource,
     appIconSupported,
@@ -897,6 +901,12 @@ export function SettingsContent(props: SettingsContentProps) {
                               patLoading={false}
                               patError={null}
                               onToggleSSH={() => onToggleSSH(host.id)}
+                              sshPort={hostSshPort?.[host.id] ?? null}
+                              onEditSshPort={
+                                onEditSshPort && (host.provider === 'gitea' || host.provider === 'forgejo')
+                                  ? () => onEditSshPort(host.id)
+                                  : undefined
+                              }
                               onOAuthPress={() => undefined}
                               onAppPress={() => undefined}
                               onPatPress={() => undefined}

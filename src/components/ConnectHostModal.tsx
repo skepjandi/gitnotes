@@ -357,6 +357,14 @@ export function ConnectHostModal({
                 marginBottom: spacing[3],
               }}
             />
+            {provider === 'gitea' || provider === 'forgejo' ? (
+              <Text
+                testID="connect-host-instance-url-hint"
+                style={{ color: colors.textSecondary, fontSize: 12, marginTop: -spacing[2], marginBottom: spacing[3] }}
+              >
+                {t('connectHost.instanceUrlHint')}
+              </Text>
+            ) : null}
           </>
         ) : null}
 

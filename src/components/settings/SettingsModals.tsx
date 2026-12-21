@@ -12,6 +12,7 @@ import type { TemplateRepoPreference } from '../../services/TemplateRepoPreferen
 import { CloneProgressContent, type CloneProgress } from './CloneProgressModal';
 import type { AccountSummary } from '../../services/AuthService';
 import type { CredentialKind } from '../../services/git/contracts';
+import { parseSshPortInput } from '../../services/git/sshRemote';
 
 type ThemeColors = {
   background: string;
@@ -29,6 +30,10 @@ type SSHModalProps = {
   visible: boolean;
   generating: boolean;
   publicKey: string | null;
+  /** Provider of the host the key is for; self-hosted Gitea/Forgejo get their own wording and an SSH port. */
+  provider?: GitHostProvider | null;
+  sshPort?: string;
+  onSshPortChange?: (value: string) => void;
   onCopy: (key: string) => void;
   onOpenSettings: () => void;
   onSave: () => void;
@@ -40,6 +45,9 @@ export const SSHKeyModal = memo(function SSHKeyModal({
   visible,
   generating,
   publicKey,
+  provider,
+  sshPort,
+  onSshPortChange,
   onCopy,
   onOpenSettings,
   onSave,
@@ -48,6 +56,8 @@ export const SSHKeyModal = memo(function SSHKeyModal({
 }: SSHModalProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const selfHosted = provider === 'gitea' || provider === 'forgejo';
+  const portValid = parseSshPortInput(sshPort ?? '').valid;
   return (
     <Modal visible={visible} onRequestClose={onClose} bottomSheet contentStyle={{ padding: 0 }}>
       <View className="flex-row justify-between items-center px-4 pt-4 pb-3 border-b" style={{ borderColor: colors.border }}>
@@ -64,7 +74,9 @@ export const SSHKeyModal = memo(function SSHKeyModal({
           </View>
         ) : publicKey ? (
           <>
-            <Text className="text-sm mt-4 mb-3 mx-2" style={{ color: colors.textSecondary }}>{t('settings.sshKeyDescription')}</Text>
+            <Text className="text-sm mt-4 mb-3 mx-2" style={{ color: colors.textSecondary }}>
+              {selfHosted ? t('settings.sshKeyDescriptionSelfHosted') : t('settings.sshKeyDescription')}
+            </Text>
             <View
               className="rounded-lg p-4 mb-4 mx-2"
               style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}
@@ -91,11 +103,32 @@ export const SSHKeyModal = memo(function SSHKeyModal({
                 onPress={onOpenSettings}
               >
                 <Ionicons name="open-outline" size={16} color={colors.primary} />
-                <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '600' }}>{t('settings.openSshSettings')}</Text>
+                <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '600' }}>
+                  {selfHosted ? t('settings.openSshSettingsSelfHosted') : t('settings.openSshSettings')}
+                </Text>
               </TouchableOpacity>
             </View>
+            {selfHosted && onSshPortChange ? (
+              <View className="mx-2 mb-4">
+                <Text className="text-sm mb-2" style={{ color: colors.text, fontWeight: '600' }}>{t('settings.sshPortLabel')}</Text>
+                <Input
+                  value={sshPort ?? ''}
+                  onChangeText={onSshPortChange}
+                  placeholder="22"
+                  keyboardType="number-pad"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  testID="ssh-port-input"
+                />
+                <Text className="text-xs mt-2" style={{ color: portValid ? colors.textSecondary : colors.error }}>
+                  {portValid ? t('settings.sshPortHint') : t('settings.sshPortInvalid')}
+                </Text>
+              </View>
+            ) : null}
             <Button
               label={t('common.done')}
+              testID="ssh-key-done"
+              disabled={!portValid}
               onPress={onSave}
               variant="primary"
               fullWidth
@@ -107,6 +140,57 @@ export const SSHKeyModal = memo(function SSHKeyModal({
           <Text className="mx-2" style={{ color: colors.error, fontSize: 14 }}>{t('settings.sshKeyError')}</Text>
         )}
       </ScrollView>
+    </Modal>
+  );
+});
+
+type SshPortModalProps = {
+  visible: boolean;
+  port: string;
+  onChangePort: (value: string) => void;
+  onSave: () => void;
+  onClose: () => void;
+  colors: ThemeColors;
+};
+
+/** Edits the SSH port of a host that already has SSH enabled, without touching its key or repositories. */
+export const SshPortModal = memo(function SshPortModal({ visible, port, onChangePort, onSave, onClose, colors }: SshPortModalProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const valid = parseSshPortInput(port).valid;
+  return (
+    <Modal visible={visible} onRequestClose={onClose} bottomSheet contentStyle={{ padding: 0 }}>
+      <View className="flex-row justify-between items-center px-4 pt-4 pb-3 border-b" style={{ borderColor: colors.border }}>
+        <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.sshPortEditTitle')}</Text>
+        <TouchableOpacity onPress={onClose}>
+          <Ionicons name="close" size={24} color={colors.textSecondary} />
+        </TouchableOpacity>
+      </View>
+      <View className="px-4 py-4" style={{ paddingBottom: 16 + insets.bottom }}>
+        <Text className="text-sm mb-2" style={{ color: colors.text, fontWeight: '600' }}>{t('settings.sshPortLabel')}</Text>
+        <Input
+          value={port}
+          onChangeText={onChangePort}
+          placeholder="22"
+          keyboardType="number-pad"
+          autoCapitalize="none"
+          autoCorrect={false}
+          testID="ssh-port-edit-input"
+        />
+        <Text className="text-xs mt-2 mb-4" style={{ color: valid ? colors.textSecondary : colors.error }}>
+          {valid ? t('settings.sshPortHint') : t('settings.sshPortInvalid')}
+        </Text>
+        <Button
+          label={t('common.save')}
+          testID="ssh-port-edit-save"
+          disabled={!valid}
+          onPress={onSave}
+          variant="primary"
+          fullWidth
+          style={{ minHeight: 48 }}
+          textStyle={{ color: '#fff', fontWeight: '600' }}
+        />
+      </View>
     </Modal>
   );
 });

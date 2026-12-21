@@ -2,6 +2,7 @@ import {
   isSshUrl,
   parseHostKeyFailure,
   parseSshKeyImportProblem,
+  parseSshPortInput,
   parseSshUrl,
   repoPathForSshUrl,
   SshHostKeyError,
@@ -51,6 +52,9 @@ describe('parseSshUrl', () => {
     'ssh://host:0/notes.git',
     'ssh://@host/notes.git',
     'ssh://bad host/notes.git',
+    // A port written scp-style is read by git as port 22 + a path starting with the digits.
+    'git@proxy.example.com:2200/alice/notes.git',
+    'proxy.example.com:2200/alice/notes.git',
   ])('rejects %p', (input) => {
     expect(parseSshUrl(input)).toBeNull();
     expect(isSshUrl(input)).toBe(false);
@@ -194,5 +198,15 @@ describe('parseSshKeyImportProblem', () => {
 
   it('returns null for other errors', () => {
     expect(parseSshKeyImportProblem(new Error('boom'))).toBeNull();
+  });
+});
+
+describe('parseSshPortInput', () => {
+  it.each([['', null], ['  ', null], ['22', 22], [' 2222 ', 2222], ['65535', 65535]])('accepts %p', (input, port) => {
+    expect(parseSshPortInput(input)).toEqual({ valid: true, port });
+  });
+
+  it.each(['0', '65536', '-1', '22.5', 'abc', '2 2', '123456'])('rejects %p', (input) => {
+    expect(parseSshPortInput(input)).toEqual({ valid: false, port: null });
   });
 });

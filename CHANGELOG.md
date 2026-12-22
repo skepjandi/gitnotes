@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-22
+
+### fix(git): SSH remotes without a `git@` user no longer fail with "authentication required but no callback set"
+
+**What:** For `ssh://host:port/owner/repo.git` (no user in the URL), libssh2 first asks for a username only. The engine answered with the key credential, which libgit2 rejected as "authentication required but no callback set", so the key was never offered. The engine now answers that request with the stored username (default `git`) and sends the key on the next one.
+
 ## 2026-12-21
 
 ### fix(android): splash logo is no longer smaller than on iOS

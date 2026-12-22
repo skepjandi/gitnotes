@@ -119,6 +119,13 @@ fn credentials_for(
                 ));
             }
             let user = username_from_url.unwrap_or(username.as_str());
+            // An `ssh://host/...` URL carries no user, so libssh2 first asks for
+            // the username alone; the key is requested on the follow-up call.
+            if allowed.contains(CredentialType::USERNAME)
+                && !allowed.contains(CredentialType::SSH_KEY)
+            {
+                return Cred::username(user);
+            }
             let private_key = keys::normalize_private_key(private_key);
             Cred::ssh_key_from_memory(
                 user,
@@ -239,5 +246,28 @@ mod tests {
         );
         assert!(clear_credential("app-repo"));
         assert_eq!(get_credential("app-repo"), None);
+    }
+
+    #[test]
+    fn ssh_key_answers_a_username_only_request_with_its_username() {
+        let source = CredentialSource::SshKey {
+            username: "git".into(),
+            private_key:
+                "-----BEGIN OPENSSH PRIVATE KEY-----\nx\n-----END OPENSSH PRIVATE KEY-----".into(),
+            public_key: None,
+            passphrase: None,
+            host_key_sha256: None,
+        };
+        let cred = credentials_for(&source, None, CredentialType::USERNAME).unwrap();
+        assert_eq!(cred.credtype(), CredentialType::USERNAME.bits());
+        let from_url = credentials_for(&source, Some("alice"), CredentialType::USERNAME).unwrap();
+        assert_eq!(from_url.credtype(), CredentialType::USERNAME.bits());
+        let key = credentials_for(
+            &source,
+            Some("git"),
+            CredentialType::SSH_KEY | CredentialType::USERNAME,
+        )
+        .unwrap();
+        assert_eq!(key.credtype(), CredentialType::SSH_MEMORY.bits());
     }
 }

@@ -237,6 +237,21 @@ describe('repoStore.addSshRepository', () => {
       expect(ReferralService.onFirstRepoCloneSuccess).not.toHaveBeenCalled();
     });
 
+    it('explains a refused SSH login in the surfaced error', async () => {
+      jest
+        .mocked(GitFsService.cloneExclusive)
+        .mockRejectedValue(new Error('git error: remote rejected authentication: Failed getting response'));
+
+      const error = await useRepoStore
+        .getState()
+        .addSshRepository({ remoteUrl: URL, privateKey: 'K' })
+        .catch((e: Error) => e);
+
+      expect((error as Error).message).toContain('Clone failed: git error: remote rejected authentication');
+      expect((error as Error).message).toContain('SSH / GPG Keys');
+      expect((error as Error).message).toContain('passphrase');
+    });
+
     it('restores the key another repository on the same server was already using', async () => {
       const existing = { privateKey: 'EXISTING', publicKey: 'PUB', passphrase: null, username: 'git' };
       jest.mocked(AccountStorage.getServerSshKey).mockResolvedValue(existing);

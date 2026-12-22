@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-22
 
+### chore(release): bump app version to 1.9.3
+
+**What:** Updated the package and Expo app versions to 1.9.3. Includes the SSH fix for remotes without a `git@` user ([#1914](https://github.com/skepjandi/gitnotes/pull/1914)).
+
 ### fix(git): SSH remotes without a `git@` user no longer fail with "authentication required but no callback set"
 
 **What:** For `ssh://host:port/owner/repo.git` (no user in the URL), libssh2 first asks for a username only. The engine answered with the key credential, which libgit2 rejected as "authentication required but no callback set", so the key was never offered. The engine now answers that request with the stored username (default `git`) and sends the key on the next one.

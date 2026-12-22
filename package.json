@@ -178,6 +178,7 @@
     "**/react-devtools-core/ws": "^7.5.16",
     "**/eslint/minimatch": "^11.0.8",
     "**/@eslint/config-array/minimatch": "^11.0.8",
-    "**/@expo/fingerprint/minimatch": "^11.0.8"
+    "**/@expo/fingerprint/minimatch": "^11.0.8",
+    "**/@expo/config-plugins/glob": "^14.0.6"
   }
 }

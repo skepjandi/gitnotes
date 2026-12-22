@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-22
 
+### fix(git): a refused SSH login now says what to check
+
+**What:** An SSH key that isn't registered on the server, a wrong or missing passphrase, and a server that drops the session after failed logins all surfaced as the same generic `remote rejected authentication: Failed getting response`. Clone errors for SSH remotes (Add SSH repository and host-level SSH) now append a checklist: add the matching public key under Settings → SSH / GPG Keys on the right account, check the passphrase, use `git@` in the URL, and wait a minute if the server is rate-limiting.
+
 ### chore(release): bump app version to 1.9.3
 
 **What:** Updated the package and Expo app versions to 1.9.3. Includes the SSH fix for remotes without a `git@` user ([#1914](https://github.com/skepjandi/gitnotes/pull/1914)).

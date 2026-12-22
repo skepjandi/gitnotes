@@ -28,6 +28,7 @@ import {
   sshServerKeyOf,
   SshHostKeyError,
 } from '../services/git/sshRemote';
+import { withConnectionHint } from '../services/git/connectionHint';
 import {
   DEV_BUNDLE_LOAD_RETRY_MESSAGE,
   isDevBundleLoadError,
@@ -278,7 +279,7 @@ export const useRepoStore = create<RepoState & RepoActions>()((set, get) => ({
         throw new Error(DEV_BUNDLE_LOAD_RETRY_MESSAGE);
       }
       const msg = err instanceof Error ? err.message : String(err);
-      throw new Error(`Clone failed: ${msg}`);
+      throw new Error(`Clone failed: ${withConnectionHint(msg, { ssh: true, sshPortConfigurable: false })}`);
     }
 
     const branch = (await GitFsService.getCurrentBranch({ repoPath: path })) ?? undefined;

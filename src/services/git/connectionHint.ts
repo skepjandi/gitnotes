@@ -37,7 +37,33 @@ export function connectionHint({ ssh, sshPortConfigurable }: ConnectionHintConte
   );
 }
 
-/** `message` plus guidance when it is an unreachable-host failure; unchanged otherwise. */
+const SSH_AUTH_REJECTED_PATTERN =
+  /remote rejected authentication|failed to start SSH session|failed getting banner|authentication required but no callback set|permission denied \(publickey\)/i;
+
+/**
+ * An SSH login that reached the server and was refused. libgit2 reports an
+ * unregistered key, a wrong or missing passphrase and a server that drops the
+ * session after repeated failures with the same generic text, so the hint
+ * lists every cause the user can fix.
+ */
+export function isSshAuthRejectedError(message: string): boolean {
+  return SSH_AUTH_REJECTED_PATTERN.test(message);
+}
+
+export function sshAuthHint(): string {
+  return (
+    'The SSH server refused the login. Check that: ' +
+    '(1) the public key matching this private key is added to your Gitea, Forgejo or GitLab account under Settings → SSH / GPG Keys, ' +
+    'on the same account that can open this repository; ' +
+    '(2) if the key has a passphrase, you entered it correctly; ' +
+    '(3) the SSH URL starts with git@ (for example ssh://git@host:2222/owner/repo.git). ' +
+    'If this repeats, wait a minute: some servers block a device after several failed logins.'
+  );
+}
+
+/** `message` plus guidance when it is an unreachable-host or SSH-login failure; unchanged otherwise. */
 export function withConnectionHint(message: string, context: ConnectionHintContext): string {
-  return isUnreachableHostError(message) ? `${message}\n\n${connectionHint(context)}` : message;
+  if (isUnreachableHostError(message)) return `${message}\n\n${connectionHint(context)}`;
+  if (context.ssh && isSshAuthRejectedError(message)) return `${message}\n\n${sshAuthHint()}`;
+  return message;
 }

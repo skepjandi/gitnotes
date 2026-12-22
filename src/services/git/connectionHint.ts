@@ -41,10 +41,11 @@ const SSH_AUTH_REJECTED_PATTERN =
   /remote rejected authentication|failed to start SSH session|failed getting banner|authentication required but no callback set|permission denied \(publickey\)/i;
 
 /**
- * An SSH login that reached the server and was refused. libgit2 reports an
- * unregistered key, a wrong or missing passphrase and a server that drops the
- * session after repeated failures with the same generic text, so the hint
- * lists every cause the user can fix.
+ * An SSH connection or login failure after the TCP connection opened. libgit2
+ * reports an unregistered key, a wrong or missing passphrase, a missing
+ * username, a proxy that forwards the port to the wrong service and a server
+ * that drops the session after repeated failures with generic text, so the
+ * hint lists every cause the user can fix without claiming which one it was.
  */
 export function isSshAuthRejectedError(message: string): boolean {
   return SSH_AUTH_REJECTED_PATTERN.test(message);
@@ -52,11 +53,12 @@ export function isSshAuthRejectedError(message: string): boolean {
 
 export function sshAuthHint(): string {
   return (
-    'The SSH server refused the login. Check that: ' +
+    'The SSH connection or login failed. This can mean the server refused the key, no login was offered, or the connection was dropped before login. Check that: ' +
     '(1) the public key matching this private key is added to your Gitea, Forgejo or GitLab account under Settings → SSH / GPG Keys, ' +
     'on the same account that can open this repository; ' +
     '(2) if the key has a passphrase, you entered it correctly; ' +
-    '(3) the SSH URL starts with git@ (for example ssh://git@host:2222/owner/repo.git). ' +
+    '(3) the SSH URL starts with git@ (for example ssh://git@host:2222/owner/repo.git); ' +
+    '(4) the port in the URL is your server\'s SSH port, and that any reverse proxy or VPN (Netbird, Tailscale, Cloudflare) forwards it as plain TCP to the SSH service, not to the web port. ' +
     'If this repeats, wait a minute: some servers block a device after several failed logins.'
   );
 }

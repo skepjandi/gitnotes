@@ -12,7 +12,7 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ### fix(git): a refused SSH login now says what to check
 
-**What:** An SSH key that isn't registered on the server, a wrong or missing passphrase, and a server that drops the session after failed logins all surfaced as the same generic `remote rejected authentication: Failed getting response`. Clone errors for SSH remotes (Add SSH repository and host-level SSH) now append a checklist: add the matching public key under Settings → SSH / GPG Keys on the right account, check the passphrase, use `git@` in the URL, and wait a minute if the server is rate-limiting.
+**What:** An unregistered key, a wrong or missing passphrase, a proxy forwarding the SSH port to the wrong service, and a server that drops the session all surfaced as the same generic `remote rejected authentication: Failed getting response`. Clone errors for SSH remotes (Add SSH repository and host-level SSH) now append a checklist: add the matching public key under Settings → SSH / GPG Keys on the right account, check the passphrase, use `git@` in the URL, and wait a minute if the server is rate-limiting.
 
 ### chore(release): bump app version to 1.9.3
 

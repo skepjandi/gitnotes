@@ -61,6 +61,9 @@ describe('connectionHint', () => {
       expect(message).toContain('SSH / GPG Keys');
       expect(message).toContain('passphrase');
       expect(message).toContain('git@');
+      expect(message).toContain('SSH connection or login failed');
+      expect(message).toContain('reverse proxy or VPN');
+      expect(message).not.toContain('refused the login');
     });
 
     it('leaves HTTPS auth failures and unrelated SSH errors alone', () => {

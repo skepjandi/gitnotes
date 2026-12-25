@@ -14,7 +14,7 @@ describe('getNoteDisplayParts', () => {
   it.each([
     ['Buy Milk!', 'notes/buy-milk.md'],
     ['Buy Milk!', 'notes/buy-milk-1.md'],
-    ['日記 十二月', 'notes/日記-十二月.md'],
+    ['日記: 十二月', 'notes/日記-十二月.md'],
   ])('shows the title %s as typed for %s', (title, filePath) => {
     expect(getNoteDisplayParts({ title, filePath }).name).toBe(title);
   });
@@ -22,6 +22,9 @@ describe('getNoteDisplayParts', () => {
   it.each([
     ['Project Plan', 'Project-Plan.md', 'Project-Plan'],
     ['Buy', 'buy-milk.md', 'buy-milk'],
+    // Could just as well be the flattened title of a pulled file, so its real name wins.
+    ['日記 十二月', '日記-十二月.md', '日記-十二月'],
+    ['buy milk', 'buy-milk.md', 'buy-milk'],
   ])('shows the file name when "%s" did not name %s', (title, filePath, name) => {
     expect(getNoteDisplayParts({ title, filePath }).name).toBe(name);
   });

@@ -181,6 +181,44 @@ describe('PDF exclusion via pullFromSingleRepo import seam', () => {
     expect(savedPaths).not.toContain('notes/guide.pdf');
   });
 
+  describe('a note that is already on this device', () => {
+    const local = {
+      id: 'n1',
+      title: 'meeting',
+      content: 'old',
+      tags: [],
+      color: 'blue',
+      format: 'markdown',
+      repo: REPO_PATH,
+      branch: 'main',
+      filePath: 'notes/meeting.md',
+      createdAt: 1,
+      updatedAt: 1,
+    } as unknown as Awaited<ReturnType<typeof StorageService.getAllNotes>>[number];
+
+    async function pullOnto(note: typeof local, content: string) {
+      jest.mocked(StorageService.getAllNotes).mockResolvedValue([note]);
+      jest.mocked(GitFsService.listTree).mockResolvedValue([
+        { path: 'notes/meeting.md', type: 'blob', sha: 'aaa', size: 10 },
+      ]);
+      jest.mocked(GitFsService.readFile).mockResolvedValue(content);
+      mockPullFromSingleRepo.mockImplementation(realPullFromSingleRepo);
+      await pullFromSingleRepo(REPO_PATH);
+      return jest.mocked(StorageService.saveAllNotes).mock.calls[0][0][0];
+    }
+
+    it('loses its color when that was removed on another device', async () => {
+      expect((await pullOnto(local, 'new')).color).toBeUndefined();
+      jest.mocked(StorageService.saveAllNotes).mockClear();
+      expect((await pullOnto(local, '---\ncolor: green\n---\nnew')).color).toBe('green');
+    });
+
+    it('takes its format from the file, also when the content is unchanged', async () => {
+      const saved = await pullOnto({ ...local, format: 'neorg' }, 'old');
+      expect(saved).toMatchObject({ id: 'n1', format: 'markdown', content: 'old', color: 'blue', updatedAt: 1 });
+    });
+  });
+
   it('empty notes when tree contains only non-note files', async () => {
     jest.mocked(GitFsService.listTree).mockResolvedValue([
       { path: 'notes/guide.pdf', type: 'blob', sha: 'bbb', size: 8192 },

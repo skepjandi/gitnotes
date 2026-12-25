@@ -425,7 +425,9 @@ async function pullNotesFromRepo(
           (n.repo === repoPath && n.filePath == null && n.title === titleFromPath),
       );
       if (existingIdx !== -1) {
-        const existing = allNotes[existingIdx];
+        // The file decides the format. Older versions could change it without renaming the file.
+        const existing = { ...allNotes[existingIdx], format };
+        const formatFixed = (allNotes[existingIdx].format ?? 'markdown') !== format;
         // Only mutate the local note if the remote content actually differs.
         // Bumping updatedAt unconditionally clobbered cross-device LWW: a
         // pure read on device B would defeat a real write on device A whose
@@ -435,12 +437,15 @@ async function pullNotesFromRepo(
             ...existing,
             content: item.content,
             tags,
-            color: color ?? existing.color,
+            color: canPersistNoteTags(format) ? color : existing.color,
             updatedAt: commitDates.updatedAt ?? Date.now(),
           };
           pulled++;
         } else if (color && color !== existing.color) {
           allNotes[existingIdx] = { ...existing, color };
+          pulled++;
+        } else if (formatFixed) {
+          allNotes[existingIdx] = existing;
           pulled++;
         }
       } else {

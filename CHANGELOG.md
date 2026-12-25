@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notes): syncing repairs a note's format and takes over a removed color
+
+**What:** A note whose format had been changed by an older version without renaming its file kept the wrong format for good, and every save put a Neorg or Org header into its Markdown file. The format now follows the file. A color removed on one device no longer stays on the others.
+
 ### fix(git): merges and rebases carry your name
 
 **What:** When a push or pull had to combine changes from two devices, the resulting commits were signed by "GitNotes <gitnotes@local>". They now carry the name and email of your own last commit. Needs a new native build.

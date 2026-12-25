@@ -15,6 +15,7 @@ import { useRepos } from '../contexts/RepoContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { HapticService } from '../utils/haptics';
 import { Modal } from './ui';
+import { useTranslation } from 'react-i18next';
 
 interface GitContextPickerProps {
   repo?: string;
@@ -29,6 +30,7 @@ export default function GitContextPicker({
   entityType,
   onRepoChange,
 }: GitContextPickerProps) {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const [view, setView] = useState<SheetView>('main');
   const { repositories } = useRepos();
@@ -152,7 +154,7 @@ export default function GitContextPicker({
         >
             <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
               {isListView ? (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.back')}
                   onPress={goBackToMain}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   style={styles.backButton}
@@ -165,7 +167,7 @@ export default function GitContextPicker({
               <Text style={[styles.sheetTitle, { color: colors.text }]} numberOfLines={1}>
                 {headerTitle}
               </Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')}
                 onPress={closeSheet}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
@@ -215,7 +217,7 @@ export default function GitContextPicker({
                     autoCapitalize="none"
                   />
                   {repoSearch.length > 0 && (
-                    <TouchableOpacity onPress={() => setRepoSearch('')}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clear')} onPress={() => setRepoSearch('')}>
                       <Ionicons name="close-circle" size={16} color={colors.textSecondary} />
                     </TouchableOpacity>
                   )}

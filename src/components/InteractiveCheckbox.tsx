@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 import { HapticService } from '../utils/haptics';
 import { Surface } from './ui';
+import { useTranslation } from 'react-i18next';
 
 interface InteractiveCheckboxProps {
   checked: boolean;
@@ -20,6 +21,7 @@ export default function InteractiveCheckbox({
   disabled = false,
   testID,
 }: InteractiveCheckboxProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const handlePress = useCallback(() => {
@@ -31,7 +33,7 @@ export default function InteractiveCheckbox({
 
   return (
     <View testID="interactive-checkbox.checkbox.change">
-      <Pressable
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked, disabled }} accessibilityLabel={t('a11y.markDone')}
         testID={testID ?? "interactive-checkbox.checkbox.fallback"}
       onPress={handlePress}
       disabled={disabled}

@@ -32,6 +32,7 @@ import { ReminderService } from '../../services/ReminderService';
 import { NotePickerModal } from '../NotePickerModal';
 import RepoFolderPickerModal from '../RepoFolderPickerModal';
 import type { RootStackParamList } from '../../navigation/types';
+import { useTranslation } from 'react-i18next';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -68,6 +69,7 @@ const TARGET_OPTIONS: {
 ];
 
 export function AddReminderScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<Navigation>();
   const { colors, isDark, tokens } = useTheme();
   const { spacing, type } = tokens;
@@ -371,7 +373,7 @@ export function AddReminderScreen() {
                 >
                   {buildEntityLabel()}
                 </Text>
-                <TouchableOpacity onPress={clearTarget} hitSlop={4}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clear')} onPress={clearTarget} hitSlop={4}>
                   <Ionicons
                     name="close-circle"
                     size={18}
@@ -596,7 +598,7 @@ export function AddReminderScreen() {
           >
             Select Time
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')}
             onPress={() => setShowTimePicker(false)}
             hitSlop={8}
           >
@@ -649,7 +651,7 @@ export function AddReminderScreen() {
           >
             Pick a Tag
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')}
             onPress={() => setShowTagPicker(false)}
             hitSlop={8}
           >

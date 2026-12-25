@@ -23,6 +23,7 @@ import React, { useMemo, useRef } from 'react';
 import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import { useDraftStore, type DraftCommand } from '../../stores/draftStore';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 interface DraftLayerProps {
   /** Pixel width of the atlas region (for positioning). */
@@ -77,6 +78,7 @@ export function DraftLayerRenderer({
   pushUndo,
   applyCommands,
 }: DraftLayerProps) {
+  const { t } = useTranslation();
   const commands = useDraftStore((s: any) => s.commands);
   const toggleChecked = useDraftStore((s: any) => s.toggleChecked);
   const discardCommand = useDraftStore((s: any) => s.discardCommand);
@@ -130,7 +132,7 @@ export function DraftLayerRenderer({
           ]}
         >
           {/* Checkbox (top-left) */}
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!cmd.checked }} accessibilityLabel={t('common.select')}
             onPress={() => toggleChecked(cmd.id)}
             style={[
               styles.checkbox,
@@ -141,7 +143,7 @@ export function DraftLayerRenderer({
           </TouchableOpacity>
 
           {/* Discard button (top-right, X) */}
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.discard')}
             onPress={() => discardCommand(cmd.id)}
             style={styles.discardButton}
           >

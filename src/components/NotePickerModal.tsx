@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 import { useNotes } from '../contexts/NoteContext';
 import { Modal } from './ui';
+import { useTranslation } from 'react-i18next';
 
 interface NotePickerModalProps {
   visible: boolean;
@@ -23,6 +24,7 @@ export function NotePickerModal({
   onClose,
   onSelect,
 }: NotePickerModalProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { notes } = useNotes();
   const [search, setSearch] = useState('');
@@ -66,7 +68,7 @@ export function NotePickerModal({
         <Text style={[styles.title, { color: colors.text }]}>
           Pick a Note
         </Text>
-        <TouchableOpacity onPress={handleClose} hitSlop={8}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={handleClose} hitSlop={8}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>

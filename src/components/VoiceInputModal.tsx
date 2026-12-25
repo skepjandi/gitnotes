@@ -3,6 +3,7 @@ import { View, StyleSheet, TouchableOpacity, Text, ScrollView, ActivityIndicator
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Modal } from './ui';
+import { useTranslation } from 'react-i18next';
 
 let speechModule: {
   start: (opts: Record<string, unknown>) => Promise<void>;
@@ -41,6 +42,7 @@ interface VoiceInputModalProps {
 }
 
 export default function VoiceInputModal({ visible, onDone, onClose }: VoiceInputModalProps) {
+  const { t } = useTranslation();
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [interim, setInterim] = useState('');
@@ -200,7 +202,7 @@ export default function VoiceInputModal({ visible, onDone, onClose }: VoiceInput
         </View>
 
         <View style={styles.body}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={isListening ? t('a11y.stopRecording') : t('a11y.startRecording')}
             style={[styles.micBtn, isListening && styles.micBtnActive]}
             onPress={toggleListening}
             disabled={!available}

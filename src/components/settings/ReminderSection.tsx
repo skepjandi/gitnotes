@@ -13,6 +13,7 @@ import {
 } from '../../models/Reminder';
 import { ReminderService } from '../../services/ReminderService';
 import type { RootStackParamList } from '../../navigation/types';
+import { useTranslation } from 'react-i18next';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -37,6 +38,7 @@ interface ReminderSectionProps {
 }
 
 export function ReminderSection({ colors }: ReminderSectionProps) {
+  const { t } = useTranslation();
   const navigation = useNavigation<Navigation>();
   const items = useReminderStore((s) => s.items);
   const deleteItem = useReminderStore((s) => s.deleteItem);
@@ -93,7 +95,7 @@ export function ReminderSection({ colors }: ReminderSectionProps) {
                   value={item.isEnabled}
                   onValueChange={(isEnabled) => void ReminderService.setEnabled(item, isEnabled)}
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.delete')}
                   testID={`reminder.delete-${item.id}`}
                   onPress={() => handleDelete(item)}
                   style={{ padding: 4 }}

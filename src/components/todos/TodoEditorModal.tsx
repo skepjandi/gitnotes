@@ -92,7 +92,7 @@ export function TodoEditorModal({
             <Text style={[styles.modalTitle, { color: colors.text }]}>
               {editingTodo ? t('todos.editTodo') : t('todos.newTodo')}
             </Text>
-            <TouchableOpacity testID="todo-editor.button.close" onPress={onClose}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} testID="todo-editor.button.close" onPress={onClose}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -163,7 +163,7 @@ export function TodoEditorModal({
                     <Ionicons name="calendar" size={15} color={colors.primary} />
                     <Text style={[styles.deadlineCardTitle, { color: colors.primary }]}>{t('todos.deadline')}</Text>
                   </View>
-                  <TouchableOpacity testID="todo-editor.button.remove-deadline" onPress={onRemoveDeadline} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.removeDeadline')} testID="todo-editor.button.remove-deadline" onPress={onRemoveDeadline} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                     <Ionicons name="close" size={18} color={colors.textSecondary} />
                   </TouchableOpacity>
                 </View>

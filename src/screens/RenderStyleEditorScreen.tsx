@@ -27,6 +27,7 @@ import type { FormatRenderStyle, RenderFormat } from '../types/RenderStyle';
 import { formatLabel } from '../types/RenderStyle';
 import { useMarkdown } from 'react-native-marked';
 import type { RootStackParamList } from '../navigation/types';
+import { useTranslation } from 'react-i18next';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'RenderStyleEditor'>;
 type RouteParams = RouteProp<RootStackParamList, 'RenderStyleEditor'>;
@@ -112,6 +113,7 @@ function MarkdownNodes({ value, styles2 }: { value: string; styles2: ReturnType<
 }
 
 export default function RenderStyleEditorScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<Nav>();
   const route = useRoute<RouteParams>();
   const { format } = route.params;
@@ -181,7 +183,7 @@ export default function RenderStyleEditorScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1" style={{ backgroundColor: colors.background }}>
       <View className="flex-row items-center justify-between px-4 py-3 border-b" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text className="text-base font-semibold" style={{ color: colors.text }}>{formatLabel(format)}</Text>

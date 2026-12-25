@@ -19,6 +19,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useProGate } from '../hooks/useProGate';
 import { Modal } from './ui';
 import type { RootStackParamList } from '../navigation/types';
+import { useTranslation } from 'react-i18next';
 
 interface TemplateSelectorProps {
   visible: boolean;
@@ -59,6 +60,7 @@ const TemplateListItem = ({ item, onSelect, colors }: TemplateListItemProps) => 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 export default function TemplateSelector({ visible, onClose, onSelect }: TemplateSelectorProps) {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [templates, setTemplates] = useState<NoteTemplate[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -134,7 +136,7 @@ export default function TemplateSelector({ visible, onClose, onSelect }: Templat
         <View style={[styles.container, { backgroundColor: colors.elevated }]}>
         <View style={[styles.header, { backgroundColor: colors.elevated, borderBottomColor: colors.border }]}>
           <Text style={[styles.headerTitle, { color: colors.text }]}>Choose a Template</Text>
-          <TouchableOpacity onPress={onClose}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>

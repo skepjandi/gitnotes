@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { Folder } from '../models/Folder';
 import { useTheme } from '../contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 interface FolderBreadcrumbProps {
   folders: Folder[];
@@ -15,6 +16,7 @@ export default function FolderBreadcrumb({
   currentFolder,
   onNavigateToFolder,
 }: FolderBreadcrumbProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const getBreadcrumbPath = useCallback((): Folder[] => {
@@ -58,7 +60,7 @@ export default function FolderBreadcrumb({
       style={styles.container}
       contentContainerStyle={styles.contentContainer}
     >
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.topFolder')}
         style={styles.breadcrumbItem}
         onPress={() => onNavigateToFolder(null)}
       >

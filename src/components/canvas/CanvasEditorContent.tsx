@@ -62,6 +62,7 @@ import { useSafeBack } from '../../hooks/useSafeBack';
 import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import type { DraftCommand } from '../../stores/draftStore';
 import { subscribeGitContentRefresh } from '../../hooks/useGitRefreshEvent';
+import { useTranslation } from 'react-i18next';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'CanvasEditor'>;
 type RouteType = RouteProp<RootStackParamList, 'CanvasEditor'>;
@@ -384,6 +385,7 @@ function convertDraftToElement(cmd: DraftCommand): CanvasElement | null {
 }
 
 export default function CanvasEditorContent() {
+  const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const safeBack = useSafeBack();
   const route = useRoute<RouteType>();
@@ -1548,7 +1550,7 @@ export default function CanvasEditorContent() {
             return (
               <TouchableOpacity
                 key={key}
-                testID="canvas-editor.toolbar.set-tool"
+                testID="canvas-editor.toolbar.set-tool" accessibilityRole="button" accessibilityState={{ selected: isActive }} accessibilityLabel={t(`a11y.canvasTool.${key}`)}
                 style={[styles.toolBtn, isActive && styles.toolBtnActive]}
                 onPress={() => { setTool(key); setSelectedIds([]); }}
               >
@@ -1556,29 +1558,29 @@ export default function CanvasEditorContent() {
               </TouchableOpacity>
             );
           })}
-          <TouchableOpacity testID="canvas-editor.toolbar.set-filled" style={[styles.toolBtn, filled && styles.toolBtnActive]} onPress={() => setFilled(!filled)}>
+          <TouchableOpacity testID="canvas-editor.toolbar.set-filled" accessibilityRole="checkbox" accessibilityState={{ checked: filled }} accessibilityLabel={t('a11y.fillShapes')} style={[styles.toolBtn, filled && styles.toolBtnActive]} onPress={() => setFilled(!filled)}>
             <Text style={[styles.toolBtnLabel, { color: filled ? colors.primary : colors.text }]}>{filled ? '[X]' : '[ ]'}</Text>
           </TouchableOpacity>
           <View style={styles.separator} />
-          <TouchableOpacity testID="canvas-editor.toolbar.undo" style={styles.toolBtn} onPress={undo}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.undo')} testID="canvas-editor.toolbar.undo" style={styles.toolBtn} onPress={undo}>
             <Ionicons name="arrow-undo" size={20} color={colors.text} />
           </TouchableOpacity>
-          <TouchableOpacity testID="canvas-editor.toolbar.clear-all" style={styles.toolBtn} onPress={clearAll}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clearAll')} testID="canvas-editor.toolbar.clear-all" style={styles.toolBtn} onPress={clearAll}>
             <Ionicons name="trash-outline" size={20} color={colors.text} />
           </TouchableOpacity>
           {selectedIds.length > 0 && (
-            <TouchableOpacity testID="canvas-editor.toolbar.animate" style={styles.toolBtn} onPress={() => setAnimModalVisible(true)}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.animate')} testID="canvas-editor.toolbar.animate" style={styles.toolBtn} onPress={() => setAnimModalVisible(true)}>
               <Ionicons name="play-outline" size={20} color={colors.text} />
             </TouchableOpacity>
           )}
           <View style={styles.separator} />
-          <TouchableOpacity testID="canvas-editor.toolbar.zoom-out" style={styles.toolBtn} onPress={() => setZoom(scale.value - 0.25)}>
+          <TouchableOpacity testID="canvas-editor.toolbar.zoom-out" accessibilityRole="button" accessibilityLabel={t('a11y.zoomOut')} style={styles.toolBtn} onPress={() => setZoom(scale.value - 0.25)}>
             <Text style={[styles.toolBtnLabel, { color: colors.text }]}>-</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="canvas-editor.toolbar.zoom-in" style={styles.toolBtn} onPress={() => setZoom(scale.value + 0.25)}>
+          <TouchableOpacity testID="canvas-editor.toolbar.zoom-in" accessibilityRole="button" accessibilityLabel={t('a11y.zoomIn')} style={styles.toolBtn} onPress={() => setZoom(scale.value + 0.25)}>
             <Text style={[styles.toolBtnLabel, { color: colors.text }]}>+</Text>
           </TouchableOpacity>
-          <TouchableOpacity testID="canvas-editor.toolbar.reset-view" style={styles.toolBtn} onPress={resetView}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.resetView')} testID="canvas-editor.toolbar.reset-view" style={styles.toolBtn} onPress={resetView}>
             <Ionicons name="refresh" size={20} color={colors.text} />
           </TouchableOpacity>
           <View style={styles.separator} />
@@ -1598,13 +1600,13 @@ export default function CanvasEditorContent() {
         {COLORS.map((c) => (
           <TouchableOpacity
             key={c}
-            testID="canvas-editor.picker.color"
+            testID="canvas-editor.picker.color" accessibilityRole="button" accessibilityState={{ selected: color === c }} accessibilityLabel={t('a11y.penColor', { color: c })}
             style={[styles.swatch, { backgroundColor: c }, color === c && styles.swatchActive]}
             onPress={() => setColor(c)}
           />
         ))}
         <TextInput
-          testID="canvas-editor.input.size"
+          testID="canvas-editor.input.size" accessibilityLabel={t('a11y.penSize')}
           style={styles.sizeInput}
           value={String(size)}
           onChangeText={(v) => setSize(Math.max(1, Math.min(36, parseInt(v, 10) || 1)))}
@@ -1934,6 +1936,7 @@ const makeStyles = (colors: StyleColors) => StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 4,
     textAlign: 'center',
+    paddingVertical: 0,
     fontSize: 13,
     marginLeft: 8,
     color: colors.text,

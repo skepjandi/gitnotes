@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 export interface TextSearchBarProps {
   totalMatches: number;
@@ -18,6 +19,7 @@ export function TextSearchBar({
   onNavigate,
   onClose,
 }: TextSearchBarProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const displayIndex = totalMatches === 0 ? 0 : currentIndex + 1;
@@ -36,21 +38,21 @@ export function TextSearchBar({
         returnKeyType="search"
       />
       <Text style={[styles.matchCount, { color: colors.textSecondary }]}>{matchCountText}</Text>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.previousMatch')}
         testID="search-prev"
         onPress={() => onNavigate(currentIndex - 1)}
         hitSlop={8}
       >
         <Ionicons name="chevron-up" size={20} color={colors.textSecondary} />
       </TouchableOpacity>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.nextMatch')}
         testID="search-next"
         onPress={() => onNavigate(currentIndex + 1)}
         hitSlop={8}
       >
         <Ionicons name="chevron-down" size={20} color={colors.textSecondary} />
       </TouchableOpacity>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')}
         testID="search-close"
         onPress={onClose}
         hitSlop={8}

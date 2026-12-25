@@ -12,6 +12,7 @@ import {
 import { REFERRAL_MILESTONES } from '../../types/worker';
 import { ReferralService } from '../../services/ReferralService';
 import type { ThemeStyle } from '../../theme/tokens';
+import { useTranslation } from 'react-i18next';
 
 
 export interface RewardCatalogModalProps {
@@ -113,6 +114,7 @@ export default function RewardCatalogModal({
   currentIcon,
   appIconSupported,
 }: RewardCatalogModalProps) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const [status, setStatus] = useState<ReferralStatus | null>(null);
   const [loading, setLoading] = useState(false);
@@ -191,7 +193,7 @@ export default function RewardCatalogModal({
     >
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]}>Referral Rewards</Text>
-        <TouchableOpacity onPress={onRequestClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onRequestClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>

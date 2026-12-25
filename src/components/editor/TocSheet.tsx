@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { HapticService } from '../../utils/haptics';
 import { Modal } from '../ui';
 import type { TocEntry } from './editorShared';
+import { useTranslation } from 'react-i18next';
 
 interface TocSheetColors {
   primary: string;
@@ -23,11 +24,12 @@ interface TocSheetProps {
 }
 
 export function TocSheet({ visible, entries, colors, emptyLabel, entryTestID, onClose, onSelect }: TocSheetProps) {
+  const { t } = useTranslation();
   return (
     <Modal visible={visible} onRequestClose={onClose} bottomSheet contentStyle={{ padding: 16, paddingBottom: 36 }}>
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]}>Table of Contents</Text>
-        <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>

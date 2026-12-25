@@ -130,7 +130,7 @@ export function AddRepoModal({ visible, onClose, onAdded, colors }: AddRepoModal
         <Text style={{ fontSize: type.lg ?? 18, fontWeight: '600', color: colors.text }}>
           {t('addRepo.title')}
         </Text>
-        <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>

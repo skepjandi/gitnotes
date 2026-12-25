@@ -6,6 +6,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import SvgImage from './SvgImage';
 import ImageCaption from './ImageCaption';
 import ImageZoomRotate from './ImageZoomRotate';
+import { useTranslation } from 'react-i18next';
 
 interface NoteImageProps {
   uri: string;
@@ -14,6 +15,7 @@ interface NoteImageProps {
 }
 
 export default function NoteImage({ uri, alt = '', caption }: NoteImageProps) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const { width } = Dimensions.get('window');
   const [showFullscreen, setShowFullscreen] = useState(false);
@@ -60,7 +62,7 @@ export default function NoteImage({ uri, alt = '', caption }: NoteImageProps) {
 
       <Modal visible={showFullscreen} transparent animationType="fade">
         <View style={styles.fullscreenContainer}>
-          <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} style={styles.closeButton} onPress={handleClose}>
             <Ionicons name="close" size={28} color="#fff" />
           </TouchableOpacity>
           <ImageZoomRotate>

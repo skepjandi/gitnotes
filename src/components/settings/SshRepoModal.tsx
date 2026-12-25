@@ -91,7 +91,7 @@ export const SshRepoModal = memo(function SshRepoModal({
     <Modal visible={visible} onRequestClose={onClose} bottomSheet contentStyle={{ padding: 0 }}>
       <View className="flex-row justify-between items-center px-4 pt-4 pb-3 border-b" style={{ borderColor: colors.border }}>
         <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('sshRepo.title')}</Text>
-        <TouchableOpacity testID="ssh-repo-modal.close" onPress={onClose} disabled={isSubmitting}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} testID="ssh-repo-modal.close" onPress={onClose} disabled={isSubmitting}>
           <Ionicons name="close" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>

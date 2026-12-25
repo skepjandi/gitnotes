@@ -131,7 +131,7 @@ export function ModelSelector({ visible, onClose }: ModelSelectorProps) {
         <View style={[styles.modalSheet, { backgroundColor: colors.surface }]}>
           <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
             <Text style={[styles.modalTitle, { color: colors.text }]}>Select AI Model</Text>
-            <TouchableOpacity testID="model-selector.button.close" onPress={onClose}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} testID="model-selector.button.close" onPress={onClose}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -150,7 +150,7 @@ export function ModelSelector({ visible, onClose }: ModelSelectorProps) {
               returnKeyType="search"
             />
             {query.length > 0 && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clear')}
                 testID="model-selector.button.clear-search"
                 onPress={() => setQuery('')}
                 hitSlop={8}

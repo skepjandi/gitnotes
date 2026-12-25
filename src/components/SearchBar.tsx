@@ -3,6 +3,7 @@ import { TouchableOpacity, ViewStyle, StyleProp } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 import { Input } from './ui';
+import { useTranslation } from 'react-i18next';
 
 interface SearchBarProps {
   value: string;
@@ -21,6 +22,7 @@ export default function SearchBar({
   style,
   testID,
 }: SearchBarProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const handleClear = () => {
@@ -41,7 +43,7 @@ export default function SearchBar({
       leading={<Ionicons name="search" size={20} color={colors.textSecondary} />}
       trailing={
         value.length > 0 ? (
-          <TouchableOpacity testID="search-bar.icon-button.clear" onPress={handleClear} hitSlop={8}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clear')} testID="search-bar.icon-button.clear" onPress={handleClear} hitSlop={8}>
             <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
           </TouchableOpacity>
         ) : undefined

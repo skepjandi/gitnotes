@@ -18,6 +18,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useFolders } from '../contexts/FolderContext';
 import { HapticService } from '../utils/haptics';
 import { Modal } from './ui';
+import { useTranslation } from 'react-i18next';
 
 interface FolderSelectionDialogProps {
   visible: boolean;
@@ -34,6 +35,7 @@ export default function FolderSelectionDialog({
   onClose,
   additionalFolders = [],
 }: FolderSelectionDialogProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { folders: localFolders, createFolder } = useFolders();
@@ -183,7 +185,7 @@ export default function FolderSelectionDialog({
               { paddingLeft: 8 + level * 16 },
             ]}
           >
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={isExpanded ? t('a11y.collapse') : t('a11y.expand')}
               onPress={() => hasChildren && toggleExpand(folder.id)}
               hitSlop={8}
               style={styles.chevronButton}
@@ -262,7 +264,7 @@ export default function FolderSelectionDialog({
             Select Folder
           </Text>
           <View style={styles.headerSideRight}>
-             <TouchableOpacity
+             <TouchableOpacity accessibilityRole="button" accessibilityLabel={isCreateMode ? t('common.cancel') : t('a11y.newFolder')}
                testID="folder-selection.button.create"
                onPress={toggleCreateMode}
                hitSlop={8}

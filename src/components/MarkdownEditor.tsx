@@ -11,6 +11,7 @@ import type { FormatAction, Selection } from '../utils/markdownFormatting';
 import { useHardWrap } from '../hooks/useHardWrap';
 import type { NoteFormat } from '../models/Note';
 import { estimateCaretBottom } from '../utils/caretPosition';
+import { useTranslation } from 'react-i18next';
 
 const EDITOR_PADDING = 16;
 const EDITOR_FONT_SIZE = 16;
@@ -120,6 +121,7 @@ export interface MarkdownEditorHandle {
 }
 
 const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(function MarkdownEditor({ content, onContentChange, placeholder = 'Start writing...', inputTestID, showToolbar = true, format, autoOpenSearch = false, onCaretBottomChange }, ref) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const inputRef = useRef<TextInput>(null);
   const handleFormatRef = useRef<(action: FormatAction) => void>(null!);
@@ -263,7 +265,7 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
   return (
     <View style={styles.container}>
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity testID="search-toggle" onPress={handleToggleSearch} hitSlop={8}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.search')} testID="search-toggle" onPress={handleToggleSearch} hitSlop={8}>
           <Ionicons name={isSearching ? 'search' : 'search-outline'} size={20} color={isSearching ? colors.primary ?? colors.text : colors.textSecondary} />
         </TouchableOpacity>
 

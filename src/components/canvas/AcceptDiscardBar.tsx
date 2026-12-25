@@ -25,6 +25,7 @@ import {
 } from 'react-native';
 import { useDraftStore, type DraftCommand } from '../../stores/draftStore';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 interface AcceptDiscardBarProps {
   applyCommand: (cmd: DraftCommand) => void;
@@ -37,6 +38,7 @@ export function AcceptDiscardBar({
   applyCommands,
   pushUndo,
 }: AcceptDiscardBarProps) {
+  const { t } = useTranslation();
   const commands = useDraftStore((s: any) => s.commands);
   const toggleChecked = useDraftStore((s: any) => s.toggleChecked);
   const discardCommand = useDraftStore((s: any) => s.discardCommand);
@@ -63,7 +65,7 @@ export function AcceptDiscardBar({
         {commands.map((cmd: any) => (
           <View key={cmd.id} style={styles.commandRow}>
             {/* Checkbox */}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!cmd.checked }} accessibilityLabel={t('common.select')}
               onPress={() => toggleChecked(cmd.id)}
               style={[styles.checkbox, cmd.checked && styles.checkboxChecked]}
             >
@@ -85,13 +87,13 @@ export function AcceptDiscardBar({
 
             {/* Per-command accept/discard */}
             <View style={styles.commandActions}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.accept')}
                 onPress={() => acceptSingle(cmd.id, applyCommand, pushUndo)}
                 style={styles.acceptBtn}
               >
                 <Ionicons name="checkmark" size={18} color="#ffffff" />
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.discard')}
                 onPress={() => discardCommand(cmd.id)}
                 style={styles.discardBtn}
               >

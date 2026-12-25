@@ -20,13 +20,15 @@ import { RootStackParamList } from '../navigation/types';
 import { ScreenHeader, useScreenHeaderHeight } from '../components/ui';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
 import SearchBar from '../components/SearchBar';
-import { getGraphContentTopInset, getGraphViewportStyle } from './graphViewLayout';
+import { draggedPosition, fitGraph, getGraphContentTopInset, getGraphViewportStyle, MAX_SCALE, MIN_SCALE } from './graphViewLayout';
+import { stripPreview } from '../utils/notePreview';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 interface GraphNode {
   id: string;
   note: Note;
+  preview: string;
   x: number;
   y: number;
   connections: Set<string>;
@@ -38,11 +40,8 @@ interface GraphEdge {
   isBlockLevel?: boolean;
 }
 
-const NODE_SIZE = 72;
 const CANVAS_SIZE = 2000;
 const BASE_SCALE = 1.0;
-const MIN_SCALE = 0.25;
-const MAX_SCALE = 2.5;
 
 export default function GraphViewScreen() {
   const { t } = useTranslation();
@@ -58,16 +57,19 @@ export default function GraphViewScreen() {
   const canvasHeight = CANVAS_SIZE;
 
   const scale = useSharedValue(BASE_SCALE);
-  const translateX = useSharedValue(0);
-  const translateY = useSharedValue(0);
+  // Graph position shown in the middle of the view. Scaling happens around that
+  // middle, so zooming never moves it.
+  const focusX = useSharedValue(0);
+  const focusY = useSharedValue(0);
   const savedScale = useSharedValue(BASE_SCALE);
-  const savedTranslateX = useSharedValue(0);
-  const savedTranslateY = useSharedValue(0);
+  const savedFocusX = useSharedValue(0);
+  const savedFocusY = useSharedValue(0);
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [containerHeight, setContainerHeight] = useState(0);
   const containerHeightRef = useRef(0);
   const draggingNodeId = useSharedValue<string | null>(null);
+  const dragOriginRef = useRef({ x: 0, y: 0 });
   const localNodesRef = useRef<GraphNode[]>([]);
   const [localNodes, setLocalNodes] = useState<GraphNode[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -90,6 +92,7 @@ export default function GraphViewScreen() {
       nodeMap.set(note.id, {
         id: note.id,
         note,
+        preview: stripPreview(note.content, note.format),
         x: canvasWidth / 2 + Math.cos(angle) * radius,
         y: canvasHeight / 2 + Math.sin(angle) * radius,
         connections: new Set(),
@@ -139,34 +142,14 @@ export default function GraphViewScreen() {
     const nodesToCenter = localNodesRef.current;
     if (nodesToCenter.length === 0 || containerHeightRef.current === 0) return;
 
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    nodesToCenter.forEach((n) => {
-      minX = Math.min(minX, n.x);
-      minY = Math.min(minY, n.y);
-      maxX = Math.max(maxX, n.x);
-      maxY = Math.max(maxY, n.y);
-    });
-
-    const padding = NODE_SIZE;
-    const contentWidth = maxX - minX + padding * 2;
-    const contentHeight = maxY - minY + padding * 2;
-    const centerX = (minX + maxX) / 2;
-    const centerY = (minY + maxY) / 2;
-
-    const availableWidth = screenWidth;
-    const availableHeight = containerHeightRef.current;
-    const fitScaleX = availableWidth / contentWidth;
-    const fitScaleY = availableHeight / contentHeight;
-    const fitScale = Math.min(fitScaleX, fitScaleY, MAX_SCALE);
-
-    const clampedScale = Math.max(MIN_SCALE, Math.min(fitScale, MAX_SCALE));
-    scale.value = clampedScale;
-    translateX.value = screenWidth / 2 - centerX * clampedScale;
-    translateY.value = containerHeightRef.current * 0.4 - centerY * clampedScale;
-    savedScale.value = clampedScale;
-    savedTranslateX.value = screenWidth / 2 - centerX * clampedScale;
-    savedTranslateY.value = containerHeightRef.current * 0.4 - centerY * clampedScale;
-  }, [screenWidth, scale, savedScale, translateX, translateY, savedTranslateX, savedTranslateY]);
+    const fit = fitGraph(nodesToCenter, screenWidth, containerHeightRef.current);
+    scale.value = fit.scale;
+    savedScale.value = fit.scale;
+    focusX.value = fit.focusX;
+    focusY.value = fit.focusY;
+    savedFocusX.value = fit.focusX;
+    savedFocusY.value = fit.focusY;
+  }, [screenWidth, scale, savedScale, focusX, focusY, savedFocusX, savedFocusY]);
 
   useEffect(() => {
     if (layoutNodes.length > 0) {
@@ -215,8 +198,10 @@ export default function GraphViewScreen() {
   }, [selectedNodeId, searchQuery, isNodeHighlighted]);
 
   const handleNodePress = useCallback((nodeId: string) => {
+    // A quick tap reports its press-in after the pan gesture has already finished.
+    draggingNodeId.value = null;
     setSelectedNodeId(nodeId);
-  }, []);
+  }, [draggingNodeId]);
 
   const handleNodeLongPress = useCallback((node: GraphNode) => {
     if (node.note.repo && node.note.branch) {
@@ -236,26 +221,15 @@ export default function GraphViewScreen() {
     navigation.goBack();
   }, [navigation]);
 
-  const handleNodeDragStart = useCallback((nodeId: string) => {
-    draggingNodeId.value = nodeId;
+  const handleNodeDragStart = useCallback((node: GraphNode) => {
+    dragOriginRef.current = { x: node.x, y: node.y };
+    draggingNodeId.value = node.id;
   }, [draggingNodeId]);
 
   const handleNodeDrag = useCallback((nodeId: string, dx: number, dy: number) => {
-    setLocalNodes((prev) =>
-      prev.map((n) => {
-        if (n.id === nodeId) {
-          const newX = Math.max(NODE_SIZE / 2 + 40, Math.min(canvasWidth - NODE_SIZE / 2 - 40, n.x + dx / scale.value));
-          const newY = Math.max(NODE_SIZE / 2 + 40, Math.min(canvasHeight - NODE_SIZE / 2 - 40, n.y + dy / scale.value));
-          return { ...n, x: newX, y: newY };
-        }
-        return n;
-      })
-    );
+    const position = draggedPosition(dragOriginRef.current, dx, dy, scale.value, canvasWidth, canvasHeight);
+    setLocalNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, ...position } : n)));
   }, [scale, canvasWidth, canvasHeight]);
-
-  const handleNodeDragEnd = useCallback(() => {
-    draggingNodeId.value = null;
-  }, [draggingNodeId]);
 
   const toggleNodeExpanded = useCallback((nodeId: string) => {
     setExpandedNodes((prev) => {
@@ -270,7 +244,7 @@ export default function GraphViewScreen() {
   }, []);
 
   const getNodeDimensions = useCallback((node: GraphNode, isExpanded: boolean) => {
-    const content = node.note.content;
+    const content = node.preview;
     const isLong = content.length > CONTENT_PREVIEW_LENGTH;
     const displayContent = isExpanded || !isLong
       ? content.slice(0, EXPANDED_LENGTH)
@@ -350,28 +324,28 @@ export default function GraphViewScreen() {
       if (nodeId) {
         runOnJS(handleNodeDrag)(nodeId, e.translationX, e.translationY);
       } else {
-        translateX.value = savedTranslateX.value + e.translationX;
-        translateY.value = savedTranslateY.value + e.translationY;
+        focusX.value = savedFocusX.value - e.translationX / scale.value;
+        focusY.value = savedFocusY.value - e.translationY / scale.value;
       }
     })
     .onEnd(() => {
-      if (draggingNodeId.value) {
-        runOnJS(handleNodeDragEnd)();
-      } else {
-        savedTranslateX.value = translateX.value;
-        savedTranslateY.value = translateY.value;
-      }
+      savedFocusX.value = focusX.value;
+      savedFocusY.value = focusY.value;
+    })
+    // Also after a press that never became a pan, or the next pan would drag that node.
+    .onFinalize(() => {
+      draggingNodeId.value = null;
     });
 
   const composedGesture = Gesture.Simultaneous(pinchGesture, panGesture);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [
-      { translateX: translateX.value },
-      { translateY: translateY.value },
       { scale: scale.value },
+      { translateX: screenWidth / 2 - focusX.value },
+      { translateY: containerHeight / 2 - focusY.value },
     ],
-  }));
+  }), [screenWidth, containerHeight]);
 
   return (
     <SafeAreaView
@@ -442,7 +416,7 @@ export default function GraphViewScreen() {
                       onAccessibilityAction={() => toggleNodeExpanded(node.id)}
                       onPress={() => handleNodePress(node.id)}
                       onLongPress={() => handleNodeLongPress(node)}
-                      onPressIn={() => handleNodeDragStart(node.id)}
+                      onPressIn={() => handleNodeDragStart(node)}
                       style={{
                         position: 'absolute',
                         left: node.x - dims.width / 2,

@@ -87,7 +87,8 @@ pub struct RepoStatus {
     pub last_op_error: Option<String>,
 }
 
-/// Origin of a diff line.
+/// Origin of a diff line. The `*Eof` variants are never produced: the engine
+/// leaves out git's "No newline at end of file" markers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, uniffi::Enum)]
 pub enum DiffLineOrigin {
     Context,
@@ -100,10 +101,9 @@ pub enum DiffLineOrigin {
 
 /// One line of a unified diff.
 ///
-/// `content` carries the raw line bytes including the origin prefix
-/// (`+`, `-`, ` `) and trailing newline, matching libgit2's `DiffLine`
-/// content — the partial-staging path reconstructs file content by
-/// concatenating these raw lines.
+/// `content` is the line as it is in the file, without an origin prefix and
+/// with its trailing newline if it has one: partial staging rebuilds the file
+/// by concatenating these lines.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, uniffi::Record)]
 pub struct DiffLine {
     /// Index of this line in the flattened diff-line list of its file
@@ -115,7 +115,7 @@ pub struct DiffLine {
     pub old_lineno: Option<u32>,
     /// 1-based line number in the new (right) file, when applicable.
     pub new_lineno: Option<u32>,
-    /// Raw line content: origin prefix + text + newline.
+    /// Line text plus its newline, if any.
     pub content: String,
 }
 

@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(git): partial staging no longer corrupts files without a final newline
+
+**What:** "Stage selected" could write git's `\ No newline at end of file` note into the committed file, and could drop the previous last line when only a newly appended line was selected. Notes saved in the app have no final newline, so most of them were affected. Selecting lines of a new file staged nothing. All three are fixed in the Git engine, the note no longer appears in diffs as a deleted line, and new files are no longer shown with a doubled `+`.
+
 ### fix(git): GitLab, Gitea and Forgejo accounts sync without a GitHub login
 
 **What:** Several features assumed a GitHub login. With only a GitLab, Gitea or Forgejo account, automatic pulls never ran and todos, canvases, templates and thought dumps were refused with "GitHub not authenticated". Those hosts now sync with their own credential, templates are read from the clone like everything else, and one repository that fails to pull no longer stops the ones after it. The server address can be entered as is (`https://git.example.com`); a missing `/api/v1` used to be reported as "Invalid token". The repository picker lists more than the first page of a Gitea or Forgejo account.

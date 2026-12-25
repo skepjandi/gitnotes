@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -10,10 +10,9 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { NoteTemplate, TemplateService } from '../services/TemplateService';
+import type { NoteTemplate } from '../services/TemplateService';
 import { useTemplateStore } from '../stores/templateStore';
 import { useTheme } from '../contexts/ThemeContext';
 import { useProGate } from '../hooks/useProGate';
@@ -62,8 +61,6 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 export default function TemplateSelector({ visible, onClose, onSelect }: TemplateSelectorProps) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
-  const [templates, setTemplates] = useState<NoteTemplate[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const { colors } = useTheme();
   const navigation = useNavigation<Nav>();
   const { isPro, openPaywall } = useProGate();
@@ -79,41 +76,22 @@ export default function TemplateSelector({ visible, onClose, onSelect }: Templat
   }, [onClose, navigation, isPro, openPaywall]);
 
   const customTemplates = useTemplateStore((s) => s.customTemplates);
-  const loadTemplatesFromStore = useTemplateStore((s) => s.loadTemplates);
+  const pinnedIds = useTemplateStore((s) => s.pinnedIds);
+  const getAllTemplates = useTemplateStore((s) => s.getAllTemplates);
+  const loadTemplates = useTemplateStore((s) => s.loadTemplates);
 
-  const loadTemplates = useCallback(async () => {
-    setIsLoading(true);
-
-    if (customTemplates.length === 0) {
-      await loadTemplatesFromStore();
-    }
-
-    const builtIns = searchQuery
-      ? await TemplateService.searchTemplates(searchQuery)
-      : await TemplateService.getAllTemplates();
-
-    const lowerQuery = searchQuery.toLowerCase();
-    const filteredCustom = searchQuery
-      ? customTemplates.filter(
-          (t) =>
-            t.name.toLowerCase().includes(lowerQuery) ||
-            t.description.toLowerCase().includes(lowerQuery) ||
-            t.tags.some((tag) => tag.toLowerCase().includes(lowerQuery)),
-        )
-      : customTemplates;
-
-    const allTemplates = [...builtIns, ...filteredCustom];
-    setTemplates(allTemplates);
-    setIsLoading(false);
-  }, [searchQuery, customTemplates.length, loadTemplatesFromStore]);
-
+  // Also picks up what a sync has stored since the last time.
   useEffect(() => {
-    if (visible) {
-      loadTemplates();
-    }
+    if (visible) void loadTemplates();
   }, [visible, loadTemplates]);
 
-  // (No extra handling required here; selection flows through TemplateListItem -> onSelect)
+  const templates = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return getAllTemplates().filter((template) =>
+      [template.name, template.description, ...template.tags].some((text) => text.toLowerCase().includes(query)),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, customTemplates, pinnedIds, getAllTemplates]);
 
   const renderTemplate = useCallback(
     ({ item }: { item: NoteTemplate }) => (
@@ -179,15 +157,9 @@ export default function TemplateSelector({ visible, onClose, onSelect }: Templat
             </TouchableOpacity>
           }
           ListEmptyComponent={
-            isLoading ? (
-              <View style={styles.emptyState}>
-                <ActivityIndicator size="large" color={colors.primary} />
-              </View>
-            ) : (
-              <View style={styles.emptyState}>
-                <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No templates found</Text>
-              </View>
-            )
+            <View style={styles.emptyState}>
+              <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No templates found</Text>
+            </View>
           }
         />
       </View>

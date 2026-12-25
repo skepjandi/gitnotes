@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(templates): edited, pinned and shared templates
+
+**What:** Creating a note from a template you had just edited used its old text. Pinned templates now come first there. A new icon, description, title or tags from another device were not taken over, files with Windows line breaks were not recognized as templates, and of two files with the same id, for example a copy, only one was shown.
+
 ### fix(git): resolving a conflict only touches what collides
 
 **What:** Choosing a version applied to the whole note: "Accept both" repeated all of it twice, and "Accept ours" dropped other changes of the other device. The choice now applies to the passages that were changed on both sides. Saving no longer publishes a note that still contains the markers, several conflicted files can be resolved one after the other, and a file deleted on one side can be kept or deleted.

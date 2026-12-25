@@ -4,6 +4,7 @@ import { useReminderStore } from '../stores/reminderStore';
 import { useNoteStore } from '../stores/noteStore';
 import {
   DAY_OF_WEEK_OPTIONS,
+  type ReminderCreateInput,
   type ReminderItem,
   getNextOccurrence,
   parseReminderTime,
@@ -45,6 +46,15 @@ function buildTriggers(item: ReminderItem): ScheduledTrigger[] {
 }
 
 export class ReminderService {
+  /** Saves and schedules a reminder. Returns null and keeps nothing when it could not be scheduled. */
+  static async create(input: ReminderCreateInput): Promise<ReminderItem | null> {
+    const item = await useReminderStore.getState().createItem(input);
+    if (!item) return null;
+    if (await ReminderService.scheduleNotification(item)) return item;
+    await useReminderStore.getState().deleteItem(item.id);
+    return null;
+  }
+
   /**
    * Schedules the reminder, replacing whatever it had scheduled before. Daily
    * and weekly reminders use triggers the OS repeats on its own, so they keep
@@ -89,13 +99,15 @@ export class ReminderService {
     }
   }
 
-  static async setEnabled(item: ReminderItem, isEnabled: boolean): Promise<void> {
-    await useReminderStore.getState().updateItem(item.id, { isEnabled });
+  /** Returns false, leaving the reminder off, when it could not be scheduled. */
+  static async setEnabled(item: ReminderItem, isEnabled: boolean): Promise<boolean> {
     if (isEnabled) {
-      await ReminderService.scheduleNotification(item);
+      if (!(await ReminderService.scheduleNotification(item))) return false;
     } else {
       await ReminderService.cancelNotification(item);
     }
+    await useReminderStore.getState().updateItem(item.id, { isEnabled });
+    return true;
   }
 
   /**

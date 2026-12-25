@@ -343,9 +343,8 @@
   "reminders": {
     "repo": "Notebook",
     "repoDescription": "Open the notes list filtered to a notebook",
-    "pickFolderBody": "Select a notebook and folder.",
     "pickRepo": "Pick a notebook",
-    "pickRepoBody": "Select a notebook."
+    "noReposYet": "No notebooks yet"
   },
   "hints": {
     "settings": {

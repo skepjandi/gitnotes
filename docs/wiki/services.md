@@ -267,7 +267,7 @@ type BlobReadOutcome = BlobReadSuccess | BlobReadFailure;
 | `TemplateService.ts` | Manages note templates — create from template, template metadata, template storage. |
 | `TierLimits.ts` | Enforces per-tier feature limits (free vs Pro). Checks entitlement before Pro features. |
 | `PaywallAnalytics.ts` | Tracks paywall events in RevenueCat — impressions, purchase attempts, outcomes, restores. |
-| `ReminderService.ts` | Schedules, cancels and switches on or off the notifications of note, folder, repo and tag reminders. |
+| `ReminderService.ts` | Creates, cancels and switches on or off note, folder, repo and tag reminders with their notifications. `create` keeps nothing and `setEnabled` leaves the reminder off when it cannot be scheduled, e.g. because notifications are not allowed. |
 | `RenderStyleService.ts` | Manages render style preferences (markdown vs rich text vs plaintext). |
 | `FeatureFlags.ts` | Feature flag provider — enables/disables features per user, cohort, or experiment. |
 | `http.ts` | GitHub API axios instance — handles auth headers (Bearer token), timeouts (120s), and request auth overrides for the GitHub API. |

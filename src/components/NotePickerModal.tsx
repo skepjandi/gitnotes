@@ -66,7 +66,7 @@ export function NotePickerModal({
         ]}
       >
         <Text style={[styles.title, { color: colors.text }]}>
-          Pick a Note
+          {t('reminders.notePickerTitle')}
         </Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={handleClose} hitSlop={8}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
@@ -84,7 +84,7 @@ export function NotePickerModal({
         ]}
         value={search}
         onChangeText={setSearch}
-        placeholder="Search notes\u2026"
+        placeholder={t('notes.searchNotes')}
         placeholderTextColor={colors.textSecondary}
         autoCapitalize="none"
         autoCorrect={false}
@@ -104,7 +104,7 @@ export function NotePickerModal({
               paddingVertical: 24,
             }}
           >
-            No notes yet
+            {t('reminders.noNotesYet')}
           </Text>
         }
         renderItem={({ item }) => (

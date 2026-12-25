@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(chat): local models without an API key
+
+**What:** A provider without an API key, such as Ollama, passed the connection test, but every chat message failed with "missing an API key". On iPhone, the lower part of the message field no longer disappears behind the keyboard.
+
 ### fix(notes): attach photos as they are
 
 **What:** On iPhone, attaching a photo cut it to a square and shrank it, so a portrait photo or screenshot never fit. Photos are now attached whole, without a crop step and without asking for access to the library. HEIC photos are converted to JPEG, in notes and in chat, because Android, browsers and AI providers cannot read them.

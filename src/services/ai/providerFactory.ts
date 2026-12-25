@@ -136,14 +136,15 @@ export const FACTORIES: Record<AIProviderType, ProviderFactory> = {
   },
   'openai-compatible': {
     requiresBaseURL: true,
-    requiresApiKey: true,
+    // Local servers such as Ollama have none.
+    requiresApiKey: false,
     build: async (config) => {
       const quirkedFetch = buildQuirkedFetch(config.baseURL!);
 
       return createOpenAICompatible({
         name: config.id,
         baseURL: config.baseURL!,
-        apiKey: config.apiKey!,
+        ...(config.apiKey ? { apiKey: config.apiKey } : {}),
         ...(quirkedFetch ? { fetch: quirkedFetch } : {}),
       });
     },

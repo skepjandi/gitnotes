@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { ChatHintChips } from '../ai/ChatHintChips';
@@ -48,6 +49,7 @@ export interface ChatConversationProps {
 export function ChatConversation({ threadId, onBack, embedded = false }: ChatConversationProps) {
   const { t } = useTranslation();
   const { colors, spacing } = useTokens();
+  const insets = useSafeAreaInsets();
   const headerHeight = useScreenHeaderHeight({ subtitle: true });
   const { width } = useWindowDimensions();
 
@@ -308,7 +310,8 @@ export function ChatConversation({ threadId, onBack, embedded = false }: ChatCon
         <KeyboardAvoidingView
           className="flex-1"
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}
+          // It starts below the status bar, and the composer brings its own room for the home indicator.
+          keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top - insets.bottom + 8 : 0}
         >
           <View className="flex-1">
             {renderBody()}

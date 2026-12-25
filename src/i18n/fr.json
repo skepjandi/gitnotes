@@ -962,7 +962,7 @@
       "accentColor": "Choisissez n'importe quelle couleur hex pour personnaliser l'accent de votre application. S'applique à tous les thèmes et styles.",
       "useSystemTheme": "Correspond automatiquement au mode clair ou sombre de votre appareil.",
       "language": "Choisissez votre langue préférée pour l'interface de l'application. Par défaut du système suit votre appareil.",
-      "biometricLock": "Exiger Face ID ou Touch ID pour déverrouiller l'application et protéger vos notes.",
+      "biometricLock": "Demande votre visage ou votre empreinte pour déverrouiller l'application et protéger vos notes.",
       "lockTimeout": "Combien de temps après la fermeture de l'application avant que le verrouillage biométrique s'active.",
       "syncFrequently": "Récupère des dépôts suivis lorsque l'application vient au premier plan, lorsque le réseau se reconnecte, et à l'intervalle choisi. Recommandé pour une utilisation multi-appareils.",
       "syncInterval": "À quelle fréquence l'application récupère automatiquement lorsque la synchronisation fréquente est activée.",
@@ -1524,7 +1524,7 @@
       },
       "biometricLock": {
         "title": "Verrouillage biométrique",
-        "description": "Protégez vos notes avec Face ID ou Touch ID"
+        "description": "Protégez vos notes avec votre visage ou votre empreinte"
       },
       "unlimitedRepos": {
         "title": "Dépôts illimités",

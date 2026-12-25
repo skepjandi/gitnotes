@@ -962,7 +962,7 @@
       "accentColor": "Wähle eine beliebige Hex-Farbe, um die Akzentfarbe deiner App zu personalisieren. Gilt für alle Themes und Stile.",
       "useSystemTheme": "Automatisch an den hellen oder dunklen Modus deines Geräts anpassen.",
       "language": "Wähle deine bevorzugte Sprache für die App-Oberfläche. Systemstandard folgt deinem Gerät.",
-      "biometricLock": "Erfordert Face ID oder Touch ID zum Entsperren der App und zum Schutz deiner Notizen.",
+      "biometricLock": "Verlangt dein Gesicht oder deinen Fingerabdruck, um die App zu entsperren und deine Notizen zu schützen.",
       "lockTimeout": "Wie lange nach dem Schließen der App, bevor die biometrische Sperre aktiviert wird.",
       "syncFrequently": "Ruft von verfolgten Repositorys ab, wenn die App in den Vordergrund kommt, wenn das Netzwerk wiederhergestellt wird und im gewählten Intervall. Empfohlen für Multi-Gerät-Nutzung.",
       "syncInterval": "Wie oft die App automatisch abruft, wenn die häufige Synchronisierung aktiviert ist.",
@@ -1524,7 +1524,7 @@
       },
       "biometricLock": {
         "title": "Biometrische Sperre",
-        "description": "Schütze deine Notizen mit Face ID oder Touch ID"
+        "description": "Schütze deine Notizen mit Gesicht oder Fingerabdruck"
       },
       "unlimitedRepos": {
         "title": "Unbegrenzte Repositories",

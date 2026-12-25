@@ -91,6 +91,25 @@ describe('noteStore.updateNote rename detection', () => {
     );
   });
 
+  it.each([
+    ['format', { format: 'neorg' as const }, 'notes/My Note.norg'],
+    ['folder', { folderPath: 'work' }, 'work/My Note.md'],
+    ['folder and format', { folderPath: 'work', format: 'org' as const }, 'work/My Note.org'],
+    ['title and format', { title: 'Renamed', format: 'org' as const }, 'notes/renamed.org'],
+  ])('moves only what changed (%s)', async (_label, fields, filePath) => {
+    await useNoteStore.getState().updateNote({ id: 'note-1', content: 'new', repo: 'owner/repo', ...fields });
+
+    expect(commitRename).toHaveBeenCalledWith(expect.objectContaining({ prevFilePath: 'notes/My Note.md', filePath }));
+  });
+
+  it('keeps a retitled note at the top of the repository', async () => {
+    useNoteStore.setState({ notes: [{ ...importedNote, title: 'README', filePath: 'README.md', folderPath: undefined }] });
+
+    await useNoteStore.getState().updateNote({ id: 'note-1', title: 'Start here', repo: 'owner/repo' });
+
+    expect(commitRename).toHaveBeenCalledWith(expect.objectContaining({ filePath: 'start-here.md' }));
+  });
+
   it("never renames onto another note's file", async () => {
     jest.mocked(CloneSyncService.listFolderFiles).mockResolvedValueOnce(['notes/My Note.md', 'notes/renamed.md']);
 

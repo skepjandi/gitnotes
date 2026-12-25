@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notes): changing a note's format or folder renames only what changed
+
+**What:** Switching a note to `.norg` or `.org` left the file named `.md`, so the next pull turned it back into Markdown. The file now gets the matching extension. Moving a note to another folder keeps its file name (`Project Plan.md` used to become `project-plan.md`), and retitling a note at the top of the repository no longer moves it into `notes/`. The `.json` option is gone from the editor: it created a Markdown file, and JSON files are not read as notes.
+
 ### fix(git): the Git workspace shows real repository status and never pushes by itself
 
 **What:** The workspace asked for the status of the wrong folder, so ahead / behind counts never appeared. The Repository page also always said "Remote URL (none)" and "Last synced never"; both now come from the clone. The failed status had been hiding a leftover timer that would have force-pushed unpushed commits every few minutes while the Git tab was open, overwriting newer work on the server. The timer and its force-push code are removed: pushing is always your action.

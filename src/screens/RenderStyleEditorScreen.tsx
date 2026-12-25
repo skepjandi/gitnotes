@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
   Alert,
   Pressable,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -197,229 +199,231 @@ export default function RenderStyleEditorScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView
-        contentContainerClassName="pb-8"
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-      >
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Live preview</Text>
-        <View className="rounded-sm mx-3 p-4 border" style={{ backgroundColor: colors.surface, borderColor: colors.border }}>
-          <MarkdownPreview value={sample} format={format} overrides={localOverrides} />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Headings</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="H1 color"
-            value={localOverrides.h1?.color}
-            onChange={(c) => setToken('h1', { ...localOverrides.h1, color: c })}
-          />
-          <ColorField
-            label="H2 color"
-            value={localOverrides.h2?.color}
-            onChange={(c) => setToken('h2', { ...localOverrides.h2, color: c })}
-          />
-          <ColorField
-            label="H3 color"
-            value={localOverrides.h3?.color}
-            onChange={(c) => setToken('h3', { ...localOverrides.h3, color: c })}
-          />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Body</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="Body text color"
-            value={localOverrides.body?.color}
-            onChange={(c) => setToken('body', { color: c })}
-          />
-          <ColorField
-            label="Link color"
-            value={localOverrides.link?.color}
-            onChange={(c) => setToken('link', { color: c })}
-          />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Code</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="Code block bg"
-            value={localOverrides.codeBlock?.background}
-            onChange={(c) => setToken('codeBlock', { ...localOverrides.codeBlock, background: c })}
-          />
-          <ColorField
-            label="Code block text (Neorg only)"
-            value={localOverrides.codeBlock?.text}
-            onChange={(c) => setToken('codeBlock', { ...localOverrides.codeBlock, text: c })}
-          />
-          <ColorField
-            label="Inline code bg"
-            value={localOverrides.inlineCode?.background}
-            onChange={(c) => setToken('inlineCode', { ...localOverrides.inlineCode, background: c })}
-          />
-          <ColorField
-            label="Inline code text"
-            value={localOverrides.inlineCode?.text}
-            onChange={(c) => setToken('inlineCode', { ...localOverrides.inlineCode, text: c })}
-          />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Blockquote / divider</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="Blockquote bar color"
-            value={localOverrides.blockquote?.bar}
-            onChange={(c) => setToken('blockquote', { ...localOverrides.blockquote, bar: c })}
-          />
-          <ColorField
-            label="Blockquote text color"
-            value={localOverrides.blockquote?.text}
-            onChange={(c) => setToken('blockquote', { ...localOverrides.blockquote, text: c })}
-          />
-          <ColorField
-            label="Divider color"
-            value={localOverrides.divider?.color}
-            onChange={(c) => setToken('divider', { color: c })}
-          />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Table</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="Border color"
-            value={localOverrides.table?.border}
-            onChange={(c) => setToken('table', { ...localOverrides.table, border: c })}
-          />
-          <ColorField
-            label="Header background"
-            value={localOverrides.table?.headerBg}
-            onChange={(c) => setToken('table', { ...localOverrides.table, headerBg: c })}
-          />
-          <ColorField
-            label="Cell background"
-            value={localOverrides.table?.cellBg}
-            onChange={(c) => setToken('table', { ...localOverrides.table, cellBg: c })}
-          />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Math</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="Text color"
-            value={localOverrides.math?.textColor}
-            onChange={(c) => setToken('math', { ...localOverrides.math, textColor: c })}
-          />
-          <ColorField
-            label="Block background"
-            value={localOverrides.math?.blockBg}
-            onChange={(c) => setToken('math', { ...localOverrides.math, blockBg: c })}
-          />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Frontmatter</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="Background"
-            value={localOverrides.frontmatter?.bg}
-            onChange={(c) => setToken('frontmatter', { ...localOverrides.frontmatter, bg: c })}
-          />
-          <ColorField
-            label="Text color"
-            value={localOverrides.frontmatter?.text}
-            onChange={(c) => setToken('frontmatter', { ...localOverrides.frontmatter, text: c })}
-          />
-          <ColorField
-            label="Key color"
-            value={localOverrides.frontmatter?.keyColor}
-            onChange={(c) => setToken('frontmatter', { ...localOverrides.frontmatter, keyColor: c })}
-          />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Checkbox</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="Checked color"
-            value={localOverrides.checkbox?.checkedColor}
-            onChange={(c) => setToken('checkbox', { ...localOverrides.checkbox, checkedColor: c })}
-          />
-          <ColorField
-            label="Unchecked color"
-            value={localOverrides.checkbox?.uncheckedColor}
-            onChange={(c) => setToken('checkbox', { ...localOverrides.checkbox, uncheckedColor: c })}
-          />
-          <ColorField
-            label="Strikethrough color"
-            value={localOverrides.checkbox?.strikethroughColor}
-            onChange={(c) => setToken('checkbox', { ...localOverrides.checkbox, strikethroughColor: c })}
-          />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Image caption</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="Caption color"
-            value={localOverrides.imageCaption?.color}
-            onChange={(c) => setToken('imageCaption', { ...localOverrides.imageCaption, color: c })}
-          />
-          <ColorField
-            label="Overlay background"
-            value={localOverrides.imageCaption?.overlayBg}
-            onChange={(c) => setToken('imageCaption', { ...localOverrides.imageCaption, overlayBg: c })}
-          />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Wiki link</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="Link color"
-            value={localOverrides.wikiLink?.color}
-            onChange={(c) => setToken('wikiLink', { color: c })}
-          />
-        </View>
-
-        <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Syntax highlight</Text>
-        <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
-          <ColorField
-            label="Keyword"
-            value={localOverrides.syntaxHighlight?.keyword}
-            onChange={(c) => setToken('syntaxHighlight', { ...localOverrides.syntaxHighlight, keyword: c })}
-          />
-          <ColorField
-            label="String"
-            value={localOverrides.syntaxHighlight?.string}
-            onChange={(c) => setToken('syntaxHighlight', { ...localOverrides.syntaxHighlight, string: c })}
-          />
-          <ColorField
-            label="Comment"
-            value={localOverrides.syntaxHighlight?.comment}
-            onChange={(c) => setToken('syntaxHighlight', { ...localOverrides.syntaxHighlight, comment: c })}
-          />
-          <ColorField
-            label="Number"
-            value={localOverrides.syntaxHighlight?.number}
-            onChange={(c) => setToken('syntaxHighlight', { ...localOverrides.syntaxHighlight, number: c })}
-          />
-          <ColorField
-            label="Function"
-            value={localOverrides.syntaxHighlight?.function}
-            onChange={(c) => setToken('syntaxHighlight', { ...localOverrides.syntaxHighlight, function: c })}
-          />
-        </View>
-
-        <TouchableOpacity
-          className="flex-row items-center justify-center gap-2 mx-3 mt-4 py-3 rounded-sm border"
-          style={{ borderColor: colors.border }}
-          onPress={handleReset}
+      <KeyboardAvoidingView behavior={Platform.OS === 'android' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <ScrollView
+          contentContainerClassName="pb-8"
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
         >
-          <Ionicons name="refresh-outline" size={16} color={colors.error} />
-          <Text className="text-sm font-semibold" style={{ color: colors.error }}>Reset {formatLabel(format)} to defaults</Text>
-        </TouchableOpacity>
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Live preview</Text>
+          <View className="rounded-sm mx-3 p-4 border" style={{ backgroundColor: colors.surface, borderColor: colors.border }}>
+            <MarkdownPreview value={sample} format={format} overrides={localOverrides} />
+          </View>
 
-        {error ? <Text className="text-xs px-4 pt-2" style={{ color: colors.error }}>{error}</Text> : null}
-        <Text className="text-xs leading-[18px] px-4 pt-3" style={{ color: colors.textSecondary }}>
-          Save pushes settings/render.json to {binding ? `${binding.owner}/${binding.name}` : 'the bound repo'}. Other devices pick it up on next launch.
-        </Text>
-      </ScrollView>
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Headings</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="H1 color"
+              value={localOverrides.h1?.color}
+              onChange={(c) => setToken('h1', { ...localOverrides.h1, color: c })}
+            />
+            <ColorField
+              label="H2 color"
+              value={localOverrides.h2?.color}
+              onChange={(c) => setToken('h2', { ...localOverrides.h2, color: c })}
+            />
+            <ColorField
+              label="H3 color"
+              value={localOverrides.h3?.color}
+              onChange={(c) => setToken('h3', { ...localOverrides.h3, color: c })}
+            />
+          </View>
+
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Body</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="Body text color"
+              value={localOverrides.body?.color}
+              onChange={(c) => setToken('body', { color: c })}
+            />
+            <ColorField
+              label="Link color"
+              value={localOverrides.link?.color}
+              onChange={(c) => setToken('link', { color: c })}
+            />
+          </View>
+
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Code</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="Code block bg"
+              value={localOverrides.codeBlock?.background}
+              onChange={(c) => setToken('codeBlock', { ...localOverrides.codeBlock, background: c })}
+            />
+            <ColorField
+              label="Code block text (Neorg only)"
+              value={localOverrides.codeBlock?.text}
+              onChange={(c) => setToken('codeBlock', { ...localOverrides.codeBlock, text: c })}
+            />
+            <ColorField
+              label="Inline code bg"
+              value={localOverrides.inlineCode?.background}
+              onChange={(c) => setToken('inlineCode', { ...localOverrides.inlineCode, background: c })}
+            />
+            <ColorField
+              label="Inline code text"
+              value={localOverrides.inlineCode?.text}
+              onChange={(c) => setToken('inlineCode', { ...localOverrides.inlineCode, text: c })}
+            />
+          </View>
+
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Blockquote / divider</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="Blockquote bar color"
+              value={localOverrides.blockquote?.bar}
+              onChange={(c) => setToken('blockquote', { ...localOverrides.blockquote, bar: c })}
+            />
+            <ColorField
+              label="Blockquote text color"
+              value={localOverrides.blockquote?.text}
+              onChange={(c) => setToken('blockquote', { ...localOverrides.blockquote, text: c })}
+            />
+            <ColorField
+              label="Divider color"
+              value={localOverrides.divider?.color}
+              onChange={(c) => setToken('divider', { color: c })}
+            />
+          </View>
+
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Table</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="Border color"
+              value={localOverrides.table?.border}
+              onChange={(c) => setToken('table', { ...localOverrides.table, border: c })}
+            />
+            <ColorField
+              label="Header background"
+              value={localOverrides.table?.headerBg}
+              onChange={(c) => setToken('table', { ...localOverrides.table, headerBg: c })}
+            />
+            <ColorField
+              label="Cell background"
+              value={localOverrides.table?.cellBg}
+              onChange={(c) => setToken('table', { ...localOverrides.table, cellBg: c })}
+            />
+          </View>
+
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Math</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="Text color"
+              value={localOverrides.math?.textColor}
+              onChange={(c) => setToken('math', { ...localOverrides.math, textColor: c })}
+            />
+            <ColorField
+              label="Block background"
+              value={localOverrides.math?.blockBg}
+              onChange={(c) => setToken('math', { ...localOverrides.math, blockBg: c })}
+            />
+          </View>
+
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Frontmatter</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="Background"
+              value={localOverrides.frontmatter?.bg}
+              onChange={(c) => setToken('frontmatter', { ...localOverrides.frontmatter, bg: c })}
+            />
+            <ColorField
+              label="Text color"
+              value={localOverrides.frontmatter?.text}
+              onChange={(c) => setToken('frontmatter', { ...localOverrides.frontmatter, text: c })}
+            />
+            <ColorField
+              label="Key color"
+              value={localOverrides.frontmatter?.keyColor}
+              onChange={(c) => setToken('frontmatter', { ...localOverrides.frontmatter, keyColor: c })}
+            />
+          </View>
+
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Checkbox</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="Checked color"
+              value={localOverrides.checkbox?.checkedColor}
+              onChange={(c) => setToken('checkbox', { ...localOverrides.checkbox, checkedColor: c })}
+            />
+            <ColorField
+              label="Unchecked color"
+              value={localOverrides.checkbox?.uncheckedColor}
+              onChange={(c) => setToken('checkbox', { ...localOverrides.checkbox, uncheckedColor: c })}
+            />
+            <ColorField
+              label="Strikethrough color"
+              value={localOverrides.checkbox?.strikethroughColor}
+              onChange={(c) => setToken('checkbox', { ...localOverrides.checkbox, strikethroughColor: c })}
+            />
+          </View>
+
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Image caption</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="Caption color"
+              value={localOverrides.imageCaption?.color}
+              onChange={(c) => setToken('imageCaption', { ...localOverrides.imageCaption, color: c })}
+            />
+            <ColorField
+              label="Overlay background"
+              value={localOverrides.imageCaption?.overlayBg}
+              onChange={(c) => setToken('imageCaption', { ...localOverrides.imageCaption, overlayBg: c })}
+            />
+          </View>
+
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Wiki link</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="Link color"
+              value={localOverrides.wikiLink?.color}
+              onChange={(c) => setToken('wikiLink', { color: c })}
+            />
+          </View>
+
+          <Text className="text-xs font-semibold px-4 mt-4 mb-2" style={{ color: colors.textSecondary }}>Syntax highlight</Text>
+          <View className="rounded-sm mx-3 py-1" style={{ backgroundColor: colors.surface }}>
+            <ColorField
+              label="Keyword"
+              value={localOverrides.syntaxHighlight?.keyword}
+              onChange={(c) => setToken('syntaxHighlight', { ...localOverrides.syntaxHighlight, keyword: c })}
+            />
+            <ColorField
+              label="String"
+              value={localOverrides.syntaxHighlight?.string}
+              onChange={(c) => setToken('syntaxHighlight', { ...localOverrides.syntaxHighlight, string: c })}
+            />
+            <ColorField
+              label="Comment"
+              value={localOverrides.syntaxHighlight?.comment}
+              onChange={(c) => setToken('syntaxHighlight', { ...localOverrides.syntaxHighlight, comment: c })}
+            />
+            <ColorField
+              label="Number"
+              value={localOverrides.syntaxHighlight?.number}
+              onChange={(c) => setToken('syntaxHighlight', { ...localOverrides.syntaxHighlight, number: c })}
+            />
+            <ColorField
+              label="Function"
+              value={localOverrides.syntaxHighlight?.function}
+              onChange={(c) => setToken('syntaxHighlight', { ...localOverrides.syntaxHighlight, function: c })}
+            />
+          </View>
+
+          <TouchableOpacity
+            className="flex-row items-center justify-center gap-2 mx-3 mt-4 py-3 rounded-sm border"
+            style={{ borderColor: colors.border }}
+            onPress={handleReset}
+          >
+            <Ionicons name="refresh-outline" size={16} color={colors.error} />
+            <Text className="text-sm font-semibold" style={{ color: colors.error }}>Reset {formatLabel(format)} to defaults</Text>
+          </TouchableOpacity>
+
+          {error ? <Text className="text-xs px-4 pt-2" style={{ color: colors.error }}>{error}</Text> : null}
+          <Text className="text-xs leading-[18px] px-4 pt-3" style={{ color: colors.textSecondary }}>
+            Save pushes settings/render.json to {binding ? `${binding.owner}/${binding.name}` : 'the bound repo'}. Other devices pick it up on next launch.
+          </Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       {isSaving ? <SavingOverlay visible /> : null}
     </SafeAreaView>

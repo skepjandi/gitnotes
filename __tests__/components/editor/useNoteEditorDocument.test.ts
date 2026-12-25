@@ -258,4 +258,16 @@ describe('useNoteEditorDocument undo history', () => {
     expect(editor.current.content).toBe('Body');
     expect(editor.current.canUndo).toBe(false);
   });
+
+  it('does not count the repository filled in for a new note as a change', () => {
+    const { result } = renderHook(() =>
+      useNoteEditorDocument({ ...createParams(), noteId: undefined, initialRepo: undefined, initialTitle: 'Journal 2026-12-25' }),
+    );
+    act(() => result.current.handleRepoChange('me/notes'));
+    expect(result.current.repo).toBe('me/notes');
+    expect(result.current.hasChanges).toBe(false);
+
+    act(() => result.current.handleRepoChange('me/work'));
+    expect(result.current.hasChanges).toBe(true);
+  });
 });

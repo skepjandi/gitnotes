@@ -285,8 +285,9 @@ export function useNoteEditorDocument({
     setRepo(newRepo);
     setBranch(undefined);
     setCommit(undefined);
-    setHasChanges(true);
-  }, []);
+    // The picker fills in a repository for a new note by itself.
+    if (noteId || repo) setHasChanges(true);
+  }, [noteId, repo]);
 
   const handleBranchChange = useCallback((newBranch: string | undefined) => {
     setBranch(newBranch);

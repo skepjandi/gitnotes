@@ -49,7 +49,8 @@
     "startRecording": "녹음 시작",
     "discard": "버리기",
     "accept": "수락",
-    "markDone": "완료"
+    "markDone": "완료",
+    "markNotDone": "미완료"
   },
   "common": {
     "save": "저장",

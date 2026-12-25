@@ -49,7 +49,8 @@
     "startRecording": "Aufnahme starten",
     "discard": "Verwerfen",
     "accept": "Übernehmen",
-    "markDone": "Erledigt"
+    "markDone": "Erledigt",
+    "markNotDone": "Nicht erledigt"
   },
   "common": {
     "save": "Speichern",

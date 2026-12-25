@@ -23,7 +23,19 @@ function TodoCardImpl({ todo, onPress, onToggle }: TodoCardProps) {
     <View testID="todo-card.button.press">
       <TouchableOpacity
         testID="todo-card-root.button.edit"
-        accessibilityLabel={t('todos.todoA11yLabel', { text: todo.text })}
+        accessibilityRole="button"
+        accessibilityLabel={[
+          t('todos.todoA11yLabel', { text: todo.text }),
+          todo.completed && t('todos.completed'),
+          todo.priority && PRIORITY_LABELS[todo.priority],
+          isOverdue && t('todos.expired'),
+          todo.dueDate && formatDeadline(todo.dueDate),
+        ]
+          .filter(Boolean)
+          .join(', ')}
+        // iOS does not expose buttons inside a button, such as the checkbox below.
+        accessibilityActions={[{ name: 'toggle', label: t(todo.completed ? 'a11y.markNotDone' : 'a11y.markDone') }]}
+        onAccessibilityAction={() => onToggle(todo.id)}
         style={[
           styles.todoItem,
           { backgroundColor: colors.surface, borderColor: isOverdue ? colors.error : colors.border },

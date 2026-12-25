@@ -178,6 +178,14 @@
   "todos": {
     "title": "Aufgaben",
     "kanbanView": "Board-Ansicht",
+    "board": {
+      "todo": "Offen",
+      "inProgress": "In Arbeit",
+      "done": "Erledigt",
+      "due": "Fällig: {{date}}",
+      "moveTo": "Verschieben nach",
+      "moveA11y": "{{text}} verschieben"
+    },
     "newTodo": "Neue Aufgabe",
     "editTodo": "Aufgabe bearbeiten",
     "noTodosYet": "Noch keine Aufgaben",

@@ -178,6 +178,14 @@
   "todos": {
     "title": "Tareas",
     "kanbanView": "Vista de tablero",
+    "board": {
+      "todo": "Por hacer",
+      "inProgress": "En curso",
+      "done": "Hecho",
+      "due": "Vence: {{date}}",
+      "moveTo": "Mover a",
+      "moveA11y": "Mover {{text}}"
+    },
     "newTodo": "Nueva tarea",
     "editTodo": "Editar tarea",
     "noTodosYet": "Aún no hay tareas",

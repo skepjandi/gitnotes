@@ -90,6 +90,7 @@ export function createTodoItem(input: TodoCreateInput): Todo {
     branch: input.branch,
     filePath: input.filePath,
     accountId: input.accountId,
+    status: input.status,
   };
 }
 

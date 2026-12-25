@@ -207,6 +207,14 @@
   "todos": {
     "title": "Todos",
     "kanbanView": "Board view",
+    "board": {
+      "todo": "To do",
+      "inProgress": "In progress",
+      "done": "Done",
+      "due": "Due: {{date}}",
+      "moveTo": "Move to",
+      "moveA11y": "Move {{text}}"
+    },
     "newTodo": "New todo",
     "editTodo": "Edit todo",
     "noTodosYet": "No todos yet",

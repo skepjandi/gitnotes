@@ -167,7 +167,8 @@ The `NoteHistoryModal` is accessible from both Preview mode (`NoteViewer`) and E
 **Key components:**
 - `TodoCard` — todo with checkbox, title, due date, tags
 - `TodoEditorModal` — create/edit todo
-- `TodosListHeader` — filter tabs (All, Today, Upcoming, Overdue)
+- `KanbanBoard` — To do, In progress and Done columns (Pro); shows the same searched, filtered and sorted todos as the list, and moves a todo between columns
+- `TodosListHeader` — search field and sort order
 
 ---
 
@@ -289,7 +290,8 @@ The `NoteHistoryModal` is accessible from both Preview mode (`NoteViewer`) and E
 **Eligible files:** Markdown (`.md`, `.markdown`), Neorg (`.norg`), Org (`.org`), JSON (`.json`), and code files with recognized extensions (TypeScript, JavaScript, Python, Go, Rust, Swift, Java, Kotlin, C, C++, C#, Ruby, PHP, Lua, Shell, CSS, SCSS, LESS, HTML, XML, SVG, SQL, GraphQL, Protobuf, TOML, INI, YAML, Dockerfile, Makefile, `.dockerignore`, `.gitignore`, and others). Files with no recognized extension fall back to plain selectable text.
 
 **Read-only files:**
-- Binary files (images, archives, etc.) — shown with a "Binary file" message, no preview or edit control.
+- Images, PDFs and videos — opened in their own viewer.
+- Other binary files (archives, etc.) — shown with a "Binary file" message, no preview or edit control.
 - LFS pointer files — shown with an "LFS pointer" message, no preview or edit control.
 
 **Supported renderers:**

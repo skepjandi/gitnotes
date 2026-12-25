@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(todos): a board you can use, and todo changes that sync completely
+
+**What:** On the board, todos can now be moved between To do, In progress and Done, long columns scroll, and search, filter and sort apply. A todo due within a week is no longer shown as in progress by itself. The column is saved in the todo's file. A deadline, priority or note removed on one device now disappears on the others, a todo finished or rescheduled elsewhere no longer sends its old reminder, and syncing no longer marks every todo as just modified.
+
 ### fix(a11y): every icon button has a name
 
 **What:** 84 buttons that show only an icon (close, back, clear search, expand folder, undo, previous month, mark a todo as done and more), and the drawing tools and colors of the canvas, had no name for VoiceOver and TalkBack. They are now named in all six languages, and checkboxes and tools announce whether they are on. On Android the canvas pen size and the new folder name are no longer cut off.

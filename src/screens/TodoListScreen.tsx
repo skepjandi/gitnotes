@@ -487,7 +487,7 @@ export default function TodoListScreen() {
       <BlurSource style={{ flex: 1 }}>
       {viewMode === 'kanban' ? (
         <View style={{ paddingTop: headerBlurHeight, flex: 1 }}>
-          <KanbanBoard onSelect={openEditModal} />
+          <KanbanBoard todos={filteredTodos} bottomInset={tabBarHeight + 16} onSelect={openEditModal} />
         </View>
       ) : (
         <FlatList

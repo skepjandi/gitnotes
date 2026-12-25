@@ -6,6 +6,7 @@ import { TemplateRepoPreferenceService } from '../TemplateRepoPreferenceService'
 import { useTemplateStore } from '../../stores/templateStore';
 import { serializeTemplate } from '../TemplateMarkdownService';
 import { fileNameSlug } from '../../utils/slug';
+import { serializeTodo } from '../../utils/todoFile';
 import { applyNoteTagsToContent, applyNoteColorToContent } from '../NoteGitHubSyncService';
 import type { Note } from '../../models/Note';
 import type { Todo } from '../../models/Todo';
@@ -27,23 +28,6 @@ function authorFromUser() {
     name: user?.name || user?.login || 'gitnotes',
     email: user?.email || `${user?.login ?? 'gitnotes'}@users.noreply.github.com`,
   };
-}
-
-function serializeTodo(todo: Partial<Todo>): string {
-  return JSON.stringify(
-    {
-      text: todo.text ?? '',
-      completed: todo.completed ?? false,
-      priority: todo.priority,
-      notes: todo.notes,
-      tags: todo.tags ?? [],
-      dueDate: todo.dueDate,
-      createdAt: todo.createdAt,
-      updatedAt: todo.updatedAt,
-    },
-    null,
-    2,
-  );
 }
 
 /**

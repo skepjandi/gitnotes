@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(android): more dialogs stay above the keyboard
+
+**What:** On Android, the keyboard covered the lower half of the to-do editor, of "Add provider", and of the lists of AI models and chat context, including the buttons to save. They now end above it.
+
 ### fix(settings): app lock is not called "Touch ID" on Android
 
 **What:** The app lock used Apple's names on Android as well. It is called "Biometrics" there, and the description speaks of face and fingerprint on both platforms.

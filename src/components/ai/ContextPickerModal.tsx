@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Modal,
   KeyboardAvoidingView,
-  Platform,
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
@@ -588,7 +587,7 @@ export default function ContextPickerModal({
 
           <KeyboardAvoidingView 
             style={styles.contentContainer} 
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            behavior="padding"
           >
             {renderContent()}
           </KeyboardAvoidingView>

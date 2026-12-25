@@ -6,6 +6,7 @@ const mockPreviewCalls: Array<{ content: string }> = [];
 let mockSideBySide = false;
 
 jest.mock('@react-navigation/native', () => ({
+  usePreventRemove: jest.fn(),
   useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn() }),
   useRoute: () => ({ params: { noteId: 'n1' } }),
 }));

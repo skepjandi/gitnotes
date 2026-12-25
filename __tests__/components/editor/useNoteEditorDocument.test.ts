@@ -33,6 +33,10 @@ jest.mock('@/hooks/useHardWrap', () => ({
 
 jest.mock('expo-image-picker', () => ({}));
 
+const mockClose = jest.fn();
+jest.mock('@/hooks/useDiscardGuard', () => ({ useDiscardGuard: () => mockClose }));
+jest.mock('@/hooks/useSafeBack', () => ({ useSafeBack: () => jest.fn() }));
+
 jest.mock('@/stores/noteStore', () => ({
   useNoteStore: {
     getState: jest.fn(() => ({
@@ -83,7 +87,6 @@ interface CreateParamsOptions {
   getNoteById?: (id: string) => Note | undefined;
   createNote?: (...args: unknown[]) => Promise<unknown>;
   updateNote?: (...args: unknown[]) => Promise<unknown>;
-  navigation?: unknown;
 }
 
 function createParams(overrides: CreateParamsOptions = {}) {
@@ -104,7 +107,6 @@ function createParams(overrides: CreateParamsOptions = {}) {
     getNoteById,
     createNote: overrides.createNote ?? jest.fn().mockResolvedValue({ id: 'new-note-id' }),
     updateNote: overrides.updateNote ?? jest.fn().mockResolvedValue(true),
-    navigation: overrides.navigation ?? { navigate: jest.fn(), goBack: jest.fn() },
   };
 }
 

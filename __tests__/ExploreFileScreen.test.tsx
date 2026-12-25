@@ -73,7 +73,7 @@ function getFileMock() {
 import React from 'react';
 import { fireEvent, render, waitFor, act } from '@testing-library/react-native';
 import { TextInput } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, usePreventRemove, useRoute } from '@react-navigation/native';
 
 import ExploreFileScreen from '@/screens/ExploreFileScreen';
 import { GitFsService } from '@/services/git/GitFsService';
@@ -86,7 +86,8 @@ const mockNavigate = jest.fn();
 const mockGoBack = jest.fn();
 
 jest.mock('@react-navigation/native', () => ({
-  useNavigation: () => ({ navigate: mockNavigate, goBack: mockGoBack }),
+  usePreventRemove: jest.fn(),
+  useNavigation: () => ({ navigate: mockNavigate, goBack: mockGoBack, canGoBack: () => true }),
   useRoute: jest.fn(),
 }));
 
@@ -445,42 +446,16 @@ describe('ExploreFileScreen', () => {
     });
   });
 
-  describe('cancel dirty state', () => {
-    it('shows Alert when cancel is pressed with dirty state', async () => {
-      const ReactNative = require('react-native');
-      ReactNative.Alert.alert = mockAlert;
+  it('guards unsaved text against leaving', async () => {
+    setupRoute('repo-1', 'notes/hello.md');
+    const { getByTestId } = render(<ExploreFileScreen />);
+    await waitFor(() => getByTestId('explore-file.preview-content'), { timeout: 3000 });
+    await act(async () => { fireEvent.press(getByTestId('explore-file.mode-toggle')); });
+    expect(usePreventRemove).toHaveBeenLastCalledWith(false, expect.any(Function));
 
-      setupRoute('repo-1', 'notes/hello.md');
+    fireEvent(getByTestId('explore-file.editor'), 'changeText', 'Dirty content');
 
-      const { getByTestId } = render(<ExploreFileScreen />);
-
-      // Enter Edit mode for eligible file
-      await waitFor(() => getByTestId('explore-file.preview-content'), { timeout: 3000 });
-      await act(async () => { fireEvent.press(getByTestId('explore-file.mode-toggle')); });
-
-      const editor = await waitFor(
-        () => getByTestId('explore-file.editor'),
-        { timeout: 3000 },
-      );
-
-      const textInput = editor as unknown as TextInput;
-
-      fireEvent(textInput, 'changeText', 'Dirty content');
-
-      const cancelButton = getByTestId('explore-file.cancel');
-      await act(async () => {
-        fireEvent.press(cancelButton);
-      });
-
-      expect(mockAlert).toHaveBeenCalledWith(
-        'Discard changes?',
-        'You have unsaved changes that will be lost.',
-        expect.arrayContaining([
-          expect.objectContaining({ text: 'Keep Editing' }),
-          expect.objectContaining({ text: 'Discard' }),
-        ]),
-      );
-    });
+    expect(usePreventRemove).toHaveBeenLastCalledWith(true, expect.any(Function));
   });
 
   describe('checkout blocking', () => {

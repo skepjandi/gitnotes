@@ -10,7 +10,6 @@ import {
   Platform,
   ScrollView,
   Alert,
-  BackHandler,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -59,6 +58,7 @@ import { DraftLayerRenderer } from './DraftLayerRenderer';
 import { AcceptDiscardBar } from './AcceptDiscardBar';
 import { useLongPressForVision } from '../../hooks/useLongPressForVision';
 import { useSafeBack } from '../../hooks/useSafeBack';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import type { DraftCommand } from '../../stores/draftStore';
 import { subscribeGitContentRefresh } from '../../hooks/useGitRefreshEvent';
 
@@ -396,16 +396,6 @@ export default function CanvasEditorContent() {
     });
   }, [navigation]);
 
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-        return true;
-      }
-      return false;
-    });
-    return () => sub.remove();
-  }, [navigation]);
   const { getCanvasById, createCanvas, updateCanvas } = useCanvases();
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -418,23 +408,22 @@ export default function CanvasEditorContent() {
   // route-param title (used by the new-canvas size picker), then a default.
   // Without this, the editor used to mount with 'Untitled Canvas' for any
   // existing canvas and a Save would overwrite the real title (#713).
-  const [title, setTitle] = useState(
-    existingCanvas?.title || canvasTitle || 'Untitled Canvas',
-  );
-  // Deep-links / cold-launches into the editor may mount before the canvas
-  // store has finished loading. Hydrate once existingCanvas resolves, but
-  // never clobber a user edit in progress.
-  const titleHydratedRef = useRef(!!existingCanvas?.title || !canvasId);
-  useEffect(() => {
-    if (titleHydratedRef.current) return;
-    if (existingCanvas?.title) {
-      setTitle(existingCanvas.title);
-      titleHydratedRef.current = true;
-    }
-  }, [existingCanvas?.title]);
-  const [elements, setElements] = useState<CanvasElement[]>(
-    existingCanvas?.scene?.elements ?? DEFAULT_SCENE.elements,
-  );
+  const stored = {
+    title: existingCanvas?.title || canvasTitle || 'Untitled Canvas',
+    elements: existingCanvas?.scene?.elements ?? DEFAULT_SCENE.elements,
+  };
+  const [opened, setOpened] = useState(!canvasId || existingCanvas ? stored : null);
+  const [title, setTitle] = useState(stored.title);
+  const [elements, setElements] = useState<CanvasElement[]>(stored.elements);
+  // Deep links and cold launches may mount before the canvas store has loaded.
+  // Without this, the editor stays empty and saving erases the stored drawing.
+  if (!opened && existingCanvas) {
+    setOpened(stored);
+    setTitle(stored.title);
+    setElements(stored.elements);
+  }
+  const hasUnsavedWork = !!opened && (title !== opened.title || elements !== opened.elements);
+  const close = useDiscardGuard(hasUnsavedWork);
   const [, setHistory] = useState<string[]>([]);
   const [tool, setTool] = useState('pen');
   const [color, setColor] = useState('#000000');
@@ -1289,8 +1278,8 @@ export default function CanvasEditorContent() {
       }
     }
 
-    navigation.goBack();
-  }, [canvasId, title, elements, canvasSize, cw, repo, existingCanvas, updateCanvas, createCanvas, navigation, accountId]);
+    close();
+  }, [canvasId, title, elements, canvasSize, cw, repo, existingCanvas, updateCanvas, createCanvas, close, accountId]);
 
   const handleExportPng = useCallback(async () => {
     if (exporting) return;

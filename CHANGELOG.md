@@ -10,6 +10,14 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notes): color changes and AI edits are saved to the file
+
+**What:** Changing a note's color from a list, and every note edit made by the assistant (edit, link, grade), changed only the copy on the device. The next pull put the old version back. Both are now written to the note's file.
+
+### fix(ai): assistant todos and reminders behave like your own
+
+**What:** Todos created or edited by the assistant had no file and no reminder, and changing one field, such as completing a todo, erased its due date, priority and reminder. Cancelling a reminder skipped the confirmation you had asked for. Grading a note discarded anything typed while the model was answering, and daily briefs used the UTC date. Failed changes are now reported to the assistant as failures.
+
 ### fix(notes): changing a note's format or folder renames only what changed
 
 **What:** Switching a note to `.norg` or `.org` left the file named `.md`, so the next pull turned it back into Markdown. The file now gets the matching extension. Moving a note to another folder keeps its file name (`Project Plan.md` used to become `project-plan.md`), and retitling a note at the top of the repository no longer moves it into `notes/`. The `.json` option is gone from the editor: it created a Markdown file, and JSON files are not read as notes.

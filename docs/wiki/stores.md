@@ -15,7 +15,9 @@
 - `isLoading: boolean`
 - `error: string | null`
 
-**Key Actions:** `loadNotes`, `createNote`, `updateNote`, `deleteNote`, `selectNote`, `setFilter`, `setSortOrder`
+**Key Actions:** `loadNotes`, `createNote`, `updateNote`, `editNote`, `upsertNote`, `deleteNote`, `togglePin`
+
+`updateNote` changes the stored note only. Outside the editor use `editNote`, which also writes the file: the next pull overwrites anything the file does not contain.
 
 ---
 
@@ -31,7 +33,9 @@
 - `isLoading: boolean`
 - `error: string | null`
 
-**Key Actions:** `loadTodos`, `createTodo`, `updateTodo`, `deleteTodo`, `toggleComplete`, `selectTodo`
+**Key Actions:** `loadTodos`, `createTodo`, `updateTodo`, `toggleTodo`, `deleteTodo`
+
+Each of these also writes the todo's file and schedules or cancels its reminder, so every caller (list, kanban, AI) behaves the same.
 
 ---
 

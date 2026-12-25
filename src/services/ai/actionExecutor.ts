@@ -8,8 +8,8 @@ import { ReminderService } from '../ReminderService';
 import { formatReminderSchedule } from '../../models/Reminder';
 import { useAIStore } from '../../stores/aiStore';
 import { initializeModel } from '../AIService';
+import { toLocalDateString } from '../../utils/localDate';
 import { GITHUB_ITEM_STATES, GitHubItemState, GitHubService } from '../GitHubService';
-import { NoteSyncQueueService } from '../cloneSyncServiceImpl';
 
 export interface ProposedChange {
   type: string;
@@ -186,43 +186,11 @@ function buildExcerpt(content: string): string {
   return content.length > 100 ? `${content.slice(0, 100)}...` : content;
 }
 
-/**
- * Enqueue a note upsert so it is pushed to GitHub on the next queue drain.
- * Other app sessions pick it up via the foreground pull watcher (typically
- * within the configured interval).
- *
- * Omit filePath so syncNoteToGitHub derives `notes/${slug}${ext}` and
- * treats this as a brand-new file (#732). Pre-computing a bare
- * `${slug}${ext}` here both pointed the file at repo root and tripped the
- * updateFile "remote was deleted" guard, leaving the queue stuck with
- * "GitHub API returned no result". The store-side Note record gets its
- * filePath populated from the sync result on success (see
- * applyPostSyncStorageUpdate), so mirror the manual-note path in
- * useNoteEditorDocument.
- */
-async function enqueueNoteSync(
-  createInput: NoteCreateInput,
-  noteId: string,
-  repoPath: string,
-  branch: string,
-): Promise<boolean> {
-  try {
-    await NoteSyncQueueService.enqueueNoteUpsert(
-      {
-        repo: repoPath,
-        branch,
-        title: createInput.title,
-        content: createInput.content,
-        format: createInput.format,
-        tags: createInput.tags ?? [],
-        color: null,
-      },
-      noteId,
-    );
-    return true;
-  } catch {
-    return false;
-  }
+const GRADING_MARKER = '## Grading & Corrections';
+
+function withoutGrading(content: string): string {
+  const markerIndex = content.indexOf(GRADING_MARKER);
+  return (markerIndex >= 0 ? content.slice(0, markerIndex) : content).replace(/\n+---\n*\s*$/, '').trimEnd();
 }
 
 export async function executeToolCall(
@@ -242,8 +210,7 @@ export async function executeToolCall(
     }
 
     // Chat-thread repo context: attaching repo/branch to created notes
-    // keeps them visible under the same repo and lets the sync queue
-    // push them (see enqueueNoteSync).
+    // keeps them visible under the same repo; the note store writes the file.
     const aiState = useAIStore.getState();
     const repoOwner = aiState.chatRepoOwner ?? undefined;
     const repoName = aiState.chatRepoName ?? undefined;
@@ -274,17 +241,6 @@ export async function executeToolCall(
           return { success: false, requiresConfirmation: false, error: 'Failed to create note.' };
         }
 
-        if (repoPath) {
-          const synced = await enqueueNoteSync(input, created.id, repoPath, branch);
-          if (!synced) {
-            return {
-              success: true,
-              requiresConfirmation: false,
-              data: { noteId: created.id, title: created.title, format: created.format, repo: created.repo, synced: false },
-              warning: 'Note created locally but failed to sync to GitHub.',
-            };
-          }
-        }
 
         return buildSuccessResult({
           noteId: created.id,
@@ -338,17 +294,6 @@ export async function executeToolCall(
         if (!created) {
           return { success: false, requiresConfirmation: false, error: 'Failed to create questioner note.' };
         }
-        if (repoPath) {
-          const synced = await enqueueNoteSync(input, created.id, repoPath, branch);
-          if (!synced) {
-            return {
-              success: true,
-              requiresConfirmation: false,
-              data: { noteId: created.id, title: created.title, format: created.format, repo: created.repo, synced: false, questionCount, tag: 'questioner' },
-              warning: 'Note created locally but failed to sync to GitHub.',
-            };
-          }
-        }
 
         return buildSuccessResult({
           noteId: created.id,
@@ -398,54 +343,30 @@ export async function executeToolCall(
         }
         const providerConfig = gradeAiState.providers.find((p) => p.id === modelConfig.providerId);
 
-        const gradingMarker = '## Grading & Corrections';
-        const markerIndex = note.content.indexOf(gradingMarker);
-        const body = (markerIndex >= 0 ? note.content.slice(0, markerIndex) : note.content)
-          .replace(/\n+---\n*\s*$/, '')
-          .trimEnd();
-
         const model = await initializeModel(modelConfig, providerConfig);
         const { text: grading } = await generateText({
           model,
           system: GRADE_QUESTIONER_PROMPT,
-          prompt: body,
+          prompt: withoutGrading(note.content),
         });
         if (!grading.trim()) {
           return { success: false, requiresConfirmation: false, error: 'Grading produced an empty response.' };
         }
 
-        const updatedContent = `${body}\n\n---\n\n${gradingMarker}\n\n${grading.trim()}\n`;
-        const gradedNote = await useNoteStore.getState().updateNote({ id: noteId, content: updatedContent });
+        // The model call takes a while; grade the note as it is now, not as it was.
+        const current = useNoteStore.getState().getNoteById(noteId);
+        if (!current) {
+          return { success: false, requiresConfirmation: false, error: 'Note not found.' };
+        }
+        const gradedNote = await useNoteStore.getState().editNote({
+          id: noteId,
+          content: `${withoutGrading(current.content)}\n\n---\n\n${GRADING_MARKER}\n\n${grading.trim()}\n`,
+        });
         if (!gradedNote) {
           return { success: false, requiresConfirmation: false, error: 'Failed to save the grading.' };
         }
 
-        let syncWarning: string | undefined;
-        if (repoPath) {
-          try {
-            await NoteSyncQueueService.enqueueNoteUpsert(
-              {
-                repo: repoPath,
-                branch,
-                filePath: gradedNote.filePath,
-                title: gradedNote.title,
-                content: gradedNote.content,
-                format: gradedNote.format ?? 'markdown',
-                tags: gradedNote.tags,
-                color: null,
-              },
-              gradedNote.id,
-            );
-          } catch {
-            syncWarning = 'Grading saved locally but failed to sync to GitHub.';
-          }
-        }
-
-        const result = { noteId, graded: true, gradingAppended: grading.trim().length };
-        if (syncWarning) {
-          return { success: true, requiresConfirmation: false, data: result, warning: syncWarning };
-        }
-        return buildSuccessResult(result);
+        return buildSuccessResult({ noteId, graded: true, gradingAppended: grading.trim().length });
       }
 
       case 'find_notes': {
@@ -633,17 +554,6 @@ export async function executeToolCall(
         if (!created) {
           return { success: false, requiresConfirmation: false, error: 'Failed to create summary note.' };
         }
-        if (repoPath) {
-          const synced = await enqueueNoteSync(input, created.id, repoPath, branch);
-          if (!synced) {
-            return {
-              success: true,
-              requiresConfirmation: false,
-              data: { noteId: created.id, title: created.title, sourceCount: sources.length, synced: false },
-              warning: 'Note created locally but failed to sync to GitHub.',
-            };
-          }
-        }
 
         return buildSuccessResult({
           noteId: created.id,
@@ -693,17 +603,6 @@ export async function executeToolCall(
         if (!created) {
           return { success: false, requiresConfirmation: false, error: 'Failed to create distilled note.' };
         }
-        if (repoPath) {
-          const synced = await enqueueNoteSync(input, created.id, repoPath, branch);
-          if (!synced) {
-            return {
-              success: true,
-              requiresConfirmation: false,
-              data: { noteId: created.id, title: created.title, sourceIds, synced: false },
-              warning: 'Note created locally but failed to sync to GitHub.',
-            };
-          }
-        }
 
         return buildSuccessResult({
           noteId: created.id,
@@ -748,49 +647,28 @@ export async function executeToolCall(
           });
         }
 
-        let linked = 0;
-        const syncFailed: string[] = [];
+        const linkedIds: string[] = [];
+        const failed: string[] = [];
         for (const self of targets) {
           const siblings = targets.filter((note) => note.id !== self.id);
           const linkBlock =
-            `\n\n<!-- linked-by-chat: ${new Date().toISOString().slice(0, 10)} -->\n` +
+            `\n\n<!-- linked-by-chat: ${toLocalDateString(new Date())} -->\n` +
             `${heading}\n\n${siblings.map((sibling) => `- [[${sibling.title}]]`).join('\n')}`;
-          const updated = await noteStore.updateNote({
-            id: self.id,
-            content: self.content + linkBlock,
-          });
-
-          if (repoPath && updated) {
-            try {
-              await NoteSyncQueueService.enqueueNoteUpsert(
-                {
-                  repo: repoPath,
-                  branch,
-                  title: updated.title,
-                  content: updated.content,
-                  format: updated.format ?? 'markdown',
-                  tags: updated.tags,
-                  color: null,
-                },
-                updated.id,
-              );
-            } catch {
-              syncFailed.push(updated.title);
-            }
-          }
-          linked += 1;
+          const updated = await noteStore.editNote({ id: self.id, content: self.content + linkBlock });
+          if (updated) linkedIds.push(self.id);
+          else failed.push(self.title);
         }
 
-        const result = {
-          linked,
-          noteIds: targets.map((note) => note.id),
-        };
-        if (syncFailed.length > 0) {
+        if (linkedIds.length === 0) {
+          return { success: false, requiresConfirmation: false, error: 'Failed to save the links.' };
+        }
+        const result = { linked: linkedIds.length, noteIds: linkedIds };
+        if (failed.length > 0) {
           return {
             success: true,
             requiresConfirmation: false,
             data: result,
-            warning: `Linked ${linked} notes, but ${syncFailed.length} failed to sync: ${syncFailed.join(', ')}`,
+            warning: `Linked ${linkedIds.length} notes, but ${failed.length} could not be saved: ${failed.join(', ')}`,
           };
         }
         return buildSuccessResult(result);
@@ -800,7 +678,7 @@ export async function executeToolCall(
         const content = getStringArg(args, 'content');
         const userTags = getOptionalStringArrayArg(args, 'outputTags') ?? [];
         const tags = Array.from(new Set([...userTags, 'daily-brief']));
-        const today = new Date().toISOString().slice(0, 10);
+        const today = toLocalDateString(new Date());
         const title = `Daily Brief: ${today}`;
         const marker = `<!-- daily-brief: ${today} -->\n`;
 
@@ -824,17 +702,6 @@ export async function executeToolCall(
         const created = await useNoteStore.getState().createNote(input);
         if (!created) {
           return { success: false, requiresConfirmation: false, error: 'Failed to create daily brief.' };
-        }
-        if (repoPath) {
-          const synced = await enqueueNoteSync(input, created.id, repoPath, branch);
-          if (!synced) {
-            return {
-              success: true,
-              requiresConfirmation: false,
-              data: { noteId: created.id, date: today, synced: false },
-              warning: 'Note created locally but failed to sync to GitHub.',
-            };
-          }
         }
 
         return buildSuccessResult({
@@ -870,34 +737,9 @@ export async function executeToolCall(
           });
         }
 
-        const result = await useNoteStore.getState().updateNote(input);
+        const result = await useNoteStore.getState().editNote(input);
         if (!result) {
-          return { success: false, requiresConfirmation: false, error: 'Note not found.' };
-        }
-
-        if (repoPath) {
-          try {
-            await NoteSyncQueueService.enqueueNoteUpsert(
-              {
-                repo: repoPath,
-                branch,
-                filePath: result.filePath,
-                title: result.title,
-                content: result.content,
-                format: result.format ?? 'markdown',
-                tags: result.tags,
-                color: null,
-              },
-              result.id,
-            );
-          } catch {
-            return {
-              success: true,
-              requiresConfirmation: false,
-              data: { noteId: result.id, title: result.title },
-              warning: 'Note updated locally but failed to sync to GitHub.',
-            };
-          }
+          return { success: false, requiresConfirmation: false, error: 'Failed to save the note.' };
         }
 
         return buildSuccessResult({ noteId: result.id, title: result.title });
@@ -990,6 +832,7 @@ export async function executeToolCall(
         }
 
         const result = await useTodoStore.getState().createTodo(input);
+        if (!result) return { success: false, requiresConfirmation: false, error: 'Failed to create todo.' };
         return buildSuccessResult(result);
       }
 
@@ -1003,13 +846,16 @@ export async function executeToolCall(
           return { success: false, requiresConfirmation: false, error: `Todo '${todoId}' not found.` };
         }
 
+        // A present-but-undefined key clears the field, so pass only what the model set.
         const input: TodoUpdateInput = {
           id: todoId,
-          text: getOptionalStringArg(args, 'text'),
-          completed: getOptionalBooleanArg(args, 'completed'),
-          dueDate: getOptionalDueDateArg(args, 'dueDate'),
-          priority: getOptionalTodoPriorityArg(args, 'priority'),
-          reminderBeforeMinutes: getOptionalNumberArg(args, 'reminderBeforeMinutes'),
+          ...toDetails({
+            text: getOptionalStringArg(args, 'text'),
+            completed: getOptionalBooleanArg(args, 'completed'),
+            dueDate: getOptionalDueDateArg(args, 'dueDate'),
+            priority: getOptionalTodoPriorityArg(args, 'priority'),
+            reminderBeforeMinutes: getOptionalNumberArg(args, 'reminderBeforeMinutes'),
+          }),
         };
 
         if (mode === 'confirm') {
@@ -1022,6 +868,7 @@ export async function executeToolCall(
         }
 
         const result = await useTodoStore.getState().updateTodo(input);
+        if (!result) return { success: false, requiresConfirmation: false, error: 'Failed to update todo.' };
         return buildSuccessResult(result);
       }
 
@@ -1045,6 +892,7 @@ export async function executeToolCall(
         }
 
         const result = await useTodoStore.getState().deleteTodo(todoId);
+        if (!result) return { success: false, requiresConfirmation: false, error: 'Failed to delete todo.' };
         return buildSuccessResult(result);
       }
 
@@ -1324,12 +1172,22 @@ export async function executeToolCall(
           targetId = match.id;
         }
 
-        const item = useReminderStore.getState().getItem(targetId!);
-        if (item) {
-          await ReminderService.cancelNotification(item);
+        const item = useReminderStore.getState().getItem(targetId);
+        if (!item) {
+          return { success: false, requiresConfirmation: false, error: `Reminder '${targetId}' not found.` };
         }
 
-        await useReminderStore.getState().deleteItem(targetId!);
+        if (mode === 'confirm') {
+          return buildConfirmationResult({
+            type: 'cancel_reminder',
+            description: `Cancel reminder for ${item.entityLabel}`,
+            targetId,
+            details: { reminderId: targetId, schedule: formatReminderSchedule(item) },
+          });
+        }
+
+        await ReminderService.cancelNotification(item);
+        await useReminderStore.getState().deleteItem(targetId);
         return buildSuccessResult({ reminderId: targetId, cancelled: true });
       }
 

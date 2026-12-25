@@ -12,7 +12,6 @@ import { useTheme } from '../contexts/ThemeContext';
 import { Todo, TodoPriority } from '../models/Todo';
 import { SortMode } from '../types/SortTypes';
 import { HapticService } from '../utils/haptics';
-import { findAvailableTodoPath, syncTodoToGitHub } from '../services/TodoGitHubSyncService';
 import { syncNow } from '../services/git/manualSync';
 import { IconButton, ScreenHeader, useScreenHeaderHeight, useTabBarHeight } from '../components/ui';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
@@ -274,9 +273,7 @@ export default function TodoListScreen() {
       return;
     }
 
-    const todoFilePath = await findAvailableTodoPath(todoRepo, todoText.trim());
-
-    const newTodo = await createTodo({
+    await createTodo({
       text: todoText.trim(),
       notes: todoNotes.trim() || undefined,
       priority: todoPriority,
@@ -284,23 +281,8 @@ export default function TodoListScreen() {
       reminderBeforeMinutes: todoDueDate ? todoReminderMinutes : undefined,
       repo: todoRepo,
       branch: todoBranch,
-      filePath: todoFilePath,
       accountId: activeAccountId ?? undefined,
     });
-
-    if (todoRepo && newTodo) {
-      const syncResult = await syncTodoToGitHub({
-        repo: todoRepo,
-        branch: todoBranch,
-        filePath: todoFilePath,
-        text: todoText.trim(),
-        todo: newTodo,
-        accountId: activeAccountId ?? undefined,
-      });
-      if (!syncResult.success) {
-        console.warn('[TodoList] GitHub sync failed:', syncResult.error);
-      }
-    }
 
     resetForm();
     setShowAddModal(false);
@@ -326,10 +308,6 @@ export default function TodoListScreen() {
       return;
     }
 
-    const todoFilePath =
-      editingTodo.filePath && editingTodo.repo === todoRepo
-        ? editingTodo.filePath
-        : await findAvailableTodoPath(todoRepo, todoText.trim());
     const editAccountId = editingTodo.accountId ?? activeAccountId ?? undefined;
 
     await updateTodo({
@@ -341,30 +319,9 @@ export default function TodoListScreen() {
       reminderBeforeMinutes: todoDueDate ? todoReminderMinutes : undefined,
       repo: todoRepo,
       branch: todoBranch,
-      filePath: todoFilePath,
+      filePath: editingTodo.repo === todoRepo ? editingTodo.filePath : undefined,
       accountId: editAccountId,
     });
-
-    const syncResult = await syncTodoToGitHub({
-      repo: todoRepo,
-      branch: todoBranch,
-      filePath: todoFilePath,
-      text: todoText.trim(),
-      todo: {
-        text: todoText.trim(),
-        completed: editingTodo.completed,
-        priority: todoPriority,
-        notes: todoNotes.trim() || undefined,
-        tags: editingTodo.tags,
-        dueDate: todoDueDate,
-        createdAt: editingTodo.createdAt,
-        updatedAt: Date.now(),
-      },
-      accountId: editAccountId,
-    });
-    if (!syncResult.success) {
-      console.warn('[TodoList] GitHub sync failed:', syncResult.error);
-    }
 
     resetForm();
     setEditingTodo(null);

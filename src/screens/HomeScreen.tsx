@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../contexts/ThemeContext';
 import { useNotes } from '../contexts/NoteContext';
+import { useNoteStore } from '../stores/noteStore';
 import { useCanvases } from '../contexts/CanvasContext';
 import { useRepos } from '../contexts/RepoContext';
 import { requireRepo } from '../utils/requireRepo';
@@ -33,7 +34,6 @@ import { buildPinnedFeed, buildRecentFeed, RecentItem } from '../utils/recentIte
 import { HomeNoteContextMenu } from '../components/home/HomeNoteContextMenu';
 import ColorPicker from '../components/ColorPicker';
 import { ShareFormat } from '../services/ShareService';
-import { NoteSyncQueueService } from '../services/cloneSyncServiceImpl';
 import { useTranslation } from 'react-i18next';
 import { DailyQuoteCard } from '../components/home/DailyQuoteCard';
 import { PrivacyNoticeCallout } from '../components/privacy/PrivacyNoticeCallout';
@@ -55,7 +55,8 @@ export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp>();
   const { colors } = useTheme();
   const { isPro, openPaywall } = useProGate();
-  const { notes, togglePin, updateNote, deleteNote } = useNotes();
+  const { notes, togglePin, deleteNote } = useNotes();
+  const editNote = useNoteStore((state) => state.editNote);
   const { canvases } = useCanvases();
   const { repositories } = useRepos();
   const openSettings = useCallback(() => {
@@ -232,36 +233,19 @@ export default function HomeScreen() {
       const note = item.data as Note;
       if (!note.id) return;
       try {
-        const updated = await updateNote({ id: note.id, color });
+        const updated = await editNote({ id: note.id, color });
         if (!updated) {
           HapticService.error();
           Alert.alert(t('errors.failedUpdateColorTitle'), t('errors.failedUpdateColorBody'));
           return;
         }
         HapticService.success();
-        if (updated.repo && updated.filePath && (updated.content ?? '').trim()) {
-          const syncParams = {
-            repo: updated.repo,
-            branch: updated.branch,
-            filePath: updated.filePath,
-            title: updated.title,
-            content: updated.content,
-            format: updated.format,
-            tags: updated.tags,
-            color,
-          };
-          try {
-            await NoteSyncQueueService.enqueueNoteUpsert(syncParams, updated.id);
-          } catch (error) {
-            console.warn('[HomeScreen] sync after color update failed:', error);
-          }
-        }
       } catch {
         HapticService.error();
         Alert.alert(t('errors.failedUpdateColorTitle'), t('errors.failedUpdateColorBody'));
       }
     },
-    [colorPickerItem, updateNote, t],
+    [colorPickerItem, editNote, t],
   );
 
   const handleDelete = useCallback(

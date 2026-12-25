@@ -83,6 +83,7 @@ import {
 import { AppIconService, type AppIconName } from '../services/AppIconService';
 import RewardCatalogModal from '../components/settings/RewardCatalogModal';
 import { RewardEntitlementService } from '../services/RewardEntitlementService';
+import { joinFileUri } from '../utils/fileUri';
 import {
   isAppIconOptionUnlocked,
   PRO_APP_ICON_OPTIONS,
@@ -599,7 +600,6 @@ export default function SettingsScreen() {
     try {
       const items = await LfsService.listPending(repo.path);
       const workingTreeUri = GitFsService.workingTreeUri({ repoPath: repo.path });
-      const root = workingTreeUri.endsWith('/') ? workingTreeUri : `${workingTreeUri}/`;
       let succeeded = 0;
       const failures: { path: string; error: string }[] = [];
       for (const item of items) {
@@ -607,7 +607,7 @@ export default function SettingsScreen() {
           await LfsService.downloadObject({
             repoPath: repo.path,
             filePath: item.path,
-            fileUri: `${root}${item.path}`,
+            fileUri: joinFileUri(workingTreeUri, item.path),
             accessToken: token,
           });
           succeeded++;

@@ -33,6 +33,7 @@ import { isCrdtNotePath, notePathForSidecar } from '@/services/crdt/crdtSidecar'
 import { useRepoStore } from '@/stores/repoStore';
 import { useGitButtonActionStore } from '@/stores/gitButtonActionStore';
 import { useTokens } from '@/contexts/ThemeContext';
+import { joinFileUri } from '@/utils/fileUri';
 import type { RootStackParamList } from '@/navigation/types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -54,7 +55,7 @@ export default function ConflictResolveScreen() {
   if (storedRepo) {
     try {
       localPath = GitFsService.workingTreeUri({ repoPath: storedRepo.path });
-      if (localPath) fileUri = `${localPath}/${path}`;
+      if (localPath) fileUri = joinFileUri(localPath, path);
     } catch {
       localPath = null;
     }

@@ -7,6 +7,7 @@
 
 import { Directory } from 'expo-file-system';
 import * as FileSystem from 'expo-file-system/legacy';
+import { joinFileUri } from '../utils/fileUri';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { GitFsService } from './git/GitFsService';
 import {
@@ -167,7 +168,7 @@ export const CloneSyncService = {
     }
 
     const repoDir = `${clonesRoot()}${info.owner}/${info.repo}`;
-    const fullPath = `${repoDir}/${relPath}`;
+    const fullPath = joinFileUri(repoDir, relPath);
 
     try {
       const useCrdt = crdtEnabled === true && isCrdtNotePath(relPath);
@@ -179,7 +180,7 @@ export const CloneSyncService = {
       }
 
       const lastSlash = relPath.lastIndexOf('/');
-      const dirPath = lastSlash === -1 ? repoDir : `${repoDir}/${relPath.slice(0, lastSlash)}`;
+      const dirPath = lastSlash === -1 ? repoDir : joinFileUri(repoDir, relPath.slice(0, lastSlash));
       await FileSystem.makeDirectoryAsync(dirPath, { intermediates: true });
       if (useCrdt) {
         await writeNoteWithSidecar(repoDir, relPath, content ?? '');
@@ -206,7 +207,8 @@ export const CloneSyncService = {
     const info = parseRepoPath(repoPath);
     if (!info) return [];
     const relFolder = (toRepoRelativePath(folderPath) ?? '').replace(/\/+$/, '');
-    const dir = `${clonesRoot()}${info.owner}/${info.repo}${relFolder ? `/${relFolder}` : ''}`;
+    const repoDir = `${clonesRoot()}${info.owner}/${info.repo}`;
+    const dir = relFolder ? joinFileUri(repoDir, relFolder) : repoDir;
     const folder = new Directory(dir);
     if (!folder.exists) return [];
     return folder.list().map((entry) => (relFolder ? `${relFolder}/${entry.name}` : entry.name));

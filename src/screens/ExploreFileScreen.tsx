@@ -26,6 +26,7 @@ import { useCaretReveal } from '@/hooks/useCaretReveal';
 import { estimateCaretBottom } from '@/utils/caretPosition';
 import { stripTopMetadata } from '@/utils/preview';
 import { classifyFile } from '@/utils/fileLanguage';
+import { joinFileUri } from '@/utils/fileUri';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type Route = RouteProp<RootStackParamList, 'ExploreFile'>;
@@ -114,7 +115,7 @@ export default function ExploreFileScreen() {
     (targetPath: string) => {
       if (!storedRepo) return false;
       const workingTreeUri = GitFsService.workingTreeUri({ repoPath: storedRepo.path });
-      if (!new File(`${workingTreeUri}/${targetPath}`).exists) return false;
+      if (!new File(joinFileUri(workingTreeUri, targetPath)).exists) return false;
       navigation.push('ExploreFile', { repoId, path: targetPath });
       return true;
     },
@@ -162,7 +163,7 @@ export default function ExploreFileScreen() {
     (async () => {
       try {
         const workingTreeUri = GitFsService.workingTreeUri({ repoPath: storedRepo.path });
-        const fullPath = `${workingTreeUri}/${filePath}`;
+        const fullPath = joinFileUri(workingTreeUri, filePath);
         const file = new File(fullPath);
         if (!file.exists) {
           if (!cancelled) setError('File not found in working tree.');

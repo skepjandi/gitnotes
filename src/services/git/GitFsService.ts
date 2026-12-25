@@ -122,7 +122,15 @@ async function walkWorktree(
     for (const name of names) {
       if (name === '.git') continue;
       const relPath = relDir === '' ? name : `${relDir}/${name}`;
-      const stat = await fs.promises.stat(`${dir}/${relPath}`);
+      let stat: Awaited<ReturnType<typeof fs.promises.stat>>;
+      try {
+        stat = await fs.promises.stat(`${dir}/${relPath}`);
+      } catch (error) {
+        // A dangling symlink, or a file deleted since the listing: there is
+        // nothing to read, and it must not hide the rest of the repository.
+        if ((error as { code?: string }).code === 'ENOENT') continue;
+        throw error;
+      }
       if (stat.isDirectory()) {
         await map(relPath, [worktreeEntry('tree')]);
         await listDir(relPath);

@@ -1,4 +1,5 @@
 import * as FileSystem from 'expo-file-system/legacy';
+import { joinFileUri } from '../../utils/fileUri';
 
 // PromiseFsClient type for the FS adapter interface.
 export interface PromiseFsClient {
@@ -147,22 +148,6 @@ function isTextExtension(filepath: string): boolean {
   return ext !== undefined && TEXT_EXTS.has(ext);
 }
 
-function joinUri(root: string, virtualPath: string): string {
-  // virtualPath is git's view: "/foo/bar" or "foo/bar". Map onto the on-disk
-  // root which already ends in "file:///.../<base>/".
-  const trimmed = virtualPath.replace(/^\/+/, '');
-  // On Android, colons in file paths break ContentResolver/Uri parsing — the
-  // colon is interpreted as a URI scheme separator (e.g. "O:L.pdf" → scheme
-  // "O", host "L.pdf"). Encode each path segment so Android sees the literal
-  // filename.  We cannot use encodeURIComponent on the whole path because that
-  // would also encode forward slashes, which are valid path separators.
-  const segments = trimmed.split('/');
-  const encoded = segments
-    .map((seg) => seg.replace(/:/g, '%3A'))
-    .join('/');
-  return root + encoded;
-}
-
 async function ensureParentDirs(
   fileUri: string,
   rootUri: string,
@@ -219,7 +204,7 @@ export function makeGitFs(root: string): PromiseFsClient {
   const caseMap = new Map<string, string>(); // lowercased URI -> canonical URI
   function guardCase(filepath: string, uri: string): void {
     if (uri === root) return; // the adapter root itself is case-exempt
-    const key = uri.toLowerCase();
+    const key = decodeURIComponent(uri).toLowerCase();
     const canonical = caseMap.get(key);
     if (canonical === undefined) {
       caseMap.set(key, uri);
@@ -227,7 +212,7 @@ export function makeGitFs(root: string): PromiseFsClient {
     }
     if (canonical !== uri) {
       const incoming = filepath.replace(/^\/+/, '');
-      const existing = canonical.slice(root.length);
+      const existing = decodeURIComponent(canonical.slice(root.length));
       throw new FsError(
         'EEXIST',
         `case-collision: "${incoming}" collides with "${existing}" on this filesystem`,
@@ -257,7 +242,7 @@ export function makeGitFs(root: string): PromiseFsClient {
 
   const promises = {
     async readFile(filepath: string, opts?: ReadOpts | string): Promise<string | Uint8Array> {
-      const uri = joinUri(root, filepath);
+      const uri = joinFileUri(root, filepath);
       guardCase(filepath, uri);
       const info = await FileSystem.getInfoAsync(uri);
       if (!info.exists) {
@@ -287,7 +272,7 @@ export function makeGitFs(root: string): PromiseFsClient {
       data: string | Uint8Array,
       opts?: ReadOpts | string,
     ): Promise<void> {
-      const uri = joinUri(root, filepath);
+      const uri = joinFileUri(root, filepath);
       guardCase(filepath, uri);
       await ensureParentDirs(uri, root, FileSystem, existingDirs);
       if (typeof data === 'string') {
@@ -348,7 +333,7 @@ export function makeGitFs(root: string): PromiseFsClient {
     },
 
     async unlink(filepath: string): Promise<void> {
-      const uri = joinUri(root, filepath);
+      const uri = joinFileUri(root, filepath);
       const info = await FileSystem.getInfoAsync(uri);
       if (!info.exists) {
         throw new FsError('ENOENT', `ENOENT: no such file '${filepath}'`);
@@ -357,7 +342,7 @@ export function makeGitFs(root: string): PromiseFsClient {
     },
 
     async readdir(filepath: string): Promise<string[]> {
-      const uri = joinUri(root, filepath);
+      const uri = joinFileUri(root, filepath);
       guardCase(filepath, uri);
       const info = await FileSystem.getInfoAsync(uri);
       if (!info.exists) {
@@ -372,7 +357,7 @@ export function makeGitFs(root: string): PromiseFsClient {
     },
 
     async mkdir(filepath: string): Promise<void> {
-      const uri = joinUri(root, filepath);
+      const uri = joinFileUri(root, filepath);
       const info = await FileSystem.getInfoAsync(uri);
       if (info.exists) {
         throw new FsError('EEXIST', `EEXIST: file already exists '${filepath}'`);
@@ -387,7 +372,7 @@ export function makeGitFs(root: string): PromiseFsClient {
     },
 
     async rmdir(filepath: string): Promise<void> {
-      const uri = joinUri(root, filepath);
+      const uri = joinFileUri(root, filepath);
       const info = await FileSystem.getInfoAsync(uri);
       if (!info.exists) {
         throw new FsError('ENOENT', `ENOENT: no such directory '${filepath}'`);
@@ -414,7 +399,7 @@ export function makeGitFs(root: string): PromiseFsClient {
       isDirectory: () => boolean;
       isSymbolicLink: () => boolean;
     }> {
-      const uri = joinUri(root, filepath);
+      const uri = joinFileUri(root, filepath);
       guardCase(filepath, uri);
       const info = await FileSystem.getInfoAsync(uri);
       if (!info.exists) {

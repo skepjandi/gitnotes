@@ -459,11 +459,13 @@ See [Site Publishing](./site-publishing.md).
 
 ### ImageViewerScreen / PdfViewerScreen / VideoViewerScreen
 
-**Purpose:** Full-screen viewer for attachments.
+**Purpose:** Full-screen viewer for attachments, opened from the `ExploreScreen` Files section (PDF notes also open from the Notes list and Home).
+
+**Source:** `useRepoFile` returns the file from the clone, so every host and offline use works. Only a GitHub repository without that file on disk falls back to a download.
 
 **Supported formats:**
 - Images: JPEG, PNG, GIF, WebP, HEIC
-- PDF: multi-page PDF renderer (also reached from `ExploreScreen` Files section for PDF files)
+- PDF: multi-page PDF renderer
 - Video: MP4, MOV (native playback)
 
 ---

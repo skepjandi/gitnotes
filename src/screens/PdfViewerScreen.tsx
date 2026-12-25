@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -9,21 +9,13 @@ import {
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as FileSystem from 'expo-file-system/legacy';
 
 import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../contexts/ThemeContext';
-import { useAuth } from '../contexts/AuthContext';
+import { useRepoFile } from '../hooks/useRepoFile';
 import { HapticService } from '../utils/haptics';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
 import PdfViewer from '../components/PdfViewer';
-
-function encodeRepoPath(path: string): string {
-  return path
-    .split('/')
-    .map((seg) => encodeURIComponent(seg))
-    .join('/');
-}
 
 const PDF_INVERT_STORAGE_KEY = '@gitnotes:pdf_invert';
 
@@ -32,13 +24,11 @@ export default function PdfViewerScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'PdfViewer'>>();
   const { owner, repo, branch, path, title } = route.params;
   const { colors } = useTheme();
-  const { authState } = useAuth();
 
-  const [localUri, setLocalUri] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { uri: localUri, error: loadError } = useRepoFile({ owner, repo, branch, path });
+  const [renderError, setRenderError] = useState<string | null>(null);
+  const error = loadError ?? renderError;
   const [inverted, setInverted] = useState(false);
-  const cancelledRef = useRef(false);
-  const downloadedUriRef = useRef<string | null>(null);
   useEffect(() => {
     AsyncStorage.getItem(PDF_INVERT_STORAGE_KEY).then((v) => {
       if (v === '1') setInverted(true);
@@ -54,71 +44,7 @@ export default function PdfViewerScreen() {
     });
   }, []);
 
-  useEffect(() => {
-    cancelledRef.current = false;
-    setLocalUri(null);
-    setError(null);
-
-    // Drop any prior download from a previous param tuple before starting a new one.
-    const previous = downloadedUriRef.current;
-    if (previous) {
-      downloadedUriRef.current = null;
-      FileSystem.deleteAsync(previous, { idempotent: true }).catch(() => undefined);
-    }
-
-    (async () => {
-      try {
-        const ref = branch || 'main';
-        const url =
-          `https://api.github.com/repos/${owner}/${repo}/contents/${encodeRepoPath(path)}` +
-          `?ref=${encodeURIComponent(ref)}`;
-
-        const fileName = path.split('/').pop() ?? 'document.pdf';
-        const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const target = `${FileSystem.cacheDirectory}${Date.now()}-${safeName}`;
-
-        const headers: Record<string, string> = {
-          Accept: 'application/vnd.github.raw',
-        };
-        if (authState.token) {
-          headers.Authorization = `Bearer ${authState.token}`;
-        }
-
-        const result = await FileSystem.downloadAsync(url, target, { headers });
-        if (cancelledRef.current) {
-          // Effect was cancelled while we were downloading. Drop the file.
-          FileSystem.deleteAsync(result.uri, { idempotent: true }).catch(() => undefined);
-          return;
-        }
-
-        if (result.status !== 200) {
-          // Failed download — still drop whatever was written.
-          FileSystem.deleteAsync(result.uri, { idempotent: true }).catch(() => undefined);
-          setError(`Download failed (HTTP ${result.status})`);
-          return;
-        }
-        downloadedUriRef.current = result.uri;
-        setLocalUri(result.uri);
-      } catch (e) {
-        if (cancelledRef.current) return;
-        setError(e instanceof Error ? e.message : 'Unknown error');
-      }
-    })();
-
-    return () => {
-      cancelledRef.current = true;
-    };
-  }, [owner, repo, branch, path, authState.token]);
-
-  useEffect(() => {
-    return () => {
-      const uri = downloadedUriRef.current;
-      if (uri) {
-        downloadedUriRef.current = null;
-        FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
-      }
-    };
-  }, []);
+  useEffect(() => setRenderError(null), [localUri]);
 
   const handleOpenExternal = async () => {
     if (!localUri) return;
@@ -185,9 +111,8 @@ export default function PdfViewerScreen() {
         <View style={{ flex: 1 }}>
           <PdfViewer
             uri={localUri}
-            token={authState.token}
             style={{ flex: 1, backgroundColor: colors.background }}
-            onError={setError}
+            onError={setRenderError}
           />
           {inverted ? (
             <View

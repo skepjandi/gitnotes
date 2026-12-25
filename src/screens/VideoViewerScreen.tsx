@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -8,17 +8,12 @@ import {
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
-import * as FileSystem from 'expo-file-system/legacy';
 
 import { RootStackParamList } from '../navigation/types';
 import { useTheme } from '../contexts/ThemeContext';
-import { useAuth } from '../contexts/AuthContext';
+import { useRepoFile } from '../hooks/useRepoFile';
 import { HapticService } from '../utils/haptics';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
-
-function encodeRepoPath(path: string): string {
-  return path.split('/').map((seg) => encodeURIComponent(seg)).join('/');
-}
 
 function formatBytes(bytes?: number): string {
   if (!bytes || bytes <= 0) return '';
@@ -52,48 +47,9 @@ export default function VideoViewerScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'VideoViewer'>>();
   const { owner, repo, branch, path, title, size } = route.params;
   const { colors } = useTheme();
-  const { authState } = useAuth();
 
-  const [localUri, setLocalUri] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const cancelledRef = useRef(false);
+  const { uri: localUri, error } = useRepoFile({ owner, repo, branch, path });
   const fileName = useMemo(() => path.split('/').pop() ?? path, [path]);
-
-  useEffect(() => {
-    cancelledRef.current = false;
-    setLocalUri(null);
-    setError(null);
-
-    (async () => {
-      try {
-        const ref = branch || 'main';
-        const url =
-          `https://api.github.com/repos/${owner}/${repo}/contents/${encodeRepoPath(path)}` +
-          `?ref=${encodeURIComponent(ref)}`;
-        const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const target = `${FileSystem.cacheDirectory}${Date.now()}-${safeName}`;
-        const headers: Record<string, string> = {
-          Accept: 'application/vnd.github.raw',
-        };
-        if (authState.token) headers.Authorization = `Bearer ${authState.token}`;
-
-        const result = await FileSystem.downloadAsync(url, target, { headers });
-        if (cancelledRef.current) return;
-        if (result.status !== 200) {
-          setError(`Download failed (HTTP ${result.status})`);
-          return;
-        }
-        setLocalUri(result.uri);
-      } catch (e) {
-        if (cancelledRef.current) return;
-        setError(e instanceof Error ? e.message : 'Unknown error');
-      }
-    })();
-
-    return () => {
-      cancelledRef.current = true;
-    };
-  }, [owner, repo, branch, path, authState.token, fileName]);
 
   const html = useMemo(() => {
     if (!localUri) return '';

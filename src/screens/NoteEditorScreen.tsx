@@ -52,7 +52,7 @@ function NoteEditorScreenInner() {
   const safeBack = useSafeBack();
   const route = useRoute<NoteEditorRouteProp>();
   const { colors, isDark } = useTheme();
-  const { authState, activeAccountId } = useAuth();
+  const { activeAccountId } = useAuth();
   const { sideBySide } = useResponsive();
   const { noteId, format: initialFormat, initialTitle, initialContent, initialTags, repo: initialRepo, branch: initialBranch, folderPath: initialFolderPath, anchor: initialAnchor } = route.params || {};
 
@@ -186,7 +186,6 @@ function NoteEditorScreenInner() {
           markdownStyles={preview.markdownStyles}
           notePreviewRenderer={preview.notePreviewRenderer}
           pdfViewerUri={preview.pdfViewerUri}
-          authToken={authState.token}
           pdfLoadError={preview.pdfLoadError}
           onPdfError={(message) => preview.setPdfLoadError({ uri: preview.pdfViewerUri, message })}
           onOpenNote={preview.onOpenNote}
@@ -261,7 +260,6 @@ function NoteEditorScreenInner() {
                 markdownStyles={preview.markdownStyles}
               notePreviewRenderer={preview.notePreviewRenderer}
               pdfViewerUri={preview.pdfViewerUri}
-              authToken={authState.token}
               pdfLoadError={preview.pdfLoadError}
               onPdfError={(message) => preview.setPdfLoadError({ uri: preview.pdfViewerUri, message })}
               onOpenNote={preview.onOpenNote}

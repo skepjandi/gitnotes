@@ -191,14 +191,23 @@ describe('FilesSection row navigation', () => {
       });
     });
 
-    it('non-PDF binary navigates to ExploreFile on row tap', async () => {
+    it('opens an image in the image viewer', async () => {
       const { getByTestId } = render(
         <FilesSection repo={mockRepo} active={true} onChanged={jest.fn()} status={null} />
       );
       await waitFor(() => expect(getByTestId('explore.file.screenshot.jpg')).toBeTruthy());
       fireEvent.press(getByTestId('explore.file.screenshot.jpg'));
       expect(mockNavigate).toHaveBeenCalledTimes(1);
-      expect(mockNavigate).toHaveBeenCalledWith('ExploreFile', { repoId: mockRepo.id, path: 'screenshot.jpg' });
+      expect(mockNavigate).toHaveBeenCalledWith('ImageViewer', expect.objectContaining({ path: 'screenshot.jpg' }));
+    });
+
+    it('opens a binary without a viewer in ExploreFile', async () => {
+      const { getByTestId } = render(
+        <FilesSection repo={mockRepo} active={true} onChanged={jest.fn()} status={null} />
+      );
+      await waitFor(() => expect(getByTestId('explore.file.archive.tar.gz')).toBeTruthy());
+      fireEvent.press(getByTestId('explore.file.archive.tar.gz'));
+      expect(mockNavigate).toHaveBeenCalledWith('ExploreFile', { repoId: mockRepo.id, path: 'archive.tar.gz' });
     });
   });
 

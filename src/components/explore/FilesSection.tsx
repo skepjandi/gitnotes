@@ -33,6 +33,22 @@ interface FilesData {
   statuses: Record<string, FileStatus>;
 }
 
+const VIEWER_BY_EXTENSION: Partial<Record<string, 'PdfViewer' | 'ImageViewer' | 'VideoViewer'>> = {
+  pdf: 'PdfViewer',
+  png: 'ImageViewer',
+  jpg: 'ImageViewer',
+  jpeg: 'ImageViewer',
+  gif: 'ImageViewer',
+  webp: 'ImageViewer',
+  heic: 'ImageViewer',
+  heif: 'ImageViewer',
+  bmp: 'ImageViewer',
+  mp4: 'VideoViewer',
+  m4v: 'VideoViewer',
+  mov: 'VideoViewer',
+  webm: 'VideoViewer',
+};
+
 export function FilesSection({ repo, active, chromeTopInset = 0, branchInvalidationKey = 0 }: SectionProps) {
   const navigation = useNavigation<NavigationProp>();
   const { colors } = useTokens();
@@ -141,11 +157,11 @@ export function FilesSection({ repo, active, chromeTopInset = 0, branchInvalidat
       const meta = status ? STATUS_META[status.status] : null;
       const toneStyle = meta ? resolveStatusTone(colors, meta.tone) : null;
       const handlePress = () => {
-        const ext = item.name.toLowerCase().split('.').pop() ?? '';
-        if (ext === 'pdf') {
+        const viewer = VIEWER_BY_EXTENSION[item.name.toLowerCase().split('.').pop() ?? ''];
+        if (viewer) {
           const info = parseRepoPath(repo.path);
           if (info) {
-            navigation.navigate('PdfViewer', {
+            navigation.navigate(viewer, {
               owner: info.owner,
               repo: info.repo,
               branch: repo.branch,

@@ -34,7 +34,6 @@ interface NoteViewerProps {
   markdownStyles: any;
   notePreviewRenderer: any;
   pdfViewerUri: string;
-  authToken?: string | null;
   pdfLoadError: { uri: string; message: string } | null;
   onPdfError: (message: string) => void;
   onOpenNote?: (path: string, fragment?: string) => boolean;
@@ -74,7 +73,6 @@ export function NoteViewer({
   markdownStyles,
   notePreviewRenderer,
   pdfViewerUri,
-  authToken,
   pdfLoadError,
   onPdfError,
   onOpenNote,
@@ -200,7 +198,6 @@ export function NoteViewer({
         markdownStyles={markdownStyles}
         notePreviewRenderer={notePreviewRenderer}
         pdfViewerUri={pdfViewerUri}
-        authToken={authToken}
         pdfLoadError={pdfLoadError}
         onPdfError={onPdfError}
         onOpenNote={onOpenNote}

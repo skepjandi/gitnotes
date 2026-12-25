@@ -1,9 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Linking, StyleProp, TouchableOpacity, View, ViewStyle, Text, StyleSheet } from 'react-native';
 
 interface PdfViewerProps {
   uri: string;
-  token?: string | null;
   style?: StyleProp<ViewStyle>;
   onError?: (message: string) => void;
 }

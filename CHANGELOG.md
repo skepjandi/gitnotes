@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notifications): tapping a reminder always opens it
+
+**What:** Tapping a todo reminder did nothing, and tapping any notification while the app was closed only opened the app. Todo reminders now open the todo list, and a tap that launches the app goes to its note, list or push error. The clock and battery at the top of the screen stay readable when dark mode is set in the app and the phone is in light mode.
+
 ### fix(git): switching branch never discards unsaved changes
 
 **What:** Saving to, or repairing, a repository that was on another branch switched branch by force and threw away edits that were not committed yet. The switch is now refused when it would overwrite such a file, and other local changes are carried over. Pushing after the same edit was made on two devices no longer fails with "this patch has already been applied" and leaves the repository in the middle of a rebase. Needs a new native build.

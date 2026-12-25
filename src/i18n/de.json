@@ -134,6 +134,7 @@
   },
   "todos": {
     "title": "Aufgaben",
+    "kanbanView": "Board-Ansicht",
     "newTodo": "Neue Aufgabe",
     "editTodo": "Aufgabe bearbeiten",
     "noTodosYet": "Noch keine Aufgaben",

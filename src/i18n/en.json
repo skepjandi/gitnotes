@@ -163,6 +163,7 @@
   },
   "todos": {
     "title": "Todos",
+    "kanbanView": "Board view",
     "newTodo": "New todo",
     "editTodo": "Edit todo",
     "noTodosYet": "No todos yet",

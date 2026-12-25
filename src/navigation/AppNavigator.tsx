@@ -48,6 +48,7 @@ import ConflictResolveScreen from '../screens/ConflictResolveScreen';
 import ExploreDiffScreen from '../screens/ExploreDiffScreen';
 import ExploreFileScreen from '../screens/ExploreFileScreen';
 import { RootStackParamList } from './types';
+import { StatusBar } from 'expo-status-bar';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAIStore } from '../stores/aiStore';
 import { useAIHubStore } from '../stores/aiHubStore';
@@ -87,6 +88,7 @@ const getLinkingConfig = (): LinkingOptions<RootStackParamList> => {
             NotesTab: 'notes',
             ExploreTab: 'explore',
             SettingsTab: 'settings',
+            TodosTab: 'todos',
             CanvasList: 'canvases',
           },
         },
@@ -244,6 +246,7 @@ export default function AppNavigator({
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Navigation
         linking={linking}
         theme={navigationTheme}

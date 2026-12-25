@@ -160,14 +160,14 @@ export function sortNotesWithPinnedFirst(notes: Note[]): Note[] {
 }
 
 export function filterNotesBySearch(notes: Note[], searchQuery: string): Note[] {
-  if (!searchQuery.trim()) return notes;
-  const query = searchQuery.toLowerCase();
-  return notes.filter(
-    (note) =>
-      note.title.toLowerCase().includes(query) ||
-      (note.format !== 'pdf' && note.content.toLowerCase().includes(query)) ||
-      note.tags.some((tag) => tag.toLowerCase().includes(query))
-  );
+  const words = searchQuery.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return notes;
+  return notes.filter((note) => {
+    const texts = [note.title, ...note.tags];
+    if (note.format !== 'pdf') texts.push(note.content);
+    const lowered = texts.map((text) => text.toLowerCase());
+    return words.every((word) => lowered.some((text) => text.includes(word)));
+  });
 }
 
 export function filterNotesByFolder(notes: Note[], folderPath: string | null): Note[] {

@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { useEntityList } from '../../hooks/useEntityList';
 import { Note, NoteColor, NOTE_COLOR_VALUES } from '../../models/Note';
 import { SortMode } from '../../types/SortTypes';
 import { GitRepository } from '../../services/GitService';
-import { DocumentService } from '../../services/documents/DocumentService';
 import {
   INITIAL_NOTES_LIST_FILTERS,
   NotesListFilters,
@@ -12,13 +11,6 @@ import {
   getActiveNotesFilterCount,
   noteMatchesListFilters,
 } from './notesShared';
-
-// Lazy singleton — avoids importing DocumentService at module load time
-let _docService: DocumentService | null = null;
-function getDocService(): DocumentService {
-  _docService = _docService ?? new DocumentService();
-  return _docService;
-}
 
 function compareNotes(a: Note, b: Note, mode: SortMode): number {
   const aPinned = a.isPinned ? 1 : 0;
@@ -51,7 +43,7 @@ export function useNotesListFilters({
   persistenceKey,
 }: UseNotesListFiltersArgs) {
   const {
-    filteredData,
+    filteredData: displayNotes,
     filters: rawFilters,
     setFilters,
     sortMode,
@@ -66,66 +58,17 @@ export function useNotesListFilters({
     persistenceKey,
   });
 
-  const [ftsIds, setFtsIds] = useState<Set<string>>(new Set());
-  const [isSearching, setIsSearching] = useState(false);
-  const searchQueryRef = useRef(searchQuery);
-  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  searchQueryRef.current = searchQuery;
-
-  useEffect(() => {
-    const q = searchQuery.trim();
-    if (!q) {
-      setFtsIds(new Set());
-      setIsSearching(false);
-      return;
-    }
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
-    setIsSearching(true);
-    debounceTimerRef.current = setTimeout(() => {
-      const currentQuery = q;
-      const words = currentQuery.split(/\s+/);
-      const prefixQuery = words.map((w) => `${w}*`).join(' ');
-      getDocService()
-        .index.searchFts(prefixQuery)
-        .then((ids) => {
-          if (searchQueryRef.current.trim() === currentQuery) {
-            setFtsIds(new Set(ids));
-            setIsSearching(false);
-          }
-        })
-        .catch(() => {
-          if (searchQueryRef.current.trim() === currentQuery) {
-            setFtsIds(new Set());
-            setIsSearching(false);
-          }
-        });
-    }, 300);
-  }, [searchQuery]);
-
   const filters = rawFilters as NotesListFilters;
   const hasActiveSearch = searchQuery.trim().length > 0;
-
-  const displayNotes = useMemo(() => {
-    if (!hasActiveSearch) return filteredData;
-    const titleTagIds = new Set(filteredData.map((n) => n.id));
-    const ftsOnlyNotes = filteredNotes.filter(
-      (n) => ftsIds.has(n.id) && !titleTagIds.has(n.id),
-    );
-    const merged = [...filteredData, ...ftsOnlyNotes];
-    if (!compareNotes) return merged;
-    return [...merged].sort((a, b) => compareNotes(a, b, sortMode));
-  }, [filteredData, filteredNotes, ftsIds, hasActiveSearch, sortMode]);
 
   const searchMatchCount = hasActiveSearch ? displayNotes.length : 0;
   const activeFilterCount = getActiveNotesFilterCount(filters);
 
   const updateFilters = useCallback(
     (updater: (previous: NotesListFilters) => NotesListFilters) => {
-      setFilters(updater(filters));
+      setFilters((previous) => updater(previous as NotesListFilters));
     },
-    [filters, setFilters],
+    [setFilters],
   );
 
   const allColors = useMemo(() => {
@@ -264,6 +207,5 @@ export function useNotesListFilters({
     handleSelectRepoFolder,
     handleToggleTag,
     handleToggleColor,
-    isSearching,
   };
 }

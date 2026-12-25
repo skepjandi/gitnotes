@@ -42,6 +42,18 @@ describe('filterNotesBySearch', () => {
     });
   });
 
+  describe('several words', () => {
+    const note = makeNote({ title: 'Trip', content: 'Book the penguin ferry', tags: ['travel'] });
+
+    it.each(['penguin ', ' ferry', 'ferry penguin', 'trip ferry', 'travel  book'])('finds "%s"', (query) => {
+      expect(filterNotesBySearch([note], query)).toHaveLength(1);
+    });
+
+    it('needs every word', () => {
+      expect(filterNotesBySearch([note], 'penguin train')).toHaveLength(0);
+    });
+  });
+
   describe('content matching', () => {
     it('matches body content for markdown notes', () => {
       const notes = [makeNote({ content: 'The quarterly results are positive', format: 'markdown' })];

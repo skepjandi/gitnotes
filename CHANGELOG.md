@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notes): search finds words in any order, and reminders open the right folder
+
+**What:** Searching notes for "ferry penguin" found nothing in a note saying "penguin ferry"; every word is now looked up on its own, in the title, text and tags. Filters set one right after the other no longer undo each other: a tapped folder or tag reminder showed the filters used before, or all notes, instead of the folder or tag.
+
 ### fix(calendar): days line up with their weekday
 
 **What:** The last week of a month was stretched, so the 31st could sit under Saturday on a Thursday. The screen now scrolls, so months with many journal entries are no longer cut off, entries show their text instead of `---`, and each day is read out with its date. Leaving a new journal or template you did not touch no longer asks to discard changes.

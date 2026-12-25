@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notes): saving no longer damages the header of a note
+
+**What:** Tags written as a list below `tags:`, as Obsidian does, or over several lines in Neorg, were not recognized, and saving such a note removed the first line of the list and left the rest behind as broken YAML. Files with Windows line breaks got a second header when tags were added, and a `color:` of another app was removed. Tags in all these styles are now read, and saving changes only what you changed: order, style and line breaks of the file stay. Tags and color can also be edited in the text of a note.
+
 ### fix(reminders): folder reminders work, and a reminder that cannot appear is not added
 
 **What:** A folder could not be chosen for a reminder, only files. Folder, repository and tag are now each one tap in a list. With notifications turned off the app said "Reminder Added" for a reminder that would never appear; it now says why and links to the system settings, also for reminders created by the assistant. On iOS the time picker closed after turning one wheel. A one-time reminder has one day. The screen is available in all languages.

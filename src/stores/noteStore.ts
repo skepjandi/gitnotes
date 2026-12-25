@@ -16,7 +16,8 @@ import { fileNameSlug } from '../utils/slug';
 import { joinFileUri } from '../utils/fileUri';
 import { folderOf, moveRepoImages } from '../utils/noteImages';
 import { parseRepoPath } from '../utils/gitPathParser';
-import { applyNoteTagsToContent, applyNoteColorToContent, canPersistNoteTags } from '../services/NoteGitHubSyncService';
+import { applyNoteTagsToContent, applyNoteColorToContent } from '../services/NoteGitHubSyncService';
+import { canPersistNoteTags } from '../utils/noteTagSupport';
 import { storeNoteImages } from '../services/noteImageStorage';
 import { __recordAndMaybePrompt } from '../services/ReviewPromptService';
 

@@ -47,6 +47,9 @@ The frontmatter parser (`src/utils/frontmatterParser.ts`) handles:
 - Quoted strings: `"value"` or `'value'`
 - Unquoted strings
 
+
+**Tags and color of a note** are read and written by `src/services/NoteGitHubSyncService.ts` (`readNoteTags`, `readNoteColor`, `applyNoteTagsToContent`, `applyNoteColorToContent`), for Markdown, Neorg (`@document.meta`) and Org (`#+FILETAGS:`, `#+COLOR:`). Inline lists, YAML lists and lists over several lines are understood. Writing touches only the field that changed; a `color` that is not one of the app's is left alone.
+
 ## Document Types
 
 The same file format is used for multiple content types:

@@ -1,100 +1,151 @@
-import type { NoteColor, NoteFormat } from '../models/Note';
+import { isNoteColor, type NoteColor, type NoteFormat } from '../models/Note';
+import { canPersistNoteTags } from '../utils/noteTagSupport';
 
-export function canPersistNoteTags(format?: string): boolean {
-  return format === 'markdown' || format === 'neorg' || format === 'org';
+/**
+ * Reads and writes the tags and the color in the header of a note file. A
+ * header belongs to the user as much as the text does: only the field that
+ * changes is touched, everything else keeps its order, style and line breaks.
+ */
+
+interface Header {
+  before: string;
+  lines: string[];
+  after: string;
+  eol: string;
 }
 
-function joinTags(tags: string[]): string {
-  return tags.map((tag) => tag.trim()).filter(Boolean).join(', ');
+interface Field {
+  start: number;
+  end: number;
+  value: string;
 }
 
-function splitLines(value: string): string[] {
-  return value.length === 0 ? [] : value.split('\n');
+const HEADER_PATTERN = {
+  markdown: /^(---[ \t]*\r?\n)((?:.*\r?\n)*?)(---[ \t]*(?:\r?\n[\s\S]*)?)$/,
+  neorg: /^((?:[ \t]*\r?\n)*[ \t]*@document\.meta[ \t]*\r?\n)((?:.*\r?\n)*?)([ \t]*@end[ \t]*(?:\r?\n[\s\S]*)?)$/,
+};
+
+function readHeader(content: string, format: 'markdown' | 'neorg'): Header | null {
+  const match = content.match(HEADER_PATTERN[format]);
+  if (!match) return null;
+  const eol = match[1].endsWith('\r\n') ? '\r\n' : '\n';
+  return { before: match[1], lines: match[2].split(/\r?\n/).slice(0, -1), after: match[3], eol };
 }
 
-function upsertMarkdownTags(content: string, tags: string[]): string {
-  const match = content.match(/^---\n([\s\S]*?)\n---\n?/);
-  if (!match) {
-    return tags.length > 0 ? `---\ntags: [${joinTags(tags)}]\n---\n\n${content}` : content;
-  }
-
-  const body = content.slice(match[0].length);
-  const lines = splitLines(match[1]).filter((line) => !/^tags\s*:/i.test(line.trim()));
-  if (tags.length > 0) {
-    lines.push(`tags: [${joinTags(tags)}]`);
-  }
-
-  if (lines.length === 0) {
-    return body.replace(/^\n+/, '');
-  }
-
-  return `---\n${lines.join('\n')}\n---\n\n${body.replace(/^\n+/, '')}`;
+function writeHeader({ before, lines, after, eol }: Header): string {
+  if (lines.every((line) => !line.trim())) return after.replace(/^.*(\r?\n|$)/, '').replace(/^(\r?\n)+/, '');
+  return `${before}${lines.map((line) => line + eol).join('')}${after}`;
 }
 
-// Mutates / inserts a `color: <value>` line in the markdown frontmatter.
-// `color === null/undefined` removes the field. Adds a frontmatter block
-// when none exists and the color is set; leaves un-fronted notes untouched
-// when clearing.
-function upsertMarkdownColor(content: string, color: NoteColor | null | undefined): string {
-  const match = content.match(/^---\n([\s\S]*?)\n---\n?/);
-  if (!match) {
-    if (!color) return content;
-    return `---\ncolor: ${color}\n---\n\n${content}`;
-  }
+/** Finds `key: value`, including a value that goes on in the next lines. YAML indents only nested keys. */
+function findField(lines: string[], format: 'markdown' | 'neorg', key: string): Field | null {
+  const pattern = new RegExp(`^${format === 'neorg' ? '\\s*' : ''}${key}\\s*:`, 'i');
+  const start = lines.findIndex((line) => pattern.test(line));
+  if (start === -1) return null;
 
-  const body = content.slice(match[0].length);
-  const lines = splitLines(match[1]).filter((line) => !/^color\s*:/i.test(line.trim()));
-  if (color) {
-    lines.push(`color: ${color}`);
+  const indent = lines[start].search(/\S/);
+  let end = start + 1;
+  let value = lines[start].replace(pattern, '').trim();
+  if (value.startsWith('[') && !value.includes(']')) {
+    const close = lines.findIndex((line, index) => index > start && line.includes(']'));
+    if (close !== -1) end = close + 1;
+  } else {
+    // More indented lines and list items belong to the field, blank ones only between those.
+    for (let index = end; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (!line.trim()) continue;
+      if (line.search(/\S/) <= indent && !/^\s*-(\s|$)/.test(line)) break;
+      end = index + 1;
+    }
   }
-
-  if (lines.length === 0) {
-    return body.replace(/^\n+/, '');
-  }
-
-  return `---\n${lines.join('\n')}\n---\n\n${body.replace(/^\n+/, '')}`;
+  value = [value, ...lines.slice(start + 1, end)].join('\n').trim();
+  return { start, end, value };
 }
 
-function upsertOrgColor(content: string, color: NoteColor | null | undefined): string {
-  const lines = splitLines(content);
-  const index = lines.findIndex((line) => /^#\+COLOR:/i.test(line.trim()));
-
-  if (index === -1) {
-    if (!color) return content;
-    return `#+COLOR: ${color}\n${content}`;
-  }
-
-  if (!color) {
-    lines.splice(index, 1);
-    return lines.join('\n').replace(/^\n+/, '');
-  }
-
-  lines[index] = `#+COLOR: ${color}`;
-  return lines.join('\n');
+function unquote(value: string): string {
+  const trimmed = value.trim();
+  return /^(["']).*\1$/s.test(trimmed) ? trimmed.slice(1, -1) : trimmed;
 }
 
-function upsertNeorgColor(content: string, color: NoteColor | null | undefined): string {
-  const lines = splitLines(content);
-  const startIndex = lines.findIndex((line) => line.trim() === '@document.meta');
-
-  if (startIndex === -1) {
-    if (!color) return content;
-    return `@document.meta\ncolor: ${color}\n@end\n\n${content}`;
+function parseTagList(raw: string): string[] {
+  const value = raw.startsWith('[') ? raw : raw.replace(/(^|\s)#(\s.*)?$/gm, '').trim();
+  if (value === '~' || value === 'null') return [];
+  if (/^-(\s|$)/.test(value)) {
+    return value
+      .split('\n')
+      .map((line) => unquote(line.replace(/^\s*-\s*/, '')))
+      .filter(Boolean);
   }
+  const inner = value.startsWith('[') ? value.slice(1, value.includes(']') ? value.lastIndexOf(']') : undefined) : value;
+  return (inner.match(/\s*(?:"[^"]*"|'[^']*'|[^,\n]+)/g) ?? []).map(unquote).filter(Boolean);
+}
 
-  const endIndex = lines.findIndex((line, idx) => idx > startIndex && line.trim() === '@end');
-  if (endIndex === -1) return content;
+function formatTag(tag: string): string {
+  return /^[-?!&*|>%@`#'"{]|[,[\]]|: |:$| #/.test(tag) ? `"${tag.replace(/"/g, "'")}"` : tag;
+}
 
-  const metaLines = lines.slice(startIndex + 1, endIndex).filter((line) => !/^color\s*:/i.test(line.trim()));
-  if (color) {
-    metaLines.push(`color: ${color}`);
+const ORG_TAGS = /^#\+FILETAGS:.*$/im;
+const ORG_COLOR = /^#\+COLOR:.*$/im;
+const TAGS_KEY = { markdown: 'tags', neorg: 'categories' };
+
+/** The tags in the header, or undefined when it has no field for them. */
+export function readNoteTags(content: string, format?: NoteFormat): string[] | undefined {
+  if (!canPersistNoteTags(format)) return undefined;
+  if (format === 'org') {
+    const line = content.match(ORG_TAGS)?.[0];
+    return line?.replace(/^#\+FILETAGS:/i, '').split(/[:\s]+/).filter(Boolean);
   }
+  const field = findField(readHeader(content, format)?.lines ?? [], format, TAGS_KEY[format]);
+  return field ? parseTagList(field.value) : undefined;
+}
 
-  return [
-    ...lines.slice(0, startIndex + 1),
-    ...metaLines,
-    ...lines.slice(endIndex),
-  ].join('\n');
+/** The color the app gave the note. Other values, e.g. of another app, are not ours. */
+export function readNoteColor(content: string, format?: NoteFormat): NoteColor | undefined {
+  if (!canPersistNoteTags(format)) return undefined;
+  const raw =
+    format === 'org'
+      ? content.match(ORG_COLOR)?.[0].replace(/^#\+COLOR:/i, '')
+      : findField(readHeader(content, format)?.lines ?? [], format, 'color')?.value;
+  const color = unquote(raw ?? '');
+  return isNoteColor(color) ? color : undefined;
+}
+
+function replaceOrgLine(content: string, pattern: RegExp, line: string | null, separator: string): string {
+  if (!pattern.test(content)) return line === null ? content : `${line}${separator}${content}`;
+  if (line !== null) return content.replace(pattern, () => line);
+  return content.replace(new RegExp(`${pattern.source}\\n?`, pattern.flags), '').replace(/^\n+/, '');
+}
+
+function replaceField(content: string, format: 'markdown' | 'neorg', key: string, lines: string[]): string {
+  const header = readHeader(content, format);
+  if (!header) {
+    if (lines.length === 0) return content;
+    const [open, close] = format === 'markdown' ? ['---', '---'] : ['@document.meta', '@end'];
+    return `${open}\n${lines.join('\n')}\n${close}\n\n${content}`;
+  }
+  const field = findField(header.lines, format, key);
+  const next = [...header.lines];
+  next.splice(field?.start ?? next.length, field ? field.end - field.start : 0, ...lines);
+  return writeHeader({ ...header, lines: next });
+}
+
+export function applyNoteTagsToContent(content: string, format?: NoteFormat, tags: string[] = []): string {
+  if (!canPersistNoteTags(format)) return content;
+  const wanted = tags.map((tag) => tag.trim()).filter(Boolean);
+  const current = readNoteTags(content, format);
+  if (JSON.stringify(wanted) === JSON.stringify(current ?? [])) return content;
+
+  if (format === 'org') {
+    return replaceOrgLine(content, ORG_TAGS, wanted.length > 0 ? `#+FILETAGS: :${wanted.join(':')}:` : null, '\n\n');
+  }
+  const key = TAGS_KEY[format];
+  const header = readHeader(content, format);
+  const field = header && findField(header.lines, format, key);
+  const item = header && field ? header.lines.slice(field.start + 1, field.end).find((line) => /^\s*-\s/.test(line)) : null;
+  const list = item
+    ? [`${key}:`, ...wanted.map((tag) => `${item.slice(0, item.indexOf('-'))}- ${formatTag(tag)}`)]
+    : [`${key}: [${wanted.map(formatTag).join(', ')}]`];
+  return replaceField(content, format, key, wanted.length > 0 ? list : []);
 }
 
 export function applyNoteColorToContent(
@@ -103,62 +154,7 @@ export function applyNoteColorToContent(
   color: NoteColor | null | undefined,
 ): string {
   if (!canPersistNoteTags(format)) return content;
-  if (format === 'markdown') return upsertMarkdownColor(content, color);
-  if (format === 'org') return upsertOrgColor(content, color);
-  if (format === 'neorg') return upsertNeorgColor(content, color);
-  return content;
-}
-
-function upsertOrgTags(content: string, tags: string[]): string {
-  const lines = splitLines(content);
-  const index = lines.findIndex((line) => /^#\+FILETAGS:/i.test(line.trim()));
-
-  if (index === -1) {
-    if (tags.length === 0) return content;
-    return `#+FILETAGS: :${tags.map((tag) => tag.trim()).filter(Boolean).join(':')}:\n\n${content}`;
-  }
-
-  if (tags.length === 0) {
-    lines.splice(index, 1);
-    return lines.join('\n').replace(/^\n+/, '');
-  }
-
-  lines[index] = `#+FILETAGS: :${tags.map((tag) => tag.trim()).filter(Boolean).join(':')}:`;
-  return lines.join('\n');
-}
-
-function upsertNeorgTags(content: string, tags: string[]): string {
-  const lines = splitLines(content);
-  const startIndex = lines.findIndex((line) => line.trim() === '@document.meta');
-
-  if (startIndex === -1) {
-    if (tags.length === 0) return content;
-    return `@document.meta\ncategories: [${joinTags(tags)}]\n@end\n\n${content}`;
-  }
-
-  const endIndex = lines.findIndex((line, idx) => idx > startIndex && line.trim() === '@end');
-  if (endIndex === -1) return content;
-
-  const metaLines = lines.slice(startIndex + 1, endIndex).filter((line) => !/^categories\s*:/i.test(line.trim()));
-  if (tags.length > 0) {
-    metaLines.push(`categories: [${joinTags(tags)}]`);
-  }
-
-  if (metaLines.length === 0) {
-    return content;
-  }
-
-  return [
-    ...lines.slice(0, startIndex + 1),
-    ...metaLines,
-    ...lines.slice(endIndex),
-  ].join('\n');
-}
-
-export function applyNoteTagsToContent(content: string, format?: NoteFormat, tags: string[] = []): string {
-  if (!canPersistNoteTags(format)) return content;
-  if (format === 'markdown') return upsertMarkdownTags(content, tags);
-  if (format === 'org') return upsertOrgTags(content, tags);
-  if (format === 'neorg') return upsertNeorgTags(content, tags);
-  return content;
+  if ((color ?? undefined) === readNoteColor(content, format)) return content;
+  if (format === 'org') return replaceOrgLine(content, ORG_COLOR, color ? `#+COLOR: ${color}` : null, '\n');
+  return replaceField(content, format, 'color', color ? [`color: ${color}`] : []);
 }

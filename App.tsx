@@ -2,7 +2,7 @@ import './global.css';
 import './src/polyfills';
 import './src/i18n';
 import 'react-native-gesture-handler';
-import { LogBox, Platform, Linking } from 'react-native';
+import { LogBox, Platform } from 'react-native';
 if (!__DEV__ || Platform.OS === 'android') LogBox.ignoreAllLogs();
 import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
 import React, { useState, useEffect, useCallback } from 'react';
@@ -12,7 +12,6 @@ configureReanimatedLogger({
   strict: false,
 });
 import { useColorScheme } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 
 import { NoteProvider } from './src/contexts/NoteContext';
@@ -35,7 +34,7 @@ import { initializeOnLaunch } from './src/services/ReviewPromptService';
 import { useLanguageStyleStore } from './src/stores/languageStyleStore';
 import { NotificationService } from './src/services/NotificationService';
 import * as Notifications from 'expo-notifications';
-import { useReminderStore, type ReminderNavigationFilter } from './src/stores/reminderStore';
+import { openNotification } from './src/services/notificationRouting';
 import { ReminderService } from './src/services/ReminderService';
 import { StartupSyncGate } from './src/components/StartupSyncGate';
 import { GitHubActivityIndicator } from './src/components/GitHubActivityIndicator';
@@ -51,7 +50,6 @@ import { useForegroundSyncAlert } from './src/hooks/useForegroundSyncAlert';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { reconcileThoughtDumps } from './src/services/ai/thoughtDumpIndexing';
 import { LastSelectionPreferenceService } from './src/services/LastSelectionPreferenceService';
-import * as PushNotificationService from './src/services/PushNotificationService';
 import { bootstrapEntitlement } from './src/bootstrap/bootstrapEntitlement';
 import { exceedsFreeTierCaps } from './src/services/TierLimits';
 import { hideDevMenuFloatingActionButton } from './src/utils/devMenuFab';
@@ -148,38 +146,9 @@ export function AppRoot({
       if (!isMounted) return;
 
       // Guard the listener callback with isMounted so it never fires after unmount.
-      notificationSub = Notifications.addNotificationResponseReceivedListener(async (response) => {
+      notificationSub = Notifications.addNotificationResponseReceivedListener((response) => {
         if (!isMounted) return;
-        const data = response.notification.request.content.data;
-        if (data?.kind === 'push-failure') {
-          await Linking.openURL(
-            PushNotificationService.resolvePushFailureRoute(
-              data.conflict === true,
-              data.repoPath ? String(data.repoPath) : undefined,
-              data.branch ? String(data.branch) : undefined,
-            ),
-          );
-          return;
-        }
-        if (data?.reminderId) {
-          const store = useReminderStore.getState();
-          const reminder = store.getItem(String(data.reminderId));
-          if (!reminder) return;
-
-          const kind = String(data.kind);
-          if (kind === 'note' && data.noteId) {
-            await Linking.openURL(`gitnotes://note/${String(data.noteId)}`);
-          } else {
-            const filter: ReminderNavigationFilter = {
-              kind: kind as 'folder' | 'repo' | 'tag',
-            };
-            if (data.repoPath) filter.repoPath = String(data.repoPath);
-            if (data.folderPath) filter.folderPath = String(data.folderPath);
-            if (data.tag) filter.tag = String(data.tag);
-            store.setPendingFilter(filter);
-            await Linking.openURL('gitnotes://notes');
-          }
-        }
+        openNotification(response).catch(console.warn);
       });
 
       if (!isMounted) {
@@ -210,6 +179,16 @@ export function AppRoot({
       }
     };
   }, [showOnboarding]);
+
+  // A tap that launches the app happens before the listener above exists, and
+  // a link opened before navigation is ready is dropped.
+  const handleNavigationReady = useCallback(() => {
+    onNavigationReady?.();
+    const launchedBy = Notifications.getLastNotificationResponse();
+    if (!launchedBy) return;
+    Notifications.clearLastNotificationResponse();
+    openNotification(launchedBy).catch(console.warn);
+  }, [onNavigationReady]);
 
   const handleOnboardingComplete = useCallback(() => {
     setShowOnboarding(false);
@@ -242,12 +221,11 @@ export function AppRoot({
                       <CanvasProvider>
                         <ViewModeProvider>
                           <BiometricLockProvider>
-                            <StatusBar style="auto" />
                             <StartupSyncGate>
                               <AppNavigator
               observeNavigationContainer={observeNavigationContainer}
               observeInteractiveMarker={observeInteractiveMarker}
-              onNavigationReady={onNavigationReady}
+              onNavigationReady={handleNavigationReady}
               showOnboarding={showOnboarding}
               onOnboardingComplete={handleOnboardingComplete}
               onOnboardingSkip={handleOnboardingSkip}

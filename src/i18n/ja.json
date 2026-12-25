@@ -134,6 +134,7 @@
   },
   "todos": {
     "title": "ToDo",
+    "kanbanView": "ボード表示",
     "newTodo": "新規ToDo",
     "editTodo": "ToDoを編集",
     "noTodosYet": "ToDoがありません",

@@ -134,6 +134,7 @@
   },
   "todos": {
     "title": "Tâches",
+    "kanbanView": "Vue tableau",
     "newTodo": "Nouvelle tâche",
     "editTodo": "Modifier la tâche",
     "noTodosYet": "Aucune tâche pour le moment",

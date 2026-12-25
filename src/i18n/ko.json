@@ -134,6 +134,7 @@
   },
   "todos": {
     "title": "할 일",
+    "kanbanView": "보드 보기",
     "newTodo": "새 할 일",
     "editTodo": "할 일 편집",
     "noTodosYet": "아직 할 일이 없습니다",

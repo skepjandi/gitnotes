@@ -53,6 +53,7 @@ GitNotēs uses the custom scheme `gitnotes://` for deep links.
 |-------|------------|---------|
 | Note | `gitnotes://note/:noteId` | `gitnotes://note/1699876543-abc123` |
 | Canvas | `gitnotes://canvas/:canvasId` | `gitnotes://canvas/1699876543-def456` |
+| Todos | `gitnotes://todos` | `gitnotes://todos` |
 | Chat thread list | `gitnotes://chat` | `gitnotes://chat` |
 | Chat thread | `gitnotes://chat/:threadId` | `gitnotes://chat/1699876543-ghi789` |
 | Coding agents | `gitnotes://agents` | `gitnotes://agents` |

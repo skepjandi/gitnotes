@@ -720,8 +720,7 @@ export class GitFsService {
   /**
    * Read a single file from the clone's checked-out worktree. Returns null
    * when missing so callers keep their existing `null === missing` shape.
-   * `ref` is accepted for transport parity; the worktree always
-   * reflects the checked-out branch state.
+   * `ref` is ignored: uncommitted edits are included whichever ref is passed.
    */
   static async readFile(opts: ReadOpts): Promise<string | null> {
     const info = parseRepoPath(opts.repoPath);

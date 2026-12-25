@@ -224,3 +224,8 @@ export function deriveFolderPath(filePath: string | undefined): string | undefin
   if (lastSlash <= 0) return undefined;
   return filePath.substring(0, lastSlash);
 }
+
+/** Folder a note is in, read from its file; `/` is the top of the repository. */
+export function getNoteFolderPath(note: Pick<Note, 'filePath' | 'folderPath'>): string | undefined {
+  return note.filePath ? (deriveFolderPath(note.filePath) ?? '/') : note.folderPath;
+}

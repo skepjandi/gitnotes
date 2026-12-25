@@ -413,21 +413,29 @@ async function pullNotesFromRepo(
         ? await GitHubService.getPathCommitDates(owner, repo, item.path, branch)
         : {};
       const titleFromPath = item.path
-        .replace(/^notes\//, '')
-        .replace(/^journals\//, '')
-        .replace(/^journal\//, '')
+        .slice(item.path.lastIndexOf('/') + 1)
+        .replace(/\.[^.]+$/, '')
+        .replace(/[-_]/g, ' ');
+      // Versions up to 1.9.3 put the folders into the title: `home garden` for `notes/home/garden.md`.
+      const titleWithFolders = item.path
+        .replace(/^(notes|journals?)\//, '')
         .replace(/\.[^.]+$/, '')
         .replace(/[-_/]/g, ' ');
 
       const existingIdx = allNotes.findIndex(
         (n) =>
           (n.repo === repoPath && n.filePath === item.path) ||
-          (n.repo === repoPath && n.filePath == null && n.title === titleFromPath),
+          (n.repo === repoPath && n.filePath == null && n.title === titleWithFolders),
       );
       if (existingIdx !== -1) {
         // The file decides the format. Older versions could change it without renaming the file.
-        const existing = { ...allNotes[existingIdx], format };
-        const formatFixed = (allNotes[existingIdx].format ?? 'markdown') !== format;
+        const stored = allNotes[existingIdx];
+        const existing = {
+          ...stored,
+          format,
+          title: stored.title === titleWithFolders ? titleFromPath : stored.title,
+        };
+        const repaired = (stored.format ?? 'markdown') !== format || stored.title !== existing.title;
         // Only mutate the local note if the remote content actually differs.
         // Bumping updatedAt unconditionally clobbered cross-device LWW: a
         // pure read on device B would defeat a real write on device A whose
@@ -444,7 +452,7 @@ async function pullNotesFromRepo(
         } else if (color && color !== existing.color) {
           allNotes[existingIdx] = { ...existing, color };
           pulled++;
-        } else if (formatFixed) {
+        } else if (repaired) {
           allNotes[existingIdx] = existing;
           pulled++;
         }

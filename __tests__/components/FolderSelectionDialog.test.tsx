@@ -89,7 +89,25 @@ describe('FolderSelectionDialog nested folder creation', () => {
       expect(mockCreateFolder).toHaveBeenCalledWith({
         name: 'Frontend',
         parentId: 'projects',
+        parentPath: '/Projects',
       });
     });
+  });
+
+  it('shows repository folders inside a folder made in the app', () => {
+    const repoFolder = { id: 'repo:Projects/app', name: 'app', path: '/Projects/app', parentId: 'repo:Projects', createdAt: 0, updatedAt: 0 };
+    const { getByText, queryByText } = render(
+      <FolderSelectionDialog
+        visible
+        selectedFolderId={undefined}
+        onSelect={jest.fn()}
+        onClose={jest.fn()}
+        additionalFolders={[repoFolder]}
+      />,
+    );
+
+    expect(queryByText('app')).toBeNull();
+    fireEvent.press(getByText('Expand all'));
+    expect(getByText('app')).toBeTruthy();
   });
 });

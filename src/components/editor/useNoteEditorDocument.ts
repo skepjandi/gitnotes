@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Folder } from '../../models/Folder';
 import { Attachment, createAttachment } from '../../models/Attachment';
-import { Note, NoteFormat, NoteGitHubLink, deriveFolderPath } from '../../models/Note';
+import { Note, NoteFormat, NoteGitHubLink, getNoteFolderPath } from '../../models/Note';
 import { GitService } from '../../services/GitService';
 import { LastSelectionPreferenceService } from '../../services/LastSelectionPreferenceService';
 import { HapticService } from '../../utils/haptics';
@@ -174,8 +174,9 @@ export function useNoteEditorDocument({
     return Array.from(merged.values());
   }, [folders, repoFolders]);
 
+  // `null` is the top of the repository, `undefined` a folder that is not in the list.
   const selectedFolderId = useMemo(
-    () => (folderPath ? allFolders.find((folder) => folder.path === folderPath)?.id ?? null : null),
+    () => (folderPath === '/' ? null : allFolders.find((folder) => folder.path === `/${folderPath}`)?.id),
     [allFolders, folderPath],
   );
 
@@ -263,7 +264,7 @@ export function useNoteEditorDocument({
     setCommit(existingNote.commit);
     setExistingFilePath(existingNote.filePath);
     currentFilePathRef.current = existingNote.filePath;
-    setFolderPath(existingNote.folderPath ?? deriveFolderPath(existingNote.filePath));
+    setFolderPath(getNoteFolderPath(existingNote));
     setGithub(existingNote.github);
     setAccountId(existingNote.accountId ?? activeAccountId ?? undefined);
     setNoteFormat(existingNote.format ?? 'markdown');
@@ -300,10 +301,11 @@ export function useNoteEditorDocument({
   }, []);
 
   const handleFolderSelect = useCallback((folder: Folder | null) => {
-    setFolderPath(folder?.path);
+    const path = folder ? folder.path.replace(/^\/+/, '') : '/';
+    setFolderPath(path);
     setHasChanges(true);
     if (repo) {
-      void LastSelectionPreferenceService.set('note', { repo, folder: folder?.path });
+      void LastSelectionPreferenceService.set('note', { repo, folder: path });
     }
   }, [repo]);
 
@@ -338,7 +340,10 @@ export function useNoteEditorDocument({
     }
 
     const syncBlockPath =
-      existingFilePath ?? (folderPath ? `${folderPath}/${fileNameSlug(title.trim())}${getExtensionForFormat(noteFormat)}` : undefined);
+      existingFilePath ??
+      (folderPath
+        ? `${folderPath}/${fileNameSlug(title.trim())}${getExtensionForFormat(noteFormat)}`.replace(/^\/+/, '')
+        : undefined);
     if (hasActiveDeleteLock(useGitOperationStore.getState().ops, noteId, repo, branch, syncBlockPath)) {
       Alert.alert(t('common.error'), t('sync.deleteInProgress'));
       return;
@@ -526,7 +531,7 @@ export function useNoteEditorDocument({
             setRepo(existingNote.repo);
             setBranch(existingNote.branch);
             setCommit(existingNote.commit);
-            setFolderPath(existingNote.folderPath ?? deriveFolderPath(existingNote.filePath));
+            setFolderPath(getNoteFolderPath(existingNote));
             setNoteFormat(existingNote.format ?? 'markdown');
             setTags(existingNote.tags || []);
           }

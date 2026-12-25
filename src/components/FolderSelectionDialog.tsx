@@ -22,7 +22,8 @@ import { useTranslation } from 'react-i18next';
 
 interface FolderSelectionDialogProps {
   visible: boolean;
-  selectedFolderId: string | null;
+  /** `null` selects the top of the repository, `undefined` nothing. */
+  selectedFolderId: string | null | undefined;
   onSelect: (folder: Folder | null) => void;
   onClose: () => void;
   additionalFolders?: Folder[];
@@ -48,15 +49,16 @@ export default function FolderSelectionDialog({
   const folders = useMemo(
     () => {
       const mergedByPath = new Map<string, Folder>();
-      localFolders.forEach((folder) => {
-        mergedByPath.set(folder.path, folder);
+      [...localFolders, ...additionalFolders].forEach((folder) => {
+        if (!mergedByPath.has(folder.path)) mergedByPath.set(folder.path, folder);
       });
-      additionalFolders.forEach((folder) => {
-        if (!mergedByPath.has(folder.path)) {
-          mergedByPath.set(folder.path, folder);
-        }
-      });
-      return Array.from(mergedByPath.values()).sort((a, b) => a.name.localeCompare(b.name));
+      // Folders made in the app and those of the repository use different ids, the path connects them.
+      return Array.from(mergedByPath.values())
+        .map((folder) => ({
+          ...folder,
+          parentId: mergedByPath.get(folder.path.slice(0, folder.path.lastIndexOf('/')))?.id ?? null,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name));
     },
     [localFolders, additionalFolders]
   );
@@ -143,6 +145,7 @@ export default function FolderSelectionDialog({
       const folder = await createFolder({
         name: newFolderName.trim(),
         parentId: selectedParentId,
+        parentPath: folders.find((parent) => parent.id === selectedParentId)?.path,
       });
       if (folder) {
         setNewFolderName('');
@@ -158,7 +161,7 @@ export default function FolderSelectionDialog({
     } finally {
       setIsSubmitting(false);
     }
-  }, [newFolderName, selectedParentId, createFolder]);
+  }, [newFolderName, selectedParentId, folders, createFolder]);
 
   const toggleCreateMode = useCallback(() => {
     HapticService.light();
@@ -285,6 +288,7 @@ export default function FolderSelectionDialog({
              <ScrollView
                horizontal
                showsHorizontalScrollIndicator={false}
+               keyboardShouldPersistTaps="handled"
                contentContainerStyle={styles.parentList}
              >
                <TouchableOpacity

@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notes): moving, naming and selecting notes
+
+**What:** A note from the repository could not be moved from a subfolder to `notes`, "All Notes (Root)" never moved a note, and the folder dialog marked the root for every note. A new folder inside a folder of the repository was created at the top instead. Notes in subfolders were titled with their folders (`home garden` for `notes/home/garden.md`), which also put them in the wrong place when sorting by title; duplicating one put the copy in `notes`. After swiping a note to select it, tapping others opened them instead of selecting them, also for todos, canvases and thought dumps.
+
 ### fix(notes): search finds words in any order, and reminders open the right folder
 
 **What:** Searching notes for "ferry penguin" found nothing in a note saying "penguin ferry"; every word is now looked up on its own, in the title, text and tags. Filters set one right after the other no longer undo each other: a tapped folder or tag reminder showed the filters used before, or all notes, instead of the folder or tag.

@@ -62,45 +62,44 @@ interface NoteActions {
   clearError: () => void;
 }
 
-function normalizeFolderPath(folderPath: string | undefined): string {
-  return (folderPath ?? '').trim().replace(/^\/+|\/+$/g, '');
+/** Folder to save a note in: `/` is the top of the repository, no folder means the default one. */
+function resolveNoteFolder(folderPath: string | undefined): string {
+  return (folderPath?.trim() || resolveDefaultFolder('note')).replace(/^\/+|\/+$/g, '');
+}
+
+function joinFolder(folder: string, fileName: string): string {
+  return folder ? `${folder}/${fileName}` : fileName;
 }
 
 export function deriveDefaultNotePath(note: Note): string | null {
   const title = (note.title ?? '').trim();
   if (!title) return null;
-  const slug = fileNameSlug(title);
-  const ext = getExtensionForFormat(note.format);
-  const folder = normalizeFolderPath(note.folderPath);
-  return folder ? `${folder}/${slug}${ext}` : `${resolveDefaultFolder('note')}${slug}${ext}`;
+  return joinFolder(resolveNoteFolder(note.folderPath), `${fileNameSlug(title)}${getExtensionForFormat(note.format)}`);
 }
 
 /**
  * Where a note belongs after an edit. Only the parts the edit changed move: the
  * folder, the name (from the title) and the extension (from the format).
- * Folder and title are compared as derived paths, so representation differences
- * the editor produces (padded title, `''` vs `undefined` vs `notes/` folder)
- * never read as a rename of an untouched note, even if its file name is not the
- * slug of its title.
+ * An empty folder and a padded title are not changes, and an untouched title
+ * keeps a file name that is not its slug.
  */
 function editedNotePath(note: Note, currentPath: string | null, input: NoteUpdateInput): string | null {
-  const title = input.title ?? note.title;
+  const title = (input.title ?? note.title ?? '').trim();
   const format = input.format ?? note.format;
-  const before = deriveDefaultNotePath(note);
-  const after = deriveDefaultNotePath({ ...note, title, folderPath: input.folderPath ?? note.folderPath, format });
-  if (!currentPath || !before || !after) return after ?? currentPath;
+  if (!currentPath) return deriveDefaultNotePath({ ...note, title, format, folderPath: input.folderPath ?? note.folderPath });
+  if (!title) return currentPath;
 
   const fileName = currentPath.slice(currentPath.lastIndexOf('/') + 1);
   const dot = fileName.lastIndexOf('.');
   const extension = dot > 0 ? fileName.slice(dot) : '';
-  const folder = folderOf(before) === folderOf(after) ? folderOf(currentPath) : folderOf(after);
+  const folder = input.folderPath?.trim() ? resolveNoteFolder(input.folderPath) : folderOf(currentPath);
   const name =
-    fileNameSlug((note.title ?? '').trim()) === fileNameSlug((title ?? '').trim())
+    fileNameSlug((note.title ?? '').trim()) === fileNameSlug(title)
       ? fileName.slice(0, fileName.length - extension.length)
-      : fileNameSlug((title ?? '').trim());
+      : fileNameSlug(title);
   const newExtension =
     getExtensionForFormat(note.format) === getExtensionForFormat(format) ? extension : getExtensionForFormat(format);
-  return `${folder && `${folder}/`}${name}${newExtension}`;
+  return joinFolder(folder, `${name}${newExtension}`);
 }
 
 export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
@@ -147,14 +146,14 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
       set({ error: null });
 
       const title = (input.title ?? '').trim();
-      const folder = normalizeFolderPath(input.folderPath) || normalizeFolderPath(resolveDefaultFolder('note'));
+      const folder = resolveNoteFolder(input.folderPath);
       const format = input.format ?? 'markdown';
       const branch = input.branch ?? await resolveDefaultBranch(repo);
 
       const slug = title ? fileNameSlug(title) : 'untitled';
       const filePath =
         input.filePath ??
-        (await findAvailableFilePath(repo, `${folder}/${slug}${getExtensionForFormat(format)}`));
+        (await findAvailableFilePath(repo, joinFolder(folder, `${slug}${getExtensionForFormat(format)}`)));
       const content = await storeNoteImages({ content: input.content ?? '', format, repoPath: repo, filePath });
 
       const saveResult = await CloneSyncService.save({

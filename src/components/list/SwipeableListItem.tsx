@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, TouchableOpacity } from 'react-native';
+import { Platform, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -59,6 +59,8 @@ export function SwipeableListItem({
   const cardContent = selectionMode ? (
     <TouchableOpacity
       testID={`swipeable-list-item.button.toggle-${itemId}`}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected, disabled }}
       activeOpacity={0.7}
       disabled={disabled}
       onPress={disabled ? undefined : () => {
@@ -66,7 +68,8 @@ export function SwipeableListItem({
         onToggleSelect();
       }}
     >
-      {children}
+      {/* The item's own buttons would take the tap. */}
+      <View pointerEvents="none">{children}</View>
     </TouchableOpacity>
   ) : (
     children

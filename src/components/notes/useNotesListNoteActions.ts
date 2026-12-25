@@ -3,7 +3,7 @@ import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { RootStackParamList } from '../../navigation/types';
-import { Note, NoteColor } from '../../models/Note';
+import { Note, NoteColor, getNoteFolderPath } from '../../models/Note';
 import { parseRepoPath } from '../../utils/gitPathParser';
 import { HapticService } from '../../utils/haptics';
 import { ShareFormat, ShareService } from '../../services/ShareService';
@@ -162,7 +162,7 @@ export function useNotesListNoteActions({
         tags: note.tags ? [...note.tags] : undefined,
         repo: note.repo,
         branch: note.branch,
-        folderPath: note.folderPath,
+        folderPath: getNoteFolderPath(note),
         format: note.format,
         attachments: note.attachments ? [...note.attachments] : undefined,
       });

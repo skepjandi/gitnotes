@@ -119,6 +119,19 @@ describe('noteStore.updateNote rename detection', () => {
     expect(commitRename).toHaveBeenCalledWith(expect.objectContaining({ filePath: 'start-here.md' }));
   });
 
+  it.each([
+    ['notes/home/garden.md', 'notes', 'notes/garden.md'],
+    ['notes/home/garden.md', '/', 'garden.md'],
+    ['README.md', 'notes', 'notes/README.md'],
+  ])('moves a pulled note from %s to the folder %s', async (from, folderPath, to) => {
+    const title = from.replace(/^.*\/|\.md$/g, '');
+    useNoteStore.setState({ notes: [{ ...importedNote, title, filePath: from, folderPath: undefined }] });
+
+    await useNoteStore.getState().updateNote({ id: 'note-1', title, folderPath, repo: 'owner/repo' });
+
+    expect(commitRename).toHaveBeenCalledWith(expect.objectContaining({ prevFilePath: from, filePath: to }));
+  });
+
   it("never renames onto another note's file", async () => {
     jest.mocked(CloneSyncService.listFolderFiles).mockResolvedValueOnce(['notes/My Note.md', 'notes/renamed.md']);
 

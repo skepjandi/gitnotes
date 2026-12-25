@@ -534,6 +534,7 @@ export default function TodoListScreen() {
         </View>
       ) : (
         <FlatList
+          keyboardShouldPersistTaps="handled"
           data={filteredTodos}
           renderItem={renderTodoItem}
           keyExtractor={(item) => item.id}

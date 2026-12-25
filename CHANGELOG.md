@@ -10,6 +10,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(git): the Git workspace shows real repository status and never pushes by itself
+
+**What:** The workspace asked for the status of the wrong folder, so ahead / behind counts never appeared. The Repository page also always said "Remote URL (none)" and "Last synced never"; both now come from the clone. The failed status had been hiding a leftover timer that would have force-pushed unpushed commits every few minutes while the Git tab was open, overwriting newer work on the server. The timer and its force-push code are removed: pushing is always your action.
+
+**Also:** In the Notes and Todos lists, the first tap on a search result with the keyboard open now opens it.
+
 ### fix(git): readable Git errors on iOS
 
 **What:** Errors in the Git workspace showed the native wrapper, such as `UnexpectedException: GitEngine.BridgeError.Git(message: "...", corruption: true) (at ...)`. They now show only the message. The same text made every iOS push failure of an unknown kind read as "Repository needs repair". Spaces in a new branch name are turned into hyphens instead of failing.

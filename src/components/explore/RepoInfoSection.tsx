@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,7 +9,6 @@ import { Text } from '@/components/ui/text';
 import { Button, ButtonText } from '@/components/ui/Button';
 import * as GitEngine from '@/services/git/engine/GitEngine';
 import type { PushIntegrateResult, RepoInfo, RepairReport } from '@/services/git/engine/GitEngine';
-import { RepoService } from '@/services/repos/RepoService';
 import { GitFsService } from '@/services/git/GitFsService';
 import { useRepoStore } from '@/stores/repoStore';
 import { relativeTime, type SectionProps } from './exploreShared';
@@ -27,6 +27,12 @@ function InfoRow({ label, value, testID }: { label: string; value: string; testI
       </Text>
     </View>
   );
+}
+
+/** Git rewrites FETCH_HEAD on every fetch, whichever screen or background task started it. */
+function lastFetchTime(repoUri: string): number | null {
+  const fetchHead = new File(repoUri, '.git', 'FETCH_HEAD');
+  return fetchHead.exists ? fetchHead.lastModified : null;
 }
 
 function describeSync(result: PushIntegrateResult, aheadBefore: number): string {
@@ -52,15 +58,12 @@ export function RepoInfoSection({ repo, status, active, onChanged, chromeTopInse
   const [syncResult, setSyncResult] = useState<string | null>(null);
   const [syncFailed, setSyncFailed] = useState(false);
   const [repairResult, setRepairResult] = useState<string | null>(null);
-  const [lastSync, setLastSync] = useState<number | null>(repo.lastSyncedAt ?? null);
+  const [remoteUrl, setRemoteUrl] = useState<string | null>(null);
+  const [lastSync, setLastSync] = useState<number | null>(null);
   const [version, setVersion] = useState(0);
   const [notCloned, setNotCloned] = useState(false);
   const refreshStore = useRepoStore((state) => state.refreshRepos);
   const removeRepo = useRepoStore((state) => state.removeRepository);
-
-  useEffect(() => {
-    setLastSync(repo.lastSyncedAt ?? null);
-  }, [repo.lastSyncedAt]);
 
   const load = useCallback(async () => {
     try {
@@ -70,6 +73,10 @@ export function RepoInfoSection({ repo, status, active, onChanged, chromeTopInse
         return;
       }
       setInfo(await GitEngine.repoInfo(repo.localPath));
+      const remotes = await GitEngine.listRemotes(repo.localPath);
+      setRemoteUrl(remotes.find((remote) => remote.name === 'origin')?.url ?? null);
+      const fetchedAt = lastFetchTime(repo.localPath) ?? 0;
+      setLastSync((pushedAt) => Math.max(pushedAt ?? 0, fetchedAt) || null);
     } catch {
       // header status already surfaces repo health; info panel stays empty
     }
@@ -94,7 +101,6 @@ export function RepoInfoSection({ repo, status, active, onChanged, chromeTopInse
       } else {
         setSyncResult(describeSync(result, aheadBefore));
       }
-      await RepoService.refreshLastSynced(repo.id);
       await refreshStore();
       setLastSync(Date.now());
       onChanged();
@@ -184,7 +190,7 @@ export function RepoInfoSection({ repo, status, active, onChanged, chromeTopInse
         </View>
         <View className="mt-1">
           <InfoRow label="Name" value={repo.name} />
-          <InfoRow label="Remote URL" value={repo.remoteUrl ?? '(none)'} testID="explore.info.remote" />
+          <InfoRow label="Remote URL" value={remoteUrl ?? '(none)'} testID="explore.info.remote" />
           <InfoRow
             label="Branch"
             value={status?.currentBranch ?? info?.currentBranch ?? '(detached)'}

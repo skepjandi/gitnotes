@@ -4,7 +4,6 @@
  * Provides:
  * - `repairCloneAfterCorruption` — remove-and-reclone a corrupted clone
  * - `pushWithRecovery` — push with non-fast-forward detection + recovery
- * - `pushWithForce` — force-push without conflict detection
  * - `classifyPushError` / `isPushRejected` — push error classification
  *
  * Internal helpers (not exported):
@@ -311,50 +310,6 @@ export async function pushWithRecovery(
 
     // Other errors
     return { success: false, error: classifyPushError(raw) };
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Force push — local always wins
-// ---------------------------------------------------------------------------
-
-export interface PushWithForceOptions {
-  repoPath: string;
-  branch: string;
-  token?: string;
-  repoId?: string;
-  onProgress?: (progress: { phase: string; loaded: number; total: number }) => void;
-}
-
-export interface PushWithForceResult {
-  success: boolean;
-  error?: string;
-}
-
-/**
- * Force-push to remote. Local always wins — used by CloneSyncService save()
- * to implement commit + instant force-push without any queue or conflict UI.
- */
-export async function pushWithForce(
-  opts: PushWithForceOptions,
-): Promise<PushWithForceResult> {
-  const { repoPath, branch, repoId } = opts;
-  const info = parseRepoPath(repoPath);
-  if (!info) return { success: false, error: `Invalid repo path: ${repoPath}` };
-
-  try {
-    await ensureOnBranch(repoPath, branch, repoId);
-    await ensureCloneNotShallow(repoPath, repoId);
-    const result = await GitEngine.pushForce(repoDirFs(repoPath), 'origin', repoId);
-    if (!result.ok) {
-      throw new Error(result.error ?? 'Force push failed');
-    }
-    return { success: true };
-  } catch (pushError) {
-    const raw = pushError instanceof Error ? pushError.message : String(pushError);
-    const classifiedError = classifyPushError(raw);
-    console.warn(`[recovery] force-push failed (branch: ${branch}):`, classifiedError);
-    return { success: false, error: classifiedError };
   }
 }
 

@@ -57,6 +57,7 @@ export function NotesListHeader({
 
       <View style={styles.chipRow}>
         <ScrollView
+          keyboardShouldPersistTaps="handled"
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.chipScroll}

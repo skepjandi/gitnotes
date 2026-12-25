@@ -14,7 +14,7 @@ jobs:
   build-test:
     name: TypeScript + Jest
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -38,3 +38,6 @@ jobs:
 
       - name: Format check
         run: yarn format:check
+
+      - name: Tests
+        run: yarn test --coverage=false

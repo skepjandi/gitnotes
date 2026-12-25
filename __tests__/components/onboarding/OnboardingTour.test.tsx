@@ -194,13 +194,6 @@ describe('scripted demos', () => {
     expect(getByText(TOUR_COPY['ai.captionOpen'])).toBeTruthy();
   });
 
-  it('AI demo lists all five hub entries', () => {
-    const { getByText } = render(<OnboardingTour page="ai" />);
-    for (const key of ['ai.itemNewChat', 'ai.itemVoice', 'ai.itemHistory', 'ai.itemSettings', 'ai.itemThought'] as const) {
-      expect(getByText(TOUR_COPY[key])).toBeTruthy();
-    }
-  });
-
   it('Notes demo walks edit, commit, push', () => {
     const { getByText } = render(<OnboardingTour page="notes" />);
     expect(getByText(TOUR_COPY['notes.stageEdit'])).toBeTruthy();

@@ -280,10 +280,11 @@ describe('applyChatEvent', () => {
       expect(messages[1].content.length).toBe(count * 6);
       return Number(process.hrtime.bigint() - started);
     };
+    // The fastest of a few runs, since a busy machine only ever adds time. Ten times the events take about
+    // ten times as long when linear, a hundred times when quadratic.
+    const fastest = (count: number) => Math.min(...Array.from({ length: 5 }, () => run(count)));
     run(2000);
-    const small = run(20_000);
-    const large = run(200_000);
-    expect(large / small).toBeLessThan(40);
+    expect(fastest(200_000) / fastest(20_000)).toBeLessThan(40);
   });
 });
 

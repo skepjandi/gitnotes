@@ -703,35 +703,19 @@ export class AccountStorage {
   }
 
   static async removeAccount(id: string): Promise<void> {
+    for (const host of await listHostConnections()) {
+      if (host.accountId === id) await this.removeHostConnection(host.id);
+    }
+    // Removing its last host already dropped the account; this is one without hosts.
     const accounts = await this.listAccounts();
+    if (!accounts.some((a) => a.id === id)) return;
     const remaining = accounts.filter((a) => a.id !== id);
     await this.writeAccounts(remaining);
     await deleteTokenById(id);
-
-    // also remove any host connections bound to this account
-    const hosts = await listHostConnections();
-    const remainingHosts = hosts.filter((h) => h.accountId !== id);
-    for (const host of hosts) {
-      if (host.accountId === id) {
-        await deleteHostToken(host.id);
-        await deleteOAuthCredential(host.id);
-        await deleteGitHubAppCredential(host.id);
-      }
-    }
-    await writeHostConnections(remainingHosts);
-
-    // SECURITY: clear AI provider API keys from SecureStore and wipe the
-    // AI settings blob so a re-added account can't inherit the previous
-    // user's provider keys (bug-hunt 2026-08).
     await this.clearAccountAiState();
-
-    const activeId = await this.getActiveAccountId();
-    if (activeId === id) {
+    if ((await this.getActiveAccountId()) === id) {
       await this.setActiveAccountId(remaining[0]?.id ?? null);
-    }
-    const activeHostId = await this.getActiveHostId();
-    if (activeHostId && !remainingHosts.some((h) => h.id === activeHostId)) {
-      await this.setActiveHostId(remainingHosts[0]?.id ?? null);
+      await this.setActiveHostId(remaining[0]?.hostIds[0] ?? null);
     }
   }
 
@@ -988,8 +972,9 @@ export class AccountStorage {
       await this.setActiveHostId(stillActive?.hostIds[0] ?? null);
     }
 
-    // SECURITY: clear AI keys only when the account is actually dropped
-    // (not on every host disconnect), mirroring removeAccount.
+    // SECURITY: when the account is dropped, its token goes too, and so do the
+    // AI provider keys: a re-added account must not inherit the previous user's.
+    await Promise.all(removedAccountIds.map(deleteTokenById));
     if (removedAccountIds.length > 0) {
       await this.clearAccountAiState();
     }

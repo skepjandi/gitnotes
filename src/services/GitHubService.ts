@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import http, { setAuthToken, clearAuthToken } from './http';
 import AuthService from './AuthService';
 import { extractHttpErrorDetails } from './git/syncFailure';
-import { AccountStorage } from './AccountStorage';
+import { AccountStorage, type HostConnection } from './AccountStorage';
 import type { GitHubOAuthCredentialRecord } from './git/contracts';
 import type { GitHubAppCredentialRecord } from './git/contracts';
 
@@ -274,6 +274,17 @@ function assertGitHubRepoRequest(url: string): void {
   }
 }
 
+function userFromHost(host: HostConnection): GitHubUser {
+  return {
+    id: host.hostUserId,
+    login: host.hostLogin,
+    name: host.name ?? host.hostLogin,
+    email: host.email ?? '',
+    avatar_url: host.avatarUrl ?? '',
+    html_url: `https://github.com/${host.hostLogin}`,
+  };
+}
+
 class GitHubServiceClass {
   private token: string | null = null;
   private user: GitHubUser | null = null;
@@ -361,14 +372,16 @@ class GitHubServiceClass {
 
   async initialize(): Promise<void> {
     try {
-      this.token = await this.readStoredGitHubToken();
+      const session = await this.readStoredSession();
+      if (session?.user) return await this.hydrateToken(session.token, session.user);
+      this.token = session?.token ?? null;
       if (!this.token) return;
       setAuthToken(this.token);
       const userJson = await AsyncStorage.getItem(USER_KEY);
       if (userJson) {
         this.user = JSON.parse(userJson);
       } else {
-        this.user = await this.hydrateUserFromAppCredential() ?? await this.fetchUser();
+        this.user = await this.fetchUser();
         if (this.user) {
           await AsyncStorage.setItem(USER_KEY, JSON.stringify(this.user));
         }
@@ -379,44 +392,60 @@ class GitHubServiceClass {
   }
 
   /**
-   * The active host's token when that host is GitHub, else the token of the
-   * first connected GitHub host. A GitLab, Gitea or Forgejo token must never
-   * reach api.github.com.
+   * Points this client at the GitHub identity of the active account. Call it
+   * after any change to the stored accounts. A GitLab, Gitea or Forgejo token
+   * must never reach api.github.com, so without a GitHub host it signs out.
    */
-  private async readStoredGitHubToken(): Promise<string | null> {
+  async syncSession(): Promise<void> {
+    const session = await this.readStoredSession();
+    if (session?.user) return this.hydrateToken(session.token, session.user);
+    if (session) return;
+    this.token = null;
+    this.user = null;
+    clearAuthToken();
+    await AsyncStorage.removeItem(USER_KEY);
+  }
+
+  /**
+   * Token for direct requests to api.github.com. `AuthService.getToken()` is the
+   * active host's token, which may belong to a GitLab, Gitea or Forgejo server.
+   */
+  async getSessionToken(): Promise<string | null> {
+    return this.token ?? (await this.readStoredSession())?.token ?? null;
+  }
+
+  /** The active host if it is GitHub, else a GitHub host of the same account, else any GitHub host. */
+  private async readStoredSession(): Promise<{ token: string; user: GitHubUser | null } | null> {
     const active = await AccountStorage.getActiveHostConnection();
-    if (!active || active.provider === 'github') return AuthService.getToken();
-    for (const host of await AccountStorage.listHostConnections()) {
-      const token = host.provider === 'github' ? await AccountStorage.getHostToken(host.id) : null;
-      if (token) return token;
+    if (!active) {
+      // Installs that predate host connections store only an account token.
+      const token = await AuthService.getToken();
+      return token ? { token, user: null } : null;
+    }
+    const rank = (host: HostConnection) => (host.id === active.id ? 0 : host.accountId === active.accountId ? 1 : 2);
+    const githubHosts = (await AccountStorage.listHostConnections())
+      .filter((host) => host.provider === 'github')
+      .sort((a, b) => rank(a) - rank(b));
+    for (const host of githubHosts) {
+      const token =
+        (await AccountStorage.getHostToken(host.id)) ??
+        (await AccountStorage.getOAuthCredential(host.id))?.accessToken;
+      if (token) return { token, user: (await this.appUser(host)) ?? userFromHost(host) };
     }
     return null;
   }
 
-  /**
-   * Hydrates the in-memory GitHubUser from the stored GitHub App credential
-   * + active HostConnection profile, bypassing the `/user` API call that would
-   * fail with 403 "Resource not accessible by integration" for installation
-   * tokens.
-   *
-   * Returns null when no App credential is available, leaving the caller to
-   * fall back to `fetchUser()` (PAT/OAuth path).
-   */
-  private async hydrateUserFromAppCredential(): Promise<GitHubUser | null> {
-    const hostConn = await AccountStorage.getActiveHostConnection();
-    if (!hostConn) return null;
-    const appCred = await AccountStorage.getGitHubAppCredential(hostConn.id);
+  /** Identity of a GitHub App installation, whose token cannot call GET /user. */
+  private async appUser(host: HostConnection): Promise<GitHubUser | null> {
+    const appCred = await AccountStorage.getGitHubAppCredential(host.id);
     if (!appCred) return null;
-    // App installation tokens cannot call GET /user — hydrate from stored metadata.
-    const avatar_url =
-      appCred.accountAvatarUrl ?? hostConn.avatarUrl ?? '';
     return {
       login: appCred.accountLogin,
       id: appCred.accountId,
-      avatar_url,
+      avatar_url: appCred.accountAvatarUrl ?? host.avatarUrl ?? '',
       html_url: `https://github.com/apps/${appCred.appSlug}`,
-      name: hostConn.name,
-      email: hostConn.email ?? '',
+      name: host.name,
+      email: host.email ?? '',
     };
   }
 

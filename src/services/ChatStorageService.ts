@@ -13,7 +13,6 @@ import { emitGitContentRefresh } from '../hooks/useGitRefreshEvent';
 const GITHUB_API = 'https://api.github.com';
 const CHAT_DIR = 'chat';
 const INDEX_PATH = `${CHAT_DIR}/index.json`;
-import AuthService from './AuthService';
 import { GITHUB_WRITE_RETRIES } from './ai/config';
 
 interface GitHubContentResponse {
@@ -91,39 +90,22 @@ export function setChatRepoAccount(accountId: string | null): void {
   chatRepoAccountId = accountId;
 }
 
-async function getOAuthToken(accountId?: string | null): Promise<string | null> {
-  const summaries = await AuthService.listAccountSummaries();
-  const hosts = summaries
-    .filter((summary) => !accountId || summary.account.id === accountId)
-    .flatMap((summary) => summary.hosts.filter((host) => host.provider === 'github'));
-  for (const host of hosts) {
-    const oauthCred = await AccountStorage.getOAuthCredential(host.id);
-    if (oauthCred?.accessToken) return oauthCred.accessToken;
-  }
-  return null;
-}
-
+/** Chat threads live in a GitHub repository, so only a GitHub host's token will do. */
 async function getToken(): Promise<string> {
-  if (chatRepoAccountId) {
-    const scoped = await AuthService.getTokenById(chatRepoAccountId);
-    if (scoped) return scoped;
-    if (await GitHubService.isAuthenticatedAsync()) {
-      const oauthToken = await getOAuthToken(chatRepoAccountId);
-      if (oauthToken) return oauthToken;
-    }
+  if (!chatRepoAccountId) {
+    const token = await GitHubService.getSessionToken();
+    if (token) return token;
     throw new Error('GitHub not authenticated');
   }
 
-  if (GitHubService.isAuthenticated()) {
-    const token = await AuthService.getToken();
+  const hosts = (await AccountStorage.listHostConnections()).filter(
+    (host) => host.provider === 'github' && host.accountId === chatRepoAccountId,
+  );
+  for (const host of hosts) {
+    const token =
+      (await AccountStorage.getHostToken(host.id)) ?? (await AccountStorage.getOAuthCredential(host.id))?.accessToken;
     if (token) return token;
   }
-
-  if (await GitHubService.isAuthenticatedAsync()) {
-    const oauthToken = await getOAuthToken();
-    if (oauthToken) return oauthToken;
-  }
-
   throw new Error('GitHub not authenticated');
 }
 

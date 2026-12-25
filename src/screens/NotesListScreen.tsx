@@ -7,11 +7,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNotes } from '../contexts/NoteContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useViewMode } from '../contexts/ViewModeContext';
-import { useAuth } from '../contexts/AuthContext';
 import { useRepos } from '../contexts/RepoContext';
 import { RootStackParamList } from '../navigation/types';
 import { Note } from '../models/Note';
-import { GitHubService } from '../services/GitHubService';
 import { useGitOperationStore } from '../stores/gitOperationStore';
 import { GitSyncGate } from '../services/git/GitSyncGate';
 import { syncNow } from '../services/git/manualSync';
@@ -108,7 +106,6 @@ export default function NotesListScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { colors } = useTheme();
-  const { authState } = useAuth();
   const headerHeight = useScreenHeaderHeight();
   const tabBarHeight = useTabBarHeight();
   const { viewMode, setViewMode } = useViewMode();
@@ -334,10 +331,6 @@ export default function NotesListScreen() {
       ],
     );
   }, [selectedIds, notes, deleteNote, clearSelection, t]);
-
-  useEffect(() => {
-    if (authState.token) GitHubService.setToken(authState.token);
-  }, [authState.token]);
 
   useEffect(() => {
     const ref = listRef.current;

@@ -2,7 +2,7 @@ import axios from 'axios';
 import type { AIContextItem } from '../models/AIProvider';
 import { useNoteStore } from '../stores/noteStore';
 import { useTodoStore } from '../stores/todoStore';
-import AuthService from './AuthService';
+import { GitHubService } from './GitHubService';
 import {
   DEFAULT_CHAT_BRANCH,
   MAX_CONTEXT_FILE_BYTES as MAX_FILE_SIZE,
@@ -143,7 +143,7 @@ function normalizeFolderPath(folderPath?: string): string | null {
 }
 
 async function getAuthHeaders(): Promise<Record<string, string>> {
-  const token = await AuthService.getToken();
+  const token = await GitHubService.getSessionToken();
   if (!token) {
     throw new Error('GitHub token is not available');
   }

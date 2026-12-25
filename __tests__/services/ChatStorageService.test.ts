@@ -24,20 +24,10 @@ jest.mock('@/services/http', () => ({
 }));
 jest.mock('@/services/GitHubService', () => ({
   GitHubService: {
-    isAuthenticated: jest.fn(() => true),
+    getSessionToken: jest.fn(async () => 'test-token'),
     isAuthenticatedAsync: jest.fn(() => Promise.resolve(true)),
   },
 }));
-jest.mock('@/services/AuthService');
-const MockAuthService = require('@/services/AuthService');
-MockAuthService.default.getToken = jest.fn(() => Promise.resolve('test-token'));
-MockAuthService.getToken = MockAuthService.default.getToken;
-MockAuthService.default.getTokenById = jest.fn(() => Promise.resolve('test-token'));
-MockAuthService.getTokenById = MockAuthService.default.getTokenById;
-MockAuthService.default.getActiveSummary = jest.fn(() => Promise.resolve(null));
-MockAuthService.getActiveSummary = MockAuthService.default.getActiveSummary;
-MockAuthService.default.listAccountSummaries = jest.fn(() => Promise.resolve([]));
-MockAuthService.listAccountSummaries = MockAuthService.default.listAccountSummaries;
 jest.mock('@/services/AccountStorage');
 const MockAccountStorage = require('@/services/AccountStorage');
 MockAccountStorage.AccountStorage.getOAuthCredential = jest.fn(() => Promise.resolve(null));
@@ -55,13 +45,11 @@ jest.mock('@/hooks/useGitRefreshEvent', () => ({
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ChatThread, ChatThreadSummary } from '@/models/Chat';
-import type { AccountSummary } from '@/services/AuthService';
 import type { GitHubOAuthCredentialRecord } from '@/services/git/contracts';
 
 import * as ChatStorageService from '@/services/ChatStorageService';
 import { GitHubService } from '@/services/GitHubService';
-import AuthService from '@/services/AuthService';
-import { AccountStorage } from '@/services/AccountStorage';
+import { AccountStorage, type HostConnection } from '@/services/AccountStorage';
 import { GitFsService } from '@/services/git/GitFsService';
 import { emitGitContentRefresh } from '@/hooks/useGitRefreshEvent';
 
@@ -147,9 +135,8 @@ describe('ChatStorageService regression', () => {
 
   describe('loadThread — auth/network errors', () => {
     it('throws when GitHub token is not available', async () => {
-      jest.spyOn(GitHubService, 'isAuthenticated').mockReturnValueOnce(false);
+      jest.mocked(GitHubService.getSessionToken).mockResolvedValueOnce(null);
       await expect(ChatStorageService.loadThread(OWNER, REPO, THREAD_ID, BRANCH)).rejects.toThrow('GitHub not authenticated');
-      jest.restoreAllMocks();
     });
 
     it('re-throws non-404 network errors after exhausting cache', async () => {
@@ -172,15 +159,22 @@ describe('ChatStorageService regression', () => {
       expect(featureResult?.title).toBe('Feature Branch Thread');
     });
 
-    it('uses account-scoped token when setChatRepoAccount is called', async () => {
-      const thread = makeThread();
-      mockRequest.mockResolvedValueOnce(mockGitHubFileResponse(JSON.stringify(thread)));
+    it("uses the GitHub token of the bound account, not its token for another host", async () => {
+      mockRequest.mockResolvedValueOnce(mockGitHubFileResponse(JSON.stringify(makeThread())));
+      jest.mocked(AccountStorage.listHostConnections).mockResolvedValueOnce([
+        { id: 'other', accountId: 'account-456', provider: 'github' },
+        { id: 'gitea', accountId: 'account-123', provider: 'gitea' },
+        { id: 'github', accountId: 'account-123', provider: 'github' },
+      ] as HostConnection[]);
+      jest.mocked(AccountStorage.getHostToken).mockImplementation(async (id) => `token of ${id}`);
       ChatStorageService.setChatRepoAccount('account-123');
-      jest.spyOn(AuthService, 'getTokenById').mockResolvedValueOnce('account-scoped-token');
+
       await ChatStorageService.loadThread(OWNER, REPO, THREAD_ID, BRANCH);
-      expect(AuthService.getTokenById).toHaveBeenCalledWith('account-123');
-      expect(AuthService.getToken).not.toHaveBeenCalled();
-      jest.restoreAllMocks();
+
+      expect(mockRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'token token of github' }) }),
+      );
+      ChatStorageService.setChatRepoAccount(null);
     });
   });
 
@@ -337,23 +331,6 @@ describe('ChatStorageService regression', () => {
       },
     };
 
-    const activeSummary = {
-      account: { id: 'account-123', login: 'testuser', name: 'Test User', email: 'test@test.com', avatarUrl: '', hostIds: ['host-1'] },
-      hosts: [{
-        id: 'host-1',
-        accountId: 'account-123',
-        provider: 'github' as const,
-        hostLogin: 'testuser',
-        hostUserId: 12345,
-        name: 'Test User',
-        email: 'test@test.com',
-        avatarUrl: '',
-        instanceBaseUrl: null,
-        addedAt: Date.now(),
-      }],
-      activeHostId: 'host-1',
-    };
-
     beforeEach(async () => {
       jest.clearAllMocks();
       mockRequest.mockReset();
@@ -362,33 +339,11 @@ describe('ChatStorageService regression', () => {
       ChatStorageService.setChatRepoAccount(null);
     });
 
-    it('falls back to OAuth token when no singleton token exists', async () => {
-      jest.spyOn(GitHubService, 'isAuthenticated').mockReturnValueOnce(false);
-      jest.spyOn(GitHubService, 'isAuthenticatedAsync').mockResolvedValueOnce(true);
-      jest.spyOn(AuthService, 'listAccountSummaries').mockResolvedValueOnce([activeSummary as AccountSummary]);
-      jest.spyOn(AccountStorage, 'getOAuthCredential').mockResolvedValueOnce(oauthCredential as GitHubOAuthCredentialRecord);
-
-      const thread = makeThread();
-      mockRequest.mockResolvedValueOnce(mockGitHubFileResponse(JSON.stringify(thread)));
-
-      const result = await ChatStorageService.loadThread(OWNER, REPO, THREAD_ID, BRANCH);
-
-      expect(result).not.toBeNull();
-      expect(result?.id).toBe(THREAD_ID);
-      expect(mockRequest).toHaveBeenCalledWith(
-        expect.objectContaining({
-          headers: expect.objectContaining({
-            Authorization: 'token oauth-access-token-123',
-          }),
-        }),
-      );
-    });
-
     it('uses OAuth token when setChatRepoAccount is called with OAuth-only active account', async () => {
-      jest.spyOn(GitHubService, 'isAuthenticated').mockReturnValueOnce(false);
-      jest.spyOn(AuthService, 'getTokenById').mockResolvedValueOnce(null);
-      jest.spyOn(GitHubService, 'isAuthenticatedAsync').mockResolvedValueOnce(true);
-      jest.spyOn(AuthService, 'listAccountSummaries').mockResolvedValueOnce([activeSummary as AccountSummary]);
+      jest.mocked(AccountStorage.getHostToken).mockResolvedValueOnce(null);
+      jest.mocked(AccountStorage.listHostConnections).mockResolvedValueOnce([
+        { id: 'host-1', accountId: 'account-123', provider: 'github' },
+      ] as HostConnection[]);
       jest.spyOn(AccountStorage, 'getOAuthCredential').mockResolvedValueOnce(oauthCredential as GitHubOAuthCredentialRecord);
 
       ChatStorageService.setChatRepoAccount('account-123');
@@ -402,14 +357,6 @@ describe('ChatStorageService regression', () => {
       expect(result?.id).toBe(THREAD_ID);
       expect(AccountStorage.getOAuthCredential).toHaveBeenCalledWith('host-1');
     });
-
-    it('throws when OAuth is not available and no singleton token exists', async () => {
-      jest.spyOn(GitHubService, 'isAuthenticated').mockReturnValueOnce(false);
-      jest.spyOn(GitHubService, 'isAuthenticatedAsync').mockResolvedValueOnce(false);
-
-      await expect(ChatStorageService.loadThread(OWNER, REPO, THREAD_ID, BRANCH))
-        .rejects.toThrow('GitHub not authenticated');
-    });
   });
 
   describe('local clone refresh after save — issue #1770', () => {
@@ -417,16 +364,8 @@ describe('ChatStorageService regression', () => {
       jest.clearAllMocks();
       mockRequest.mockReset();
       mockRequest.mockResolvedValue({ data: null });
-      (GitHubService.isAuthenticated as jest.Mock).mockReset();
-      (GitHubService.isAuthenticated as jest.Mock).mockReturnValue(true);
       (GitHubService.isAuthenticatedAsync as jest.Mock).mockReset();
       (GitHubService.isAuthenticatedAsync as jest.Mock).mockResolvedValue(true);
-      (AuthService.getToken as jest.Mock).mockResolvedValue('test-token');
-      (AuthService.getTokenById as jest.Mock).mockResolvedValue('test-token');
-      MockAuthService.default.getToken = jest.fn(() => Promise.resolve('test-token'));
-      MockAuthService.getToken = MockAuthService.default.getToken;
-      MockAuthService.default.getTokenById = jest.fn(() => Promise.resolve('test-token'));
-      MockAuthService.getTokenById = MockAuthService.default.getTokenById;
       ChatStorageService.setChatRepoAccount(null);
       (GitFsService.isCloned as jest.Mock).mockResolvedValue(false);
       (GitFsService.pullWithFastForward as jest.Mock).mockResolvedValue({ ok: false, reason: 'unknown' });

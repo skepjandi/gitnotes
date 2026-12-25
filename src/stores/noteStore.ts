@@ -67,6 +67,36 @@ export function deriveDefaultNotePath(note: Note): string | null {
   return folder ? `${folder}/${slug}${ext}` : `${resolveDefaultFolder('note')}${slug}${ext}`;
 }
 
+const folderOf = (path: string): string => path.slice(0, path.lastIndexOf('/') + 1);
+
+/**
+ * Where a note belongs after an edit. Only the parts the edit changed move: the
+ * folder, the name (from the title) and the extension (from the format).
+ * Folder and title are compared as derived paths, so representation differences
+ * the editor produces (padded title, `''` vs `undefined` vs `notes/` folder)
+ * never read as a rename of an untouched note, even if its file name is not the
+ * slug of its title.
+ */
+function editedNotePath(note: Note, currentPath: string | null, input: NoteUpdateInput): string | null {
+  const title = input.title ?? note.title;
+  const format = input.format ?? note.format;
+  const before = deriveDefaultNotePath(note);
+  const after = deriveDefaultNotePath({ ...note, title, folderPath: input.folderPath ?? note.folderPath, format });
+  if (!currentPath || !before || !after) return after ?? currentPath;
+
+  const fileName = currentPath.slice(folderOf(currentPath).length);
+  const dot = fileName.lastIndexOf('.');
+  const extension = dot > 0 ? fileName.slice(dot) : '';
+  const folder = folderOf(before) === folderOf(after) ? folderOf(currentPath) : folderOf(after);
+  const name =
+    slugifyLocal((note.title ?? '').trim()) === slugifyLocal((title ?? '').trim())
+      ? fileName.slice(0, fileName.length - extension.length)
+      : slugifyLocal((title ?? '').trim());
+  const newExtension =
+    getExtensionForFormat(note.format) === getExtensionForFormat(format) ? extension : getExtensionForFormat(format);
+  return `${folder}${name}${newExtension}`;
+}
+
 export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
   notes: [],
   isLoading: true,
@@ -149,31 +179,14 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
     try {
       set({ error: null });
 
-      // Detect title/folder changes that would alter the derived path (rename).
+      // Detect title/folder/format changes that move the file (rename).
       // In clone mode, use CommitService.commit with prevFilePath to produce one
       // atomic rename commit instead of a delete+create pair.
       const existingNote = get().notes.find((n) => n.id === input.id);
-      // Rename only when the derived path really moves. Comparing derived paths
-      // (not raw title/folder fields) means representation differences the editor
-      // produces (padded title, `''` vs `undefined` vs `notes/` folder) never read
-      // as a rename of an untouched note, even if its file name is not the slug.
-      const derivedPath = (title: string | undefined, folderPath: string | undefined) =>
-        existingNote ? deriveDefaultNotePath({ ...existingNote, title: title ?? '', folderPath }) : null;
-      const derivedPathChanged =
-        existingNote !== undefined &&
-        derivedPath(existingNote.title, existingNote.folderPath) !==
-          derivedPath(input.title ?? existingNote.title, input.folderPath ?? existingNote.folderPath);
+      const oldPath = existingNote?.repo ? existingNote.filePath ?? deriveDefaultNotePath(existingNote) : null;
 
-      if (existingNote?.repo && derivedPathChanged) {
-        const oldPath = existingNote.filePath ?? deriveDefaultNotePath(existingNote);
-        // Virtual note with the updated title/folderPath to derive new path
-        const virtualNote = {
-          ...existingNote,
-          title: input.title ?? existingNote.title,
-          folderPath: input.folderPath ?? existingNote.folderPath,
-          format: input.format ?? existingNote.format,
-        };
-        const desiredPath = input.filePath ?? deriveDefaultNotePath(virtualNote);
+      if (existingNote?.repo) {
+        const desiredPath = input.filePath ?? editedNotePath(existingNote, oldPath, input);
 
         if (oldPath && desiredPath && oldPath !== desiredPath) {
           const newPath = await findAvailableFilePath(existingNote.repo, desiredPath);

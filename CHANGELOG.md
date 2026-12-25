@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(reminders): floating buttons no longer cover the form
+
+**What:** On "New reminder", the Git and AI buttons lay on top of "One-time" and hid Sunday. They are not shown on that screen now.
+
 ### fix(chat): local models without an API key
 
 **What:** A provider without an API key, such as Ollama, passed the connection test, but every chat message failed with "missing an API key". On iPhone, the lower part of the message field no longer disappears behind the keyboard.

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SortMode } from '../types/SortTypes';
 
 const DEFAULT_SORT_MODE: SortMode = { field: 'modified', direction: 'desc' };
@@ -26,7 +26,7 @@ export interface UseEntityListReturn<T> {
   sortMode: SortMode;
   setSortMode: (m: SortMode) => void;
   filters: EntityListFilters;
-  setFilters: (f: EntityListFilters) => void;
+  setFilters: (f: EntityListFilters | ((previous: EntityListFilters) => EntityListFilters)) => void;
   isRefreshing: boolean;
   refresh: () => Promise<void>;
   isEmpty: boolean;
@@ -67,21 +67,28 @@ export function useEntityList<T>(config: UseEntityListConfig<T>): UseEntityListR
 
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [sortMode, setSortMode] = useState<SortMode>(initialSortMode);
-  const [filters, setFilters] = useState<EntityListFilters>(initialFilters);
+  const [filters, setFiltersState] = useState<EntityListFilters>(initialFilters);
+  const filtersChangedRef = useRef(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [hydrated, setHydrated] = useState(!persistenceKey);
+
+  const setFilters = useCallback<UseEntityListReturn<T>['setFilters']>((next) => {
+    filtersChangedRef.current = true;
+    setFiltersState(next);
+  }, []);
 
   useEffect(() => {
     if (!persistenceKey) return;
 
     AsyncStorage.getItem(persistenceKey)
       .then((raw) => {
-        if (!raw) return;
+        // Filters set while this was loading, e.g. by a tapped reminder, win.
+        if (!raw || filtersChangedRef.current) return;
         try {
           const persistedFilters: EntityListFilters = JSON.parse(raw);
-          setFilters({ ...initialFilters, ...persistedFilters });
+          setFiltersState({ ...initialFilters, ...persistedFilters });
         } catch {
-          setFilters(initialFilters);
+          setFiltersState(initialFilters);
         }
       })
       .finally(() => setHydrated(true));
@@ -130,7 +137,7 @@ export function useEntityList<T>(config: UseEntityListConfig<T>): UseEntityListR
   const clearFilters = useCallback(() => {
     setFilters({});
     setSearchQuery('');
-  }, []);
+  }, [setFilters]);
 
   const hasActiveFilters = useMemo(
     () =>

@@ -87,13 +87,15 @@ Reading every file from disk for listing/search would be slow. `DocumentIndex` m
 - `folders` table: `path, type, repo`
 - `tags` table: `name, repo`
 
-`documents_fts` stores document body text in an FTS5 virtual table for full-text search. The file is always the source of truth for document content.
+`documents_fts` stores document body text in an FTS5 virtual table; nothing queries it at the moment. The file is always the source of truth for document content.
 
 `DocumentIndex` is used for:
 - Fast note listing (without reading file bodies)
 - Folder tree building
 - Tag autocomplete
-- Full-text search via FTS5, plus metadata search via SQLite `LIKE`
+- Metadata search via SQLite `LIKE`
+
+The search field of the Notes tab does not use this index: `filterNotesBySearch` (`src/models/Note.ts`) looks for every word in the title, tags and text of the notes in `noteStore`.
 
 ## Note Formats
 

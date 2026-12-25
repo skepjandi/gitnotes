@@ -342,21 +342,6 @@ export class DocumentIndex {
     });
   }
 
-  async searchFts(query: string): Promise<string[]> {
-    return this.withDb(async (db) => {
-      const rows = await db.getAllAsync<{ rowid: number }>(
-        `SELECT rowid FROM documents_fts WHERE documents_fts MATCH ?`,
-        [`"${query.replace(/"/g, '""')}"`],
-      );
-      if (rows.length === 0) return [];
-      const docs = await db.getAllAsync<{ id: string }>(
-        `SELECT id FROM documents WHERE rowid IN (${rows.map(() => '?').join(',')})`,
-        ...rows.map((r) => r.rowid),
-      );
-      return docs.map((d) => d.id);
-    });
-  }
-
   // ------------------------------------------------------------------- reads
 
   async getDocumentMeta(id: string): Promise<DocumentMeta | null> {

@@ -90,13 +90,13 @@ GitNotēs uses a **centralized branch model** for clone-mode repositories:
 
 ## Documents (`src/services/documents/`)
 
-> **Local-first architecture:** Files are the source of truth. `DocumentIndex` mirrors frontmatter metadata in SQLite for fast listing/search and indexes document bodies in the `documents_fts` FTS5 virtual table for full-text search.
+> **Local-first architecture:** Files are the source of truth. `DocumentIndex` mirrors frontmatter metadata in SQLite for fast listing/search and document bodies in the `documents_fts` FTS5 virtual table.
 
 | File | Purpose |
 |------|---------|
 | `DocumentService.ts` | Core local-first document service. Creates/reads/updates/deletes files with YAML-ish frontmatter (`---` delimiter). All note content is a plain file on disk. |
 | `WorkingTreeDocumentService.ts` | Document operations scoped to the current git working tree. |
-| `DocumentIndex.ts` | SQLite index of document metadata (id, title, folder, tags, timestamps) plus an FTS5 body index. Used for fast listing, folder tree, tag autocomplete, and full-text search. |
+| `DocumentIndex.ts` | SQLite index of document metadata (id, title, folder, tags, timestamps) plus an FTS5 body index. Used for fast listing, folder tree and tag autocomplete. Nothing queries the body index; the Notes tab searches in memory. |
 | `NoteHistoryService.ts` | Read-only data service for note Git history. Provides paginated file history and historical blob content without mutating the note store or Git state. Uses `GitEngine.fileHistory()` and `GitEngine.readBlobAtRef()` from the native Git module. |
 
 ## Note History (`src/services/note/`)

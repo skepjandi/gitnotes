@@ -6,7 +6,6 @@
  * Tests cover:
  * 1. FTS5 virtual table creation
  * 2. upsertFts stores data
- * 3. searchFts returns matching doc IDs
  */
 
 import { openDatabaseAsync } from 'expo-sqlite';
@@ -106,47 +105,6 @@ describe('DocumentIndex FTS5', () => {
         3,
         'DELETE FROM documents_fts WHERE rowid = ?',
         1,
-      );
-    });
-  });
-
-  describe('searchFts', () => {
-    it('returns empty array when no matches found', async () => {
-      mockDb.getAllAsync
-        .mockResolvedValueOnce([]) // MATCH query returns empty
-      ;
-
-      const result = await index.searchFts('nonexistent');
-
-      expect(result).toEqual([]);
-    });
-
-    it('returns document IDs matching the query', async () => {
-      mockDb.getAllAsync
-        .mockResolvedValueOnce([{ rowid: 1 }, { rowid: 2 }]) // MATCH query returns rowids
-        .mockResolvedValueOnce([{ id: 'doc-1' }, { id: 'doc-2' }]) // ID lookup
-      ;
-
-      const result = await index.searchFts('test query');
-
-      expect(result).toEqual(['doc-1', 'doc-2']);
-      // Verify the MATCH query escaped quotes properly
-      expect(mockDb.getAllAsync).toHaveBeenCalledWith(
-        `SELECT rowid FROM documents_fts WHERE documents_fts MATCH ?`,
-        ['"test query"'],
-      );
-    });
-
-    it('escapes double quotes in query string', async () => {
-      mockDb.getAllAsync
-        .mockResolvedValueOnce([])
-      ;
-
-      await index.searchFts('test "quoted" term');
-
-      expect(mockDb.getAllAsync).toHaveBeenCalledWith(
-        `SELECT rowid FROM documents_fts WHERE documents_fts MATCH ?`,
-        ['"test ""quoted"" term"'],
       );
     });
   });

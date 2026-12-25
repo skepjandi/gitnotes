@@ -62,14 +62,28 @@ export function Modal(props: ModalProps) {
         width: '100%',
         padding: pad,
         maxHeight: slotHeight,
+        flexShrink: 1,
         backgroundColor: bgColor,
         overflow: 'hidden',
       }
     : {
         padding: pad,
         maxHeight: slotHeight,
+        flexShrink: 1,
         backgroundColor: bgColor,
       };
+
+  const surface = (
+    <Surface
+      elevation="floating"
+      radius="lg"
+      style={[surfaceStyle, contentStyle]}
+      accessibilityViewIsModal
+      accessibilityLabel={accessibilityLabel}
+    >
+      {children}
+    </Surface>
+  );
 
   return (
     <RNModal
@@ -95,54 +109,23 @@ export function Modal(props: ModalProps) {
           onPress={dismissOnBackdrop ? onRequestClose : undefined}
           style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.18)' }]}
         />
-        <View
+        {/* Fills the screen, so the overlap with the keyboard is measured from its top edge. */}
+        <KeyboardAvoidingView
+          behavior={bottomSheet && Platform.OS !== 'ios' ? 'height' : 'padding'}
           pointerEvents="box-none"
-          style={
-            bottomSheet
-              ? { flex: 1, width: '100%', justifyContent: 'flex-end' }
-              : {
-                  flex: 1,
-                  width: '100%',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: pad,
-                }
-          }
+          style={{ flex: 1, width: '100%', justifyContent: 'flex-end' }}
         >
           {bottomSheet ? (
-            <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                justifyContent: 'flex-end',
-              }}
-            >
-              <Surface
-                elevation="floating"
-                radius="lg"
-                style={[surfaceStyle, contentStyle]}
-                accessibilityViewIsModal
-                accessibilityLabel={accessibilityLabel}
-              >
-                {children}
-              </Surface>
-            </KeyboardAvoidingView>
+            surface
           ) : (
-            <Surface
-              elevation="floating"
-              radius="lg"
-              style={[surfaceStyle, contentStyle]}
-              accessibilityViewIsModal
-              accessibilityLabel={accessibilityLabel}
+            <View
+              pointerEvents="box-none"
+              style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: pad, paddingTop: pad + topInset }}
             >
-              {children}
-            </Surface>
+              {surface}
+            </View>
           )}
-        </View>
+        </KeyboardAvoidingView>
       </View>
     </RNModal>
   );

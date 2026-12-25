@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, View, Platform } from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Modal } from '../ui';
@@ -60,7 +60,7 @@ export function TemplateEditorModal({
 
   return (
     <Modal visible={visible} onRequestClose={onClose} fullWidth contentStyle={{ width: '100%', flex: 1 }}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 pt-3 px-5 pb-3">
+      <View className="flex-1 pt-3 px-5 pb-3">
         <Text className="text-xl font-semibold mb-[20px]" style={{ color: colors.text }}>{editingId ? t('templates.editTemplate') : t('templates.newTemplate')}</Text>
 
         <ScrollView
@@ -209,7 +209,7 @@ export function TemplateEditorModal({
             <Text className="text-base font-semibold" style={{ color: '#fff' }}>{editingId ? t('templates.saveChanges') : t('common.create')}</Text>
           </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }

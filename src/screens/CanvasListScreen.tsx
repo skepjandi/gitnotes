@@ -7,8 +7,7 @@ import {
   Alert,
   Modal,
   TextInput,
-  KeyboardAvoidingView,
-  Platform,
+  ScrollView,
   StyleSheet,
 } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -21,7 +20,7 @@ import { useRepos } from '../contexts/RepoContext';
 import { RootStackParamList } from '../navigation/types';
 import { Canvas } from '../models/Canvas';
 import SearchBar from '../components/SearchBar';
-import { ScreenHeader, IconButton, useScreenHeaderHeight, useTabBarHeight } from '../components/ui';
+import { Modal as Dialog, ScreenHeader, IconButton, useScreenHeaderHeight, useTabBarHeight } from '../components/ui';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
 import { EntityFilterModal } from '../components/EntityFilterModal';
 import { ActiveFilterStrip } from '../components/ActiveFilterStrip';
@@ -333,106 +332,87 @@ export default function CanvasListScreen() {
         </TouchableOpacity>
       </Modal>
 
-      <Modal
-        visible={showSizePicker}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowSizePicker(false)}
-      >
-        <TouchableOpacity
-          testID="canvas-list.overlay.size-picker"
-          className="flex-1 justify-center items-center p-6"
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
-          activeOpacity={1}
-          accessible={false}
-          onPress={() => setShowSizePicker(false)}
-        >
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            style={{ width: '100%' }}
-          >
-            <View className="w-full rounded-lg p-5" style={{ backgroundColor: colors.surface }} onStartShouldSetResponder={() => true}>
-            <Text className="text-lg font-semibold text-center mb-3" style={{ color: colors.text }}>{t('canvases.newCanvas')}</Text>
+      <Dialog visible={showSizePicker} onRequestClose={() => setShowSizePicker(false)} contentStyle={{ width: '100%' }}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <Text className="text-lg font-semibold text-center mb-3" style={{ color: colors.text }}>{t('canvases.newCanvas')}</Text>
 
+          <TextInput
+            testID="canvas-list.input.title"
+            className="border rounded-sm px-3 py-3 text-base mb-4"
+            style={{ backgroundColor: colors.background, color: colors.text, borderColor: colors.border }}
+            value={canvasTitle}
+            onChangeText={setCanvasTitle}
+            placeholder={t('canvases.namePlaceholder')}
+            placeholderTextColor={colors.textSecondary}
+            autoCapitalize="sentences"
+            maxLength={60}
+          />
+
+          {CANVAS_PRESET_KEYS.map((key) => {
+            const dims = CANVAS_PRESET_DIMS[key];
+            const label = t(key);
+            return (
+              <TouchableOpacity
+                key={key}
+                testID={`canvas-list.button.pick-size-${label.toLowerCase()}`}
+                accessible
+                accessibilityRole="button"
+                accessibilityLabel={`${label}, ${dims.desc}`}
+                className="flex-row justify-between items-center py-3 px-4 rounded-sm border mb-2"
+                style={{ borderColor: colors.border }}
+                onPress={() => handlePickSize(dims.w, dims.h)}
+                activeOpacity={0.7}
+              >
+                <Text className="text-base font-semibold" style={{ color: colors.text }}>{label}</Text>
+                <Text className="text-xs font-mono" style={{ color: colors.textSecondary }}>{dims.desc}</Text>
+              </TouchableOpacity>
+            );
+          })}
+
+          <Text className="text-xs font-semibold mt-2 mb-2" style={{ color: colors.textSecondary }}>{t('canvases.customSize')}</Text>
+          <View className="flex-row items-center gap-2 mb-3">
             <TextInput
-              testID="canvas-list.input.title"
-              className="border rounded-sm px-3 py-3 text-base mb-4"
+              testID="canvas-list.input.custom-width"
+              className="flex-1 border rounded-sm px-3 py-3 text-base font-mono"
               style={{ backgroundColor: colors.background, color: colors.text, borderColor: colors.border }}
-              value={canvasTitle}
-              onChangeText={setCanvasTitle}
-              placeholder={t('canvases.namePlaceholder')}
+              value={customW}
+              onChangeText={setCustomW}
+              keyboardType="number-pad"
+              placeholder={t('canvases.widthPlaceholder')}
               placeholderTextColor={colors.textSecondary}
-              autoCapitalize="sentences"
-              maxLength={60}
+              maxLength={4}
             />
-
-            {CANVAS_PRESET_KEYS.map((key) => {
-              const dims = CANVAS_PRESET_DIMS[key];
-              const label = t(key);
-              return (
-                <TouchableOpacity
-                  key={key}
-                  testID={`canvas-list.button.pick-size-${label.toLowerCase()}`}
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel={`${label}, ${dims.desc}`}
-                  className="flex-row justify-between items-center py-3 px-4 rounded-sm border mb-2"
-                  style={{ borderColor: colors.border }}
-                  onPress={() => handlePickSize(dims.w, dims.h)}
-                  activeOpacity={0.7}
-                >
-                  <Text className="text-base font-semibold" style={{ color: colors.text }}>{label}</Text>
-                  <Text className="text-xs font-mono" style={{ color: colors.textSecondary }}>{dims.desc}</Text>
-                </TouchableOpacity>
-              );
-            })}
-
-            <Text className="text-xs font-semibold mt-2 mb-2" style={{ color: colors.textSecondary }}>{t('canvases.customSize')}</Text>
-            <View className="flex-row items-center gap-2 mb-3">
-              <TextInput
-                testID="canvas-list.input.custom-width"
-                className="flex-1 border rounded-sm px-3 py-3 text-base font-mono"
-                style={{ backgroundColor: colors.background, color: colors.text, borderColor: colors.border }}
-                value={customW}
-                onChangeText={setCustomW}
-                keyboardType="number-pad"
-                placeholder={t('canvases.widthPlaceholder')}
-                placeholderTextColor={colors.textSecondary}
-                maxLength={4}
-              />
-              <Text className="text-lg font-semibold" style={{ color: colors.textSecondary }}>×</Text>
-              <TextInput
-                testID="canvas-list.input.custom-height"
-                className="flex-1 border rounded-sm px-3 py-3 text-base font-mono"
-                style={{ backgroundColor: colors.background, color: colors.text, borderColor: colors.border }}
-                value={customH}
-                onChangeText={setCustomH}
-                keyboardType="number-pad"
-                placeholder={t('canvases.heightPlaceholder')}
-                placeholderTextColor={colors.textSecondary}
-                maxLength={4}
-              />
-            </View>
-
-            <TouchableOpacity
-              className="py-3 rounded-sm items-center mb-2"
-              style={{ backgroundColor: colors.primary }}
-              onPress={handleCustomSize}
-            >
-              <Text className="text-white text-base font-semibold">{t('canvases.createCustom')}</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              className="py-3 rounded-sm border items-center"
-              style={{ borderColor: colors.border }}
-              onPress={() => setShowSizePicker(false)}
-            >
-              <Text className="text-base" style={{ color: colors.textSecondary }}>{t('common.cancel')}</Text>
-            </TouchableOpacity>
+            <Text className="text-lg font-semibold" style={{ color: colors.textSecondary }}>×</Text>
+            <TextInput
+              testID="canvas-list.input.custom-height"
+              className="flex-1 border rounded-sm px-3 py-3 text-base font-mono"
+              style={{ backgroundColor: colors.background, color: colors.text, borderColor: colors.border }}
+              value={customH}
+              onChangeText={setCustomH}
+              keyboardType="number-pad"
+              placeholder={t('canvases.heightPlaceholder')}
+              placeholderTextColor={colors.textSecondary}
+              maxLength={4}
+            />
           </View>
-          </KeyboardAvoidingView>
-        </TouchableOpacity>
-      </Modal>
+
+          <TouchableOpacity
+            className="py-3 rounded-sm items-center mb-2"
+            style={{ backgroundColor: colors.primary }}
+            onPress={handleCustomSize}
+          >
+            <Text className="text-white text-base font-semibold">{t('canvases.createCustom')}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            className="py-3 rounded-sm border items-center"
+            style={{ borderColor: colors.border }}
+            onPress={() => setShowSizePicker(false)}
+          >
+            <Text className="text-base" style={{ color: colors.textSecondary }}>{t('common.cancel')}</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </Dialog>
       <ScreenHeader
         title={t('canvases.title')}
         onBack={() => navigation.goBack()}

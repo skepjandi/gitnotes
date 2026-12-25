@@ -9,7 +9,6 @@ import {
   Platform,
   ScrollView,
   ActivityIndicator,
-  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -246,10 +245,6 @@ export default function FolderSelectionDialog({
       fullWidth
       contentStyle={styles.modalContent}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-      >
         <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
         <View style={[styles.header, { borderBottomColor: colors.border }]}> 
           <View style={styles.headerSide}>
@@ -401,7 +396,6 @@ export default function FolderSelectionDialog({
           )}
         </ScrollView>
       </SafeAreaView>
-      </KeyboardAvoidingView>
     </Modal>
   );
 }

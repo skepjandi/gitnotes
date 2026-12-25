@@ -350,6 +350,8 @@ export function useNoteEditorDocument({
     setIsSaving(true);
     try {
       let savedNoteId = noteId;
+      // The store rewrites image references when it copies or moves them.
+      let savedContent = finalContent;
 
       if (noteId) {
         const updated = await updateNote({
@@ -371,6 +373,7 @@ export function useNoteEditorDocument({
           return;
         }
         HapticService.success();
+        savedContent = updated.content;
         currentFilePathRef.current = updated.filePath;
       } else {
         const newNote = await createNote({
@@ -391,6 +394,7 @@ export function useNoteEditorDocument({
           return;
         }
         savedNoteId = newNote.id;
+        savedContent = newNote.content;
         currentFilePathRef.current = newNote.filePath;
         HapticService.success();
       }
@@ -425,7 +429,7 @@ export function useNoteEditorDocument({
             repoPath: repo,
             branch: normalizeBranch(branch),
             filePath: syncPath,
-            content: finalContent,
+            content: savedContent,
             title: title.trim(),
             format: noteFormat,
             accountId,
@@ -448,7 +452,7 @@ export function useNoteEditorDocument({
             branch,
             filePath: syncPath,
             title: title.trim(),
-            content: finalContent,
+            content: savedContent,
             format: noteFormat,
             accountId,
             tags,

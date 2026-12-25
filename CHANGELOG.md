@@ -10,6 +10,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notes): photos added to a note are saved in the repository
+
+**What:** A photo inserted into a note was saved only as a link to a temporary file on that phone. It was never committed, did not show on other devices, and disappeared when the system cleared the app's cache. Saving a note now copies its photos into an `images` folder beside it and links them with a relative path, which also works on GitHub and in other editors. Photos already lost this way cannot be recovered; those whose temporary file still exists are stored the next time you save the note.
+
+**Also:** images that a note links by relative path are now shown, included in published sites, and keep working when the note moves to another folder.
+
 ### fix(viewers): PDFs, images and videos open from the local clone
 
 **What:** The PDF viewer always downloaded from GitHub, so PDFs in GitLab, Gitea, Forgejo and SSH repositories never opened, nothing opened offline, and the active account's token went to GitHub whatever its host. Files are now read from the clone. Images and videos in Git → Files open in their viewers instead of showing "binary file".

@@ -190,7 +190,8 @@ type BlobReadOutcome = BlobReadSuccess | BlobReadFailure;
 
 | File | Purpose |
 |------|---------|
-| `NoteGitHubSyncService.ts` | Syncs note content to GitHub — handles note-to-file mapping, conflict detection. |
+| `NoteGitHubSyncService.ts` | Writes tags and color into the front matter of a note's file (`applyNoteTagsToContent`, `applyNoteColorToContent`). |
+| `noteImageStorage.ts` | Copies images picked on the device into `images/` beside the note when it is saved (`storeNoteImages`), and inlines a note's images for publishing (`embedNoteImages`). |
 | `TodoGitHubSyncService.ts` | Syncs todo items to GitHub issues/checklists. Maps todos to GitHub issue comments. |
 | `CanvasGitHubSyncService.ts` | Syncs canvas data to GitHub — active clone-mode path using CloneSyncService.save(). Handles canvas file creation, updates, and deletion. |
 | `TemplateGitHubSyncService.ts` | Syncs templates to GitHub — imports/exports note templates from the repo. |

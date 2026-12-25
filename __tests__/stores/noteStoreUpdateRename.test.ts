@@ -102,6 +102,15 @@ describe('noteStore.updateNote rename detection', () => {
     expect(commitRename).toHaveBeenCalledWith(expect.objectContaining({ prevFilePath: 'notes/My Note.md', filePath }));
   });
 
+  it('keeps image links valid in a note that moves', async () => {
+    const input = { id: 'note-1', content: '![a](images/a.png)', folderPath: 'work', repo: 'owner/repo' };
+
+    const updated = await useNoteStore.getState().updateNote(input);
+
+    expect(updated?.content).toBe('![a](../notes/images/a.png)');
+    expect(commitRename).toHaveBeenCalledWith(expect.objectContaining({ content: '![a](../notes/images/a.png)' }));
+  });
+
   it('keeps a retitled note at the top of the repository', async () => {
     useNoteStore.setState({ notes: [{ ...importedNote, title: 'README', filePath: 'README.md', folderPath: undefined }] });
 

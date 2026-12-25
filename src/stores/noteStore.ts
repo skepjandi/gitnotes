@@ -13,8 +13,10 @@ import { gitOperationRegistry, useGitOperationStore } from './gitOperationStore'
 import type { GitOp } from './gitOperationStore';
 import { slugifyLocal, getExtensionForFormat } from '../components/editor/editorShared';
 import { joinFileUri } from '../utils/fileUri';
+import { folderOf, moveRepoImages } from '../utils/noteImages';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { applyNoteTagsToContent, applyNoteColorToContent, canPersistNoteTags } from '../services/NoteGitHubSyncService';
+import { storeNoteImages } from '../services/noteImageStorage';
 import { __recordAndMaybePrompt } from '../services/ReviewPromptService';
 
 function pathsEqual(a: { owner: string; repo: string } | null, b: { owner: string; repo: string }): boolean {
@@ -72,8 +74,6 @@ export function deriveDefaultNotePath(note: Note): string | null {
   return folder ? `${folder}/${slug}${ext}` : `${resolveDefaultFolder('note')}${slug}${ext}`;
 }
 
-const folderOf = (path: string): string => path.slice(0, path.lastIndexOf('/') + 1);
-
 /**
  * Where a note belongs after an edit. Only the parts the edit changed move: the
  * folder, the name (from the title) and the extension (from the format).
@@ -89,7 +89,7 @@ function editedNotePath(note: Note, currentPath: string | null, input: NoteUpdat
   const after = deriveDefaultNotePath({ ...note, title, folderPath: input.folderPath ?? note.folderPath, format });
   if (!currentPath || !before || !after) return after ?? currentPath;
 
-  const fileName = currentPath.slice(folderOf(currentPath).length);
+  const fileName = currentPath.slice(currentPath.lastIndexOf('/') + 1);
   const dot = fileName.lastIndexOf('.');
   const extension = dot > 0 ? fileName.slice(dot) : '';
   const folder = folderOf(before) === folderOf(after) ? folderOf(currentPath) : folderOf(after);
@@ -99,7 +99,7 @@ function editedNotePath(note: Note, currentPath: string | null, input: NoteUpdat
       : slugifyLocal((title ?? '').trim());
   const newExtension =
     getExtensionForFormat(note.format) === getExtensionForFormat(format) ? extension : getExtensionForFormat(format);
-  return `${folder}${name}${newExtension}`;
+  return `${folder && `${folder}/`}${name}${newExtension}`;
 }
 
 export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
@@ -154,14 +154,13 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
       const filePath =
         input.filePath ??
         (await findAvailableFilePath(repo, `${folder}/${slug}${getExtensionForFormat(format)}`));
+      const content = await storeNoteImages({ content: input.content ?? '', format, repoPath: repo, filePath });
 
       const saveResult = await CloneSyncService.save({
         repoPath: repo,
         branch,
         filePath,
-        content: input.tags?.length
-          ? applyNoteTagsToContent(input.content ?? '', format, input.tags)
-          : (input.content ?? ''),
+        content: input.tags?.length ? applyNoteTagsToContent(content, format, input.tags) : content,
         message: `Create note: ${title || filePath}`,
         intent: 'upsert',
       });
@@ -170,7 +169,7 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
         return null;
       }
 
-      const newNote = await StorageService.createNote({ ...input, repo, filePath });
+      const newNote = await StorageService.createNote({ ...input, content, repo, filePath });
       // Fire-and-forget: must never block or fail the note creation flow.
       void __recordAndMaybePrompt('note');
       set((state) => ({ notes: sortNotesWithPinnedFirst([...state.notes, newNote]) }));
@@ -197,7 +196,18 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
 
         if (oldPath && desiredPath && oldPath !== desiredPath) {
           const newPath = await findAvailableFilePath(existingNote.repo, desiredPath);
-          const content = input.content ?? existingNote.content ?? '';
+          const format = input.format ?? existingNote.format;
+          const content = await storeNoteImages({
+            content: moveRepoImages(
+              input.content ?? existingNote.content ?? '',
+              format,
+              folderOf(oldPath),
+              folderOf(newPath),
+            ),
+            format,
+            repoPath: existingNote.repo,
+            filePath: newPath,
+          });
           const renameBranch = existingNote.branch ?? await resolveDefaultBranch(existingNote.repo);
           const opId = gitOperationRegistry.begin({
             kind: 'rename',
@@ -231,7 +241,7 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
           }
           // Commit succeeded — update filePath on the note so subsequent syncs
           // use the correct path and don't try to re-create the file.
-          input = { ...input, filePath: newPath };
+          input = { ...input, content, filePath: newPath };
         }
       }
 
@@ -274,11 +284,12 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
   },
 
   upsertNote: async (input) => {
-    const { repoPath, branch, filePath, content } = input;
+    const { repoPath, branch, filePath } = input;
 
     try {
+      const content = await storeNoteImages({ content: input.content ?? '', format: input.format, repoPath, filePath });
       const taggedContent = applyNoteColorToContent(
-        applyNoteTagsToContent(content ?? '', input.format, input.tags ?? []),
+        applyNoteTagsToContent(content, input.format, input.tags ?? []),
         input.format,
         input.color,
       );
@@ -293,7 +304,7 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
       if (!saveResult.success) {
         return saveResult;
       }
-      const updatedNote = await StorageService.updateNote(input);
+      const updatedNote = await StorageService.updateNote({ ...input, content });
       if (updatedNote) {
         set((state) => ({
           notes: sortNotesWithPinnedFirst(

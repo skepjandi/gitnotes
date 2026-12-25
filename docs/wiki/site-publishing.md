@@ -82,7 +82,7 @@ Everything lives on `SiteConfig` and is edited in `SiteThemeEditorScreen`:
 - **Org / Neorg** — parsed with the existing content parsers and emitted through a shared block renderer with its own inline renderer. Drawers and comments are never published.
 - **JSON** — pretty-printed and escaped.
 - **Wiki links** (`[[Title]]`, `[[Title|alias]]`) — resolved to the published page with that title; links to unpublished notes render as plain text and add a warning, so no hidden note title leaks into the output.
-- **Images** — `https` images keep their URL; `data:` images are written to `assets/`; private-repo `gitnotes://repo-image/…` images are resolved through `resolveGitnotesImageUris` and embedded. Anything else is replaced by its alt text with a warning.
+- **Images** — `https` images keep their URL; `data:` images are written to `assets/`; images stored in the repository, and old `gitnotes://repo-image/…` ones, are embedded by `embedNoteImages`. Anything else is replaced by its alt text with a warning.
 - **Config values** — hex colors, enum members, numeric ranges, URLs (`https` only for the public URL; `http(s)`/`mailto` for header links) are validated in `normalizeSiteConfig`. Custom CSS has any `</style` removed.
 
 The UI warns that everything published (including images) is visible to anyone who can open the hosted site.

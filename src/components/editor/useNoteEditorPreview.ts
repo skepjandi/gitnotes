@@ -12,6 +12,8 @@ import { HapticService } from '../../utils/haptics';
 import { getMarkdownStyles } from '../../utils/preview';
 import { NotePreviewRenderer } from '../../utils/markdownRenderer';
 import { hasGitnotesImageUris, resolveGitnotesImageUris } from '../../utils/gitnotesImageResolver';
+import { showRepoImages } from '../../utils/noteImages';
+import { GitFsService } from '../../services/git/GitFsService';
 import CanvasPreview from '../CanvasPreview';
 import {
   APPROX_LINE_PX,
@@ -83,7 +85,13 @@ export function useNoteEditorPreview({
     return `https://api.github.com/repos/${owner}/${repo}/contents/${encodedPath}?ref=${encodeURIComponent(ref)}`;
   }, []);
 
-  const rawPreviewContent = useMemo(() => getPreviewContent(content, noteFormat), [content, noteFormat]);
+  const savedNote = useMemo(() => notes.find((note) => note.id === noteId), [noteId, notes]);
+  const rawPreviewContent = useMemo(() => {
+    const preview = getPreviewContent(content, noteFormat);
+    if (!savedNote?.repo || !savedNote.filePath) return preview;
+    const cloneUri = GitFsService.workingTreeUri({ repoPath: savedNote.repo });
+    return showRepoImages(preview, noteFormat, savedNote.filePath, cloneUri);
+  }, [content, noteFormat, savedNote]);
 
   // Private-repo images are persisted as `gitnotes://repo-image/...` URIs by
   // the upload path (#733) because GitHub's raw URLs 404 without a token and

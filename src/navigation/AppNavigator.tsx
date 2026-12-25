@@ -213,6 +213,8 @@ export default function AppNavigator({
   };
   const hasChatRepo = Boolean(chatRepoOwner && chatRepoName);
   const canUseChat = hasChatRepo || hasBridges;
+  // The form fills the screen without scrolling, so its controls could not be moved clear of the buttons.
+  const coversForm = currentRouteName === 'AddReminder';
   const Navigation = observeNavigationContainer ?? NavigationContainer;
 
   const handleStateChange = useCallback(() => {
@@ -456,11 +458,11 @@ export default function AppNavigator({
               />
             )}
           </Stack.Navigator>
-          {!showOnboarding && currentRouteName !== 'Onboarding' ? (
+          {!showOnboarding && currentRouteName !== 'Onboarding' && !coversForm ? (
             <FloatingAIButton currentRouteName={currentRouteName} />
           ) : null}
           <NewChatPickerHost />
-          {!showOnboarding && floatingGitButtonHydrated && floatingGitButtonVisible ? (
+          {!showOnboarding && floatingGitButtonHydrated && floatingGitButtonVisible && !coversForm ? (
             <AppFloatingGitButton />
           ) : null}
         </View>

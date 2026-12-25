@@ -5,7 +5,9 @@ import { StorageService } from './StorageService';
 import { AccountStorage } from './AccountStorage';
 import { createNote, isNoteColor, NoteColor } from '../models/Note';
 import { createCanvas, updateCanvas, CanvasScene } from '../models/Canvas';
-import { createTodoItem, applyTodoUpdate, reorderTodos } from '../models/Todo';
+import { createTodoItem, reorderTodos } from '../models/Todo';
+import { applyTodoFile, todoFieldsFromFile } from '../utils/todoFile';
+import { NotificationService } from './NotificationService';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { canPersistNoteTags } from '../utils/noteTagSupport';
 import { TemplateRepoPreferenceService } from './TemplateRepoPreferenceService';
@@ -713,31 +715,29 @@ async function pullTodosFromRepo(
         const idx = allTodos.findIndex((t) => t.repo === repoPath && t.filePath === file.path);
         if (idx !== -1) {
           const existing = allTodos[idx];
-          const updated = applyTodoUpdate(existing, {
-            text: data.text ?? existing.text,
-            completed: data.completed ?? existing.completed,
-            priority: data.priority ?? existing.priority,
-            notes: data.notes ?? existing.notes,
-            tags: data.tags ?? existing.tags,
-            dueDate: data.dueDate ?? existing.dueDate,
-          });
-          allTodos[idx] = updated;
-          dirty = true;
+          let updated = applyTodoFile(existing, data);
+          if (updated !== existing) {
+            // Finished or rescheduled on another device: this one still holds the old reminder.
+            if (existing.notificationId) {
+              const notificationId = await NotificationService.rescheduleReminder(updated);
+              updated = { ...updated, notificationId };
+            }
+            allTodos[idx] = updated;
+            dirty = true;
+          }
           pulled++;
         } else {
-          allTodos.push(
-            createTodoItem({
-              text: data.text ?? titleFromPath,
-              completed: data.completed ?? false,
-              priority: data.priority,
-              notes: data.notes,
-              tags: data.tags,
-              dueDate: data.dueDate,
-              repo: repoPath,
-              branch,
-              filePath: file.path,
-            }),
-          );
+          const created = createTodoItem({
+            ...todoFieldsFromFile(data, titleFromPath),
+            repo: repoPath,
+            branch,
+            filePath: file.path,
+          });
+          allTodos.push({
+            ...created,
+            createdAt: typeof data.createdAt === 'number' ? data.createdAt : created.createdAt,
+            updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : created.updatedAt,
+          });
           dirty = true;
           pulled++;
         }

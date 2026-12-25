@@ -178,6 +178,14 @@
   "todos": {
     "title": "ToDo",
     "kanbanView": "ボード表示",
+    "board": {
+      "todo": "未着手",
+      "inProgress": "進行中",
+      "done": "完了",
+      "due": "期限: {{date}}",
+      "moveTo": "移動先",
+      "moveA11y": "{{text}}を移動"
+    },
     "newTodo": "新規ToDo",
     "editTodo": "ToDoを編集",
     "noTodosYet": "ToDoがありません",

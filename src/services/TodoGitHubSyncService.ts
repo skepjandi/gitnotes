@@ -2,6 +2,7 @@ import { lacksGitHubLogin } from './git/repoAuth';
 import { Todo } from '../models/Todo';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { fileNameSlug } from '../utils/slug';
+import { serializeTodo } from '../utils/todoFile';
 import { AuthService } from './AuthService';
 import { CloneSyncService } from './cloneSyncServiceImpl';
 import { resolveDefaultFolder, resolveDefaultRepo } from './git/defaultsPolicy';
@@ -19,20 +20,6 @@ export interface TodoGitHubSyncResult {
   success: boolean;
   filePath?: string;
   error?: string;
-}
-
-function serializeTodo(todo: Partial<Todo>): string {
-  const data = {
-    text: todo.text ?? '',
-    completed: todo.completed ?? false,
-    priority: todo.priority,
-    notes: todo.notes,
-    tags: todo.tags ?? [],
-    dueDate: todo.dueDate,
-    createdAt: todo.createdAt,
-    updatedAt: todo.updatedAt,
-  };
-  return JSON.stringify(data, null, 2);
 }
 
 /** File path for a new todo, numbered when another todo already uses the same slug. */

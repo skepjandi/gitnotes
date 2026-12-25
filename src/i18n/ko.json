@@ -178,6 +178,14 @@
   "todos": {
     "title": "할 일",
     "kanbanView": "보드 보기",
+    "board": {
+      "todo": "할 일",
+      "inProgress": "진행 중",
+      "done": "완료",
+      "due": "마감: {{date}}",
+      "moveTo": "이동할 위치",
+      "moveA11y": "{{text}} 이동"
+    },
     "newTodo": "새 할 일",
     "editTodo": "할 일 편집",
     "noTodosYet": "아직 할 일이 없습니다",

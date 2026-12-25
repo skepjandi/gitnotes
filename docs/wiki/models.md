@@ -47,18 +47,25 @@ interface Note {
 ```typescript
 interface Todo {
   id: string;
-  title: string;
-  content?: string;              // Optional extended description
+  text: string;
+  notes?: string;
   completed: boolean;
-  dueDate?: number;             // Unix timestamp ms
+  status?: 'todo' | 'in-progress' | 'done'; // Board column; `completed` wins
+  priority?: 'low' | 'medium' | 'high';
+  dueDate?: number;               // Unix timestamp ms
+  reminderBeforeMinutes?: number; // This device only
+  notificationId?: string;        // This device only
+  linkedNoteId?: string;
   repo?: string;
   branch?: string;
   filePath?: string;
-  tags: string[];
+  tags?: string[];
   createdAt: number;
   updatedAt: number;
 }
 ```
+
+A todo's file (`todos/<slug>.json`) holds `text`, `completed`, `status` (only `in-progress`), `priority`, `notes`, `tags`, `dueDate`, `createdAt` and `updatedAt` (`src/utils/todoFile.ts`). It always holds the whole todo, so a missing field means it was removed.
 
 ---
 

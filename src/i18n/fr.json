@@ -178,6 +178,14 @@
   "todos": {
     "title": "Tâches",
     "kanbanView": "Vue tableau",
+    "board": {
+      "todo": "À faire",
+      "inProgress": "En cours",
+      "done": "Terminé",
+      "due": "Échéance : {{date}}",
+      "moveTo": "Déplacer vers",
+      "moveA11y": "Déplacer {{text}}"
+    },
     "newTodo": "Nouvelle tâche",
     "editTodo": "Modifier la tâche",
     "noTodosYet": "Aucune tâche pour le moment",

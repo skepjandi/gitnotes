@@ -126,6 +126,33 @@ function createExistingNote(overrides: Partial<Note> = {}): Note {
   };
 }
 
+describe('useNoteEditorDocument folder choice', () => {
+  const folder = { id: 'repo:notes/home', name: 'home', path: '/notes/home', parentId: 'repo:notes', createdAt: 0, updatedAt: 0 };
+
+  function openNote(filePath: string) {
+    const note = createExistingNote({ filePath });
+    return renderHook(() =>
+      useNoteEditorDocument(
+        createParams({ noteId: note.id, notes: [note], getNoteById: () => note, folders: [folder] }) as never,
+      ),
+    ).result;
+  }
+
+  it('marks the folder the note is in', () => {
+    expect(openNote('notes/home/garden.md').current.selectedFolderId).toBe(folder.id);
+    expect(openNote('README.md').current.selectedFolderId).toBeNull();
+    expect(openNote('elsewhere/a.md').current.selectedFolderId).toBeUndefined();
+  });
+
+  it('takes the chosen folder and the top of the repository', () => {
+    const result = openNote('elsewhere/a.md');
+    act(() => result.current.handleFolderSelect(folder));
+    expect(result.current.folderPath).toBe('notes/home');
+    act(() => result.current.handleFolderSelect(null));
+    expect(result.current.folderPath).toBe('/');
+  });
+});
+
 describe('useNoteEditorDocument folderPath defaults', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -142,8 +169,8 @@ describe('useNoteEditorDocument folderPath defaults', () => {
     expect(result.current.folderPath).toBe('/Work');
   });
 
-  it('existing note uses explicit folderPath when provided', async () => {
-    const existingNote = createExistingNote({ folderPath: '/Work' });
+  it('existing note without a file uses its folderPath', async () => {
+    const existingNote = createExistingNote({ folderPath: '/Work', filePath: undefined });
     const params = createParams({
       noteId: 'note-1',
       getNoteById: jest.fn(() => existingNote),
@@ -155,9 +182,9 @@ describe('useNoteEditorDocument folderPath defaults', () => {
     });
   });
 
-  it('existing note derives folderPath from filePath when no folderPath', async () => {
+  it('existing note takes its folder from its file', async () => {
     const existingNote = createExistingNote({
-      folderPath: undefined,
+      folderPath: 'elsewhere',
       filePath: 'notes/imported.md',
     });
     const params = createParams({
@@ -171,7 +198,7 @@ describe('useNoteEditorDocument folderPath defaults', () => {
     });
   });
 
-  it('existing note with root-level filePath sets folderPath to undefined', async () => {
+  it('existing note with root-level filePath is at the top of the repository', async () => {
     const existingNote = createExistingNote({
       folderPath: undefined,
       filePath: 'imported.md',
@@ -182,9 +209,8 @@ describe('useNoteEditorDocument folderPath defaults', () => {
     });
     const { result } = renderHook(() => useNoteEditorDocument(params));
 
-    // deriveFolderPath('imported.md') returns undefined, so setFolderPath(undefined) is called
     await waitFor(() => {
-      expect(result.current.folderPath).toBeUndefined();
+      expect(result.current.folderPath).toBe('/');
     });
   });
 

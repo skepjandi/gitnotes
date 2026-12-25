@@ -10,6 +10,8 @@ export interface Folder {
 export interface FolderCreateInput {
   name: string;
   parentId: string | null;
+  /** Needed for a parent that is only in the repository, not in the saved folders. */
+  parentPath?: string;
 }
 
 export interface FolderUpdateInput {
@@ -24,9 +26,8 @@ export function createFolder(input: FolderCreateInput, existingFolders: Folder[]
   const now = Date.now();
   const id = generateFolderId();
   
-  const parentPath = input.parentId
-    ? existingFolders.find(f => f.id === input.parentId)?.path || ROOT_PATH
-    : ROOT_PATH;
+  const parentPath =
+    input.parentPath ?? existingFolders.find(f => f.id === input.parentId)?.path ?? ROOT_PATH;
   
   const path = parentPath === ROOT_PATH 
     ? `/${input.name}` 

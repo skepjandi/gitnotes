@@ -219,6 +219,24 @@ describe('PDF exclusion via pullFromSingleRepo import seam', () => {
     });
   });
 
+  it('names a note after its file, not after its folders', async () => {
+    const path = 'notes/home/spring-garden.md';
+    jest.mocked(GitFsService.listTree).mockResolvedValue([{ path, type: 'blob', sha: 'aaa', size: 10 }]);
+    jest.mocked(GitFsService.readFile).mockResolvedValue('text');
+    mockPullFromSingleRepo.mockImplementation(realPullFromSingleRepo);
+
+    await pullFromSingleRepo(REPO_PATH);
+    const [imported] = jest.mocked(StorageService.saveAllNotes).mock.calls[0][0];
+    expect(imported.title).toBe('spring garden');
+
+    for (const [title, expected] of [['home spring garden', 'spring garden'], ['Spring at home', 'Spring at home']]) {
+      jest.mocked(StorageService.getAllNotes).mockResolvedValue([{ ...imported, title }]);
+      jest.mocked(StorageService.saveAllNotes).mockClear();
+      await pullFromSingleRepo(REPO_PATH);
+      expect(jest.mocked(StorageService.saveAllNotes).mock.calls[0][0]).toEqual([{ ...imported, title: expected }]);
+    }
+  });
+
   it('empty notes when tree contains only non-note files', async () => {
     jest.mocked(GitFsService.listTree).mockResolvedValue([
       { path: 'notes/guide.pdf', type: 'blob', sha: 'bbb', size: 8192 },

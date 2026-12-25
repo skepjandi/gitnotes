@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(a11y): every icon button has a name
+
+**What:** 84 buttons that show only an icon (close, back, clear search, expand folder, undo, previous month, mark a todo as done and more), and the drawing tools and colors of the canvas, had no name for VoiceOver and TalkBack. They are now named in all six languages, and checkboxes and tools announce whether they are on. On Android the canvas pen size and the new folder name are no longer cut off.
+
 ### fix(notifications): tapping a reminder always opens it
 
 **What:** Tapping a todo reminder did nothing, and tapping any notification while the app was closed only opened the app. Todo reminders now open the todo list, and a tap that launches the app goes to its note, list or push error. The clock and battery at the top of the screen stay readable when dark mode is set in the app and the phone is in light mode.

@@ -22,6 +22,7 @@ import { useAIStore } from '../../stores/aiStore';
 import { checkOpenRouterKey, isOpenRouterBaseURL } from '../../services/ai/openrouterPreflight';
 import { isAnthropicBaseURL } from '../../services/ai/anthropicDefaults';
 import { getFactory } from '../../services/ai/providerFactory';
+import { useTranslation } from 'react-i18next';
 
 interface ProviderConfigModalProps {
   visible: boolean;
@@ -52,6 +53,7 @@ function normalizeMiniMaxBaseURL(value: string): string {
 }
 
 export function ProviderConfigModal({ visible, onClose, provider }: ProviderConfigModalProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { spacing } = useTokens();
   
@@ -286,7 +288,7 @@ export function ProviderConfigModal({ visible, onClose, provider }: ProviderConf
             <Text style={[styles.modalTitle, { color: colors.text }]}>
               {provider ? 'Edit Provider' : 'Add Provider'}
             </Text>
-            <TouchableOpacity testID="provider-config.button.close" onPress={onClose}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} testID="provider-config.button.close" onPress={onClose}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -372,7 +374,7 @@ export function ProviderConfigModal({ visible, onClose, provider }: ProviderConf
                         autoCapitalize="none"
                         autoCorrect={false}
                       />
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel={apiKeyVisible ? t('a11y.hideToken') : t('a11y.showToken')}
                         testID="provider-config.button.toggle-token-visible"
                         style={styles.eyeIcon}
                         onPress={() => setApiKeyVisible((v) => !v)}

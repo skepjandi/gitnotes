@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Modal } from './ui/Modal';
 import { useTheme } from '../contexts/ThemeContext';
 import { GIT_HOST_LABELS, type GitHostProvider } from '../services/git/GitHost';
+import { useTranslation } from 'react-i18next';
 
 const PROVIDERS: GitHostProvider[] = ['github', 'gitlab', 'gitea', 'forgejo'];
 
@@ -44,6 +45,7 @@ export function ProviderSelector({
   testIDPrefix = 'onboarding.provider',
   triggerStyle,
 }: ProviderSelectorProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [isOpen, setIsOpen] = useState(false);
@@ -99,7 +101,7 @@ export function ProviderSelector({
           <Text style={[styles.headerTitle, { color: colors.text }]}>
             {title}
           </Text>
-          <TouchableOpacity onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>

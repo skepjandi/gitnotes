@@ -27,6 +27,7 @@ import {
 import { RepoTreeMoveDialog } from './RepoTreeMoveDialog';
 import { RepoTreeRenameDialog } from './RepoTreeRenameDialog';
 import { treeStyles } from './repoTreeStyles';
+import { useTranslation } from 'react-i18next';
 
 
 const DIVERGENCE_HINT =
@@ -68,6 +69,7 @@ function failedTitleFor(kind: GitOp['kind']): string {
 }
 
 export function RepoTreeItem({ node, owner, repo, branch, provider, level, onFilePress, onRefresh, onChildDeleted }: TreeItemProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);
   const [children, setChildren] = useState<TreeItemProps['node'][]>([]);
@@ -360,7 +362,7 @@ export function RepoTreeItem({ node, owner, repo, branch, provider, level, onFil
     }
     if (failedOp) {
       return (
-        <Pressable testID="repo-tree-item.button.failed" onPress={handleFailedOpPress} hitSlop={8}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('a11y.showProblem')} testID="repo-tree-item.button.failed" onPress={handleFailedOpPress} hitSlop={8}>
           <Ionicons name="alert-circle" size={20} color={colors.error} />
         </Pressable>
       );

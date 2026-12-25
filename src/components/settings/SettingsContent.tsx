@@ -1109,11 +1109,11 @@ export function SettingsContent(props: SettingsContentProps) {
                   {syncingRepo === repo.path ? (
                     <ActivityIndicator size="small" color={colors.primary} style={{ marginHorizontal: 8 }} />
                   ) : (
-                    <TouchableOpacity testID={`settings.button.sync-repo`} onPress={() => onSyncRepo(repo)} style={{ padding: 8 }} disabled={!!syncingRepo}>
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.sync')} testID={`settings.button.sync-repo`} onPress={() => onSyncRepo(repo)} style={{ padding: 8 }} disabled={!!syncingRepo}>
                       <Ionicons name="cloud-download-outline" size={18} color={colors.primary} />
                     </TouchableOpacity>
                   )}
-                  <TouchableOpacity testID={`settings.button.remove-repo`} onPress={() => onRemoveRepo(repo)} style={{ padding: 4 }}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.remove')} testID={`settings.button.remove-repo`} onPress={() => onRemoveRepo(repo)} style={{ padding: 4 }}>
                     <Ionicons name="trash-outline" size={18} color={colors.error} />
                   </TouchableOpacity>
                 </View>
@@ -1760,7 +1760,7 @@ export function SettingsContent(props: SettingsContentProps) {
     >
       <View className="flex-row justify-between items-center mb-3">
         <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.lockTimeout')}</Text>
-        <TouchableOpacity onPress={() => setShowTimeoutPicker(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => setShowTimeoutPicker(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
@@ -1791,7 +1791,7 @@ export function SettingsContent(props: SettingsContentProps) {
     >
       <View className="flex-row justify-between items-center mb-3">
         <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.language')}</Text>
-        <TouchableOpacity onPress={() => setShowLanguagePicker(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => setShowLanguagePicker(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
@@ -1826,7 +1826,7 @@ export function SettingsContent(props: SettingsContentProps) {
     >
       <View className="flex-row justify-between items-center mb-3">
         <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.resetAIMemoryConfirm')}</Text>
-        <TouchableOpacity onPress={() => setShowResetAIMemoryModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => setShowResetAIMemoryModal(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>

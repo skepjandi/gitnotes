@@ -76,7 +76,7 @@ export function NotesFilterModal({
                   <Text style={[styles.clearText, { color: colors.primary }]}>{t('common.clear')}</Text>
                 </TouchableOpacity>
               ) : null}
-              <TouchableOpacity testID="notes-filter-modal.button.close" onPress={onClose}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} testID="notes-filter-modal.button.close" onPress={onClose}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>

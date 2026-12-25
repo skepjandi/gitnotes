@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Modal, Button, Toggle } from '../ui';
 import { useTokens } from '../../contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 export const OAUTH_PROFILE_SCOPE = 'read:user' as const;
 export const OAUTH_REPOSITORY_SCOPE = 'repo' as const;
@@ -17,6 +18,7 @@ type OAuthPermissionModalProps = {
 const DEFAULT_SCOPES: OAuthScope[] = [OAUTH_PROFILE_SCOPE, OAUTH_REPOSITORY_SCOPE];
 
 export function OAuthPermissionModal({ visible, onClose, onConfirm }: OAuthPermissionModalProps) {
+  const { t } = useTranslation();
   const { colors } = useTokens();
   const [repositoryAccess, setRepositoryAccess] = useState(true);
 
@@ -35,7 +37,7 @@ export function OAuthPermissionModal({ visible, onClose, onConfirm }: OAuthPermi
           <Text style={{ color: colors.text, fontSize: 22, fontWeight: '600' }}>
             GitHub permissions
           </Text>
-          <TouchableOpacity testID="oauth-permissions.close" onPress={onClose}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} testID="oauth-permissions.close" onPress={onClose}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>

@@ -29,6 +29,7 @@ import {
   parseJournalDateFromTitle,
 } from '../services/JournalService';
 import { HapticService } from '../utils/haptics';
+import { useTranslation } from 'react-i18next';
 
 type CalendarRouteProp = RouteProp<RootStackParamList, 'Calendar'>;
 type CalendarNavProp = NativeStackNavigationProp<RootStackParamList>;
@@ -36,6 +37,7 @@ type CalendarNavProp = NativeStackNavigationProp<RootStackParamList>;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export default function CalendarScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<CalendarNavProp>();
   const route = useRoute<CalendarRouteProp>();
   const { colors } = useTheme();
@@ -165,7 +167,7 @@ export default function CalendarScreen() {
             marginBottom: 16,
           }}
         >
-          <TouchableOpacity onPress={handlePrevMonth} style={{ padding: 8 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.previousMonth')} onPress={handlePrevMonth} style={{ padding: 8 }}>
             <Ionicons name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text
@@ -173,7 +175,7 @@ export default function CalendarScreen() {
           >
             {format(currentMonth, 'MMMM yyyy')}
           </Text>
-          <TouchableOpacity onPress={handleNextMonth} style={{ padding: 8 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.nextMonth')} onPress={handleNextMonth} style={{ padding: 8 }}>
             <Ionicons name="chevron-forward" size={24} color={colors.text} />
           </TouchableOpacity>
         </View>

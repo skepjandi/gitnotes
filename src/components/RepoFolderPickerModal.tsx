@@ -27,6 +27,7 @@ import {
   type GitHostProvider,
 } from '../services/git/GitHost';
 import { getGitHostService } from '../services/git/gitHostFactory';
+import { useTranslation } from 'react-i18next';
 
 interface RepoFolderPickerModalProps {
   visible: boolean;
@@ -52,6 +53,7 @@ export default function RepoFolderPickerModal({
   onSelect,
   onClose,
 }: RepoFolderPickerModalProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { repositories: allRepositories } = useRepos();
   const repositories = useMemo(() => allRepositories.filter(isHostedRepository), [allRepositories]);
@@ -333,7 +335,7 @@ export default function RepoFolderPickerModal({
       <SafeAreaView edges={['bottom']} style={isListView ? styles.sheetFill : styles.sheetAuto}>
         <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
           {isListView ? (
-            <TouchableOpacity onPress={() => setView('main')} style={styles.backButton}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => setView('main')} style={styles.backButton}>
               <Ionicons name="chevron-back" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           ) : (
@@ -342,7 +344,7 @@ export default function RepoFolderPickerModal({
           <Text style={[styles.sheetTitle, { color: colors.text }]} numberOfLines={1}>
             {view === 'repo' ? 'Select Repository' : view === 'branch' ? 'Select Branch' : view === 'folder' ? 'Select Folder' : 'Git Context'}
           </Text>
-          <TouchableOpacity onPress={handleClose}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={handleClose}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
@@ -406,7 +408,7 @@ export default function RepoFolderPickerModal({
                 autoCapitalize="none"
               />
               {repoSearch.length > 0 && (
-                <TouchableOpacity onPress={() => setRepoSearch('')}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clear')} onPress={() => setRepoSearch('')}>
                   <Ionicons name="close-circle" size={16} color={colors.textSecondary} />
                 </TouchableOpacity>
               )}
@@ -516,7 +518,7 @@ export default function RepoFolderPickerModal({
           <>
             <View style={[styles.folderHeader, { borderBottomColor: colors.border }]}>
               {currentFolderPath ? (
-                <TouchableOpacity onPress={navigateUp} style={styles.backArrow}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={navigateUp} style={styles.backArrow}>
                   <Ionicons name="arrow-back" size={20} color={colors.primary} />
                 </TouchableOpacity>
               ) : null}

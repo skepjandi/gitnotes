@@ -26,6 +26,7 @@ import { Note, deriveFolderPath } from '../models/Note';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { DragDropBoundary, useDragDrop, useDropTarget } from './dragdrop/DragDropContext';
 import { Modal } from './ui';
+import { useTranslation } from 'react-i18next';
 
 interface MoveNoteDialogProps {
   visible: boolean;
@@ -196,6 +197,7 @@ function ListDropContainer({ targetPath, onDrop, highlightColor, children }: Lis
 }
 
 export default function MoveNoteDialog({ visible, note, onClose, onMoved }: MoveNoteDialogProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [currentPath, setCurrentPath] = useState('');
   const [contents, setContents] = useState<ContentItem[]>([]);
@@ -521,7 +523,7 @@ export default function MoveNoteDialog({ visible, note, onClose, onMoved }: Move
                 </View>
               ))}
             </ScrollView>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.newFolder')}
               onPress={startCreatingFolder}
               style={[exploreStyles.newFolderBtn, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '30' }]}
             >
@@ -546,10 +548,10 @@ export default function MoveNoteDialog({ visible, note, onClose, onMoved }: Move
                 returnKeyType="done"
                 autoFocus
               />
-              <TouchableOpacity onPress={handleCreateFolder} style={exploreStyles.folderInputBtn}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.create')} onPress={handleCreateFolder} style={exploreStyles.folderInputBtn}>
                 <Ionicons name="checkmark" size={22} color={colors.primary} />
               </TouchableOpacity>
-              <TouchableOpacity onPress={cancelCreatingFolder} style={exploreStyles.folderInputBtn}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.cancel')} onPress={cancelCreatingFolder} style={exploreStyles.folderInputBtn}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -658,6 +660,7 @@ const exploreStyles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 12,
+    paddingVertical: 0,
     fontSize: 14,
   },
   folderInputBtn: {

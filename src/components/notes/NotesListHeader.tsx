@@ -120,7 +120,7 @@ export function NotesListHeader({
           </Text>
           <View testID="notes-list.button.navigate-search" style={styles.searchNavigatorActions}>
             {([-1, 1] as const).map((step) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={step === -1 ? t('a11y.previousMatch') : t('a11y.nextMatch')}
                 key={step}
                 testID={step === -1 ? 'notes-list.button.navigate-search-prev' : 'notes-list.button.navigate-search-next'}
                 style={[

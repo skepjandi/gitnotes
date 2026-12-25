@@ -62,7 +62,7 @@ export const SSHKeyModal = memo(function SSHKeyModal({
     <Modal visible={visible} onRequestClose={onClose} bottomSheet contentStyle={{ padding: 0 }}>
       <View className="flex-row justify-between items-center px-4 pt-4 pb-3 border-b" style={{ borderColor: colors.border }}>
         <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.sshKeyTitle')}</Text>
-        <TouchableOpacity onPress={onClose}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose}>
           <Ionicons name="close" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
@@ -162,7 +162,7 @@ export const SshPortModal = memo(function SshPortModal({ visible, port, onChange
     <Modal visible={visible} onRequestClose={onClose} bottomSheet contentStyle={{ padding: 0 }}>
       <View className="flex-row justify-between items-center px-4 pt-4 pb-3 border-b" style={{ borderColor: colors.border }}>
         <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.sshPortEditTitle')}</Text>
-        <TouchableOpacity onPress={onClose}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose}>
           <Ionicons name="close" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
@@ -318,6 +318,7 @@ const HostFilterSelector = memo(function HostFilterSelector({
   allLabel,
   title,
 }: HostFilterSelectorProps) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const selectedHost = hosts.find((host) => host.id === value);
@@ -356,7 +357,7 @@ const HostFilterSelector = memo(function HostFilterSelector({
       <Modal visible={isOpen} onRequestClose={() => setIsOpen(false)} bottomSheet accessibilityLabel={title}>
         <View className="flex-row justify-between items-center px-4 py-3 border-b" style={{ borderColor: colors.border }}>
           <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{title}</Text>
-          <TouchableOpacity onPress={() => setIsOpen(false)}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={() => setIsOpen(false)}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
@@ -621,7 +622,7 @@ export function SettingsModals(props: SettingsModalsProps) {
       <Modal visible={showRepoPickerModal} onRequestClose={onCloseRepoPicker} bottomSheet contentStyle={{ padding: 0 }}>
         <View className="flex-row justify-between items-center px-4 pt-4 pb-3 border-b" style={{ borderColor: colors.border }}>
           <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.addRepository')}</Text>
-          <TouchableOpacity onPress={onCloseRepoPicker}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onCloseRepoPicker}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
@@ -760,7 +761,7 @@ export function SettingsModals(props: SettingsModalsProps) {
       <Modal visible={showTemplatesRepoPicker} onRequestClose={onCloseTemplatesRepoPicker} bottomSheet contentStyle={{ padding: 0 }}>
         <View className="flex-row justify-between items-center px-4 pt-4 pb-3 border-b" style={{ borderColor: colors.border }}>
           <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>{t('settings.templatesRepository')}</Text>
-          <TouchableOpacity testID="settings-modals.button.close-templates-repo" onPress={onCloseTemplatesRepoPicker}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} testID="settings-modals.button.close-templates-repo" onPress={onCloseTemplatesRepoPicker}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
@@ -800,7 +801,7 @@ export function SettingsModals(props: SettingsModalsProps) {
           <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>
             {tokenModalMode === 'add' ? t('settings.addGitHubAccount') : authState.isAuthenticated ? t('settings.changeToken') : t('settings.connectGithub')}
           </Text>
-          <TouchableOpacity onPress={onCloseTokenModal}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onCloseTokenModal}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>

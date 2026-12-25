@@ -1878,7 +1878,7 @@ export default function SettingsScreen() {
           <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>
             {t('settings.appIcon.title', { defaultValue: 'App Icon' })}
           </Text>
-          <TouchableOpacity onPress={appIconLoading ? undefined : () => setShowAppIconPicker(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} disabled={appIconLoading}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={appIconLoading ? undefined : () => setShowAppIconPicker(false)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} disabled={appIconLoading}>
             <Ionicons name="close" size={22} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>

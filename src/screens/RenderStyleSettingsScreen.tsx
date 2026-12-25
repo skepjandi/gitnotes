@@ -21,10 +21,12 @@ import { GitHubService } from '../services/GitHubService';
 import { Chip } from '../components/ui';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
 import type { RootStackParamList } from '../navigation/types';
+import { useTranslation } from 'react-i18next';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'RenderStyleSettings'>;
 
 export default function RenderStyleSettingsScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation<Nav>();
   const { colors } = useTheme();
   const { repositories } = useRepos();
@@ -89,7 +91,7 @@ export default function RenderStyleSettingsScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1" style={{ backgroundColor: colors.background }}>
       <View className="flex-row items-center justify-between px-4 py-3 border-b" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text className="text-base font-semibold" style={{ color: colors.text }}>Note rendering</Text>
@@ -192,6 +194,7 @@ interface RepoPickerProps {
 }
 
 function RepoPickerSheet(props: RepoPickerProps) {
+  const { t } = useTranslation();
   const { repositories, discovered, discovering, onClose, onSelect } = props;
   const { colors } = useTheme();
 
@@ -206,7 +209,7 @@ function RepoPickerSheet(props: RepoPickerProps) {
       >
         <View className="flex-row justify-between items-center px-4 py-4 border-b" style={{ borderBottomWidth: 1, borderBottomColor: colors.border }}>
           <Text className="text-base font-semibold" style={{ color: colors.text }}>Pick a repo</Text>
-          <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Ionicons name="close" size={22} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>

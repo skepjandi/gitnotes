@@ -18,6 +18,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { HapticService } from '../utils/haptics';
 import { Note } from '../models/Note';
 import { Modal } from './ui';
+import { useTranslation } from 'react-i18next';
 
 interface GitHubPickerProps {
   value?: Note['github'];
@@ -34,6 +35,7 @@ interface BottomSheetProps {
 }
 
 function BottomSheet({ visible, title, onClose, children }: BottomSheetProps) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   return (
     <Modal
@@ -52,7 +54,7 @@ function BottomSheet({ visible, title, onClose, children }: BottomSheetProps) {
         >
           <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
             <Text style={[styles.sheetTitle, { color: colors.text }]}>{title}</Text>
-            <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -64,6 +66,7 @@ function BottomSheet({ visible, title, onClose, children }: BottomSheetProps) {
 }
 
 export default function GitHubPicker({ value, onChange }: GitHubPickerProps) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const [isExpanded, setIsExpanded] = useState(false);
@@ -314,7 +317,7 @@ export default function GitHubPicker({ value, onChange }: GitHubPickerProps) {
                   <Ionicons name="chevron-down" size={16} color={colors.textSecondary} />
                 </TouchableOpacity>
                 {value.htmlUrl ? (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.openExternally')}
                     style={[styles.openButton, { borderColor: colors.border, backgroundColor: colors.surface }]}
                     onPress={() => Linking.openURL(value.htmlUrl!)}
                   >
@@ -348,7 +351,7 @@ export default function GitHubPicker({ value, onChange }: GitHubPickerProps) {
             autoCapitalize="none"
           />
           {repoSearch.length > 0 && (
-            <TouchableOpacity onPress={() => setRepoSearch('')}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clear')} onPress={() => setRepoSearch('')}>
               <Ionicons name="close-circle" size={16} color={colors.textSecondary} />
             </TouchableOpacity>
           )}
@@ -405,7 +408,7 @@ export default function GitHubPicker({ value, onChange }: GitHubPickerProps) {
             autoCapitalize="none"
           />
           {issueSearch.length > 0 && (
-            <TouchableOpacity onPress={() => setIssueSearch('')}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clear')} onPress={() => setIssueSearch('')}>
               <Ionicons name="close-circle" size={16} color={colors.textSecondary} />
             </TouchableOpacity>
           )}

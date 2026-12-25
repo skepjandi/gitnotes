@@ -16,10 +16,12 @@ import { useRepoFile } from '../hooks/useRepoFile';
 import { HapticService } from '../utils/haptics';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
 import PdfViewer from '../components/PdfViewer';
+import { useTranslation } from 'react-i18next';
 
 const PDF_INVERT_STORAGE_KEY = '@gitnotes:pdf_invert';
 
 export default function PdfViewerScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute<RouteProp<RootStackParamList, 'PdfViewer'>>();
   const { owner, repo, branch, path, title } = route.params;
@@ -61,7 +63,7 @@ export default function PdfViewerScreen() {
         className="flex-row items-center px-2 py-2 border-b border-border bg-surface"
         style={{ borderBottomWidth: 0.5, borderBottomColor: colors.border, backgroundColor: colors.surface }}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.back')}
           testID="pdf-viewer.icon-button.back"
           onPress={() => { HapticService.light(); navigation.goBack(); }}
           className="p-2"
@@ -84,7 +86,7 @@ export default function PdfViewerScreen() {
             color={localUri ? colors.primary : colors.textSecondary}
           />
         </TouchableOpacity>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('a11y.openExternally')}
           testID="pdf-viewer.icon-button.open-external"
           onPress={handleOpenExternal}
           className="p-2"

@@ -289,7 +289,7 @@ export const ThoughtDumpRepoPickerModal: React.FC<ThoughtDumpRepoPickerModalProp
           <Text className="flex-1 text-md font-semibold text-center text-text" numberOfLines={1}>
             {t('thoughtDump.repoPickerTitle')}
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')}
             testID="thought-dump-repo-picker.button.close"
             onPress={onClose}
             disabled={isInitializing}

@@ -22,6 +22,7 @@ import * as ChatStorageService from '../../services/ChatStorageService';
 import { Modal, Button, Surface } from '../ui';
 import { getActiveBranch } from '../../services/git/activeBranchStore';
 import { buildDisplayRepos, type DisplayRepo } from './chatRepoDisplay';
+import { useTranslation } from 'react-i18next';
 
 interface ChatRepoPickerModalProps {
   visible: boolean;
@@ -41,6 +42,7 @@ export const ChatRepoPickerModal: React.FC<ChatRepoPickerModalProps> = ({
   onSelected,
   onGoToSettings,
 }) => {
+  const { t } = useTranslation();
   const { colors, spacing } = useTokens();
   const insets = useSafeAreaInsets();
   const allRepositories = useRepoStore((state) => state.repositories);
@@ -290,7 +292,7 @@ export const ChatRepoPickerModal: React.FC<ChatRepoPickerModalProps> = ({
           <Text className="flex-1 text-md font-semibold text-center text-text" numberOfLines={1}>
             Choose Chat storage
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')}
             testID="chat-repo-picker.button.close"
             onPress={onClose}
             disabled={isInitializing}

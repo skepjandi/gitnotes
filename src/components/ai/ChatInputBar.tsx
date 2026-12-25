@@ -203,7 +203,7 @@ export function ChatInputBar({
                   style={{ marginRight: spacing[1] }}
                 />
                 <Text style={{ fontSize: type.xs, color: colors.text, marginRight: spacing[1] }}>{ctx.name}</Text>
-                <TouchableOpacity onPress={() => onRemoveContext(index)} hitSlop={8}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clear')} onPress={() => onRemoveContext(index)} hitSlop={8}>
                   <Ionicons name="close-circle" size={15} color={colors.textSecondary} />
                 </TouchableOpacity>
               </View>

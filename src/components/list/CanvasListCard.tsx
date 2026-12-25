@@ -60,7 +60,7 @@ export default function CanvasListCard({
           {sceneWidth}×{sceneHeight}
         </Text>
         <Text style={[styles.footerMeta, { color: colors.textSecondary }]}>
-          {elementCount} els
+          {elementCount} element{elementCount !== 1 ? 's' : ''}
         </Text>
       </View>
     </TouchableOpacity>

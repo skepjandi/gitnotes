@@ -15,6 +15,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useRepoFile } from '../hooks/useRepoFile';
 import { HapticService } from '../utils/haptics';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
+import { useTranslation } from 'react-i18next';
 
 function formatBytes(bytes?: number): string {
   if (!bytes || bytes <= 0) return '';
@@ -29,6 +30,7 @@ function formatBytes(bytes?: number): string {
 }
 
 export default function ImageViewerScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute<RouteProp<RootStackParamList, 'ImageViewer'>>();
   const { owner, repo, branch, path, title, size } = route.params;
@@ -55,7 +57,7 @@ export default function ImageViewerScreen() {
         className="flex-row items-center px-2 py-2 border-b"
         style={{ borderBottomWidth: 0.5, borderBottomColor: colors.border, backgroundColor: colors.surface }}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.back')}
           testID="image-viewer.icon-button.back"
           onPress={() => { HapticService.light(); navigation.goBack(); }}
           className="p-2 w-10"

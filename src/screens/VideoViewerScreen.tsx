@@ -14,6 +14,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useRepoFile } from '../hooks/useRepoFile';
 import { HapticService } from '../utils/haptics';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
+import { useTranslation } from 'react-i18next';
 
 function formatBytes(bytes?: number): string {
   if (!bytes || bytes <= 0) return '';
@@ -43,6 +44,7 @@ function videoMime(filename: string): string {
 }
 
 export default function VideoViewerScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute<RouteProp<RootStackParamList, 'VideoViewer'>>();
   const { owner, repo, branch, path, title, size } = route.params;
@@ -82,7 +84,7 @@ export default function VideoViewerScreen() {
         className="flex-row items-center px-2 py-2 border-b"
         style={{ borderBottomWidth: 0.5, borderBottomColor: colors.border, backgroundColor: colors.surface }}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.back')}
           testID="video-viewer.icon-button.back"
           onPress={() => { HapticService.light(); navigation.goBack(); }}
           className="p-2 w-10"

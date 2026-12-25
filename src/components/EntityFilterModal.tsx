@@ -16,6 +16,7 @@ import { GitRepository } from '../services/GitService';
 import { FilterableItem, UseEntityFilterReturn } from '../hooks/useEntityFilter';
 import { useAuth } from '../contexts/AuthContext';
 import { FolderTree, buildFolderHierarchy } from './notes/notesShared';
+import { useTranslation } from 'react-i18next';
 
 interface Props<T extends FilterableItem> {
   visible: boolean;
@@ -25,6 +26,7 @@ interface Props<T extends FilterableItem> {
 }
 
 export function EntityFilterModal<T extends FilterableItem>(props: Props<T>) {
+  const { t } = useTranslation();
   const { visible, onClose, filter, repositories } = props;
   const { colors } = useTheme();
   const { accounts } = useAuth();
@@ -125,7 +127,7 @@ export function EntityFilterModal<T extends FilterableItem>(props: Props<T>) {
         <View key={folder.path}>
           <View style={[styles.folderRow, level > 0 && { paddingLeft: 16 + level * 16 }]}>
             {hasChildren && (
-              <TouchableOpacity onPress={() => toggleExpanded(folder.path)} style={styles.expandButton}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={isExpanded ? t('a11y.collapse') : t('a11y.expand')} onPress={() => toggleExpanded(folder.path)} style={styles.expandButton}>
                 <Ionicons
                   name={isExpanded ? 'chevron-down' : 'chevron-forward'}
                   size={14}
@@ -170,7 +172,7 @@ export function EntityFilterModal<T extends FilterableItem>(props: Props<T>) {
         <View style={[styles.header, { borderBottomColor: colors.border }]}>
           <View style={styles.backButton} />
           <Text style={[styles.title, { color: colors.text }]}>Filters</Text>
-          <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')} onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Ionicons name="close" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>

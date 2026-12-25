@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '../contexts/ThemeContext';
 import { Modal } from './ui';
 import { EntityType, SortDirection, SortField, SortMode } from '../types/SortTypes';
+import { useTranslation } from 'react-i18next';
 
 export interface SortPickerProps {
   currentSort: SortMode;
@@ -56,6 +57,7 @@ function formatSortLabel(mode: SortMode): string {
 }
 
 export default function SortPicker({ currentSort, onSortChange, entityType, size = 'chip', iconOnly = false }: SortPickerProps) {
+  const { t } = useTranslation();
   const { colors, tokens } = useTheme();
   const [open, setOpen] = useState(false);
   const [isHydrating, setIsHydrating] = useState(true);
@@ -131,7 +133,7 @@ export default function SortPicker({ currentSort, onSortChange, entityType, size
         <View style={{ padding: tokens.spacing[4], gap: tokens.spacing[4] }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text style={{ color: colors.text, fontSize: 18, fontWeight: '600' }}>Sort</Text>
-            <Pressable testID="sort-picker-close" onPress={() => setOpen(false)}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} testID="sort-picker-close" onPress={() => setOpen(false)}>
               <Ionicons name="close" size={22} color={colors.textSecondary} />
             </Pressable>
           </View>

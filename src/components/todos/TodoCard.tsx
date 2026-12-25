@@ -32,7 +32,7 @@ function TodoCardImpl({ todo, onPress, onToggle }: TodoCardProps) {
         onPress={() => onPress(todo)}
       >
         <View testID="todo-card.checkbox.toggle">
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: !!todo.completed }} accessibilityLabel={t('a11y.markDone')}
             testID="todo-card-root.checkbox.toggle"
             style={[styles.checkbox, { borderColor: todo.completed ? colors.primary : colors.border }]}
             onPress={() => onToggle(todo.id)}

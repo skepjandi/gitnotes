@@ -281,13 +281,12 @@ export function useNoteEditorDocument({
     setHasChanges(true);
   }, [setContent]);
 
-  const handleRepoChange = useCallback((newRepo: string | undefined) => {
+  const handleRepoChange = useCallback((newRepo: string | undefined, autoFilled?: boolean) => {
     setRepo(newRepo);
     setBranch(undefined);
     setCommit(undefined);
-    // The picker fills in a repository for a new note by itself.
-    if (noteId || repo) setHasChanges(true);
-  }, [noteId, repo]);
+    if (!autoFilled) setHasChanges(true);
+  }, []);
 
   const handleBranchChange = useCallback((newBranch: string | undefined) => {
     setBranch(newBranch);

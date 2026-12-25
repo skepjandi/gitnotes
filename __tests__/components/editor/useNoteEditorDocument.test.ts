@@ -261,9 +261,9 @@ describe('useNoteEditorDocument undo history', () => {
 
   it('does not count the repository filled in for a new note as a change', () => {
     const { result } = renderHook(() =>
-      useNoteEditorDocument({ ...createParams(), noteId: undefined, initialRepo: undefined, initialTitle: 'Journal 2026-12-25' }),
+      useNoteEditorDocument({ ...createParams(), initialTitle: 'Journal 2026-12-25' }),
     );
-    act(() => result.current.handleRepoChange('me/notes'));
+    act(() => result.current.handleRepoChange('me/notes', true));
     expect(result.current.repo).toBe('me/notes');
     expect(result.current.hasChanges).toBe(false);
 

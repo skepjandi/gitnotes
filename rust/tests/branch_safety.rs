@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use gitnotes_git2::api::types::PushIntegrateKind;
+use gitnotes_git2::api::types::{PullKind, PushIntegrateKind};
 use gitnotes_git2::engine::{ops, ops_remote};
 use uuid::Uuid;
 
@@ -117,4 +117,63 @@ fn push_skips_a_local_commit_the_remote_already_has() {
     assert_eq!(git(&bare, &["log", "--format=%s", "main"]), "only on a\nfrom b\nseed");
     assert_eq!(git(&a, &["branch", "--show-current"]), "main");
     assert!(!a.join(".git/rebase-merge").exists());
+}
+
+/// A clone whose remote is one commit ahead: `a.md` changed, `new.md` added.
+fn behind_remote() -> (TempDir, PathBuf) {
+    let tmp = TempDir::new();
+    let bare = tmp.0.join("remote.git");
+    let (a, b) = (tmp.0.join("a"), tmp.0.join("b"));
+    git(&tmp.0, &["init", "-q", "--bare", "-b", "main", bare.to_str().unwrap()]);
+    git(&tmp.0, &["clone", "-q", bare.to_str().unwrap(), b.to_str().unwrap()]);
+    fs::write(b.join("same.md"), "same\n").unwrap();
+    fs::write(b.join("staged.md"), "same\n").unwrap();
+    commit(&b, "a.md", "one\n", "seed");
+    git(&b, &["push", "-q", "origin", "HEAD:main"]);
+    git(&tmp.0, &["clone", "-q", bare.to_str().unwrap(), a.to_str().unwrap()]);
+    fs::write(b.join("new.md"), "remote\n").unwrap();
+    commit(&b, "a.md", "two\n", "from b");
+    git(&b, &["push", "-q", "origin", "HEAD:main"]);
+    (tmp, a)
+}
+
+#[test]
+fn pull_keeps_local_changes_the_remote_does_not_touch() {
+    let (_tmp, a) = behind_remote();
+    fs::write(a.join("same.md"), "my edit\n").unwrap();
+    fs::write(a.join("draft.md"), "untracked\n").unwrap();
+    fs::write(a.join("staged.md"), "staged edit\n").unwrap();
+    fs::write(a.join("added.md"), "staged file\n").unwrap();
+    git(&a, &["add", "staged.md", "added.md"]);
+
+    let pulled = ops_remote::pull_repo(&a, "origin", None, |_| {}).unwrap();
+
+    assert!(matches!(pulled.kind, PullKind::FastForward), "{}", pulled.message);
+    assert_eq!(git(&a, &["log", "-1", "--format=%s"]), "from b");
+    assert_eq!(fs::read_to_string(a.join("a.md")).unwrap(), "two\n");
+    assert_eq!(fs::read_to_string(a.join("new.md")).unwrap(), "remote\n");
+    let mut status: Vec<String> = git(&a, &["status", "--porcelain"]).lines().map(|l| l.trim().to_string()).collect();
+    status.sort();
+    assert_eq!(status, ["?? draft.md", "A  added.md", "M  staged.md", "M same.md"]);
+    assert_eq!(fs::read_to_string(a.join("same.md")).unwrap(), "my edit\n");
+}
+
+#[test]
+fn pull_leaves_everything_alone_when_it_would_overwrite_a_change() {
+    for (file, staged) in [("a.md", false), ("a.md", true), ("new.md", false)] {
+        let (_tmp, a) = behind_remote();
+        fs::write(a.join(file), "mine\n").unwrap();
+        if staged {
+            git(&a, &["add", file]);
+        }
+        let before = git(&a, &["status", "--porcelain"]);
+
+        let pulled = ops_remote::pull_repo(&a, "origin", None, |_| {}).unwrap();
+
+        assert!(matches!(pulled.kind, PullKind::Dirty), "{file}: {}", pulled.message);
+        assert!(pulled.message.contains("uncommitted changes"));
+        assert_eq!(git(&a, &["log", "-1", "--format=%s"]), "seed");
+        assert_eq!(git(&a, &["status", "--porcelain"]), before);
+        assert_eq!(fs::read_to_string(a.join(file)).unwrap(), "mine\n");
+    }
 }

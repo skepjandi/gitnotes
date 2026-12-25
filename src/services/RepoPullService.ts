@@ -20,6 +20,7 @@ import { yieldToMain } from '../utils/yieldToMain';
 import type { RepoProvider } from './git/GitHost';
 import type { CloneProgressCallback } from './RepoImportService';
 import { isGitCorruptionError } from './git/corruptionErrors';
+import { UncommittedChangesError } from './git/UncommittedChangesError';
 
 // Paths of todo files already reported as unparseable, per repo. Without this
 // cache the same malformed remote files re-warn on every pull (#1161); a file
@@ -132,6 +133,7 @@ async function getRepoReader(
             handleCorruptionErrors(() => GitFsService.readFile({ repoPath, ref: remoteRefName, filepath: path }), repoPath, branch, token, repoId, resolvedProvider, instanceBaseUrl),
         };
       }
+      if (result.reason === 'uncommitted') throw new UncommittedChangesError(repoPath);
       const errorMsg = result.error ?? '';
       if (isGitCorruptionError(errorMsg)) {
         console.warn(`[RepoPullService] clone appears corrupted (${errorMsg}), re-cloning...`);

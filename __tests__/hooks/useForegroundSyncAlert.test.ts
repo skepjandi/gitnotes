@@ -64,7 +64,21 @@ describe('useForegroundSyncAlert', () => {
     setHealth('timedout', 1, 100);
     renderHook(() => useForegroundSyncAlert());
 
-    expect(alert).toHaveBeenCalledWith('settings.autoSyncFailedTitle:', 'settings.autoSyncFailedBody:GitHub');
+    expect(alert).toHaveBeenCalledWith('settings.autoSyncFailedTitle:', 'settings.autoSyncFailedBody:');
+  });
+
+  it('names the repository whose uncommitted changes block the pull', () => {
+    health.mockReturnValue({
+      status: 'failed',
+      lastRunAt: 1,
+      lastCompletedAt: 0,
+      lastFailedAt: 100,
+      consecutiveFailures: 1,
+      uncommittedRepo: 'me/notes',
+    });
+    renderHook(() => useForegroundSyncAlert());
+
+    expect(alert).toHaveBeenCalledWith('settings.syncBlockedTitle:', 'settings.syncBlockedBody:me/notes');
   });
 
   it.each(['idle', 'syncing'] as const)('does not alert while sync is %s', (status) => {

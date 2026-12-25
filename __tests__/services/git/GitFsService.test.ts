@@ -109,6 +109,17 @@ describe('GitFsService.pullWithFastForward', () => {
     });
   });
 
+  it('tells uncommitted changes apart from a diverged branch', async () => {
+    const error = 'uncommitted changes would be overwritten; fast-forward skipped';
+    (GitEngine.pull as jest.Mock).mockResolvedValue({ ok: false, error });
+
+    await expect(GitFsService.pullWithFastForward({ repoPath: 'owner/repo', branch: 'main' })).resolves.toEqual({
+      ok: false,
+      reason: 'uncommitted',
+      error,
+    });
+  });
+
   describe('with CRDT merge enabled', () => {
     const savedRepo = { id: 'repo-id', path: 'owner/repo', name: 'repo', branch: 'main', crdtMergeEnabled: true };
     const pullOpts = { repoPath: 'owner/repo', branch: 'main', repoId: 'repo-id' };

@@ -37,6 +37,7 @@ import { useTranslation } from 'react-i18next';
 import { LastSelectionPreferenceService } from '../services/LastSelectionPreferenceService';
 import { useProGate } from '../hooks/useProGate';
 import KanbanBoard from '../components/todos/KanbanBoard';
+import { showSyncFailedAlert } from '../utils/syncFailedAlert';
 
 const FILTER_COMPLETED_PERSISTENCE_KEY = '@gitnotes:filters:todo-completed';
 const VIEW_MODE_PERSISTENCE_KEY = '@gitnotes:todo:view-mode';
@@ -417,13 +418,14 @@ export default function TodoListScreen() {
     try {
       // Do NOT acquire the gate cycle here: syncNow acquires it internally,
       // and a held cycle would deadlock its own acquisition.
-      await syncNow();
+      const result = await syncNow();
+      if (!result.ok && result.error !== 'already-running') showSyncFailedAlert(t, result.uncommittedRepo);
     } finally {
       clearTimeout(safetyTimeout);
       isRefreshingRef.current = false;
       setIsRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   const renderTodoItem = useCallback(
     ({ item }: { item: Todo }) => (

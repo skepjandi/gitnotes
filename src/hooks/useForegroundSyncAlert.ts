@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { showSyncFailedAlert } from '../utils/syncFailedAlert';
 import { useForegroundSyncHealth } from './useForegroundSyncHealth';
 
 export function useForegroundSyncAlert(): void {
@@ -18,9 +18,6 @@ export function useForegroundSyncAlert(): void {
     if (!failed || alertedFailureStreak.current) return;
 
     alertedFailureStreak.current = true;
-    Alert.alert(
-      t('settings.autoSyncFailedTitle'),
-      t('settings.autoSyncFailedBody', { name: 'GitHub' }),
-    );
-  }, [health.status, t]);
+    showSyncFailedAlert(t, health.uncommittedRepo);
+  }, [health.status, health.uncommittedRepo, t]);
 }

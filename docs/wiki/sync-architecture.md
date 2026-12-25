@@ -108,6 +108,8 @@ On iOS: `FileSystem.documentDirectory + "GitNotes/" + owner + "/" + repo + "/"`
 
 ### Conflict Resolution
 
+A pull with uncommitted changes in the working tree still fast-forwards, as `git merge --ff-only` does, unless the new commits touch one of the changed files. Then nothing is changed, `pullWithFastForward` returns the reason `uncommitted`, and `showSyncFailedAlert` asks the user to commit or discard. A diverged branch is only merged with a clean working tree.
+
 When a push diverges with conflicts, or a pull leaves conflicted files:
 
 ```

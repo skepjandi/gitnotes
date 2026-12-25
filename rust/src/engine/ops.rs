@@ -247,6 +247,7 @@ pub fn stage_file_lines(path: &Path, file_path: &str, hunks: &[HunkSelection]) -
         diff_opts.pathspec(file_path);
         diff_opts.include_untracked(true);
         diff_opts.recurse_untracked_dirs(true);
+        diff_opts.show_untracked_content(true);
         let diff =
             repo.diff_tree_to_workdir_with_index(head_tree.as_ref(), Some(&mut diff_opts))?;
 
@@ -258,12 +259,7 @@ pub fn stage_file_lines(path: &Path, file_path: &str, hunks: &[HunkSelection]) -
 
         let mut selected_old: std::collections::HashSet<u32> = std::collections::HashSet::new();
         let mut selected_new: std::collections::HashSet<u32> = std::collections::HashSet::new();
-        let is_changed = |line: &DiffLine| {
-            !matches!(
-                line.origin,
-                DiffLineOrigin::Context | DiffLineOrigin::ContextEof
-            )
-        };
+        let is_changed = |line: &DiffLine| !matches!(line.origin, DiffLineOrigin::Context);
         let mut block: Vec<&DiffLine> = Vec::new();
         let flush_block =
             |block: Vec<&DiffLine>,
@@ -272,28 +268,37 @@ pub fn stage_file_lines(path: &Path, file_path: &str, hunks: &[HunkSelection]) -
                 // Invariant: a replacement block stages atomically — staging its
                 // additions without its deletions would duplicate the old lines.
                 let has_selected_addition = block.iter().any(|line| {
-                    matches!(
-                        line.origin,
-                        DiffLineOrigin::Addition | DiffLineOrigin::AdditionEof
-                    ) && selected.contains(&line.index)
+                    matches!(line.origin, DiffLineOrigin::Addition)
+                        && selected.contains(&line.index)
                 });
-                for line in block {
+                for line in &block {
                     match line.origin {
-                        DiffLineOrigin::Addition | DiffLineOrigin::AdditionEof => {
+                        DiffLineOrigin::Addition => {
                             if selected.contains(&line.index) {
                                 if let Some(lineno) = line.new_lineno {
                                     selected_new.insert(lineno);
                                 }
                             }
                         }
-                        DiffLineOrigin::Deletion | DiffLineOrigin::DeletionEof => {
+                        DiffLineOrigin::Deletion => {
                             if selected.contains(&line.index) || has_selected_addition {
                                 if let Some(lineno) = line.old_lineno {
                                     selected_old.insert(lineno);
                                 }
+                                // Appending below a last line without a newline
+                                // rewrites that line; keep it with the append.
+                                let rewritten = block.iter().find(|added| {
+                                    matches!(added.origin, DiffLineOrigin::Addition)
+                                        && added.content.strip_suffix('\n')
+                                            == Some(line.content.as_str())
+                                });
+                                if has_selected_addition {
+                                    selected_new
+                                        .extend(rewritten.and_then(|added| added.new_lineno));
+                                }
                             }
                         }
-                        DiffLineOrigin::Context | DiffLineOrigin::ContextEof => {}
+                        _ => {}
                     }
                 }
             };
@@ -319,6 +324,7 @@ pub fn stage_file_lines(path: &Path, file_path: &str, hunks: &[HunkSelection]) -
         full_opts.pathspec(file_path);
         full_opts.include_untracked(true);
         full_opts.recurse_untracked_dirs(true);
+        full_opts.show_untracked_content(true);
         full_opts.context_lines(u32::MAX);
         let full_diff =
             repo.diff_tree_to_workdir_with_index(head_tree.as_ref(), Some(&mut full_opts))?;
@@ -332,10 +338,7 @@ pub fn stage_file_lines(path: &Path, file_path: &str, hunks: &[HunkSelection]) -
         let mut staged_content = String::new();
         for line in &full_lines {
             match line.origin {
-                DiffLineOrigin::Context | DiffLineOrigin::ContextEof => {
-                    staged_content.push_str(&line.content);
-                }
-                DiffLineOrigin::Deletion | DiffLineOrigin::DeletionEof => {
+                DiffLineOrigin::Deletion => {
                     if line
                         .old_lineno
                         .is_none_or(|lineno| !selected_old.contains(&lineno))
@@ -343,7 +346,7 @@ pub fn stage_file_lines(path: &Path, file_path: &str, hunks: &[HunkSelection]) -
                         staged_content.push_str(&line.content);
                     }
                 }
-                DiffLineOrigin::Addition | DiffLineOrigin::AdditionEof => {
+                DiffLineOrigin::Addition => {
                     if line
                         .new_lineno
                         .is_some_and(|lineno| selected_new.contains(&lineno))
@@ -351,6 +354,7 @@ pub fn stage_file_lines(path: &Path, file_path: &str, hunks: &[HunkSelection]) -
                         staged_content.push_str(&line.content);
                     }
                 }
+                _ => staged_content.push_str(&line.content),
             }
         }
 
@@ -747,24 +751,15 @@ pub fn commit_diff(path: &Path, oid_str: &str) -> Result<Vec<FileDiff>> {
             Some(&mut |_, _, line| {
                 let mut diffs = out.borrow_mut();
                 if let Some(current) = diffs.last_mut() {
-                    let origin = map_diff_line_origin(line.origin());
-                    match origin {
-                        DiffLineOrigin::Addition | DiffLineOrigin::AdditionEof => {
-                            current.added += 1;
+                    if let Some(line) = file_diff_line(&line, counter) {
+                        match line.origin {
+                            DiffLineOrigin::Addition => current.added += 1,
+                            DiffLineOrigin::Deletion => current.deleted += 1,
+                            _ => {}
                         }
-                        DiffLineOrigin::Deletion | DiffLineOrigin::DeletionEof => {
-                            current.deleted += 1;
-                        }
-                        _ => {}
+                        current.lines.push(line);
+                        counter += 1;
                     }
-                    current.lines.push(DiffLine {
-                        index: counter,
-                        origin,
-                        old_lineno: line.old_lineno(),
-                        new_lineno: line.new_lineno(),
-                        content: String::from_utf8_lossy(line.content()).to_string(),
-                    });
-                    counter += 1;
                 }
                 true
             }),
@@ -1208,8 +1203,8 @@ fn untracked_diff(repo: &Repository, file_path: &str, index_offset: &mut u32) ->
             index: last_index,
             origin: DiffLineOrigin::Addition,
             old_lineno: None,
-            new_lineno: Some(last_index),
-            content: format!("+{}", raw),
+            new_lineno: Some(lines.len() as u32 + 1),
+            content: raw.to_string(),
         };
         last_index += 1;
         lines.push(line);
@@ -1234,15 +1229,10 @@ fn collect_diff_lines(diff: &Diff, out: &mut Vec<DiffLine>, index_offset: &mut u
         None,
         Some(&mut |_, _| true),
         Some(&mut |_, _, line| {
-            let origin = map_diff_line_origin(line.origin());
-            collected.push(DiffLine {
-                index: counter,
-                origin,
-                old_lineno: line.old_lineno(),
-                new_lineno: line.new_lineno(),
-                content: String::from_utf8_lossy(line.content()).to_string(),
-            });
-            counter += 1;
+            if let Some(line) = file_diff_line(&line, counter) {
+                collected.push(line);
+                counter += 1;
+            }
             true
         }),
     )?;
@@ -1256,16 +1246,23 @@ fn diff_stats(diff: &Diff) -> Result<(u32, u32)> {
     Ok((stats.insertions() as u32, stats.deletions() as u32))
 }
 
-fn map_diff_line_origin(c: char) -> DiffLineOrigin {
-    match c {
+/// Maps a libgit2 diff line that is part of the file. `None` for the
+/// "\ No newline at end of file" markers (`=`, `>`, `<`): they are notes about
+/// the line before them, whose content already lacks its newline.
+fn file_diff_line(line: &git2::DiffLine<'_>, index: u32) -> Option<DiffLine> {
+    let origin = match line.origin() {
         ' ' => DiffLineOrigin::Context,
         '+' => DiffLineOrigin::Addition,
         '-' => DiffLineOrigin::Deletion,
-        '=' => DiffLineOrigin::ContextEof,
-        '>' => DiffLineOrigin::AdditionEof,
-        '<' => DiffLineOrigin::DeletionEof,
-        _ => DiffLineOrigin::Context,
-    }
+        _ => return None,
+    };
+    Some(DiffLine {
+        index,
+        origin,
+        old_lineno: line.old_lineno(),
+        new_lineno: line.new_lineno(),
+        content: String::from_utf8_lossy(line.content()).into_owned(),
+    })
 }
 
 fn parse_oid(oid_str: &str) -> Result<Oid> {
@@ -1712,6 +1709,95 @@ mod tests {
                         line 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\n\
                         line 13\nfinal line\n";
         assert_eq!(staged_blob_content(&dir, "README"), expected);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    /// Stages the one added line of `file_path` that contains `text`.
+    fn stage_added_line(dir: &Path, file_path: &str, text: &str) {
+        let diff = diff_file(dir, file_path).unwrap();
+        let line = diff
+            .lines
+            .iter()
+            .find(|line| {
+                matches!(line.origin, DiffLineOrigin::Addition) && line.content.contains(text)
+            })
+            .unwrap();
+        stage_file_lines(
+            dir,
+            file_path,
+            &[HunkSelection {
+                line_indices: vec![line.index],
+            }],
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn stage_file_lines_never_writes_the_missing_newline_marker() {
+        // (committed, edited, selected line, expected index content)
+        let cases = [
+            ("a\nb\nend", "a\nNEW\nb\nend", "NEW", "a\nNEW\nb\nend"),
+            ("a\nend\n", "NEW\na\nend", "NEW", "NEW\na\nend\n"),
+            ("a\nend", "NEW\na\nend\n", "NEW", "NEW\na\nend"),
+            ("a\nend", "a\nend\nNEW", "NEW", "a\nend\nNEW"),
+        ];
+        for (committed, edited, selected, expected) in cases {
+            let dir = scratch_repo("partial-no-eol");
+            commit_file(&dir, "note.md", committed, "baseline");
+            fs::write(dir.join("note.md"), edited).unwrap();
+
+            stage_added_line(&dir, "note.md", selected);
+
+            assert_eq!(staged_blob_content(&dir, "note.md"), expected);
+            fs::remove_dir_all(&dir).ok();
+        }
+    }
+
+    #[test]
+    fn diffs_leave_out_the_missing_newline_marker() {
+        let dir = scratch_repo("diff-no-eol");
+        commit_file(&dir, "note.md", "a\n", "baseline");
+        fs::write(dir.join("note.md"), "a\nb").unwrap();
+        let contents = |diff: &FileDiff| {
+            diff.lines
+                .iter()
+                .map(|line| line.content.clone())
+                .collect::<Vec<_>>()
+        };
+
+        let working = diff_file(&dir, "note.md").unwrap();
+        commit_file(&dir, "note.md", "a\nb", "append");
+        let committed = commit_diff(&dir, &head_oid(&dir).to_string()).unwrap();
+
+        assert_eq!(contents(&working), ["a\n", "b"]);
+        assert_eq!(contents(&committed[0]), ["a\n", "b"]);
+        assert_eq!((committed[0].added, committed[0].deleted), (1, 0));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn stage_file_lines_stages_part_of_a_new_file() {
+        let dir = scratch_repo("partial-new-file");
+        commit_file(&dir, "README", "one\n", "baseline");
+        fs::write(dir.join("new.md"), "first\nsecond\nthird").unwrap();
+
+        let diff = diff_file(&dir, "new.md").unwrap();
+        let shown: Vec<_> = diff
+            .lines
+            .iter()
+            .map(|line| (line.new_lineno, line.content.as_str()))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                (Some(1), "first\n"),
+                (Some(2), "second\n"),
+                (Some(3), "third")
+            ]
+        );
+        stage_added_line(&dir, "new.md", "second");
+
+        assert_eq!(staged_blob_content(&dir, "new.md"), "second\n");
         fs::remove_dir_all(&dir).ok();
     }
 

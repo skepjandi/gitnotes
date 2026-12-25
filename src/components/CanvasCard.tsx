@@ -26,8 +26,8 @@ function CanvasCardImpl({
   const isNeoBrutalist = themeStyle === 'neo-brutalist';
   const isRetrofuturistic = themeStyle === 'retrofuturistic';
   const elementCount = canvas.scene?.elements?.length ?? 0;
-  const sceneWidth = canvas.scene?.width ?? 800;
-  const sceneHeight = canvas.scene?.height ?? 600;
+  const sceneWidth = Math.round(canvas.scene?.width ?? 800);
+  const sceneHeight = Math.round(canvas.scene?.height ?? 600);
   const title = canvas.title || 'Untitled Canvas';
   const formattedDate = format(new Date(canvas.updatedAt), compact ? 'MMM d' : 'MMM d, yyyy');
 

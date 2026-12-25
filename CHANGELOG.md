@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(canvas): a canvas keeps the size you chose
+
+**What:** The size picked for a new canvas was ignored and the phone's screen size stored instead, and opening a canvas on a smaller device cut its size down, so thumbnails and exports lost part of the drawing. The chosen size is now kept and grows with the content. Cards show whole numbers (`1024×1024`) instead of long decimals that hid the title, and the title is no longer cut off on Android.
+
 ### fix(editor): leaving with unsaved work asks first
 
 **What:** The Android back button and the iOS back swipe closed the note editor, the canvas editor and the file editor without a word, and everything typed or drawn since the last save was gone. The canvas editor's own back button did the same. All of them now ask whether to discard the changes.

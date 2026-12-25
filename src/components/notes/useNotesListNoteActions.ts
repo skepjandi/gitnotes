@@ -6,8 +6,8 @@ import { Note, NoteColor } from '../../models/Note';
 import { parseRepoPath } from '../../utils/gitPathParser';
 import { HapticService } from '../../utils/haptics';
 import { ShareFormat, ShareService } from '../../services/ShareService';
-import { NoteSyncQueueService } from '../../services/cloneSyncServiceImpl';
 import { githubActivity } from '../../stores/githubActivityStore';
+import { useNoteStore } from '../../stores/noteStore';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 interface UseNotesListNoteActionsArgs {
@@ -24,7 +24,6 @@ interface UseNotesListNoteActionsArgs {
     format?: Note['format'];
     attachments?: Note['attachments'];
   }) => Promise<Note | null>;
-  updateNote: (input: { id: string; color?: NoteColor | null; content?: string }) => Promise<Note | null>;
   deleteNote: (id: string) => Promise<boolean>;
   togglePin: (id: string) => Promise<boolean>;
   setLongPressedNote: (note: Note | null) => void;
@@ -37,13 +36,14 @@ export function useNotesListNoteActions({
   isConnected,
   closeOpenSwipeable,
   createNote,
-  updateNote,
   deleteNote,
   togglePin,
   setLongPressedNote,
   setColorPickerNote,
   setIsDeleting,
 }: UseNotesListNoteActionsArgs) {
+  const editNote = useNoteStore((state) => state.editNote);
+
   const handleNotePress = useCallback(
     (note: Note) => {
       if (isConnected === false && !note.content?.trim()) {
@@ -72,36 +72,19 @@ export function useNotesListNoteActions({
     async (note: Note | null, color: NoteColor | null) => {
       if (!note) return;
       try {
-        const updated = await updateNote({ id: note.id, color });
+        const updated = await editNote({ id: note.id, color });
         if (!updated) {
           HapticService.error();
           Alert.alert('Error', 'Failed to update note color');
           return;
         }
         HapticService.success();
-        if (updated.repo && updated.filePath && (updated.content ?? '').trim()) {
-          const syncParams = {
-            repo: updated.repo,
-            branch: updated.branch,
-            filePath: updated.filePath,
-            title: updated.title,
-            content: updated.content,
-            format: updated.format,
-            tags: updated.tags,
-            color,
-          };
-          try {
-            await NoteSyncQueueService.enqueueNoteUpsert(syncParams, updated.id);
-          } catch (error) {
-            console.warn('[useNotesListNoteActions] sync after color update failed:', error);
-          }
-        }
       } catch {
         HapticService.error();
         Alert.alert('Error', 'Failed to update note color');
       }
     },
-    [updateNote],
+    [editNote],
   );
 
   const handleDeleteNote = useCallback(

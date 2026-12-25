@@ -14,7 +14,7 @@ import type { GitOp } from './gitOperationStore';
 import { slugifyLocal, getExtensionForFormat } from '../components/editor/editorShared';
 import { joinFileUri } from '../utils/fileUri';
 import { parseRepoPath } from '../utils/gitPathParser';
-import { applyNoteTagsToContent, applyNoteColorToContent } from '../services/NoteGitHubSyncService';
+import { applyNoteTagsToContent, applyNoteColorToContent, canPersistNoteTags } from '../services/NoteGitHubSyncService';
 import { __recordAndMaybePrompt } from '../services/ReviewPromptService';
 
 function pathsEqual(a: { owner: string; repo: string } | null, b: { owner: string; repo: string }): boolean {
@@ -33,6 +33,11 @@ interface NoteActions {
   loadNotes: () => Promise<void>;
   createNote: (input: NoteCreateInput) => Promise<Note | null>;
   updateNote: (input: NoteUpdateInput) => Promise<Note | null>;
+  /**
+   * Updates a note outside the editor and writes it to its file. `updateNote`
+   * alone keeps the change on this device, where the next pull reverts it.
+   */
+  editNote: (input: NoteUpdateInput) => Promise<Note | null>;
   /**
    * Upsert a note's content to git via CloneSyncService.
    * Returns SaveResult — caller (editor screen) decides navigation based on success.
@@ -154,7 +159,9 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
         repoPath: repo,
         branch,
         filePath,
-        content: input.content ?? '',
+        content: input.tags?.length
+          ? applyNoteTagsToContent(input.content ?? '', format, input.tags)
+          : (input.content ?? ''),
         message: `Create note: ${title || filePath}`,
         intent: 'upsert',
       });
@@ -242,6 +249,28 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
       console.error('Error updating note:', err);
       return null;
     }
+  },
+
+  editNote: async (input) => {
+    const note = await get().updateNote(input);
+    if (!note?.repo || !note.filePath || !canPersistNoteTags(note.format)) return note;
+    // Content that was never loaded must not blank the file.
+    if (input.content === undefined && !note.content.trim()) return note;
+
+    const result = await get().upsertNote({
+      id: note.id,
+      repoPath: note.repo,
+      branch: note.branch ?? (await resolveDefaultBranch(note.repo)),
+      filePath: note.filePath,
+      content: note.content,
+      title: note.title,
+      format: note.format,
+      tags: note.tags,
+      color: note.color ?? null,
+    });
+    if (result.success) return note;
+    set({ error: result.error ?? 'Failed to write note to disk' });
+    return null;
   },
 
   upsertNote: async (input) => {

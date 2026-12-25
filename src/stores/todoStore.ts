@@ -3,7 +3,7 @@ import { Todo, TodoCreateInput, TodoUpdateInput, reorderTodos } from '../models/
 import { StorageService } from '../services/StorageService';
 import { NotificationService } from '../services/NotificationService';
 import { formatSyncError } from '../services/git/formatSyncError';
-import { deleteTodoFromGitHub } from '../services/TodoGitHubSyncService';
+import { deleteTodoFromGitHub, syncTodoToGitHub } from '../services/TodoGitHubSyncService';
 import { gitOperationRegistry } from './gitOperationStore';
 
 interface TodoState {
@@ -16,9 +16,40 @@ interface TodoActions {
   loadTodos: () => Promise<void>;
   createTodo: (input: TodoCreateInput) => Promise<Todo | null>;
   updateTodo: (input: TodoUpdateInput) => Promise<Todo | null>;
+  toggleTodo: (id: string) => Promise<boolean>;
   deleteTodo: (id: string) => Promise<boolean>;
   refreshTodos: () => Promise<void>;
   clearError: () => void;
+}
+
+async function applyReminder(todo: Todo, schedule: () => Promise<string | undefined>): Promise<Todo> {
+  try {
+    const notificationId = await schedule();
+    if (notificationId === todo.notificationId) return todo;
+    return (await StorageService.updateTodo({ id: todo.id, notificationId })) ?? todo;
+  } catch (error) {
+    console.warn('[TodoStore] reminder schedule failed:', error);
+    return todo;
+  }
+}
+
+/** Writes a repo-backed todo to the working tree, which every pull reads back. */
+async function writeTodoFile(todo: Todo): Promise<Todo> {
+  if (!todo.repo) return todo;
+  const result = await syncTodoToGitHub({
+    repo: todo.repo,
+    branch: todo.branch,
+    filePath: todo.filePath,
+    text: todo.text,
+    todo,
+    accountId: todo.accountId,
+  });
+  if (!result.success) {
+    console.warn('[TodoStore] writing the todo file failed:', result.error);
+    return todo;
+  }
+  if (result.filePath === todo.filePath) return todo;
+  return (await StorageService.updateTodo({ id: todo.id, filePath: result.filePath })) ?? todo;
 }
 
 export const useTodoStore = create<TodoState & TodoActions>()((set, get) => ({
@@ -40,9 +71,10 @@ export const useTodoStore = create<TodoState & TodoActions>()((set, get) => ({
   createTodo: async (input) => {
     try {
       set({ error: null });
-      const todo = await StorageService.createTodo(input);
-      set((state) => ({ todos: state.todos }));
-      await get().loadTodos();
+      let todo = await StorageService.createTodo(input);
+      todo = await applyReminder(todo, () => NotificationService.scheduleReminder(todo));
+      todo = await writeTodoFile(todo);
+      set((state) => ({ todos: [todo, ...state.todos] }));
       return todo;
     } catch (err) {
       set({ error: 'Failed to create todo' });
@@ -55,17 +87,28 @@ export const useTodoStore = create<TodoState & TodoActions>()((set, get) => ({
     try {
       set({ error: null });
       const updated = await StorageService.updateTodo(input);
-      if (updated) {
-        set((state) => ({
-          todos: state.todos.map((t) => (t.id === input.id ? updated : t)),
-        }));
-      }
-      return updated;
+      if (!updated) return null;
+      let todo = await applyReminder(updated, () => NotificationService.rescheduleReminder(updated));
+      todo = await writeTodoFile(todo);
+      set((state) => ({
+        todos: state.todos.map((t) => (t.id === todo.id ? todo : t)),
+      }));
+      return todo;
     } catch (err) {
       set({ error: 'Failed to update todo' });
       console.error('Error updating todo:', err);
       return null;
     }
+  },
+
+  toggleTodo: async (id) => {
+    const todo = get().todos.find((t) => t.id === id);
+    if (!todo) return false;
+    if (!(await get().updateTodo({ id, completed: !todo.completed }))) return false;
+    const todos = reorderTodos(get().todos);
+    await StorageService.saveAllTodos(todos);
+    set({ todos });
+    return true;
   },
 
   deleteTodo: async (id) => {

@@ -127,7 +127,6 @@ export default function NotesListScreen() {
     error,
     clearError,
     createNote,
-    updateNote,
   } = useNotes();
 
   const listRef = useRef<FlatList<Note>>(null);
@@ -287,7 +286,6 @@ export default function NotesListScreen() {
     isConnected,
     closeOpenSwipeable,
     createNote,
-    updateNote,
     deleteNote,
     togglePin,
     setLongPressedNote,

@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { RootStackParamList } from '../../navigation/types';
 import { Note, NoteColor } from '../../models/Note';
@@ -13,7 +14,6 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 interface UseNotesListNoteActionsArgs {
   navigation: NativeStackNavigationProp<RootStackParamList>;
   isConnected: boolean | null;
-  closeOpenSwipeable: () => void;
   createNote: (input: {
     title: string;
     content: string;
@@ -34,7 +34,6 @@ interface UseNotesListNoteActionsArgs {
 export function useNotesListNoteActions({
   navigation,
   isConnected,
-  closeOpenSwipeable,
   createNote,
   deleteNote,
   togglePin,
@@ -42,6 +41,7 @@ export function useNotesListNoteActions({
   setColorPickerNote,
   setIsDeleting,
 }: UseNotesListNoteActionsArgs) {
+  const { t } = useTranslation();
   const editNote = useNoteStore((state) => state.editNote);
 
   const handleNotePress = useCallback(
@@ -111,15 +111,18 @@ export function useNotesListNoteActions({
     [deleteNote, setIsDeleting, setLongPressedNote],
   );
 
-  const handleDeleteFromSwipe = useCallback(
+  const confirmDeleteNote = useCallback(
     (note: Note) => {
-      closeOpenSwipeable();
-      Alert.alert('Delete Note', `Delete "${note.title || 'Untitled'}"?`, [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: async () => void (await handleDeleteNote(note)) },
-      ]);
+      Alert.alert(
+        t('notes.deleteConfirm', { title: note.title || t('common.untitled') }),
+        t('common.cannotBeUndone'),
+        [
+          { text: t('common.cancel'), style: 'cancel' },
+          { text: t('common.delete'), style: 'destructive', onPress: () => void handleDeleteNote(note) },
+        ],
+      );
     },
-    [closeOpenSwipeable, handleDeleteNote],
+    [handleDeleteNote, t],
   );
 
   const handleNoteLongPress = useCallback((note: Note) => {
@@ -176,8 +179,7 @@ export function useNotesListNoteActions({
   return {
     handleNotePress,
     handleColorSelect,
-    handleDeleteNote,
-    handleDeleteFromSwipe,
+    confirmDeleteNote,
     handleNoteLongPress,
     handleTogglePin,
     handleExport,

@@ -120,7 +120,7 @@ export function Modal(props: ModalProps) {
           ) : (
             <View
               pointerEvents="box-none"
-              style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: pad }}
+              style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: pad, paddingTop: pad + topInset }}
             >
               {surface}
             </View>

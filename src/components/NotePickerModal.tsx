@@ -90,6 +90,7 @@ export function NotePickerModal({
       />
 
       <FlatList
+        keyboardShouldPersistTaps="handled"
         data={filteredNotes}
         keyExtractor={(item) => item.id}
         style={{ marginTop: 8 }}

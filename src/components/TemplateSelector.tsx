@@ -155,6 +155,7 @@ export default function TemplateSelector({ visible, onClose, onSelect }: Templat
         </View>
 
         <FlatList
+          keyboardShouldPersistTaps="handled"
           data={templates}
           renderItem={renderTemplate}
           keyExtractor={(item) => item.id}

@@ -12,6 +12,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
+import { readableInk } from '../theme/tokens';
 import { useAccounts } from '../contexts/AccountsContext';
 import { GitHubOAuthService, pendingOAuthFlows } from '../services/GitHubOAuthService';
 import { GitHubService, type GitHubCreatedRepository } from '../services/GitHubService';
@@ -341,7 +342,7 @@ export default function QuickSetupScreen({ onComplete }: QuickSetupScreenProps) 
                 testID="quick-setup.button.sign-in"
                 onPress={handleInitiateOAuth}
                 label={t('onboarding.simple.select.signInButton')}
-                leadingIcon={<Ionicons name="logo-github" size={20} color={colors.accent} />}
+                leadingIcon={<Ionicons name="logo-github" size={20} color={readableInk(colors.primary)} />}
               />
             </View>
             {error ? (

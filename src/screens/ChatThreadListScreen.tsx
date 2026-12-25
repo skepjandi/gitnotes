@@ -10,6 +10,7 @@ import { useAIHubStore } from '../stores/aiHubStore';
 import { useAIStore } from '../stores/aiStore';
 import { githubActivity } from '../stores/githubActivityStore';
 import { useTokens } from '../contexts/ThemeContext';
+import { readableInk } from '../theme/tokens';
 import { RootStackParamList } from '../navigation/types';
 import { ChatThreadSummary } from '../models/Chat';
 import type { ChatRunStatus } from '../services/chat/types';
@@ -337,7 +338,7 @@ export default function ChatThreadListScreen() {
               label={t('chat.newChat')}
               onPress={() => useAIHubStore.getState().goNewChat(navigation)}
               variant="primary"
-              leadingIcon={<Ionicons name="add" size={20} color={colors.accent} />}
+              leadingIcon={<Ionicons name="add" size={20} color={readableInk(colors.primary)} />}
               iconAlign="edge"
               fullWidth
             />

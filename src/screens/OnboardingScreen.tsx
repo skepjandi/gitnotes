@@ -18,6 +18,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../contexts/ThemeContext';
+import { readableInk } from '../theme/tokens';
 import { useAccounts } from '../contexts/AccountsContext';
 import { OnboardingService } from '../services/OnboardingService';
 import { GitHubOAuthService, pendingOAuthFlows } from '../services/GitHubOAuthService';
@@ -552,9 +553,7 @@ export default function OnboardingScreen({
         <>
           <Input
             testID="onboarding.input.token"
-            placeholder={t('onboarding.tokenPlaceholder', {
-              defaultValue: 'ghpat_xxxxxxxxxxxxxxxxxxxx',
-            })}
+            placeholder={t('onboarding.tokenPlaceholder')}
             value={token}
             onChangeText={(t_) => {
               setToken(t_);
@@ -637,9 +636,9 @@ export default function OnboardingScreen({
             }
             leadingIcon={
               isGithubAuthLoading ? (
-                <ActivityIndicator color={colors.accent} size={18} />
+                <ActivityIndicator color={readableInk(colors.primary)} size={18} />
               ) : (
-                <Ionicons name="logo-github" size={18} color={colors.accent} />
+                <Ionicons name="logo-github" size={18} color={readableInk(colors.primary)} />
               )
             }
           />
@@ -667,9 +666,9 @@ export default function OnboardingScreen({
             }
             leadingIcon={
               isGithubAuthLoading ? (
-                <ActivityIndicator color={colors.accent} size={18} />
+                <ActivityIndicator color={readableInk(colors.primary)} size={18} />
               ) : (
-                <Ionicons name="apps-outline" size={18} color={colors.accent} />
+                <Ionicons name="apps-outline" size={18} color={readableInk(colors.primary)} />
               )
             }
           />
@@ -790,9 +789,9 @@ export default function OnboardingScreen({
                   }
                   leadingIcon={
                     isGithubAuthLoading ? (
-                      <ActivityIndicator color={colors.accent} size={18} />
+                      <ActivityIndicator color={readableInk(colors.primary)} size={18} />
                     ) : (
-                      <Ionicons name="logo-github" size={20} color={colors.accent} />
+                      <Ionicons name="logo-github" size={20} color={readableInk(colors.primary)} />
                     )
                   }
                 />
@@ -905,9 +904,7 @@ export default function OnboardingScreen({
                 <>
                   <Input
                     testID="onboarding.input.token"
-                    placeholder={t('onboarding.tokenPlaceholder', {
-                      defaultValue: 'glpat_xxxxxxxxxxxxxxxxxxxx',
-                    })}
+                    placeholder={t('onboarding.tokenPlaceholder')}
                     value={token}
                     onChangeText={(t_) => {
                       setToken(t_);
@@ -1024,7 +1021,7 @@ export default function OnboardingScreen({
                 onPress={handleNext}
                 label={t('common.continue', { defaultValue: 'Continue' })}
                 trailingIcon={
-                  <Ionicons name="checkmark" size={20} color={colors.accent} />
+                  <Ionicons name="checkmark" size={20} color={readableInk(colors.primary)} />
                 }
                 iconAlign="edge"
               />
@@ -1045,12 +1042,12 @@ export default function OnboardingScreen({
                 }
                 trailingIcon={
                   isGithubAuthLoading ? (
-                    <ActivityIndicator color={colors.accent} />
+                    <ActivityIndicator color={readableInk(colors.primary)} />
                   ) : (
                     <Ionicons
                       name="arrow-forward"
                       size={20}
-                      color={colors.accent}
+                      color={readableInk(colors.primary)}
                     />
                   )
                 }
@@ -1084,12 +1081,12 @@ export default function OnboardingScreen({
                   }
                   trailingIcon={
                     isVerifying ? (
-                      <ActivityIndicator color={colors.accent} />
+                      <ActivityIndicator color={readableInk(colors.primary)} />
                     ) : (
                       <Ionicons
                         name="arrow-forward"
                         size={20}
-                        color={colors.accent}
+                        color={readableInk(colors.primary)}
                       />
                     )
                   }

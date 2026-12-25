@@ -309,7 +309,7 @@ export function BranchesSection({ repo, active, onChanged, chromeTopInset = 0, b
   }
 
   return (
-    <FlatList className="flex-1"
+    <FlatList keyboardShouldPersistTaps="handled" className="flex-1"
       data={rows}
       keyExtractor={(item) => item.key}
       renderItem={renderItem}

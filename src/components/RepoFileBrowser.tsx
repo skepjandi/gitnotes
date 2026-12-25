@@ -362,7 +362,7 @@ export default function RepoFileBrowser({
       );
     }
     return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={fileStyles.breadcrumb} contentContainerStyle={fileStyles.breadcrumbContent}>
+      <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={fileStyles.breadcrumb} contentContainerStyle={fileStyles.breadcrumbContent}>
         <Button variant="ghost" label={repo} onPress={() => navigateToBreadcrumb(-1)} textStyle={[fileStyles.crumb, { color: !currentPath ? colors.primary : colors.textSecondary }]} />
         {pathParts.map((part, i) => (
           <View key={`crumb-${part}`} style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -429,6 +429,7 @@ export default function RepoFileBrowser({
       ) : (
         <Group style={{ flex: 1 }}>
           <FlatList
+            keyboardShouldPersistTaps="handled"
             data={items}
             keyExtractor={(item) => item.path}
             renderItem={renderItem}
@@ -471,7 +472,7 @@ export default function RepoFileBrowser({
           <Button variant="ghost" label="Move" onPress={handleMoveFolderConfirm} disabled={isMovingFolder} textStyle={{ fontWeight: '600' }} />
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={fileStyles.breadcrumb} contentContainerStyle={fileStyles.breadcrumbContent}>
+        <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={fileStyles.breadcrumb} contentContainerStyle={fileStyles.breadcrumbContent}>
           <Button variant="ghost" label={repo} onPress={() => navigateMoveDialogBreadcrumb(-1)} textStyle={[fileStyles.crumb, { color: !moveDialogPath ? colors.primary : colors.textSecondary }]} />
           {moveDialogPathParts.map((part, i) => (
             <View key={`mc-${part}`} style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -494,6 +495,7 @@ export default function RepoFileBrowser({
           </View>
         ) : (
           <FlatList
+            keyboardShouldPersistTaps="handled"
             data={moveDialogFolders}
             keyExtractor={(item) => item.path}
             renderItem={({ item }) => (

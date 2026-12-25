@@ -42,12 +42,10 @@ export function PrivacyNoticeCallout() {
   return (
     <View
       testID="privacy-notice-callout"
-      accessible
-      accessibilityLabel={t('privacyNotice.title')}
       className="mb-3 rounded-2xl border p-4"
       style={{ backgroundColor: `${colors.accent}14`, borderColor: `${colors.accent}44` }}
     >
-      <Text className="text-base font-semibold" style={{ color: colors.text }}>
+      <Text accessibilityRole="header" className="text-base font-semibold" style={{ color: colors.text }}>
         {t('privacyNotice.title')}
       </Text>
       <Text className="mt-1 text-sm" style={{ color: colors.textSecondary }}>

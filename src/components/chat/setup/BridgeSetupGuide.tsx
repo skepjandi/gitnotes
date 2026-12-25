@@ -5,6 +5,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
 import { BRIDGE_PROTOCOL_VERSION, type BridgeFeature } from '../../../../bridge/src/protocol';
 import { useTokens } from '../../../contexts/ThemeContext';
+import { readableInk } from '../../../theme/tokens';
 import { probeBridge } from '../../../services/agent/bridgeApi';
 import { getBridgeToken } from '../../../services/agent/bridgeSecrets';
 import { BridgeError, type AgentBridge, type BridgeProbeResult } from '../../../services/agent/types';
@@ -346,7 +347,7 @@ export function BridgeSetupGuide({ visible, onClose, onTryDemo, demoBusy }: Brid
               label={t('agents.guide.tryDemo')}
               disabled={demoBusy}
               onPress={onTryDemo}
-              leadingIcon={<Ionicons name="rocket-outline" size={18} color={colors.accent} />}
+              leadingIcon={<Ionicons name="rocket-outline" size={18} color={readableInk(colors.primary)} />}
               fullWidth
             />
           ) : null}

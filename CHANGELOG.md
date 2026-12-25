@@ -14,6 +14,14 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 **What:** "Stage selected" could write git's `\ No newline at end of file` note into the committed file, and could drop the previous last line when only a newly appended line was selected. Notes saved in the app have no final newline, so most of them were affected. Selecting lines of a new file staged nothing. All three are fixed in the Git engine, the note no longer appears in diffs as a deleted line, and new files are no longer shown with a doubled `+`.
 
+### fix(a11y): dialogs can be used with VoiceOver and TalkBack
+
+**What:** Every shared dialog and the privacy notice were announced as a single element, so their buttons and fields could not be reached with a screen reader. They are now separate elements. The onboarding progress no longer reads as more than 100% on the last step, and tabs no longer count a hidden sixth tab.
+
+### fix(ui): invisible button icons, taps lost to the keyboard, wrong token hint
+
+**What:** Icons inside filled buttons (Sign in with GitHub, New chat, onboarding Continue) were drawn in the button's own color. In several lists and dialogs, the first tap on a button only closed the keyboard. The onboarding token field showed a GitLab token format for every provider.
+
 ### fix(git): GitLab, Gitea and Forgejo accounts sync without a GitHub login
 
 **What:** Several features assumed a GitHub login. With only a GitLab, Gitea or Forgejo account, automatic pulls never ran and todos, canvases, templates and thought dumps were refused with "GitHub not authenticated". Those hosts now sync with their own credential, templates are read from the clone like everything else, and one repository that fails to pull no longer stops the ones after it. The server address can be entered as is (`https://git.example.com`); a missing `/api/v1` used to be reported as "Invalid token". The repository picker lists more than the first page of a Gitea or Forgejo account.

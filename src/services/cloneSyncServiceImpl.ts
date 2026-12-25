@@ -10,6 +10,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { joinFileUri } from '../utils/fileUri';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { GitFsService } from './git/GitFsService';
+import { isCrdtMergeEnabled } from './crdt/crdtRepoSettings';
 import {
   deleteSidecar,
   isCrdtNotePath,
@@ -149,13 +150,11 @@ export interface CloneSyncServiceSaveParams {
   content?: string | undefined;
   message: string;
   intent: 'upsert' | 'delete';
-  /** Keep a CRDT sidecar beside Markdown notes so concurrent edits can auto-merge. */
-  crdtEnabled?: boolean;
 }
 
 export const CloneSyncService = {
   async save(params: CloneSyncServiceSaveParams): Promise<SaveResult> {
-    const { repoPath, filePath, content, intent, crdtEnabled } = params;
+    const { repoPath, filePath, content, intent } = params;
 
     const info = parseRepoPath(repoPath);
     if (!info) {
@@ -171,7 +170,8 @@ export const CloneSyncService = {
     const fullPath = joinFileUri(repoDir, relPath);
 
     try {
-      const useCrdt = crdtEnabled === true && isCrdtNotePath(relPath);
+      // A sidecar beside a Markdown note lets concurrent edits merge on their own.
+      const useCrdt = isCrdtNotePath(relPath) && (await isCrdtMergeEnabled(repoPath));
 
       if (intent === 'delete') {
         await FileSystem.deleteAsync(fullPath, { idempotent: true });

@@ -34,10 +34,6 @@ jest.mock('@/services/git/defaultsPolicy', () => ({
   resolveDefaultRepo: jest.fn(async () => 'git.example.com/me-notes'),
 }));
 
-jest.mock('@/services/crdt/crdtRepoSettings', () => ({
-  isCrdtMergeEnabled: jest.fn(async () => false),
-}));
-
 jest.mock('@/services/git/GitFsService', () => ({
   GitFsService: {
     isCloned: jest.fn(async () => false),

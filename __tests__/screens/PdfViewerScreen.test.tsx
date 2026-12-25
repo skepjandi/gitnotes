@@ -38,8 +38,8 @@ jest.mock('@/contexts/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ authState: { token: 'token' } }),
+jest.mock('@/hooks/useRepoFile', () => ({
+  useRepoFile: () => ({ uri: 'file:///clone/docs/manual.pdf', error: null }),
 }));
 
 jest.mock('@/services/PositionMemoryService', () => ({
@@ -50,13 +50,6 @@ jest.mock('@/services/PositionMemoryService', () => ({
   },
 }));
 
-jest.mock('expo-file-system/legacy', () => ({
-  __esModule: true,
-  cacheDirectory: 'file:///cache/',
-  downloadAsync: jest.fn(async () => ({ status: 200, uri: 'file:///cache/manual.pdf' })),
-  deleteAsync: jest.fn(async () => undefined),
-}));
-
 jest.mock('@/utils/haptics', () => ({
   HapticService: { light: jest.fn() },
 }));
@@ -64,12 +57,12 @@ jest.mock('@/utils/haptics', () => ({
 import PdfViewerScreen from '@/screens/PdfViewerScreen';
 
 describe('PdfViewerScreen', () => {
-  it('hands the downloaded PDF to the native PDF viewer instead of WebView', async () => {
+  it('hands the file to the native PDF viewer instead of WebView', async () => {
     render(<PdfViewerScreen />);
 
     await waitFor(() => {
       expect(mockPdfViewer).toHaveBeenCalledWith(expect.objectContaining({
-        uri: 'file:///cache/manual.pdf',
+        uri: 'file:///clone/docs/manual.pdf',
       }));
     });
   });

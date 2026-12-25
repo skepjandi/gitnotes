@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(viewers): PDFs, images and videos open from the local clone
+
+**What:** The PDF viewer always downloaded from GitHub, so PDFs in GitLab, Gitea, Forgejo and SSH repositories never opened, nothing opened offline, and the active account's token went to GitHub whatever its host. Files are now read from the clone. Images and videos in Git → Files open in their viewers instead of showing "binary file".
+
 ### fix(accounts): switching, signing out and removing accounts affect the right one
 
 **What:** With more than one account, the app always treated the first one as active, so switching had no effect. Adding a second GitHub account sent GitHub requests with its token while the first was still shown as active. Signing out of one account could disconnect the next ones too. The app now follows the account you selected everywhere.

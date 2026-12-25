@@ -29,7 +29,6 @@ interface NotePreviewPaneProps {
   markdownStyles: any;
   notePreviewRenderer: any;
   pdfViewerUri: string;
-  authToken?: string | null;
   pdfLoadError: { uri: string; message: string } | null;
   onPdfError: (message: string) => void;
   onOpenNote?: (path: string, fragment?: string) => boolean;
@@ -49,7 +48,6 @@ export function NotePreviewPane({
   markdownStyles,
   notePreviewRenderer,
   pdfViewerUri,
-  authToken,
   pdfLoadError,
   onPdfError,
   onOpenNote,
@@ -90,7 +88,7 @@ export function NotePreviewPane({
       <View style={styles.pdfFullScreenContainer}>
         {previewContent.trim() ? (
           pdfViewerUri ? (
-            <PdfViewer uri={pdfViewerUri} token={authToken ?? undefined} style={styles.pdfViewer} onError={onPdfError} />
+            <PdfViewer uri={pdfViewerUri} style={styles.pdfViewer} onError={onPdfError} />
           ) : (
             <Text style={[styles.emptyPreview, { color: colors.textSecondary }]}>No PDF URL available for this note.</Text>
           )

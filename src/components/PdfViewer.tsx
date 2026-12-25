@@ -3,7 +3,6 @@ import { Linking, StyleProp, TouchableOpacity, View, ViewStyle, Text, StyleSheet
 
 interface PdfViewerProps {
   uri: string;
-  token?: string | null;
   style?: StyleProp<ViewStyle>;
   onError?: (message: string) => void;
 }

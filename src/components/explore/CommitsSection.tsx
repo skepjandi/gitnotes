@@ -10,6 +10,7 @@ import { FlatList } from '@/components/ui/flat-list';
 import * as GitEngine from '@/services/git/engine/GitEngine';
 import type { CommitInfo } from '@/services/git/engine/GitEngine';
 import { GitFsService } from '@/services/git/GitFsService';
+import { syncNow } from '@/services/git/manualSync';
 import { Toast, ToastDescription, ToastTitle, useToast } from '@/components/ui/toast';
 import type { RootStackParamList } from '@/navigation/types';
 import { relativeTime, type SectionProps } from './exploreShared';
@@ -101,7 +102,8 @@ export function CommitsSection({ repo, active, chromeTopInset = 0, refreshStatus
             },
           ],
         );
-      } else if (result.pushed) {
+      } else if (result.pushed || result.integrated) {
+        if (result.integrated) await syncNow({ repos: [repo.path] });
         toast.show({
           placement: 'top',
           duration: 4200,

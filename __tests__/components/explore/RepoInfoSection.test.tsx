@@ -14,6 +14,7 @@ jest.mock('@/contexts/ThemeContext', () => ({
 }));
 jest.mock('@/components/ui/Button', () => ({ Button: () => null, ButtonText: () => null }));
 jest.mock('@/services/git/GitFsService', () => ({ GitFsService: { isCloned: jest.fn(async () => true) } }));
+jest.mock('@/services/git/manualSync', () => ({ syncNow: jest.fn() }));
 jest.mock('@/stores/repoStore', () => ({ useRepoStore: jest.fn() }));
 jest.mock('@/services/git/engine/GitEngine', () => ({ repoInfo: jest.fn(), listRemotes: jest.fn() }));
 

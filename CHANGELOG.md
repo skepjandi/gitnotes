@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(sync): a push that merges changes from the server shows them
+
+**What:** When the server had new commits, pushing merged them into the repository, but the app kept showing the old notes until the next sync, and editing one of them undid the change of the other device. They are now read right after the push. The Git button also reported "Push failed" for such a push although it had worked.
+
 ### fix(notes): saving no longer damages the header of a note
 
 **What:** Tags written as a list below `tags:`, as Obsidian does, or over several lines in Neorg, were not recognized, and saving such a note removed the first line of the list and left the rest behind as broken YAML. Files with Windows line breaks got a second header when tags were added, and a `color:` of another app was removed. Tags in all these styles are now read, and saving changes only what you changed: order, style and line breaks of the file stay. Tags and color can also be edited in the text of a note.

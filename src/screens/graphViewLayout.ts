@@ -3,6 +3,8 @@ export const MAX_SCALE = 2.5;
 
 /** Room around the outermost nodes, which are drawn around their position. */
 const FIT_PADDING = 72;
+/** How close a node can be dragged to the edge of the canvas. */
+const EDGE_MARGIN = 76;
 
 export function getGraphContentTopInset(headerHeight: number): number {
   return Math.max(0, headerHeight);
@@ -34,4 +36,17 @@ export function fitGraph(
     focusX: (minX + maxX) / 2,
     focusY: (minY + maxY) / 2,
   };
+}
+
+/** Where a node belongs after its drag moved `dx`, `dy` on screen in total. */
+export function draggedPosition(
+  origin: { x: number; y: number },
+  dx: number,
+  dy: number,
+  scale: number,
+  canvasWidth: number,
+  canvasHeight: number,
+): { x: number; y: number } {
+  const clamp = (value: number, size: number) => Math.max(EDGE_MARGIN, Math.min(size - EDGE_MARGIN, value));
+  return { x: clamp(origin.x + dx / scale, canvasWidth), y: clamp(origin.y + dy / scale, canvasHeight) };
 }

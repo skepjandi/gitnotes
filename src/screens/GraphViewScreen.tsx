@@ -20,7 +20,7 @@ import { RootStackParamList } from '../navigation/types';
 import { ScreenHeader, useScreenHeaderHeight } from '../components/ui';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
 import SearchBar from '../components/SearchBar';
-import { fitGraph, getGraphContentTopInset, getGraphViewportStyle, MAX_SCALE, MIN_SCALE } from './graphViewLayout';
+import { draggedPosition, fitGraph, getGraphContentTopInset, getGraphViewportStyle, MAX_SCALE, MIN_SCALE } from './graphViewLayout';
 import { stripPreview } from '../utils/notePreview';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -70,6 +70,7 @@ export default function GraphViewScreen() {
   const [containerHeight, setContainerHeight] = useState(0);
   const containerHeightRef = useRef(0);
   const draggingNodeId = useSharedValue<string | null>(null);
+  const dragOriginRef = useRef({ x: 0, y: 0 });
   const localNodesRef = useRef<GraphNode[]>([]);
   const [localNodes, setLocalNodes] = useState<GraphNode[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -219,26 +220,15 @@ export default function GraphViewScreen() {
     navigation.goBack();
   }, [navigation]);
 
-  const handleNodeDragStart = useCallback((nodeId: string) => {
-    draggingNodeId.value = nodeId;
+  const handleNodeDragStart = useCallback((node: GraphNode) => {
+    dragOriginRef.current = { x: node.x, y: node.y };
+    draggingNodeId.value = node.id;
   }, [draggingNodeId]);
 
   const handleNodeDrag = useCallback((nodeId: string, dx: number, dy: number) => {
-    setLocalNodes((prev) =>
-      prev.map((n) => {
-        if (n.id === nodeId) {
-          const newX = Math.max(NODE_SIZE / 2 + 40, Math.min(canvasWidth - NODE_SIZE / 2 - 40, n.x + dx / scale.value));
-          const newY = Math.max(NODE_SIZE / 2 + 40, Math.min(canvasHeight - NODE_SIZE / 2 - 40, n.y + dy / scale.value));
-          return { ...n, x: newX, y: newY };
-        }
-        return n;
-      })
-    );
+    const position = draggedPosition(dragOriginRef.current, dx, dy, scale.value, canvasWidth, canvasHeight);
+    setLocalNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, ...position } : n)));
   }, [scale, canvasWidth, canvasHeight]);
-
-  const handleNodeDragEnd = useCallback(() => {
-    draggingNodeId.value = null;
-  }, [draggingNodeId]);
 
   const toggleNodeExpanded = useCallback((nodeId: string) => {
     setExpandedNodes((prev) => {
@@ -338,12 +328,12 @@ export default function GraphViewScreen() {
       }
     })
     .onEnd(() => {
-      if (draggingNodeId.value) {
-        runOnJS(handleNodeDragEnd)();
-      } else {
-        savedFocusX.value = focusX.value;
-        savedFocusY.value = focusY.value;
-      }
+      savedFocusX.value = focusX.value;
+      savedFocusY.value = focusY.value;
+    })
+    // Also after a tap that never became a pan, or the next pan would drag that node.
+    .onFinalize(() => {
+      draggingNodeId.value = null;
     });
 
   const composedGesture = Gesture.Simultaneous(pinchGesture, panGesture);
@@ -425,7 +415,7 @@ export default function GraphViewScreen() {
                       onAccessibilityAction={() => toggleNodeExpanded(node.id)}
                       onPress={() => handleNodePress(node.id)}
                       onLongPress={() => handleNodeLongPress(node)}
-                      onPressIn={() => handleNodeDragStart(node.id)}
+                      onPressIn={() => handleNodeDragStart(node)}
                       style={{
                         position: 'absolute',
                         left: node.x - dims.width / 2,

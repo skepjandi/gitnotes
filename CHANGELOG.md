@@ -12,7 +12,7 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ### fix(graph): the graph is centered and zooms around the middle of the screen
 
-**What:** The graph opened shifted to the right with notes cut off, and pinching moved it away. It now opens with every note in view and stays in place while zooming. Cards show the text of a note instead of its metadata.
+**What:** The graph opened shifted to the right with notes cut off, and pinching moved it away. It now opens with every note in view and stays in place while zooming. A dragged card follows your finger instead of flying off, and a tapped card is no longer dragged by the next swipe. Cards show the text of a note instead of its metadata.
 
 ### fix(a11y): todos, notes and view options can be used with VoiceOver
 

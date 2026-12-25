@@ -93,7 +93,7 @@ function PermissionRow({ title, description, value, disabled, onValueChange, tes
         <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{title}</Text>
         <Text style={{ color: colors.textSecondary, fontSize: 14, lineHeight: 20 }}>{description}</Text>
       </View>
-      <Toggle testID={testID} value={value} disabled={disabled} onValueChange={onValueChange} />
+      <Toggle testID={testID} accessibilityLabel={title} value={value} disabled={disabled} onValueChange={onValueChange} />
     </View>
   );
 }

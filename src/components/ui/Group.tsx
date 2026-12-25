@@ -148,7 +148,7 @@ export function GroupRow(props: GroupRowProps) {
       disabled={disabled}
       android_ripple={{ color: colors.shadow + '20' }}
       style={({ pressed }) => ({ backgroundColor: pressed ? colors.shadow + '14' : 'transparent' })}
-      accessibilityRole={accessibilityRole}
+      accessibilityRole={accessibilityRole ?? 'button'}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={accessibilityState}
     >

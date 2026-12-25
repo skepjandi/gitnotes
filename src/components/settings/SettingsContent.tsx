@@ -567,6 +567,7 @@ export function SettingsContent(props: SettingsContentProps) {
             <View className="flex-row items-center gap-2">
               <Toggle
                 testID="settings.toggle.theme"
+                accessibilityLabel={t('settings.darkMode')}
                 value={isDark}
                 onValueChange={(value) => {
                   HapticService.selection();
@@ -702,6 +703,7 @@ export function SettingsContent(props: SettingsContentProps) {
               <View className="flex-row items-center gap-2">
                 <Toggle
                   testID="settings.toggle.biometric-lock"
+                  accessibilityLabel={t('settings.biometricLockLabel', { kind: biometricLabel })}
                   value={isBiometricLockEnabled}
                   onValueChange={onToggleBiometricLock}
                   disabled={!isBiometricAvailable}
@@ -1302,6 +1304,7 @@ export function SettingsContent(props: SettingsContentProps) {
             <View className="flex-row items-center gap-2">
               <Toggle
                 testID="settings.toggle.floating-git-button"
+                accessibilityLabel={t('settings.floatingGitButton')}
                 value={floatingGitButtonVisible}
                 onValueChange={onToggleFloatingGitButton}
               />
@@ -1319,6 +1322,7 @@ export function SettingsContent(props: SettingsContentProps) {
             <View className="flex-row items-center gap-2">
               <Toggle
                 testID="settings.toggle.pause-sync"
+                accessibilityLabel={t('settings.pauseForegroundSync')}
                 value={syncPaused}
                 onValueChange={onToggleSyncPaused}
               />
@@ -1341,6 +1345,7 @@ export function SettingsContent(props: SettingsContentProps) {
             <View className="flex-row items-center gap-2">
               <Toggle
                 testID="settings.toggle.background-sync"
+                accessibilityLabel={t('settings.backgroundSync')}
                 value={isBackgroundSyncEnabled}
                 onValueChange={onToggleBackgroundSync}
               />
@@ -1407,7 +1412,6 @@ export function SettingsContent(props: SettingsContentProps) {
               testID="settings.toggle.telemetry"
               value={telemetryEnabled}
               onValueChange={onToggleTelemetry}
-              accessibilityRole="switch"
               accessibilityLabel={t('settings.telemetry.label', { defaultValue: 'Share optional telemetry' })}
               accessibilityHint={t('settings.telemetry.hint', {
                 defaultValue: 'Off stops sending data; local error capture may continue until app closes.',
@@ -1444,7 +1448,7 @@ export function SettingsContent(props: SettingsContentProps) {
           trailing={
             isPro ? (
               <View className="flex-row items-center gap-2">
-                <Toggle testID="settings.toggle.ai" value={isAIEnabled} onValueChange={onToggleAI} />
+                <Toggle testID="settings.toggle.ai" accessibilityLabel={t('settings.enableAI')} value={isAIEnabled} onValueChange={onToggleAI} />
                 <HintIcon hintKey="hints.settings.enableAI" testID="hint.enable-ai" />
               </View>
             ) : (
@@ -1462,6 +1466,7 @@ export function SettingsContent(props: SettingsContentProps) {
               <View className="flex-row items-center gap-2">
                 <Toggle
                   testID="settings.toggle.ai-personalization"
+                  accessibilityLabel={t('settings.aiPersonalization.title', { defaultValue: 'Personalize AI with my notes' })}
                   value={isAIEnabled ? aiPersonalizationEnabled : false}
                   onValueChange={onToggleAiPersonalization}
                   disabled={!isAIEnabled}
@@ -1490,6 +1495,7 @@ export function SettingsContent(props: SettingsContentProps) {
               <View className="flex-row items-center gap-2">
                 <Toggle
                   testID="settings.toggle.github-tools"
+                  accessibilityLabel={t('settings.githubTools.title', { defaultValue: 'GitHub Tools' })}
                   value={isAIEnabled ? githubToolsEnabled : false}
                   onValueChange={onToggleGithubTools}
                   disabled={!isAIEnabled}
@@ -1541,6 +1547,7 @@ export function SettingsContent(props: SettingsContentProps) {
               <View className="flex-row items-center gap-2">
                 <Toggle
                   testID="settings.toggle.daily-quote"
+                  accessibilityLabel={t('settings.dailyQuote.title', { defaultValue: 'Daily Quote' })}
                   value={dailyQuoteEnabled}
                   onValueChange={onToggleDailyQuote}
                 />
@@ -1568,6 +1575,7 @@ export function SettingsContent(props: SettingsContentProps) {
               <View className="flex-row items-center gap-2">
                 <Toggle
                   testID="settings.toggle.daily-quote-personalization"
+                  accessibilityLabel={t('settings.aiPersonalization.label', { defaultValue: 'AI Personalization' })}
                   value={isAIEnabled ? (dailyQuoteEnabled ? dailyQuotePersonalizationEnabled : false) : false}
                   onValueChange={onToggleDailyQuotePersonalization}
                   disabled={!isAIEnabled || !dailyQuoteEnabled}

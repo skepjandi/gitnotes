@@ -78,7 +78,6 @@ export function ConfigOptionsMenu({ options, onChange, disabled }: ConfigOptions
           </View>
           <Toggle
             testID={`chat-config.toggle.${option.id}`}
-            accessibilityRole="switch"
             accessibilityLabel={option.name}
             value={option.currentValue === true}
             onValueChange={(next) => onChange(option.id, next)}

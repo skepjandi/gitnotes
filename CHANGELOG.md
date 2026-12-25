@@ -12,7 +12,7 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ### fix(ui): dialogs stay above the keyboard
 
-**What:** While typing in a dialog, the keyboard covered its lower edge, in the template editor the buttons to save or cancel. Dialogs now end above the keyboard.
+**What:** While typing in a dialog, the keyboard covered its lower edge, in the template editor the buttons to save or cancel, and naming a canvas pushed the name off the screen. Dialogs now end above the keyboard.
 
 ### fix(templates): edited, pinned and shared templates
 

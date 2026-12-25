@@ -1,7 +1,6 @@
 import { AppState, type AppStateStatus, type NativeEventSubscription } from 'react-native';
-import { hasSshRepository } from './git/sshRepos';
+import { canSyncAnyRepository } from './git/repoAuth';
 import NetInfo, { type NetInfoSubscription } from '@react-native-community/netinfo';
-import { GitHubService } from './GitHubService';
 import { StorageService } from './StorageService';
 import { pullAllFromRepos } from './RepoPullService';
 import { reconcileThoughtDumps } from './ai/thoughtDumpIndexing';
@@ -105,7 +104,7 @@ function markBusySkip(reason: string, detail: string): void {
 }
 
 async function shouldPull(): Promise<boolean> {
-  if (!(await GitHubService.isAuthenticatedAsync()) && !(await hasSshRepository())) return false;
+  if (!(await canSyncAnyRepository())) return false;
   const repos = await StorageService.getSavedRepositories();
   if (repos.length === 0) return false;
   const net = await NetInfo.fetch();

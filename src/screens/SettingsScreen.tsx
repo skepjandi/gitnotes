@@ -25,8 +25,7 @@ import { RepoFileSyncService } from '../services/RepoFileSyncService';
 import { TemplateRepoPreferenceService, type TemplateRepoPreference } from '../services/TemplateRepoPreferenceService';
 import { telemetryPreferenceService } from '../services/TelemetryPreferenceService';
 import { telemetryService } from '../services/TelemetryService';
-import { serializeTemplate, templateSlug } from '../services/TemplateMarkdownService';
-import { NoteSyncQueueService } from '../services/cloneSyncServiceImpl';
+import { syncTemplateToGitHub } from '../services/TemplateGitHubSyncService';
 
 import { GitFsService } from '../services/git/GitFsService';
 import { cancelInflightGitHttp } from '../services/git/gitHttp';
@@ -646,20 +645,14 @@ export default function SettingsScreen() {
     let failed = 0;
     try {
       for (const template of unsynced) {
-        const filePath = `templates/${templateSlug(template.name)}.md`;
-        try {
-          await NoteSyncQueueService.enqueueNoteUpsert({
-            repo: templatesRepoPref.repoPath,
-            branch,
-            filePath,
-            title: template.name,
-            content: serializeTemplate({ ...template, filePath: undefined }),
-          });
-          await useTemplateStore.getState().updateTemplate(template.id, { filePath });
-          synced++;
-        } catch {
+        const result = await syncTemplateToGitHub({ repoPath: templatesRepoPref.repoPath, branch, template });
+        if (!result.success) {
+          console.warn('[SettingsScreen] template sync failed:', result.error);
           failed++;
+          continue;
         }
+        await useTemplateStore.getState().updateTemplate(template.id, { filePath: result.filePath });
+        synced++;
       }
     } finally {
       setIsSyncingExistingTemplates(false);
@@ -675,7 +668,7 @@ export default function SettingsScreen() {
   }, [repositories, templatesRepoPref, t]);
 
   const handleSyncRepo = useCallback(async (repo: GitRepository) => {
-    if (repo.provider !== 'ssh' && !await GitHubService.isAuthenticatedAsync()) {
+    if ((repo.provider ?? 'github') === 'github' && !await GitHubService.isAuthenticatedAsync()) {
       Alert.alert(t('settings.githubRequiredSyncTitle'), t('settings.githubRequiredSyncBody'));
       return;
     }
@@ -683,7 +676,7 @@ export default function SettingsScreen() {
     try {
       const result = await RepoFileSyncService.syncRepoFiles(repo.path);
       if (result.errors.length === 0) {
-        telemetryService.trackGitHostAction(repo.provider === 'ssh' ? 'ssh' : 'github');
+        telemetryService.trackGitHostAction(repo.provider ?? 'github');
       }
       HapticService.success();
       if (result.created > 0) {

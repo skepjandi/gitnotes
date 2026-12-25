@@ -16,7 +16,8 @@
 | `activeHost.ts` | Tracks the currently active host service for the selected repository. |
 | `sshRemote.ts` | Pure helpers for arbitrary-host SSH remotes: URL parsing, `owner/repo` path mapping, decoding native host-key and key-import errors. See [SSH Remotes](./ssh-remotes.md). |
 | `sshCredentials.ts` | Builds the SSH credential (stored key + pinned host key) for a repo on every git operation. |
-| `sshRepos.ts` | `isSshRepository` / `hasSshRepository`: lets GitHub-auth gates admit SSH repos, which authenticate with their stored key. |
+| `repoAuth.ts` | `lacksGitHubLogin` / `canSyncAnyRepository`: the only GitHub-auth gates. GitLab, Gitea, Forgejo and SSH repositories sync with their own credential and never need a GitHub login. |
+| `hostTokenStorage.ts` | Keeps the GitLab / Gitea / Forgejo session token in the Keychain / Keystore and moves plain-text copies left by versions up to 1.9.3. |
 | `sshTrust.ts` | Trust-on-first-use for SSH host keys: pinned-fingerprint check, user prompt, de-duplicated across concurrent operations. |
 
 ### Core Git Operations

@@ -2,7 +2,7 @@ import { GitHubService } from './GitHubService';
 import { StorageService } from './StorageService';
 import { NoteFormat } from '../models/Note';
 import { parseRepoPath } from '../utils/gitPathParser';
-import { isSshRepository } from './git/sshRepos';
+import { isGitHubRepository } from './git/repoAuth';
 import { pullFromSingleRepo } from './RepoPullService';
 
 export interface SyncResult {
@@ -50,9 +50,9 @@ class RepoFileSyncServiceClass {
   async syncRepoFiles(repoPath: string, branch?: string): Promise<SyncResult> {
     const result: SyncResult = { total: 0, created: 0, skipped: 0, errors: [] };
 
-    // An SSH repository has no hosting API behind it, so its files arrive by
-    // pulling the clone rather than through the GitHub Contents API.
-    if (await isSshRepository(repoPath)) {
+    // Only GitHub repositories are behind the GitHub Contents API; the files of
+    // every other one arrive by pulling the clone.
+    if (!(await isGitHubRepository(repoPath))) {
       try {
         const pulled = await pullFromSingleRepo(repoPath);
         const imported = pulled.notes + pulled.canvases + pulled.todos;

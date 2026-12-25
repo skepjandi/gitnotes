@@ -111,6 +111,25 @@ export async function rebindRevenueCatToActiveAccount(): Promise<void> {
   await syncRevenueCatIdentity(summary);
 }
 
+/** Loads the account's GitHub host, if it has one, into the shared GitHub client. */
+async function hydrateGitHubSession(summary: AccountSummary): Promise<void> {
+  const host =
+    summary.hosts.find((h) => h.provider === 'github' && h.id === summary.activeHostId) ??
+    summary.hosts.find((h) => h.provider === 'github');
+  if (!host) return;
+  // The active token may belong to another provider; it must not be sent to GitHub.
+  const token =
+    host.id === summary.activeHostId ? await AuthService.getToken() : await AccountStorage.getHostToken(host.id);
+  if (!token) return;
+  await GitHubService.hydrateToken(token, {
+    id: host.hostUserId,
+    login: host.hostLogin,
+    name: host.name,
+    email: host.email ?? '',
+    avatar_url: host.avatarUrl ?? '',
+  } as unknown as GhSetTokenUser).catch(() => undefined);
+}
+
 export function AccountsProvider({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>(EMPTY_AUTH);
   const [accountSummaries, setAccountSummaries] = useState<AccountSummary[]>([]);
@@ -157,38 +176,15 @@ export function AccountsProvider({ children }: { children: ReactNode }) {
         const { removed } = await AuthService.validateAllAccounts();
         if (removed.length > 0) {
           const active = await AuthService.getActiveSummary();
-          const token = await AuthService.getToken();
-          if (active && token) {
-            const host = active.hosts[0];
-            if (host) {
-              await GitHubService.hydrateToken(token, {
-                id: host.hostUserId,
-                login: host.hostLogin,
-                name: host.name,
-                email: host.email ?? '',
-                avatar_url: host.avatarUrl ?? '',
-              } as unknown as GhSetTokenUser).catch(() => undefined);
-            }
+          if (active && (await AuthService.getToken())) {
+            await hydrateGitHubSession(active);
           } else {
             await GitHubService.clearToken();
           }
           await refreshAccounts();
         } else {
-          // Hydrate GitHubService with the active GitHub token if any.
-          const summary = await AuthService.getActiveSummary();
-          const githubHost = summary?.hosts.find((h) => h.provider === 'github');
-          if (githubHost) {
-            const tok = await AuthService.getToken();
-            if (tok) {
-              await GitHubService.hydrateToken(tok, {
-                id: githubHost.hostUserId,
-                login: githubHost.hostLogin,
-                name: githubHost.name,
-                email: githubHost.email ?? '',
-                avatar_url: githubHost.avatarUrl ?? '',
-              } as unknown as GhSetTokenUser).catch(() => undefined);
-            }
-          }
+          const active = await AuthService.getActiveSummary();
+          if (active) await hydrateGitHubSession(active);
         }
       } catch (err) {
         console.warn('[AccountsContext] bootstrap failed:', err);

@@ -9,7 +9,7 @@ import {
   giteaHostService,
   forgejoHostService,
 } from './git/gitHostFactory';
-import type { GitHostProvider } from './git/GitHost';
+import { normalizeInstanceBaseUrl, type GitHostProvider } from './git/GitHost';
 import type {
   GitHubOAuthCredentialRecord,
   GitHubAppCredentialRecord,
@@ -180,20 +180,21 @@ export async function validateHostToken(
   if (provider === 'github') {
     return validateGitHubToken(token);
   }
+  const baseUrl = normalizeInstanceBaseUrl(provider, instanceBaseUrl) ?? undefined;
   if (provider === 'gitlab') {
-    const user = await gitLabService.setToken(token, instanceBaseUrl ?? undefined);
+    const user = await gitLabService.setToken(token, baseUrl);
     if (!user) return { ok: false, reason: 'invalid' };
     return { ok: true, user: userFromHost('gitlab', user as GitLabUser)! };
   }
   if (provider === 'gitea') {
-    const user = await giteaHostService.setToken(token, instanceBaseUrl ?? undefined);
+    const user = await giteaHostService.setToken(token, baseUrl);
     if (!user) return { ok: false, reason: 'invalid' };
     return { ok: true, user: userFromHost('gitea', user as GiteaLikeUser)! };
   }
   if (provider === 'forgejo') {
     const user = await forgejoHostService.setToken(
       token,
-      instanceBaseUrl ?? undefined,
+      baseUrl,
       forgejoRepositoryToken,
     );
     if (!user) return { ok: false, reason: 'invalid' };
@@ -440,15 +441,15 @@ export class AuthService {
   // ── Multi-host flow ────────────────────────────────────────────────
 
   static async connectHost(input: ConnectHostInput): Promise<ConnectHostResult> {
+    const instanceBaseUrl = normalizeInstanceBaseUrl(input.provider, input.instanceBaseUrl);
     const verification = await validateHostToken(
       input.provider,
       input.token,
-      input.instanceBaseUrl ?? null,
+      instanceBaseUrl,
       input.forgejoRepositoryToken,
     );
     if (!verification.ok) return { ok: false, reason: verification.reason };
     const verified = verification.user;
-    const instanceBaseUrl = input.instanceBaseUrl?.trim() || null;
 
     let account: StoredAccount | null = null;
 
@@ -511,20 +512,6 @@ export class AuthService {
     if (!currentActiveHostId) {
       await AccountStorage.setActiveAccountId(account.id);
       await AccountStorage.setActiveHostId(host.id);
-    }
-
-    if (input.provider === 'gitea') {
-      await giteaHostService.storeHostCredentials(
-        host.id,
-        input.token,
-        instanceBaseUrl ?? giteaHostService.getBaseUrl(),
-      );
-    } else if (input.provider === 'forgejo') {
-      await forgejoHostService.storeHostCredentials(
-        host.id,
-        input.token,
-        instanceBaseUrl ?? forgejoHostService.getBaseUrl(),
-      );
     }
 
     telemetryService.trackGitHostAction(input.provider);

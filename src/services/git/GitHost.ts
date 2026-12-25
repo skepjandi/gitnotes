@@ -36,6 +36,22 @@ export const GIT_HOST_API_BASES: Record<GitHostProvider, string> = {
   forgejo: 'https://codeberg.org/api/v1',
 };
 
+/**
+ * API base URL for an instance address typed by the user. People paste the
+ * address of their server ("https://git.example.com"), while the REST API lives
+ * under a versioned path; without it every request 404s and a valid token looks
+ * invalid. Returns null when nothing was typed, meaning the public instance.
+ */
+export function normalizeInstanceBaseUrl(
+  provider: GitHostProvider,
+  typed: string | null | undefined,
+): string | null {
+  const url = typed?.trim().replace(/\/+$/, '');
+  if (!url) return null;
+  if (provider === 'github' || /\/api\/v\d+$/.test(url)) return url;
+  return `${url}${provider === 'gitlab' ? '/api/v4' : '/api/v1'}`;
+}
+
 export interface GitHostRepoRef {
   /** Stable identifier, typically `<provider>:<owner>/<repo>`. */
   id: string;

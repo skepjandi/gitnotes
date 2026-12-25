@@ -10,6 +10,16 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(git): GitLab, Gitea and Forgejo accounts sync without a GitHub login
+
+**What:** Several features assumed a GitHub login. With only a GitLab, Gitea or Forgejo account, automatic pulls never ran and todos, canvases, templates and thought dumps were refused with "GitHub not authenticated". Those hosts now sync with their own credential, templates are read from the clone like everything else, and one repository that fails to pull no longer stops the ones after it. The server address can be entered as is (`https://git.example.com`); a missing `/api/v1` used to be reported as "Invalid token". The repository picker lists more than the first page of a Gitea or Forgejo account.
+
+**Security:** at launch, and for every imported note, the active token was sent to `api.github.com` even when it belonged to another provider. GitLab, Gitea and Forgejo tokens were also kept in plain text in app storage and survived disconnecting. Tokens now go only to their own host and are stored in the Keychain / Keystore; old copies are erased on the first launch. If you use one of these hosts, consider rotating its token.
+
+### fix(templates): "Sync existing templates" writes them, and unpushed templates stay
+
+**What:** Settings → Sync existing templates reported success without writing a file, and the next pull then removed those templates from the app. Templates saved but not pushed yet were removed the same way, and one deleted or renamed before a push came back. Templates are now written to the repository and tracked by their real path.
+
 ### fix(editor): Undo no longer blanks a note you just opened
 
 **What:** Opening a note loaded its text on top of the editor's empty starting state, so Undo was available before any edit and one tap emptied the note; saving then wrote an empty file. Loading a note, or discarding changes, now starts a fresh undo history.

@@ -1,5 +1,5 @@
 import { GitHubService } from './GitHubService';
-import { hasSshRepository, isSshRepository } from './git/sshRepos';
+import { canSyncAnyRepository, lacksGitHubLogin } from './git/repoAuth';
 import { GitService } from './GitService';
 import { StorageService } from './StorageService';
 import { AccountStorage } from './AccountStorage';
@@ -17,8 +17,6 @@ import { AuthService } from './AuthService';
 import { yieldToMain } from '../utils/yieldToMain';
 import type { RepoProvider } from './git/GitHost';
 import type { CloneProgressCallback } from './RepoImportService';
-import { getActiveBranch } from './git/activeBranchStore';
-import { useRepoStore } from '../stores/repoStore';
 import { isGitCorruptionError } from './git/corruptionErrors';
 
 // Paths of todo files already reported as unparseable, per repo. Without this
@@ -407,7 +405,7 @@ async function pullNotesFromRepo(
       const format = noteFormatFromExt(ext);
       const tags = extractTagsFromContent(item.content, format);
       const color = extractColorFromContent(item.content, format);
-      const commitDates = canPersistNoteTags(format) && provider !== 'ssh'
+      const commitDates = canPersistNoteTags(format) && (provider ?? 'github') === 'github'
         ? await GitHubService.getPathCommitDates(owner, repo, item.path, branch)
         : {};
       const titleFromPath = item.path
@@ -789,30 +787,27 @@ async function pullTodosFromRepo(
 
 const TEMPLATE_EXTS = ['md', 'markdown'] as const;
 
+/**
+ * Reads templates from the clone, like every other content type, so one that is
+ * saved but not pushed yet is not mistaken for one deleted on the remote.
+ */
 async function pullTemplatesFromRepo(
-  owner: string,
-  repo: string,
-  branch: string,
-  provider?: RepoProvider,
+  reader: RepoReader,
   onProgress?: CloneProgressCallback,
 ): Promise<number> {
   try {
-    let tree: { type: string; path: string }[];
-    let blobs: { type: string; path: string }[];
-    let fetched: ({ path: string; content: string } | null)[];
-
-    tree = await GitHubService.getTreeRecursiveOrThrow(owner, repo, branch);
-    blobs = tree.filter((item) => {
+    const tree = await reader.listTree();
+    const blobs = tree.filter((item) => {
       if (item.type !== 'blob') return false;
       if (!item.path.startsWith('templates/')) return false;
       const ext = item.path.split('.').pop()?.toLowerCase();
       return TEMPLATE_EXTS.includes(ext as (typeof TEMPLATE_EXTS)[number]);
     });
 
-    fetched = await fetchInBatches(
+    const fetched = await fetchInBatches(
       blobs,
       async (b) => {
-        const content = await GitHubService.getFileContent(owner, repo, b.path, branch);
+        const content = await reader.readFile(b.path);
         return content === null ? null : { path: b.path, content };
       },
       FILE_FETCH_CONCURRENCY,
@@ -857,13 +852,16 @@ async function pullTemplatesFromRepo(
 export async function pullTemplatesFromConfiguredRepo(): Promise<number> {
   const pref = await TemplateRepoPreferenceService.get();
   if (!pref) return 0;
-  if (!(await isSshRepository(pref.repoPath)) && !(await GitHubService.isAuthenticatedAsync())) return 0;
+  const repo = (await StorageService.getSavedRepositories()).find((r) => r.path === pref.repoPath);
   const info = parseRepoPath(pref.repoPath);
-  if (!info) return 0;
-  const repoId = useRepoStore.getState().repositories.find((r) => r.path === pref.repoPath)?.id;
-  const activeBranchState = repoId ? await getActiveBranch(repoId) : null;
-  const branch = activeBranchState?.activeBranch ?? 'main';
-  return pullTemplatesFromRepo(info.owner, info.repo, branch);
+  if (!repo || !info || (await lacksGitHubLogin(pref.repoPath))) return 0;
+  try {
+    const branch = await resolveBranch(repo.path, repo.branch);
+    return await pullTemplatesFromRepo(await getRepoReader(repo.path, info.owner, info.repo, branch, repo.provider));
+  } catch (error) {
+    console.warn('[RepoPullService] Failed to pull templates:', error);
+    return 0;
+  }
 }
 
 export interface PullResult {
@@ -903,13 +901,13 @@ export async function pullFromSingleRepo(
   const pref = await TemplateRepoPreferenceService.get();
   const templates =
     pref && pref.repoPath === repoPath
-      ? await pullTemplatesFromRepo(repoInfo.owner, repoInfo.repo, branch, repo.provider, onProgress)
+      ? await pullTemplatesFromRepo(sharedReader, onProgress)
       : 0;
   return { repos: 1, notes, canvases, todos, templates };
 }
 
 export async function pullAllFromRepos(): Promise<PullResult> {
-  if (!(await GitHubService.isAuthenticatedAsync()) && !(await hasSshRepository())) {
+  if (!(await canSyncAnyRepository())) {
     return { repos: 0, notes: 0, canvases: 0, todos: 0, templates: 0 };
   }
 
@@ -917,7 +915,10 @@ export async function pullAllFromRepos(): Promise<PullResult> {
   let totalNotes = 0;
   let totalCanvases = 0;
   let totalTodos = 0;
+  let templates = 0;
   let reposProcessed = 0;
+  let firstError: unknown;
+  const templatesRepoPath = (await TemplateRepoPreferenceService.get())?.repoPath;
 
   for (const repo of repos) {
     const repoInfo = parseRepoPath(repo.path);
@@ -925,7 +926,14 @@ export async function pullAllFromRepos(): Promise<PullResult> {
 
     const branch = await resolveBranch(repo.path, repo.branch);
 
-    const sharedReader = await getRepoReader(repo.path, repoInfo.owner, repoInfo.repo, branch, repo.provider);
+    let sharedReader: RepoReader;
+    try {
+      sharedReader = await getRepoReader(repo.path, repoInfo.owner, repoInfo.repo, branch, repo.provider);
+    } catch (error) {
+      // Report it once the other repositories have had their turn.
+      firstError ??= error;
+      continue;
+    }
 
     const [notes, canvases, todos] = await Promise.all([
       pullNotesFromRepo(repoInfo.owner, repoInfo.repo, repo.path, branch, repo.provider, undefined, sharedReader),
@@ -936,9 +944,10 @@ export async function pullAllFromRepos(): Promise<PullResult> {
     totalNotes += notes;
     totalCanvases += canvases;
     totalTodos += todos;
+    if (repo.path === templatesRepoPath) templates = await pullTemplatesFromRepo(sharedReader);
     reposProcessed++;
   }
 
-  const templates = await pullTemplatesFromConfiguredRepo();
+  if (firstError) throw firstError;
   return { repos: reposProcessed, notes: totalNotes, canvases: totalCanvases, todos: totalTodos, templates };
 }

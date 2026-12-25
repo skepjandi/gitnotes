@@ -14,6 +14,14 @@ import type {
   GitHostUser,
   GitHostWriteService,
 } from './GitHost';
+import {
+  deleteHostSessionToken,
+  eraseLegacyHostTokenCopies,
+  readHostSessionToken,
+  writeHostSessionToken,
+} from './hostTokenStorage';
+
+const REPOS_PER_PAGE = 50;
 
 export interface GiteaLikeUser {
   id: number;
@@ -112,8 +120,6 @@ export class GiteaLikeHostService implements GitHostService, GitHostWriteService
   private token: string | null = null;
   private user: GiteaLikeUser | null = null;
   private baseUrl: string;
-  private readonly hostTokenMap = new Map<string, string>();
-  private readonly hostBaseUrlMap = new Map<string, string>();
 
   constructor(provider: 'gitea' | 'forgejo', baseUrl: string) {
     this.provider = provider;
@@ -136,13 +142,6 @@ export class GiteaLikeHostService implements GitHostService, GitHostWriteService
     return this.user;
   }
 
-  async storeHostCredentials(hostId: string, token: string, baseUrl: string): Promise<void> {
-    this.hostTokenMap.set(hostId, token);
-    this.hostBaseUrlMap.set(hostId, baseUrl);
-    await AsyncStorage.setItem(this.hostTokenKey(hostId), token);
-    await AsyncStorage.setItem(this.hostBaseUrlKey(hostId), baseUrl);
-  }
-
   private userKey(): string {
     return `@gitnotes:${this.provider}_user`;
   }
@@ -152,16 +151,10 @@ export class GiteaLikeHostService implements GitHostService, GitHostWriteService
   private baseKey(): string {
     return `@gitnotes:${this.provider}_base_url`;
   }
-  private hostTokenKey(hostId: string): string {
-    return `@gitnotes:${this.provider}:${hostId}_token`;
-  }
-  private hostBaseUrlKey(hostId: string): string {
-    return `@gitnotes:${this.provider}:${hostId}_base_url`;
-  }
-
   async initialize(): Promise<void> {
     try {
-      this.token = await AsyncStorage.getItem(this.tokenKey());
+      await eraseLegacyHostTokenCopies(this.provider);
+      this.token = await readHostSessionToken(this.tokenKey());
       if (!this.token) return;
       const storedBase = await AsyncStorage.getItem(this.baseKey());
       if (storedBase) this.setBaseUrl(storedBase);
@@ -201,7 +194,7 @@ export class GiteaLikeHostService implements GitHostService, GitHostWriteService
 
     this.token = token;
     this.setBaseUrl(nextBaseUrl);
-    await AsyncStorage.setItem(this.tokenKey(), token);
+    await writeHostSessionToken(this.tokenKey(), token);
     if (baseUrl) await AsyncStorage.setItem(this.baseKey(), this.baseUrl);
     this.user = user;
     await AsyncStorage.setItem(this.userKey(), JSON.stringify(user));
@@ -212,7 +205,7 @@ export class GiteaLikeHostService implements GitHostService, GitHostWriteService
     this.token = null;
     this.user = null;
     await AsyncStorage.removeItem(this.userKey());
-    await AsyncStorage.removeItem(this.tokenKey());
+    await deleteHostSessionToken(this.tokenKey());
     await AsyncStorage.removeItem(this.baseKey());
   }
 
@@ -414,15 +407,31 @@ export class GiteaLikeHostService implements GitHostService, GitHostWriteService
       }));
   }
 
+  /**
+   * Follows every page: servers cap a page at 50 repositories, or fewer if
+   * configured to. Stops at the first page without a new repository, which also
+   * covers a server or proxy that ignores `page`.
+   */
+  private async fetchAllRepositories(baseUrl: string, token: string | null): Promise<GiteaLikeRepo[] | null> {
+    const all = new Map<number, GiteaLikeRepo>();
+    for (let page = 1; ; page += 1) {
+      const batch = await this.authedFetch<GiteaLikeRepo[]>(
+        `${baseUrl}/user/repos?limit=${REPOS_PER_PAGE}&page=${page}`,
+        token,
+      );
+      if (!batch && page === 1) return null;
+      const known = all.size;
+      for (const repo of batch ?? []) all.set(repo.id, repo);
+      if (all.size === known) return [...all.values()];
+    }
+  }
+
   async listRepositories(hostId?: string): Promise<GitHostRepositoryResult[]> {
     let token = this.token;
     let baseUrl = this.baseUrl;
     let repositoryTokenTarget: ForgejoRepositoryTokenTarget | undefined;
     if (hostId) {
-      // Use AccountStorage as the source of truth for per-host credentials.
-      // This matches how the token is stored by upsertHostConnection and
-      // avoids depending on storeHostCredentials (which is never called in
-      // the production flow) or mismatched AsyncStorage key patterns.
+      // AccountStorage is the source of truth for per-host credentials.
       const [hostToken, hostConnection] = await Promise.all([
         AccountStorage.getHostToken(hostId),
         AccountStorage.getHostConnection(hostId),
@@ -445,7 +454,7 @@ export class GiteaLikeHostService implements GitHostService, GitHostWriteService
         );
         repos = repo ? [repo] : null;
       } else {
-        repos = await this.authedFetch<GiteaLikeRepo[]>(`${baseUrl}/user/repos`, token);
+        repos = await this.fetchAllRepositories(baseUrl, token);
       }
       if (!repos) {
         return [

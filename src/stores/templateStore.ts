@@ -7,21 +7,24 @@ import { TemplateRepoPreferenceService } from '../services/TemplateRepoPreferenc
 import { getActiveBranch } from '../services/git/activeBranchStore';
 import { useRepoStore } from './repoStore';
 
-async function syncTemplateToGitHubIfConfigured(template: NoteTemplate): Promise<void> {
+/** Writes the template to the configured repository and returns it with its file path. */
+async function syncTemplateToGitHubIfConfigured(template: NoteTemplate): Promise<NoteTemplate> {
   try {
     const templatesRepoPref = await TemplateRepoPreferenceService.get();
-    if (!templatesRepoPref) return;
+    if (!templatesRepoPref) return template;
 
     const repositories = useRepoStore.getState().repositories;
     const repoId = repositories.find((r) => r.path === templatesRepoPref.repoPath)?.id;
-    if (!repoId) return;
+    if (!repoId) return template;
 
     const activeBranchState = await getActiveBranch(repoId);
     const branch = activeBranchState?.activeBranch ?? 'main';
 
-    await syncTemplateToGitHub({ repoPath: templatesRepoPref.repoPath, branch, template });
+    const { filePath } = await syncTemplateToGitHub({ repoPath: templatesRepoPref.repoPath, branch, template });
+    return filePath ? { ...template, filePath } : template;
   } catch (error) {
     console.warn('[templateStore] GitHub sync failed:', error);
+    return template;
   }
 }
 
@@ -70,19 +73,17 @@ export const useTemplateStore = create<TemplateState>()((set, get) => ({
   },
 
   createTemplate: async (input) => {
-    const template: NoteTemplate = {
+    const template = await syncTemplateToGitHubIfConfigured({
       ...input,
       id: `custom-${generateId()}`,
       isCustom: true,
       createdAt: Date.now(),
       updatedAt: Date.now(),
-    };
+    });
 
     const next = [...get().customTemplates, template];
     await StorageService.saveCustomTemplates(next);
     set({ customTemplates: next });
-
-    await syncTemplateToGitHubIfConfigured(template);
 
     return template;
   },
@@ -91,13 +92,11 @@ export const useTemplateStore = create<TemplateState>()((set, get) => ({
     const current = get().customTemplates.find((t) => t.id === id);
     if (!current) return;
 
-    const merged: NoteTemplate = { ...current, ...updates, updatedAt: Date.now() };
+    const merged = await syncTemplateToGitHubIfConfigured({ ...current, ...updates, updatedAt: Date.now() });
 
     const next = get().customTemplates.map((t) => (t.id === id ? merged : t));
     await StorageService.saveCustomTemplates(next);
     set({ customTemplates: next });
-
-    await syncTemplateToGitHubIfConfigured(merged);
   },
 
   deleteTemplate: async (id) => {

@@ -37,6 +37,7 @@ jest.mock('expo-image-picker', () => ({
     assets: [{ uri: 'file:///tmp/pick.png', mimeType: 'image/png', fileName: 'pick.png', width: 10, height: 10 }],
   })),
   launchCameraAsync: jest.fn(),
+  UIImagePickerPreferredAssetRepresentationMode: { Compatible: 'compatible' },
   requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
 }));
 jest.mock('react-native-marked', () => {

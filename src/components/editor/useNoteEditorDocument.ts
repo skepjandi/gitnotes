@@ -133,7 +133,7 @@ export function useNoteEditorDocument({
 }: NoteEditorDocumentParams) {
   const { t } = useTranslation();
   const [title, setTitle] = useState(initialTitle ?? '');
-  const { state: content, setState: setContent, undo, redo, canUndo, canRedo } = useUndo(initialContent ?? '');
+  const { state: content, setState: setContent, reset: resetContent, undo, redo, canUndo, canRedo } = useUndo(initialContent ?? '');
   const [repo, setRepo] = useState<string | undefined>(initialRepo);
   const [branch, setBranch] = useState<string | undefined>(initialBranch);
   const [commit, setCommit] = useState<string | undefined>();
@@ -260,7 +260,7 @@ export function useNoteEditorDocument({
     hydratedNoteIdRef.current = noteId;
 
     setTitle(existingNote.title);
-    setContent(existingNote.content);
+    resetContent(existingNote.content);
     setRepo(existingNote.repo);
     setBranch(existingNote.branch);
     setCommit(existingNote.commit);
@@ -272,7 +272,7 @@ export function useNoteEditorDocument({
     setNoteFormat(existingNote.format ?? 'markdown');
     setTags(existingNote.tags || []);
     setAttachments(existingNote.attachments || []);
-  }, [noteId, setContent, activeAccountId, notes]);
+  }, [noteId, resetContent, activeAccountId, notes]);
 
   const handleTitleChange = useCallback((text: string) => {
     setTitle(text);
@@ -511,7 +511,7 @@ export function useNoteEditorDocument({
               const existingNote = getNoteById(noteId);
               if (existingNote) {
                 setTitle(existingNote.title);
-                setContent(existingNote.content);
+                resetContent(existingNote.content);
                 setRepo(existingNote.repo);
                 setBranch(existingNote.branch);
                 setCommit(existingNote.commit);
@@ -531,7 +531,7 @@ export function useNoteEditorDocument({
     } else {
       navigation.goBack();
     }
-  }, [hasChanges, title, content, noteId, getNoteById, setContent, navigation]);
+  }, [hasChanges, title, content, noteId, getNoteById, resetContent, navigation]);
 
   const handleUndo = useCallback(() => {
     if (!canUndo) return;

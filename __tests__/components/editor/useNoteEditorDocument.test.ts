@@ -26,17 +26,6 @@ jest.mock('@/services/GitService', () => ({
   },
 }));
 
-jest.mock('@/utils/useUndo', () => ({
-  useUndo: (initial: string) => ({
-    state: initial,
-    setState: jest.fn(),
-    undo: jest.fn(),
-    redo: jest.fn(),
-    canUndo: false,
-    canRedo: false,
-  }),
-}));
-
 jest.mock('@/hooks/useHardWrap', () => ({
   useHardWrap: () => ({ hardWrapEnabled: false }),
   applyHardWrap: (content: string) => content,
@@ -237,5 +226,34 @@ describe('useNoteEditorDocument folderPath defaults', () => {
 
     // After cancel, folderPath should be restored to 'notes' (from filePath 'notes/cancel.md')
     expect(result.current.folderPath).toBe('notes');
+  });
+});
+
+describe('useNoteEditorDocument undo history', () => {
+  const openNote = () => {
+    const note = createExistingNote({ content: 'Body' });
+    const rendered = renderHook(() =>
+      useNoteEditorDocument(createParams({ noteId: note.id, notes: [note], getNoteById: () => note }) as never),
+    );
+    expect(rendered.result.current.content).toBe('Body');
+    return rendered.result;
+  };
+
+  it('has nothing to undo right after opening a note', () => {
+    const editor = openNote();
+
+    expect(editor.current.canUndo).toBe(false);
+    act(() => editor.current.handleUndo());
+    expect(editor.current.content).toBe('Body');
+  });
+
+  it('undoes edits back to the saved text and no further', () => {
+    const editor = openNote();
+
+    act(() => editor.current.handleContentChange('Body, edited'));
+    act(() => editor.current.handleUndo());
+
+    expect(editor.current.content).toBe('Body');
+    expect(editor.current.canUndo).toBe(false);
   });
 });

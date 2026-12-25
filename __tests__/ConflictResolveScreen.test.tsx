@@ -120,6 +120,18 @@ describe('ConflictResolveScreen', () => {
     expect(screen.getByTestId('conflict-resolve.editor').props.value).toBe('local\nremote');
   });
 
+  it('does not offer to join both versions of a JSON file', async () => {
+    mockRepositories = [{ id: 'repo-1', path: 'owner/repo', name: 'repo', branch: 'main' }];
+    (GitEngine.getConflictBlobs as jest.Mock).mockResolvedValue({ ours: '{}', theirs: '{"a":1}', base: '' });
+    (useNavigation as jest.Mock).mockReturnValue({ goBack: jest.fn(), navigate: jest.fn() });
+    (useRoute as jest.Mock).mockReturnValue({ params: { repoId: 'repo-1', path: 'todos/buy-milk.json' } });
+
+    const screen = render(<ConflictResolveScreen />);
+
+    await waitFor(() => expect(screen.getByTestId('conflict-resolve.accept-ours')).toBeTruthy());
+    expect(screen.queryByTestId('conflict-resolve.accept-both')).toBeNull();
+  });
+
   it('does not offer CRDT merge unless the repository opted in', async () => {
     mockRepositories = [{ id: 'repo-1', path: 'owner/repo', name: 'repo', branch: 'main' }];
     (GitEngine.getConflictBlobs as jest.Mock).mockResolvedValue({ ours: 'a', theirs: 'b', base: '' });

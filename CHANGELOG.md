@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(git): committing no longer fails while the app checks the repository
+
+**What:** Committing or marking a conflict as resolved at the moment the app was refreshing the repository status failed with "repository is busy" and a long device path. The commit now waits up to 10 seconds, and the message is readable if that is not enough. "Accept both" is no longer offered for todos and canvases, where it produced a broken file.
+
 ### fix(notes): syncing repairs a note's format and takes over a removed color
 
 **What:** A note whose format had been changed by an older version without renaming its file kept the wrong format for good, and every save put a Neorg or Org header into its Markdown file. The format now follows the file. A color removed on one device no longer stays on the others.

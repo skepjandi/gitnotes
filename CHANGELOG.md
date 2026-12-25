@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notes): ask before deleting a note from its menu
+
+**What:** "Delete" in the menu of a long press removed the note at once, right below "Duplicate". It now asks first, like the home screen and deleting several notes do.
+
 ### fix(site): published notes no longer show their tags and color settings
 
 **What:** A Neorg note with tags or a color was published with its whole `@document.meta` block, also when showing tags was off, and a colored Org note with the line `#+COLOR: pink`, both on the page and in its excerpt.

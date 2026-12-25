@@ -188,7 +188,6 @@ export default function NotesListScreen() {
 
   const clearSelection = useCallback(() => setSelectedIds(new Set()), []);
 
-  const closeOpenSwipeable = useCallback(() => {/* noop */}, []);
 
   const {
     filters,
@@ -273,7 +272,7 @@ export default function NotesListScreen() {
   const {
     handleNotePress,
     handleColorSelect,
-    handleDeleteNote,
+    confirmDeleteNote,
     handleNoteLongPress,
     handleTogglePin,
     handleExport,
@@ -282,7 +281,6 @@ export default function NotesListScreen() {
   } = useNotesListNoteActions({
     navigation,
     isConnected,
-    closeOpenSwipeable,
     createNote,
     deleteNote,
     togglePin,
@@ -604,9 +602,7 @@ export default function NotesListScreen() {
         onShare={handleExport}
         onPickColor={handleOpenColorPicker}
         onDuplicate={handleDuplicate}
-        onDelete={async (note) => {
-          await handleDeleteNote(note);
-        }}
+        onDelete={confirmDeleteNote}
       />
 
       <ColorPicker

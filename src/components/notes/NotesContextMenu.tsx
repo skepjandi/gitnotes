@@ -32,7 +32,7 @@ interface NotesContextMenuProps {
   onShare: (note: Note, format: ShareFormat) => Promise<void>;
   onPickColor: (note: Note) => void;
   onDuplicate: (note: Note) => Promise<void>;
-  onDelete: (note: Note) => Promise<void>;
+  onDelete: (note: Note) => void;
 }
 
 export function NotesContextMenu({
@@ -103,7 +103,7 @@ export function NotesContextMenu({
                       label: 'Delete',
                       destructive: true,
                       testID: 'notes-context-menu.item.delete',
-                      onPress: async () => onDelete(note),
+                      onPress: () => onDelete(note),
                     },
                   ],
                 },

@@ -277,15 +277,18 @@ export default function ConflictResolveScreen() {
                   >
                     Accept theirs
                   </Button>
-                  <Button
-                    size="sm"
-                    variant={selectedChoice === 'both' ? 'primary' : 'outline'}
-                    disabled={resolving}
-                    onPress={() => handleChoice('both')}
-                    testID="conflict-resolve.accept-both"
-                  >
-                    Accept both
-                  </Button>
+                  {/* Two JSON documents after each other are not a valid todo or canvas. */}
+                  {!path.endsWith('.json') && (
+                    <Button
+                      size="sm"
+                      variant={selectedChoice === 'both' ? 'primary' : 'outline'}
+                      disabled={resolving}
+                      onPress={() => handleChoice('both')}
+                      testID="conflict-resolve.accept-both"
+                    >
+                      Accept both
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant={selectedChoice === 'edit' ? 'primary' : 'outline'}

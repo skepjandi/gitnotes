@@ -150,9 +150,10 @@ Line-level partial staging — stage only selected diff hunks.
 
 Creates a commit with the staged changes.
 
-If another native Git operation currently holds the repository lock, the commit
-fails promptly with a busy error instead of waiting indefinitely. Callers should
-surface that error and let the user retry after the active operation completes.
+The native commit fails at once with a busy error while another operation holds the
+repository lock. The wrapper retries for up to 10 seconds, so a short status check does
+not get in the way, and then throws a readable error instead of waiting for a long fetch
+or push. Callers should surface that error and let the user retry.
 
 **Parameters:**
 - `repoPath` — local repository path

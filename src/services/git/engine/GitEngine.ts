@@ -735,11 +735,33 @@ export async function stageFileLines(
 }
 
 /** Create a commit from the staged index with `author` as identity. */
+const COMMIT_BUSY_RETRY_MS = 250;
+const COMMIT_BUSY_TIMEOUT_MS = 10_000;
+
+/**
+ * The engine refuses to commit while another operation holds the repository,
+ * which a background status check does for a moment. Wait for those, but not
+ * for a long fetch or push.
+ */
 export async function commit(repoPath: string, message: string, author: Author): Promise<CommitInfo> {
   if (!GitEngineModule) {
     throw new Error('GitEngine native module unavailable: cannot commit');
   }
-  return run(() => GitEngineModule!.commit(repoPath, message, author.name, author.email), { id: '', message: '', author: { name: '', email: '' }, timestamp: 0, parentCount: 0, authorTime: 0 });
+  const deadline = Date.now() + COMMIT_BUSY_TIMEOUT_MS;
+  for (;;) {
+    try {
+      return await GitEngineModule.commit(repoPath, message, author.name, author.email);
+    } catch (error) {
+      const normalized = normalizeError(error);
+      if (!/repository is busy/i.test(normalized.message)) throw normalized;
+      if (Date.now() >= deadline) {
+        throw Object.assign(new Error('The repository is busy with another Git operation. Try again when it has finished.'), {
+          corruption: false,
+        });
+      }
+      await new Promise((resolve) => setTimeout(resolve, COMMIT_BUSY_RETRY_MS));
+    }
+  }
 }
 
 export async function log(repoPath: string, limit = 50, skip = 0): Promise<CommitInfo[]> {

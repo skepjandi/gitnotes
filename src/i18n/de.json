@@ -1749,5 +1749,23 @@
     "clean": "Arbeitsverzeichnis sauber",
     "commitPlaceholder": "Commit-Nachricht",
     "commit": "Commit ({{count}})"
+  },
+  "gitMessages": {
+    "noRepository": "Kein Repository verbunden",
+    "addRepository": "Füge eines in den Einstellungen hinzu.",
+    "staged_one": "{{count}} Datei vorgemerkt",
+    "staged_other": "{{count}} Dateien vorgemerkt",
+    "committed": "Änderungen committet",
+    "pushed": "Alles ist gepusht",
+    "missingAuthor": "Dein Name fehlt",
+    "missingAuthorBody": "Gib Name und E-Mail für Commits in {{repo}} ein.",
+    "commitFailed": "Commit fehlgeschlagen",
+    "pushFailed": "Push fehlgeschlagen",
+    "loginNeeded": "Kein Zugriff",
+    "checkCredentials": "{{repo}} hat deine Anmeldung nicht akzeptiert. Prüfe das Konto und sein Token in den Einstellungen.",
+    "conflicts": "Änderungen kollidieren",
+    "conflictsBody": "Dieselben Zeilen wurden auf einem anderen Gerät geändert. Wähle, was bleiben soll, und pushe erneut.",
+    "hint": "Tipp: Tippe auf den Git-Button",
+    "hintBody": "Er öffnet deine Änderungen. Halte ihn gedrückt, um sie in einem Zug zu committen und zu pushen."
   }
 }

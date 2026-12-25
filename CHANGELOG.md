@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(git): the Git button says what happened
+
+**What:** Messages of the Git button and of the Commits tab, such as "Push failed" or a missing name for commits, were never shown, so a failed upload looked like nothing had happened. They now appear at the top of the screen, in all languages. A conflict in the only connected repository now opens the conflict screen, as it did with several repositories.
+
 ### fix(sync): a push that merges changes from the server shows them
 
 **What:** When the server had new commits, pushing merged them into the repository, but the app kept showing the old notes until the next sync, and editing one of them undid the change of the other device. They are now read right after the push. The Git button also reported "Push failed" for such a push although it had worked.

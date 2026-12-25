@@ -39,6 +39,7 @@ import { ReminderService } from './src/services/ReminderService';
 import { StartupSyncGate } from './src/components/StartupSyncGate';
 import { GitHubActivityIndicator } from './src/components/GitHubActivityIndicator';
 import { SyncBlockOverlay } from './src/components/ui/SyncBlockOverlay';
+import { ToastHost } from './src/components/ui/toast';
 import { bootstrapStorage } from './src/services/StorageBootstrap';
 import { hydrate as hydrateGitOperationRegistry } from './src/stores/gitOperationStore';
 import { useRenderStyleStore } from './src/stores/renderStyleStore';
@@ -233,6 +234,7 @@ export function AppRoot({
                             </StartupSyncGate>
                             <GitHubActivityIndicator />
                             <SyncBlockOverlay />
+                            <ToastHost />
                             <BiometricLockScreen />
                           </BiometricLockProvider>
                         </ViewModeProvider>

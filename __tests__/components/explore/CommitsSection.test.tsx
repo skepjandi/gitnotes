@@ -80,12 +80,11 @@ jest.mock('@/contexts/ThemeContext', () => ({
   }),
 }));
 
-jest.mock('@/components/ui/toast', () => ({
-  Toast: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  ToastDescription: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  ToastTitle: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  useToast: jest.fn(),
-}));
+jest.mock('@/components/ui/toast', () => ({ showToast: jest.fn() }));
+jest.mock('react-i18next', () => {
+  const t = (key: string) => key;
+  return { useTranslation: () => ({ t }) };
+});
 
 jest.mock('@/components/ui/Button', () => ({
   Button: ({
@@ -113,7 +112,7 @@ import { CommitsSection } from '@/components/explore/CommitsSection';
 import * as GitEngine from '@/services/git/engine/GitEngine';
 import { GitFsService } from '@/services/git/GitFsService';
 import { syncNow } from '@/services/git/manualSync';
-import { useToast } from '@/components/ui/toast';
+import { showToast } from '@/components/ui/toast';
 
 const mockRepo = {
   id: 'test-repo-id',
@@ -178,8 +177,6 @@ describe('CommitsSection push', () => {
   });
 
   it('shows a readable error when native push returns an empty failure message', async () => {
-    const show = jest.fn();
-    (useToast as jest.Mock).mockReturnValue({ show });
     (GitEngine.pushWithIntegrate as jest.Mock).mockResolvedValue({
       ok: false,
       kind: 'Error',
@@ -195,16 +192,15 @@ describe('CommitsSection push', () => {
     await waitFor(() => expect(getByTestId('explore.commits.push')).toBeTruthy());
     fireEvent.press(getByTestId('explore.commits.push'));
 
-    await waitFor(() => expect(show).toHaveBeenCalled());
-    const renderToast = show.mock.calls[0][0].render;
-    const toast = renderToast({ id: 'push-failure' });
-    expect(toast.props.action).toBe('error');
-    expect(toast.props.children[1].props.children).toBe('Push failed — check credentials');
+    await waitFor(() => expect(showToast).toHaveBeenCalled());
+    expect(showToast).toHaveBeenCalledWith({
+      action: 'error',
+      title: 'gitMessages.pushFailed',
+      description: 'Push failed — check credentials',
+    });
   });
 
   it('imports the remote commits a push took over', async () => {
-    const show = jest.fn();
-    (useToast as jest.Mock).mockReturnValue({ show });
     (GitEngine.pushWithIntegrate as jest.Mock).mockResolvedValue({
       ok: true,
       kind: 'Rebased',
@@ -219,15 +215,13 @@ describe('CommitsSection push', () => {
     );
     fireEvent.press(await waitFor(() => getByTestId('explore.commits.push')));
 
-    await waitFor(() => expect(show).toHaveBeenCalled());
+    await waitFor(() => expect(showToast).toHaveBeenCalled());
     expect(syncNow).toHaveBeenCalledWith({ repos: [mockRepo.path] });
-    expect(show.mock.calls[0][0].render({ id: 'x' }).props.action).toBe('success');
+    expect(showToast).toHaveBeenCalledWith({ action: 'success', title: 'gitMessages.pushed' });
   });
 
   it('shows an actionable alert when native push rejects', async () => {
-    const show = jest.fn();
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-    (useToast as jest.Mock).mockReturnValue({ show });
     (GitEngine.pushWithIntegrate as jest.Mock).mockRejectedValue(new Error('No credentials found for repo test-repo-id'));
 
     const { getByTestId } = render(
@@ -243,8 +237,6 @@ describe('CommitsSection push', () => {
   });
 
   it('explains how to fix Forgejo permission failures returned by native push', async () => {
-    const show = jest.fn();
-    (useToast as jest.Mock).mockReturnValue({ show });
     (GitEngine.pushWithIntegrate as jest.Mock).mockResolvedValue({
       ok: false,
       kind: 'Error',
@@ -260,18 +252,14 @@ describe('CommitsSection push', () => {
     await waitFor(() => expect(getByTestId('explore.commits.push')).toBeTruthy());
     fireEvent.press(getByTestId('explore.commits.push'));
 
-    await waitFor(() => expect(show).toHaveBeenCalled());
-    const renderToast = show.mock.calls[0][0].render;
-    const toast = renderToast({ id: 'forgejo-permission-failure' });
-    expect(toast.props.children[1].props.children).toBe(
-      'Grant the Forgejo account/token write permission for owner/test-repo.',
+    await waitFor(() => expect(showToast).toHaveBeenCalled());
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: 'Grant the Forgejo account/token write permission for owner/test-repo.' }),
     );
   });
 
   it('explains how to fix Forgejo permission failures thrown by native push', async () => {
-    const show = jest.fn();
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-    (useToast as jest.Mock).mockReturnValue({ show });
     (GitEngine.pushWithIntegrate as jest.Mock).mockRejectedValue(new Error('HTTP 403 Forbidden'));
 
     const { getByTestId } = render(

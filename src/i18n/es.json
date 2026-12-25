@@ -1751,5 +1751,23 @@
     "clean": "Árbol de trabajo limpio",
     "commitPlaceholder": "Mensaje del commit",
     "commit": "Commit ({{count}})"
+  },
+  "gitMessages": {
+    "noRepository": "Ningún repositorio conectado",
+    "addRepository": "Añade uno en Ajustes.",
+    "staged_one": "{{count}} archivo preparado",
+    "staged_other": "{{count}} archivos preparados",
+    "committed": "Cambios confirmados",
+    "pushed": "Todo está subido",
+    "missingAuthor": "Falta tu nombre",
+    "missingAuthorBody": "Escribe un nombre y un correo para los commits de {{repo}}.",
+    "commitFailed": "Error al confirmar",
+    "pushFailed": "Error al subir",
+    "loginNeeded": "Sin acceso",
+    "checkCredentials": "{{repo}} no aceptó tu inicio de sesión. Revisa la cuenta y su token en Ajustes.",
+    "conflicts": "Hay cambios en conflicto",
+    "conflictsBody": "Las mismas líneas se cambiaron en otro dispositivo. Elige qué conservar y vuelve a subir.",
+    "hint": "Consejo: toca el botón de Git",
+    "hintBody": "Abre tus cambios. Mantenlo pulsado para confirmarlos y subirlos de una vez."
   }
 }

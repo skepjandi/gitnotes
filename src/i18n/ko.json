@@ -1749,5 +1749,23 @@
     "clean": "작업 트리가 깨끗합니다",
     "commitPlaceholder": "커밋 메시지",
     "commit": "커밋 ({{count}})"
+  },
+  "gitMessages": {
+    "noRepository": "연결된 저장소가 없습니다",
+    "addRepository": "설정에서 추가하세요.",
+    "staged_one": "파일 {{count}}개를 스테이징했습니다",
+    "staged_other": "파일 {{count}}개를 스테이징했습니다",
+    "committed": "변경 사항을 커밋했습니다",
+    "pushed": "모두 푸시했습니다",
+    "missingAuthor": "이름이 없습니다",
+    "missingAuthorBody": "{{repo}} 커밋에 사용할 이름과 이메일을 입력하세요.",
+    "commitFailed": "커밋하지 못했습니다",
+    "pushFailed": "푸시하지 못했습니다",
+    "loginNeeded": "접근할 수 없습니다",
+    "checkCredentials": "{{repo}}에서 로그인을 거부했습니다. 설정에서 계정과 토큰을 확인하세요.",
+    "conflicts": "변경 사항이 충돌합니다",
+    "conflictsBody": "다른 기기에서 같은 줄이 변경되었습니다. 남길 내용을 고른 뒤 다시 푸시하세요.",
+    "hint": "팁: Git 버튼을 탭하세요",
+    "hintBody": "변경 사항을 엽니다. 길게 누르면 한 번에 커밋하고 푸시합니다."
   }
 }

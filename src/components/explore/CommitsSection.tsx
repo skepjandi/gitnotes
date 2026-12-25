@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Pressable, RefreshControl, View } from 'react
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/text';
 import { Button, ButtonText } from '@/components/ui/Button';
@@ -11,7 +12,7 @@ import * as GitEngine from '@/services/git/engine/GitEngine';
 import type { CommitInfo } from '@/services/git/engine/GitEngine';
 import { GitFsService } from '@/services/git/GitFsService';
 import { syncNow } from '@/services/git/manualSync';
-import { Toast, ToastDescription, ToastTitle, useToast } from '@/components/ui/toast';
+import { showToast } from '@/components/ui/toast';
 import type { RootStackParamList } from '@/navigation/types';
 import { relativeTime, type SectionProps } from './exploreShared';
 import { useTokens } from '@/contexts/ThemeContext';
@@ -30,7 +31,7 @@ function formatPushFailure(message: string, provider: string | undefined, repoPa
 
 export function CommitsSection({ repo, active, chromeTopInset = 0, refreshStatus, branchInvalidationKey = 0 }: SectionProps) {
   const navigation = useNavigation<NavigationProp>();
-  const toast = useToast();
+  const { t } = useTranslation();
   const { colors } = useTokens();
   const [commits, setCommits] = useState<CommitInfo[]>([]);
   const [loading, setLoading] = useState(false);
@@ -104,30 +105,12 @@ export function CommitsSection({ repo, active, chromeTopInset = 0, refreshStatus
         );
       } else if (result.pushed || result.integrated) {
         if (result.integrated) await syncNow({ repos: [repo.path] });
-        toast.show({
-          placement: 'top',
-          duration: 4200,
-          render: ({ id }: { id: string }) => (
-            <Toast action="success" nativeID={`commits-push-toast-${id}`}>
-              <ToastTitle>Pushed</ToastTitle>
-              <ToastDescription>{result.message}</ToastDescription>
-            </Toast>
-          ),
-        });
+        showToast({ action: 'success', title: t('gitMessages.pushed') });
         await loadInitial();
         await refreshStatus?.();
       } else {
         const message = formatPushFailure(result.message, repo.provider, repo.path);
-        toast.show({
-          placement: 'top',
-          duration: 4200,
-          render: ({ id }: { id: string }) => (
-            <Toast action="error" nativeID={`commits-push-toast-${id}`}>
-              <ToastTitle>Push failed</ToastTitle>
-              <ToastDescription>{message}</ToastDescription>
-            </Toast>
-          ),
-        });
+        showToast({ action: 'error', title: t('gitMessages.pushFailed'), description: message });
       }
     } catch (caught) {
       const message = formatPushFailure(
@@ -136,20 +119,10 @@ export function CommitsSection({ repo, active, chromeTopInset = 0, refreshStatus
         repo.path,
       );
       Alert.alert('Push failed', message);
-      toast.show({
-        placement: 'top',
-        duration: 4200,
-        render: ({ id }: { id: string }) => (
-          <Toast action="error" nativeID={`commits-push-toast-${id}`}>
-            <ToastTitle>Push failed</ToastTitle>
-            <ToastDescription>{message}</ToastDescription>
-          </Toast>
-        ),
-      });
     } finally {
       setPushing(false);
     }
-  }, [loading, pushing, repo.localPath, repo.branch, repo.id, navigation, toast]);
+  }, [loading, pushing, repo.localPath, repo.branch, repo.id, navigation, t]);
 
   useFocusEffect(
     useCallback(() => {

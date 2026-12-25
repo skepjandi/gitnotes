@@ -1,4 +1,5 @@
 import type { Note } from '../../../src/models/Note';
+import { applyNoteColorToContent, applyNoteTagsToContent } from '../../../src/services/NoteGitHubSyncService';
 import { buildSite, renderPreviewPage, resolveSitePath } from '../../../src/services/site/siteBuilder';
 import { buildSiteCss } from '../../../src/services/site/siteCss';
 import { applySitePreset, applySiteAccent, createDefaultSiteConfig } from '../../../src/services/site/siteThemes';
@@ -78,6 +79,16 @@ describe('buildSite', () => {
     expect(asset?.content).toEqual({ kind: 'base64', base64: PNG });
     expect(text(artifact, 'notes/pic.html')).toContain(`src="../${asset!.path}"`);
     expect(renderPreviewPage(artifact, 'notes/pic.html')).toContain(`data:image/png;base64,${PNG}`);
+  });
+
+  it.each(['markdown', 'org', 'neorg'] as const)('does not publish the tags and color the app stores in %s', async (format) => {
+    const content = applyNoteColorToContent(applyNoteTagsToContent('Visible text', format, ['private']), format, 'pink');
+    const artifact = await buildSite([note({ title: 'Colored', format, content, color: 'pink' })], config);
+
+    const page = text(artifact, 'notes/colored.html');
+    expect(content).toContain('pink');
+    expect(page).toContain('Visible text');
+    expect(page + text(artifact, 'index.html')).not.toMatch(/pink|private|document\.meta/);
   });
 
   it('renders org and neorg notes without leaking markup injection', async () => {

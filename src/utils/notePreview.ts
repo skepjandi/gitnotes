@@ -8,7 +8,7 @@ function stripFrontMatter(text: string): string {
   return trimmed.slice(close + 4);
 }
 
-function stripNeorgMeta(text: string): string {
+export function stripNeorgMeta(text: string): string {
   if (!text.trimStart().startsWith('@document.meta')) return text;
   const lines = text.split('\n');
   const endIdx = lines.findIndex((l, i) => i > 0 && l.trim() === '@end');

@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(site): published notes no longer show their tags and color settings
+
+**What:** A Neorg note with tags or a color was published with its whole `@document.meta` block, also when showing tags was off, and a colored Org note with the line `#+COLOR: pink`, both on the page and in its excerpt.
+
 ### fix(a11y): settings switches have a name and a state
 
 **What:** VoiceOver and TalkBack read most switches in Settings, among them dark mode, Face ID lock, SSH, background sync and AI, without saying what they control or whether they are on. All switches now do both, and settings rows that open something are announced as buttons.

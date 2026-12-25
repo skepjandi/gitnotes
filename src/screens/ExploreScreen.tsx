@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AppState,
-  AppStateStatus,
   Dimensions,
   FlatList,
   Pressable,
@@ -27,9 +25,6 @@ import { useGitRepoStatus } from '@/hooks/useGitRepoStatus';
 import { useAllReposStatus } from '@/hooks/useAllReposStatus';
 import { useRepoStore } from '@/stores/repoStore';
 import { GitFsService } from '@/services/git/GitFsService';
-import { GitSyncGate } from '@/services/git/GitSyncGate';
-import { pushWithForce } from '@/services/git/recovery';
-import { AuthService } from '@/services/AuthService';
 
 import { LastUsedRepoService } from '@/services/LastUsedRepoService';
 import { useGitButtonActionStore } from '@/stores/gitButtonActionStore';
@@ -123,7 +118,7 @@ export default function ExploreScreen() {
 
   const { status, refresh: refreshStatus } = useGitRepoStatus(
     repo?.id ?? null,
-    repo?.path ?? null,
+    repo?.localPath ?? null,
   );
 
   useFocusEffect(
@@ -146,47 +141,6 @@ export default function ExploreScreen() {
       if (state?.activeBranch) setActiveBranch(state.activeBranch);
     });
   }, [repo?.id]);
-
-  // Auto-push idle timer: if unpushed commits exist and last push was >3 min ago, push silently in background.
-  const lastPushTimeRef = useRef<number>(Date.now());
-  useEffect(() => {
-    if (!repo) return;
-
-    const tryAutoPush = async () => {
-      if (GitSyncGate.isCycleHeld()) return;
-      if (!status || status.ahead <= 0) return;
-      if (Date.now() - lastPushTimeRef.current <= 180_000) return;
-
-      const token = await AuthService.getToken();
-      if (!token) return;
-
-      try {
-        await pushWithForce({
-          repoPath: repo.path,
-          branch: status.currentBranch ?? 'main',
-          token,
-        });
-        lastPushTimeRef.current = Date.now();
-      } catch {
-        // Silently ignore push errors — will retry on next interval.
-      }
-    };
-
-    const interval = setInterval(tryAutoPush, 60_000);
-
-    const handleAppStateChange = (nextState: AppStateStatus) => {
-      if (nextState === 'active') {
-        lastPushTimeRef.current = Date.now();
-      }
-    };
-
-    const appStateSub = AppState.addEventListener('change', handleAppStateChange);
-
-    return () => {
-      clearInterval(interval);
-      appStateSub.remove();
-    };
-  }, [repo, status]);
 
   const onChanged = useCallback(() => {
     void refreshStatus();

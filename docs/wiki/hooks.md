@@ -4,11 +4,11 @@
 
 ## Git / Sync Hooks
 
-### `useGitRepoStatus(repoPath?: string)`
+### `useGitRepoStatus(repoId: string | null, repoPath: string | null, pollMs?: number)`
 
-**Purpose:** Returns current sync status, pending changes count, last sync time for a repo.
+**Purpose:** Polls the engine for the current branch and the ahead/behind counts of one repo. `repoPath` is the working tree on disk (`RepoLike.localPath`), not the `owner/repo` path.
 
-**Returns:** `{ isDirty, unpushedCount, lastSyncAt, isSyncing }`
+**Returns:** `{ status, ahead, behind, loading, refresh }`
 
 **Source:** `src/hooks/useGitRepoStatus.ts`
 

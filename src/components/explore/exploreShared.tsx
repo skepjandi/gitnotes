@@ -13,7 +13,6 @@ export interface RepoLike {
   provider?: GitHostProvider;
   hostId?: string;
   full_name?: string;
-  lastSyncedAt?: number | null;
   remoteUrl?: string;
   accountId?: string;
 }

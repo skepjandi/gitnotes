@@ -529,6 +529,7 @@ export default function NotesListScreen() {
 
       <BlurSource style={{ flex: 1 }}>
         <FlatList
+          keyboardShouldPersistTaps="handled"
           ref={listRef}
           data={displayNotes}
           renderItem={renderNote}

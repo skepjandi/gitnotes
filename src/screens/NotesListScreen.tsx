@@ -40,6 +40,7 @@ import { useResponsive } from '../hooks/useResponsive';
 import { useGitHubActivityStore } from '../stores/githubActivityStore';
 import { useReminderStore } from '../stores/reminderStore';
 import { useTranslation } from 'react-i18next';
+import { showSyncFailedAlert } from '../utils/syncFailedAlert';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -381,13 +382,14 @@ export default function NotesListScreen() {
         HapticService.success();
       } else {
         HapticService.warning();
+        if (result.error !== 'already-running') showSyncFailedAlert(t, result.uncommittedRepo);
       }
     } finally {
       clearTimeout(safetyTimeout);
       isPullRefreshingRef.current = false;
       setIsPullRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   const handleViewModeChange = useCallback(
     (mode: ViewMode) => {

@@ -7,6 +7,7 @@ import { parseRepoPath } from '../../utils/gitPathParser';
 import { StorageService } from '../StorageService';
 import { telemetryService } from '../TelemetryService';
 import type { PullResult } from '../RepoPullService';
+import { UncommittedChangesError } from './UncommittedChangesError';
 
 /**
  * Single manual-sync entry point ("sync now") for user-facing pulls:
@@ -42,6 +43,8 @@ export interface SyncNowOptions {
 export interface SyncNowResult {
   ok: boolean;
   error?: string;
+  /** Repository whose uncommitted changes made the pull fail. */
+  uncommittedRepo?: string;
 }
 
 const SYNC_TIMEOUT_MS = 60_000;
@@ -140,7 +143,11 @@ export async function syncNow(options?: SyncNowOptions): Promise<SyncNowResult> 
     return { ok: true };
   } catch (error) {
     console.warn('[Sync] syncNow failed:', error);
-    return { ok: false, error: error instanceof Error ? error.message : 'Sync failed' };
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'Sync failed',
+      uncommittedRepo: error instanceof UncommittedChangesError ? error.repoPath : undefined,
+    };
   } finally {
     if (timeoutId !== null) clearTimeout(timeoutId);
     running = false;

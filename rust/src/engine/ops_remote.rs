@@ -166,18 +166,18 @@ pub fn pull_repo(
             });
         }
 
-        let has_local_changes = has_local_changes(&repo)?;
-
         if analysis.is_fast_forward() {
-            if has_local_changes {
-                return Ok(PullResult {
-                    kind: PullKind::Dirty,
-                    message: "working tree has uncommitted changes; fast-forward skipped"
-                        .to_string(),
-                    conflicts: Vec::new(),
-                });
+            match fast_forward(&repo, &tracking, &fetch_commit, branch) {
+                Err(e) if e.code() == git2::ErrorCode::Conflict => {
+                    return Ok(PullResult {
+                        kind: PullKind::Dirty,
+                        message: "uncommitted changes would be overwritten; fast-forward skipped"
+                            .to_string(),
+                        conflicts: Vec::new(),
+                    });
+                }
+                result => result?,
             }
-            fast_forward(&repo, &tracking, &fetch_commit, branch)?;
             return Ok(PullResult {
                 kind: PullKind::FastForward,
                 message: format!("fast-forwarded {} to {}", branch, fetch_commit.id()),
@@ -186,7 +186,7 @@ pub fn pull_repo(
         }
 
         if analysis.is_normal() {
-            if has_local_changes {
+            if has_local_changes(&repo)? {
                 return Ok(PullResult {
                     kind: PullKind::Dirty,
                     message: "working tree has uncommitted changes; merge skipped".to_string(),
@@ -659,25 +659,25 @@ fn fetch_repo_unlocked(
         .map_err(EngineError::Git)
 }
 
+/// Move `branch` and the working tree to `fetch_commit`. Like `git merge
+/// --ff-only`, keeps uncommitted changes the new commits do not touch and
+/// fails with `ErrorCode::Conflict`, changing nothing, when they do.
 fn fast_forward(
     repo: &Repository,
     tracking_ref: &str,
     fetch_commit: &AnnotatedCommit,
     branch: &str,
-) -> Result<()> {
+) -> std::result::Result<(), git2::Error> {
     let refname = format!("refs/heads/{}", branch);
-    let mut reference = repo.find_reference(&refname)?;
-    reference.set_target(
+    let target = repo.find_commit(fetch_commit.id())?;
+    let mut checkout = CheckoutBuilder::new();
+    checkout.safe();
+    repo.checkout_tree(target.as_object(), Some(&mut checkout))?;
+    repo.find_reference(&refname)?.set_target(
         fetch_commit.id(),
         &format!("Fast-Forward: {} to {}", tracking_ref, fetch_commit.id()),
     )?;
-    repo.set_head(&refname)?;
-    let mut checkout = CheckoutBuilder::default();
-    checkout.allow_conflicts(true);
-    checkout.conflict_style_merge(true);
-    checkout.force();
-    repo.checkout_head(Some(&mut checkout))
-        .map_err(EngineError::Git)
+    repo.set_head(&refname)
 }
 
 fn has_local_changes(repo: &Repository) -> Result<bool> {

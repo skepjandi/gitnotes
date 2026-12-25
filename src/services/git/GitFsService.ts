@@ -560,7 +560,7 @@ export class GitFsService {
    * UX is a separate, larger product surface.
    */
   static async pullWithFastForward(opts: FetchOpts): Promise<
-    { ok: true } | { ok: false; reason: 'diverged' | 'timeout' | 'network' | 'unknown'; error?: string }
+    { ok: true } | { ok: false; reason: 'uncommitted' | 'diverged' | 'timeout' | 'network' | 'unknown'; error?: string }
   > {
     const info = parseRepoPath(opts.repoPath);
     if (!info) return { ok: false, reason: 'unknown', error: `Invalid repo path: ${opts.repoPath}` };
@@ -580,6 +580,9 @@ export class GitFsService {
       }
       if (!result.ok) {
         const message = result.error ?? 'Native pull failed';
+        if (/uncommitted changes/i.test(message)) {
+          return { ok: false, reason: 'uncommitted', error: message };
+        }
         if (/not.*fast.?forward|diverged|merge.?conflict|conflict/i.test(message)) {
           return { ok: false, reason: 'diverged', error: message };
         }

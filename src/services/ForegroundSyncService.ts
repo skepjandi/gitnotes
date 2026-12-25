@@ -6,6 +6,7 @@ import { pullAllFromRepos } from './RepoPullService';
 import { reconcileThoughtDumps } from './ai/thoughtDumpIndexing';
 import { GitSyncGate } from './git/GitSyncGate';
 import { __recordAndMaybePrompt } from './ReviewPromptService';
+import { UncommittedChangesError } from './git/UncommittedChangesError';
 
 /**
  * Foreground auto-pull driver: pulls every tracked repo when the app becomes
@@ -59,6 +60,8 @@ export interface ForegroundSyncHealth {
   lastCompletedAt: number;
   lastFailedAt: number;
   consecutiveFailures: number;
+  /** Repository whose uncommitted changes made the last pull fail. */
+  uncommittedRepo?: string;
 }
 
 const INITIAL_HEALTH: ForegroundSyncHealth = {
@@ -160,6 +163,7 @@ async function runPull(reason: string): Promise<void> {
 
   const startedAt = Date.now();
   let success = false;
+  let uncommittedRepo: string | undefined;
   const PULL_TIMEOUT_MS = 600_000;
   backgroundWork = (async () => {
     // ONE cycle acquisition spans the pull; the release lives with the work
@@ -196,6 +200,7 @@ async function runPull(reason: string): Promise<void> {
       if (__DEV__) console.warn('[ForegroundSync] thought dump reconcile failed:', err);
     });
   } catch (error) {
+    if (error instanceof UncommittedChangesError) uncommittedRepo = error.repoPath;
     console.warn(`[ForegroundSync] pull (${reason}) failed after ${Date.now() - startedAt}ms:`, error);
   } finally {
     if (watchdog !== null) clearTimeout(watchdog);
@@ -204,7 +209,7 @@ async function runPull(reason: string): Promise<void> {
     lastRunAt = Date.now();
     if (success) {
       consecutiveFailures = 0;
-      health = { ...health, status: 'ok', lastCompletedAt: Date.now(), consecutiveFailures: 0 };
+      health = { ...health, status: 'ok', lastCompletedAt: Date.now(), consecutiveFailures: 0, uncommittedRepo: undefined };
       void __recordAndMaybePrompt('sync');
     } else {
       consecutiveFailures++;
@@ -214,6 +219,7 @@ async function runPull(reason: string): Promise<void> {
         status: watchdogTimedOut ? 'timedout' : 'failed',
         lastFailedAt: Date.now(),
         consecutiveFailures,
+        uncommittedRepo,
       };
     }
     notify();

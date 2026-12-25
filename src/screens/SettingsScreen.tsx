@@ -734,7 +734,7 @@ export default function SettingsScreen() {
       // Cancel: abort stops the import; the repo stays added and its
       // contents come in on the next pull.
       setShowRepoPickerModal(false);
-      Alert.alert(t('common.success'), t('settings.autoSyncFailedBody', { name: repoName }), [
+      Alert.alert(t('settings.importStoppedTitle'), t('settings.importStoppedBody', { name: repoName }), [
         { text: t('common.ok') },
       ]);
       return 'cancelled';

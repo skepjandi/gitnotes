@@ -1,7 +1,7 @@
 import { StorageService } from '../../../src/services/StorageService';
 import { pullAllFromRepos, pullFromSingleRepo } from '../../../src/services/RepoPullService';
 import { telemetryService } from '../../../src/services/TelemetryService';
-import { syncNow } from '../../../src/services/git/ManualSync';
+import { syncNow } from '../../../src/services/git/manualSync';
 
 jest.mock('../../../src/services/RepoPullService', () => ({
   pullAllFromRepos: jest.fn(),

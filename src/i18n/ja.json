@@ -1750,5 +1750,23 @@
     "clean": "作業ツリーはクリーンです",
     "commitPlaceholder": "コミットメッセージ",
     "commit": "コミット（{{count}}）"
+  },
+  "gitMessages": {
+    "noRepository": "リポジトリが接続されていません",
+    "addRepository": "設定で追加してください。",
+    "staged_one": "{{count}}個のファイルをステージしました",
+    "staged_other": "{{count}}個のファイルをステージしました",
+    "committed": "変更をコミットしました",
+    "pushed": "すべてプッシュしました",
+    "missingAuthor": "名前が設定されていません",
+    "missingAuthorBody": "{{repo}}のコミットに使う名前とメールを入力してください。",
+    "commitFailed": "コミットに失敗しました",
+    "pushFailed": "プッシュに失敗しました",
+    "loginNeeded": "アクセスできません",
+    "checkCredentials": "{{repo}}がログインを受け付けませんでした。設定でアカウントとトークンを確認してください。",
+    "conflicts": "変更が競合しています",
+    "conflictsBody": "別のデバイスで同じ行が変更されています。残す内容を選んでから、もう一度プッシュしてください。",
+    "hint": "ヒント: Gitボタンをタップ",
+    "hintBody": "変更を表示します。長押しすると、まとめてコミットしてプッシュできます。"
   }
 }

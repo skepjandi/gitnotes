@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
-import { useToast, Toast, ToastDescription, ToastTitle } from '@/components/ui/toast';
+import { useTranslation } from 'react-i18next';
+import { showToast } from '@/components/ui/toast';
 import { useRepoStore } from '@/stores/repoStore';
 import { useAllReposStatus } from '@/hooks/useAllReposStatus';
 import { useGitButtonActionStore } from '@/stores/gitButtonActionStore';
-import { stageAllPending, commitAll, pushAll, type RepoOpOutcome } from '@/services/git/multiRepoGitOps';
+import { stageAllPending, commitAll, pushAll } from '@/services/git/multiRepoGitOps';
 import { CommitService } from '@/services/git/CommitService';
 import type { Author } from '@/services/git/engine/GitEngine';
 import type { GitRepository } from '@/services/GitService';
@@ -36,7 +37,7 @@ export default function AppFloatingGitButton() {
   const repos = useRepoStore((s) => s.repositories);
   const aggregatedState = useAllReposStatus();
   const setPending = useGitButtonActionStore((s) => s.setPending);
-  const toast = useToast();
+  const { t } = useTranslation();
   const hintFiredRef = useRef(false);
 
   const hasAnyAction =
@@ -53,33 +54,14 @@ export default function AppFloatingGitButton() {
       if (isOperationActiveRef.current) return;
       isOperationActiveRef.current = true;
 
-      let pushFailedCount = 0;
-
       try {
         if (repos.length === 0) {
-          toast.show({
-            placement: 'top',
-            duration: 3000,
-            render: ({ id }: { id: string }) => (
-              <Toast action="error" nativeID={`gitbutton-norepos-${id}`}>
-                <ToastTitle>Cannot {segment}</ToastTitle>
-                <ToastDescription>No repositories connected. Add a repo in Settings.</ToastDescription>
-              </Toast>
-            ),
-          });
+          showToast({ action: 'error', title: t('gitMessages.noRepository'), description: t('gitMessages.addRepository') });
           return;
         }
         const stageResult = await stageAllPending(repos);
         if (segment === 'stage') {
-          toast.show({
-            placement: 'top',
-            duration: 2000,
-            render: ({ id }: { id: string }) => (
-              <Toast action="success" nativeID={`gitbutton-stage-${id}`}>
-                <ToastTitle>Staged {stageResult.totalActed} file(s)</ToastTitle>
-              </Toast>
-            ),
-          });
+          showToast({ action: 'success', title: t('gitMessages.staged', { count: stageResult.totalActed }) });
           void aggregatedState.refresh();
           emitGitRefresh();
           emitGitContentRefresh();
@@ -103,44 +85,22 @@ export default function AppFloatingGitButton() {
           if (missingAuthor) {
             setPending({ repoId: missingAuthor.repoId, section: 'staging' });
             navigation.navigate('MainTabs', { screen: 'ExploreTab' });
-            toast.show({
-              placement: 'top',
-              duration: 3000,
-              render: ({ id }: { id: string }) => (
-                <Toast action="error" nativeID={`gitbutton-noauthor-${id}`}>
-                  <ToastTitle>Missing commit author</ToastTitle>
-                  <ToastDescription>
-                    Enter your author info in the staging page for {missingAuthor.repoName}.
-                  </ToastDescription>
-                </Toast>
-              ),
+            showToast({
+              action: 'error',
+              title: t('gitMessages.missingAuthor'),
+              description: t('gitMessages.missingAuthorBody', { repo: missingAuthor.repoName }),
             });
             return;
           }
-          toast.show({
-            placement: 'top',
-            duration: 4000,
-            render: ({ id }: { id: string }) => (
-              <Toast action="error" nativeID={`gitbutton-commit-error-${id}`}>
-                <ToastTitle>Commit failed</ToastTitle>
-                <ToastDescription>
-                  {commitResult.failures.map((failure) => failure.error ?? failure.repoName).join(', ')}
-                </ToastDescription>
-              </Toast>
-            ),
+          showToast({
+            action: 'error',
+            title: t('gitMessages.commitFailed'),
+            description: commitResult.failures.map((failure) => failure.error ?? failure.repoName).join(', '),
           });
           return;
         }
         if (segment === 'commit') {
-          toast.show({
-            placement: 'top',
-            duration: 2000,
-            render: ({ id }: { id: string }) => (
-              <Toast action="success" nativeID={`gitbutton-commit-${id}`}>
-                <ToastTitle>Staged and committed</ToastTitle>
-              </Toast>
-            ),
-          });
+          showToast({ action: 'success', title: t('gitMessages.committed') });
           void aggregatedState.refresh();
           emitGitRefresh();
           emitGitContentRefresh();
@@ -153,76 +113,30 @@ export default function AppFloatingGitButton() {
           return outcome?.ok === true;
         });
         const pushResult = successfulRepos.length > 0 ? await pushAll(successfulRepos) : { outcomes: [], totalActed: 0, failures: [], ok: true };
-        pushFailedCount = pushResult.failures.length;
         for (const repo of successfulRepos) {
           if (pushResult.outcomes.find((outcome) => outcome.repoId === repo.id)?.ok) {
             telemetryService.trackGitHostAction(repo.provider ?? 'github');
           }
         }
 
-        if (pushFailedCount === successfulRepos.length) {
-          toast.show({
-            placement: 'top',
-            duration: 4000,
-            render: ({ id }: { id: string }) => (
-              <Toast action="error" nativeID={`gitbutton-push-error-${id}`}>
-                <ToastTitle>Push failed</ToastTitle>
-                <ToastDescription>
-                  {pushResult.failures.map((f) => f.repoName).join(', ')}
-                </ToastDescription>
-              </Toast>
-            ),
+        const conflicts = pushResult.failures.filter((failure) => failure.failureKind === 'rejected');
+        const [failure] = pushResult.failures.filter((candidate) => candidate.failureKind !== 'rejected');
+        if (failure) {
+          const needsLogin = failure.failureKind === 'auth' || failure.failureKind === 'permission';
+          showToast({
+            action: 'error',
+            title: needsLogin ? t('gitMessages.loginNeeded') : t('gitMessages.pushFailed'),
+            description: needsLogin
+              ? t('gitMessages.checkCredentials', { repo: failure.repoName })
+              : pushResult.failures.map((entry) => (entry.error ? `${entry.repoName}: ${entry.error}` : entry.repoName)).join('\n'),
           });
+        } else if (conflicts.length > 0) {
+          showToast({ action: 'error', title: t('gitMessages.conflicts'), description: t('gitMessages.conflictsBody') });
         } else {
-          const pushedCount = successfulRepos.length - pushFailedCount;
-          toast.show({
-            placement: 'top',
-            duration: 3000,
-            render: ({ id }: { id: string }) => (
-              <Toast
-                action={pushFailedCount > 0 ? 'error' : 'success'}
-                nativeID={`gitbutton-push-${id}`}
-              >
-                <ToastTitle>
-                  {pushFailedCount > 0
-                    ? `Pushed ${pushedCount} repos, ${pushFailedCount} failed`
-                    : `Pushed to ${pushedCount} repos`}
-                </ToastTitle>
-              </Toast>
-            ),
-          });
-          const navigatedToConflicts = new Set<string>();
-          const nonConflictFailures: RepoOpOutcome[] = [];
-          for (const failure of pushResult.failures) {
-            if (failure.failureKind === 'rejected') {
-              if (!navigatedToConflicts.has(failure.repoId)) {
-                navigatedToConflicts.add(failure.repoId);
-                navigation.navigate('ExploreConflict', { repoId: failure.repoId });
-              }
-            } else {
-              nonConflictFailures.push(failure);
-            }
-          }
-          if (nonConflictFailures.length > 0) {
-            const kind = nonConflictFailures[0].failureKind ?? 'unknown';
-            const isAuthOrPermission = kind === 'auth' || kind === 'permission';
-            toast.show({
-              placement: 'top',
-              duration: 4000,
-              render: ({ id }: { id: string }) => (
-                <Toast action="error" nativeID={`gitbutton-push-nonauthr-${id}`}>
-                  <ToastTitle>{isAuthOrPermission ? 'Authentication required' : 'Push failed'}</ToastTitle>
-                  <ToastDescription>
-                    {isAuthOrPermission
-                      ? 'Check your credentials in Settings.'
-                      : nonConflictFailures
-                          .map((f) => (f.error ? `${f.repoName}: ${f.error}` : f.repoName))
-                          .join(', ')}
-                  </ToastDescription>
-                </Toast>
-              ),
-            });
-          }
+          showToast({ action: 'success', title: t('gitMessages.pushed') });
+        }
+        for (const repoId of new Set(conflicts.map((conflict) => conflict.repoId))) {
+          navigation.navigate('ExploreConflict', { repoId });
         }
         void aggregatedState.refresh();
         emitGitRefresh();
@@ -231,7 +145,7 @@ export default function AppFloatingGitButton() {
         isOperationActiveRef.current = false;
       }
     },
-    [repos, toast, aggregatedState, navigation, setPending],
+    [repos, t, aggregatedState, navigation, setPending],
   );
 
   /**
@@ -245,24 +159,18 @@ export default function AppFloatingGitButton() {
     let cancelled = false;
     void AsyncStorage.getItem(HINT_SEEN_KEY).then((seen) => {
       if (cancelled || seen === 'true') return;
-      toast.show({
-        placement: 'top',
+      showToast({
+        action: 'success',
+        title: t('gitMessages.hint'),
+        description: t('gitMessages.hintBody'),
         duration: 6000,
-        render: ({ id }: { id: string }) => (
-          <Toast action="success" nativeID={`gitbutton-hint-toast-${id}`}>
-            <ToastTitle>Tip: tap the git button</ToastTitle>
-            <ToastDescription>
-              It jumps straight to your pending changes, staged files, or unpushed commits.
-            </ToastDescription>
-          </Toast>
-        ),
       });
       void AsyncStorage.setItem(HINT_SEEN_KEY, 'true').catch(() => undefined);
     });
     return () => {
       cancelled = true;
     };
-  }, [hasAnyAction, toast]);
+  }, [hasAnyAction, t]);
 
   // All hooks must run before this conditional return — the route name
   // changes while the component stays mounted, and an early return before a

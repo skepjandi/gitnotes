@@ -132,22 +132,10 @@ jest.mock('@/hooks/useGitRefreshEvent', () => ({
 }));
 
 const mockToastShow = jest.fn();
-jest.mock('@/components/ui/toast', () => {
-  const View = require('react-native').View;
-  return {
-    useToast: () => ({
-      show: mockToastShow,
-    }),
-    Toast: function MockToast() {
-      return <View testID="toast" />;
-    },
-    ToastTitle: function MockToastTitle() {
-      return <View testID="toast-title" />;
-    },
-    ToastDescription: function MockToastDescription() {
-      return <View testID="toast-description" />;
-    },
-  };
+jest.mock('@/components/ui/toast', () => ({ showToast: (...args: unknown[]) => mockToastShow(...args) }));
+jest.mock('react-i18next', () => {
+  const t = (key: string) => key;
+  return { useTranslation: () => ({ t }) };
 });
 
 const mockNavigate = jest.fn();
@@ -462,6 +450,26 @@ describe('AppFloatingGitButton — conflict navigation deduplication', () => {
     expect(mockNavigate).toHaveBeenCalledWith('ExploreConflict', { repoId: 'repo-2' });
   });
 
+  it('opens the conflicts of the only repository', async () => {
+    const outcome = { repoId: 'repo-1', repoPath: '/test/repo-1', repoName: 'Repo 1', ok: true, actedCount: 1 };
+    mockCommitAll.mockResolvedValue({ outcomes: [outcome], totalActed: 1, failures: [], ok: true });
+    mockPushAll.mockResolvedValue({
+      outcomes: [],
+      totalActed: 0,
+      failures: [{ ...outcome, ok: false, error: 'conflict', failureKind: 'rejected' }],
+      ok: false,
+    });
+
+    const { default: AppFloatingGitButton } = require('@/components/git/AppFloatingGitButton');
+    render(<AppFloatingGitButton />);
+    await act(async () => { await Promise.resolve(); });
+    await act(async () => { getReleaseCallback()('push'); });
+    await flushPromises();
+
+    expect(mockNavigate).toHaveBeenCalledWith('ExploreConflict', { repoId: 'repo-1' });
+    expect(mockToastShow).toHaveBeenCalledWith(expect.objectContaining({ title: 'gitMessages.conflicts' }));
+  });
+
   it('no duplicate navigation when all pushes succeed', async () => {
     mockPushAll.mockResolvedValue({
       outcomes: [],
@@ -520,10 +528,7 @@ describe('AppFloatingGitButton — toast feedback', () => {
     await flushPromises();
 
     expect(mockToastShow).toHaveBeenCalledWith(
-      expect.objectContaining({
-        placement: 'top',
-        duration: 2000,
-      }),
+      { action: 'success', title: 'gitMessages.staged' },
     );
   });
 
@@ -537,10 +542,7 @@ describe('AppFloatingGitButton — toast feedback', () => {
     await flushPromises();
 
     expect(mockToastShow).toHaveBeenCalledWith(
-      expect.objectContaining({
-        placement: 'top',
-        duration: 2000,
-      }),
+      { action: 'success', title: 'gitMessages.committed' },
     );
   });
 
@@ -569,10 +571,7 @@ describe('AppFloatingGitButton — toast feedback', () => {
     await flushPromises();
 
     expect(mockToastShow).toHaveBeenCalledWith(
-      expect.objectContaining({
-        placement: 'top',
-        duration: 4000,
-      }),
+      { action: 'error', title: 'gitMessages.commitFailed', description: 'Commit failed' },
     );
   });
 
@@ -605,10 +604,7 @@ describe('AppFloatingGitButton — toast feedback', () => {
     await flushPromises();
 
     expect(mockToastShow).toHaveBeenCalledWith(
-      expect.objectContaining({
-        placement: 'top',
-        duration: 3000,
-      }),
+      { action: 'error', title: 'gitMessages.pushFailed', description: 'Repo 1: conflict' },
     );
   });
 });

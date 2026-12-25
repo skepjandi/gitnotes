@@ -1749,5 +1749,23 @@
     "clean": "Arbre de travail propre",
     "commitPlaceholder": "Message de commit",
     "commit": "Commit ({{count}})"
+  },
+  "gitMessages": {
+    "noRepository": "Aucun dépôt connecté",
+    "addRepository": "Ajoutez-en un dans les Réglages.",
+    "staged_one": "{{count}} fichier indexé",
+    "staged_other": "{{count}} fichiers indexés",
+    "committed": "Modifications validées",
+    "pushed": "Tout est poussé",
+    "missingAuthor": "Votre nom manque",
+    "missingAuthorBody": "Indiquez un nom et un e-mail pour les commits de {{repo}}.",
+    "commitFailed": "Échec du commit",
+    "pushFailed": "Échec du push",
+    "loginNeeded": "Accès refusé",
+    "checkCredentials": "{{repo}} a refusé votre connexion. Vérifiez le compte et son jeton dans les Réglages.",
+    "conflicts": "Des modifications se contredisent",
+    "conflictsBody": "Les mêmes lignes ont été modifiées sur un autre appareil. Choisissez quoi garder, puis poussez à nouveau.",
+    "hint": "Astuce : touchez le bouton Git",
+    "hintBody": "Il ouvre vos modifications. Maintenez-le pour les valider et les pousser en une fois."
   }
 }

@@ -2034,5 +2034,23 @@
   },
   "guides": {
     "learnMore": "Learn more in the guide"
+  },
+  "gitMessages": {
+    "noRepository": "No repository connected",
+    "addRepository": "Add one in Settings.",
+    "staged_one": "{{count}} file staged",
+    "staged_other": "{{count}} files staged",
+    "committed": "Changes committed",
+    "pushed": "Everything is pushed",
+    "missingAuthor": "Your name is missing",
+    "missingAuthorBody": "Enter a name and email for commits in {{repo}}.",
+    "commitFailed": "Commit failed",
+    "pushFailed": "Push failed",
+    "loginNeeded": "No access",
+    "checkCredentials": "{{repo}} did not accept your login. Check the account and its token in Settings.",
+    "conflicts": "Changes collide",
+    "conflictsBody": "The same lines were changed on another device. Choose what to keep, then push again.",
+    "hint": "Tip: tap the Git button",
+    "hintBody": "It opens your changes. Hold it to stage, commit and push in one go."
   }
 }

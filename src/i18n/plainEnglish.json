@@ -440,5 +440,19 @@
   "sshTrust": {
     "unknownTitle": "Trust this server?",
     "changedTitle": "Server key changed"
+  },
+  "gitMessages": {
+    "noRepository": "No notebook connected",
+    "staged_one": "{{count}} file ready to save",
+    "staged_other": "{{count}} files ready to save",
+    "committed": "Version saved",
+    "pushed": "Everything is uploaded",
+    "missingAuthorBody": "Enter a name and email for the versions of {{repo}}.",
+    "commitFailed": "Could not save the version",
+    "pushFailed": "Upload failed",
+    "checkCredentials": "{{repo}} did not accept your login. Check the account and its access key in Settings.",
+    "conflictsBody": "The same lines were changed on another device. Choose what to keep, then upload again.",
+    "hint": "Tip: tap the upload button",
+    "hintBody": "It opens your changes. Hold it to save and upload them in one go."
   }
 }

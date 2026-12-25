@@ -1767,5 +1767,13 @@
     "conflictsBody": "Dieselben Zeilen wurden auf einem anderen Gerät geändert. Wähle, was bleiben soll, und pushe erneut.",
     "hint": "Tipp: Tippe auf den Git-Button",
     "hintBody": "Er öffnet deine Änderungen. Halte ihn gedrückt, um sie in einem Zug zu committen und zu pushen."
+  },
+  "conflictResolve": {
+    "markersTitle": "Beide Fassungen sind noch da",
+    "markersBody": "Wähle oben eine Fassung oder führe den Text zusammen und entferne die Zeilen, die mit <<<<<<<, ======= und >>>>>>> beginnen.",
+    "deletedThere": "Diese Datei wurde hier geändert und auf dem anderen Gerät gelöscht oder geleert. „Accept ours“ behält sie, „Accept theirs“ löscht sie.",
+    "deletedHere": "Diese Datei wurde hier gelöscht oder geleert und auf dem anderen Gerät geändert. „Accept theirs“ behält sie, „Accept ours“ löscht sie.",
+    "willBeDeleted": "Die Datei wird gelöscht",
+    "empty": "Leere Datei"
   }
 }

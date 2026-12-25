@@ -116,6 +116,7 @@ When a push diverges with conflicts, or a pull leaves conflicted files:
 pushAll / GitEngine.pushWithIntegrate → Conflicts
   → ExploreConflictScreen (conflicted files for the repo)
     → ConflictResolveScreen (one file): Accept ours / Accept theirs / Accept both / Edit
+      (applies to the passages between the markers Git wrote; JSON and deleted files as a whole)
       → conflictResolution.ts: commit "Resolve conflict: <file>" → GitEngine.push → pull (manualSync)
 ```
 

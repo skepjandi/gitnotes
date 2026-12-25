@@ -60,9 +60,14 @@ const oursSidecar = sidecarForSave({ sidecar: null, previousText: BASE, content:
 const theirsSidecar = sidecarForSave({ sidecar: null, previousText: BASE, content: THEIRS });
 
 function stubConflicts(conflictedPaths: string[]) {
-  (GitEngine.conflicts as jest.Mock).mockResolvedValue(
-    conflictedPaths.map((path) => ({ path, kind: 'both modified' })),
+  // Staging a resolved path drops its conflict stages, like the real index.
+  const conflicted = new Set(conflictedPaths);
+  (GitEngine.conflicts as jest.Mock).mockImplementation(async () =>
+    [...conflicted].map((path) => ({ path, kind: 'both modified' })),
   );
+  (GitEngine.markConflictResolved as jest.Mock).mockImplementation(async (_repo: string, path: string) => {
+    conflicted.delete(path);
+  });
   (GitEngine.getConflictBlobs as jest.Mock).mockImplementation(async (_repo: string, path: string) =>
     path === NOTE
       ? { base: BASE, ours: OURS, theirs: THEIRS }

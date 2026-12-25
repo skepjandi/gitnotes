@@ -1767,5 +1767,13 @@
     "conflictsBody": "Les mêmes lignes ont été modifiées sur un autre appareil. Choisissez quoi garder, puis poussez à nouveau.",
     "hint": "Astuce : touchez le bouton Git",
     "hintBody": "Il ouvre vos modifications. Maintenez-le pour les valider et les pousser en une fois."
+  },
+  "conflictResolve": {
+    "markersTitle": "Les deux versions sont encore là",
+    "markersBody": "Choisissez une version ci-dessus, ou combinez le texte puis supprimez les lignes commençant par <<<<<<<, ======= et >>>>>>>.",
+    "deletedThere": "Ce fichier a été modifié ici et supprimé ou vidé sur l'autre appareil. « Accept ours » le garde, « Accept theirs » le supprime.",
+    "deletedHere": "Ce fichier a été supprimé ou vidé ici et modifié sur l'autre appareil. « Accept theirs » le garde, « Accept ours » le supprime.",
+    "willBeDeleted": "Le fichier sera supprimé",
+    "empty": "Fichier vide"
   }
 }

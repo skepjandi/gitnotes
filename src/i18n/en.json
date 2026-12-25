@@ -2052,5 +2052,13 @@
     "conflictsBody": "The same lines were changed on another device. Choose what to keep, then push again.",
     "hint": "Tip: tap the Git button",
     "hintBody": "It opens your changes. Hold it to stage, commit and push in one go."
+  },
+  "conflictResolve": {
+    "markersTitle": "Both versions are still there",
+    "markersBody": "Pick a version above, or remove the lines starting with <<<<<<<, ======= and >>>>>>> after combining the text.",
+    "deletedThere": "This file was changed here and deleted or emptied on the other device. Accept ours to keep it, or theirs to delete it.",
+    "deletedHere": "This file was deleted or emptied here and changed on the other device. Accept theirs to keep it, or ours to delete it.",
+    "willBeDeleted": "The file will be deleted",
+    "empty": "Empty file"
   }
 }

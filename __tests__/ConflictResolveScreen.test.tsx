@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 
@@ -7,6 +8,7 @@ import type { GitRepository } from '@/services/GitService';
 import {
   computeCrdtMerge,
   computeSidecarOnlyMerge,
+  resolveConflictAndSync,
   resolveSidecarConflictAndSync,
 } from '@/services/git/conflictResolution';
 
@@ -69,7 +71,14 @@ jest.mock('@/services/git/engine/GitEngine', () => ({
   markConflictResolved: jest.fn(),
 }));
 
+jest.mock('react-i18next', () => {
+  const t = (key: string) => key;
+  return { useTranslation: () => ({ t }) };
+});
+
 jest.mock('@/services/git/conflictResolution', () => ({
+  readMergedFile: jest.fn(async () => null),
+  hasConflictMarkers: (content: string) => content.includes('<<<<<<<'),
   getConflictChoiceContent: jest.fn((blobs: { ours: string; theirs: string }, choice: string) => {
     if (choice === 'ours') return blobs.ours;
     if (choice === 'theirs') return blobs.theirs;
@@ -118,6 +127,51 @@ describe('ConflictResolveScreen', () => {
     expect(screen.getByTestId('conflict-resolve.accept-theirs')).toBeTruthy();
     expect(screen.getByTestId('conflict-resolve.full-edit')).toBeTruthy();
     expect(screen.getByTestId('conflict-resolve.editor').props.value).toBe('local\nremote');
+  });
+
+  describe('saving', () => {
+    const goBack = jest.fn();
+    const navigate = jest.fn();
+
+    async function open(ours: string, theirs: string) {
+      mockRepositories = [{ id: 'repo-1', path: 'owner/repo', name: 'repo', branch: 'main' }];
+      (GitEngine.getConflictBlobs as jest.Mock).mockResolvedValue({ ours, theirs, base: 'common' });
+      (useNavigation as jest.Mock).mockReturnValue({ goBack, navigate });
+      (useRoute as jest.Mock).mockReturnValue({ params: { repoId: 'repo-1', path: 'notes/a.md' } });
+      const screen = render(<ConflictResolveScreen />);
+      await waitFor(() => expect(screen.getByTestId('conflict-resolve.accept-ours')).toBeTruthy());
+      return screen;
+    }
+
+    it('does not publish text that still holds both versions', async () => {
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+      const screen = await open('local', 'remote');
+      fireEvent.press(screen.getByTestId('conflict-resolve.save'));
+      expect(alert).toHaveBeenCalledWith('conflictResolve.markersTitle', 'conflictResolve.markersBody');
+      expect(resolveConflictAndSync).not.toHaveBeenCalled();
+      alert.mockRestore();
+    });
+
+    it('returns to the list while other files are in conflict', async () => {
+      (resolveConflictAndSync as jest.Mock).mockResolvedValue(1);
+      const screen = await open('local', 'remote');
+      fireEvent.press(screen.getByTestId('conflict-resolve.accept-ours'));
+      fireEvent.press(screen.getByTestId('conflict-resolve.save'));
+      await waitFor(() => expect(goBack).toHaveBeenCalled());
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('can accept that the other device deleted the file', async () => {
+      (resolveConflictAndSync as jest.Mock).mockResolvedValue(0);
+      const screen = await open('local', '');
+      expect(screen.getByText('conflictResolve.deletedThere')).toBeTruthy();
+      expect(screen.getByTestId('conflict-resolve.editor').props.value).toBe('local');
+      expect(screen.queryByTestId('conflict-resolve.accept-both')).toBeNull();
+
+      fireEvent.press(screen.getByTestId('conflict-resolve.accept-theirs'));
+      fireEvent.press(screen.getByTestId('conflict-resolve.save'));
+      await waitFor(() => expect(resolveConflictAndSync).toHaveBeenCalledWith(mockRepositories[0], 'notes/a.md', null));
+    });
   });
 
   it('does not offer to join both versions of a JSON file', async () => {

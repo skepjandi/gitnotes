@@ -25,10 +25,44 @@ import {
 
 export type ConflictChoice = 'ours' | 'theirs' | 'both' | 'edit';
 
+const MARKER_LINE = /^(?:<{7} .*|={7}|>{7} .*)\r?$/m;
+const HUNK = /^<{7} .*\r?\n([\s\S]*?)^={7}\r?\n([\s\S]*?)^>{7} .*(?:\r?\n|$)/gm;
+
+/** Whether text still holds both versions of a passage between conflict markers. */
+export function hasConflictMarkers(content: string): boolean {
+  return content.search(HUNK) !== -1;
+}
+
+/**
+ * The file as Git left it: changes that do not collide are merged, the others
+ * stand next to each other between markers. Null when it cannot be used, as
+ * for a deleted file, JSON, or a note that itself contains lines like markers
+ * (`=======` also underlines a Markdown heading).
+ */
+export async function readMergedFile(
+  localPath: string,
+  path: string,
+  blobs: GitEngine.ConflictBlobs,
+): Promise<string | null> {
+  if (path.endsWith('.json') || MARKER_LINE.test(blobs.ours) || MARKER_LINE.test(blobs.theirs)) return null;
+  const merged = await FileSystem.readAsStringAsync(joinFileUri(localPath, path)).catch(() => '');
+  return hasConflictMarkers(merged) ? merged : null;
+}
+
+/** `merged` comes from `readMergedFile`; without it a choice applies to the whole file. */
 export function getConflictChoiceContent(
   blobs: GitEngine.ConflictBlobs,
   choice: ConflictChoice,
+  merged: string | null = null,
 ): string {
+  if (merged !== null) {
+    return merged.replace(HUNK, (_hunk, ours: string, theirs: string) => {
+      if (choice === 'ours') return ours;
+      if (choice === 'theirs') return theirs;
+      if (choice === 'both') return ours + theirs;
+      return `<<<<<<< ours\n${ours}=======\n${theirs}>>>>>>> theirs\n`;
+    });
+  }
   switch (choice) {
     case 'ours':
       return blobs.ours;
@@ -141,11 +175,14 @@ async function commitResolution(
   await GitEngine.commit(localPath, message, author);
 }
 
+/** Returns how many files are still in conflict. Git can only commit once there are none. */
 async function commitPushAndPull(
   repo: GitRepository,
   localPath: string,
   filePath: string,
-): Promise<void> {
+): Promise<number> {
+  const remaining = (await GitEngine.conflicts(localPath)).length;
+  if (remaining > 0) return remaining;
   await commitResolution(repo, localPath, `Resolve conflict: ${filePath}`);
 
   const pushResult = await GitEngine.push(localPath, 'origin', repo.id);
@@ -160,6 +197,7 @@ async function commitPushAndPull(
   if (!pullResult.ok) {
     throw new Error(pullResult.error ?? 'Resolved conflict pushed, but pull failed');
   }
+  return 0;
 }
 
 async function writeResolvedNote(
@@ -199,17 +237,26 @@ async function sidecarForResolution(
   });
 }
 
+/**
+ * Resolves one file with `content`, or by deleting it when that is null. Commits
+ * and syncs with the last one. Returns how many files are still in conflict.
+ */
 export async function resolveConflictAndSync(
   repo: GitRepository,
   filePath: string,
-  content: string,
-): Promise<void> {
+  content: string | null,
+): Promise<number> {
   const localPath = GitFsService.workingTreeUri({ repoPath: repo.path });
+  if (content === null) {
+    await FileSystem.deleteAsync(joinFileUri(localPath, filePath), { idempotent: true });
+    await GitEngine.remove(localPath, [filePath]);
+    return commitPushAndPull(repo, localPath, filePath);
+  }
   const sidecar = repo.crdtMergeEnabled === true && isCrdtNotePath(filePath)
     ? await sidecarForResolution(localPath, filePath, content)
     : null;
   await writeResolvedNote(localPath, filePath, content, sidecar);
-  await commitPushAndPull(repo, localPath, filePath);
+  return commitPushAndPull(repo, localPath, filePath);
 }
 
 /**
@@ -233,10 +280,10 @@ export async function resolveSidecarConflictAndSync(
   repo: GitRepository,
   notePath: string,
   content: string,
-): Promise<void> {
+): Promise<number> {
   const localPath = GitFsService.workingTreeUri({ repoPath: repo.path });
   await stageSidecarOnlyResolution(localPath, notePath, content);
-  await commitPushAndPull(repo, localPath, notePath);
+  return commitPushAndPull(repo, localPath, notePath);
 }
 
 /**

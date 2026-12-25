@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -66,14 +66,13 @@ export default function ExploreConflictScreen() {
     }
   }, [localPath, crdtMergeEnabled]);
 
-  useEffect(() => {
-    if (!localPath) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    void load();
-  }, [localPath, load]);
+  // Also after coming back from resolving one of the files.
+  useFocusEffect(
+    useCallback(() => {
+      if (localPath) void load();
+      else setLoading(false);
+    }, [localPath, load]),
+  );
 
   if (!storedRepo || !localPath) {
     return (

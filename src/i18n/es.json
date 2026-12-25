@@ -1769,5 +1769,13 @@
     "conflictsBody": "Las mismas líneas se cambiaron en otro dispositivo. Elige qué conservar y vuelve a subir.",
     "hint": "Consejo: toca el botón de Git",
     "hintBody": "Abre tus cambios. Mantenlo pulsado para confirmarlos y subirlos de una vez."
+  },
+  "conflictResolve": {
+    "markersTitle": "Aún están las dos versiones",
+    "markersBody": "Elige una versión arriba o combina el texto y quita las líneas que empiezan por <<<<<<<, ======= y >>>>>>>.",
+    "deletedThere": "Este archivo se cambió aquí y se eliminó o vació en el otro dispositivo. «Accept ours» lo conserva, «Accept theirs» lo elimina.",
+    "deletedHere": "Este archivo se eliminó o vació aquí y se cambió en el otro dispositivo. «Accept theirs» lo conserva, «Accept ours» lo elimina.",
+    "willBeDeleted": "El archivo se eliminará",
+    "empty": "Archivo vacío"
   }
 }

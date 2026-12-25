@@ -1,11 +1,12 @@
 import { GitHubService } from './GitHubService';
 import { isSshRepository } from './git/sshRepos';
-import { Todo } from '../models/Todo';
+import { slugifyTodoText, Todo } from '../models/Todo';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { AuthService } from './AuthService';
 import { CloneSyncService } from './cloneSyncServiceImpl';
 import { resolveDefaultFolder, resolveDefaultRepo } from './git/defaultsPolicy';
 import { GitFsService } from './git/GitFsService';
+import { findAvailableFilePath } from './git/availableFilePath';
 import { resolveBranch } from './git/resolveBranch';
 
 async function resolveToken(accountId?: string): Promise<string | undefined> {
@@ -32,6 +33,11 @@ function serializeTodo(todo: Partial<Todo>): string {
     updatedAt: todo.updatedAt,
   };
   return JSON.stringify(data, null, 2);
+}
+
+/** File path for a new todo, numbered when another todo already uses the same slug. */
+export function findAvailableTodoPath(repoPath: string, text: string): Promise<string> {
+  return findAvailableFilePath(repoPath, `${resolveDefaultFolder('todo')}${slugifyTodoText(text)}.json`);
 }
 
 export async function syncTodoToGitHub(params: {
@@ -63,15 +69,7 @@ export async function syncTodoToGitHub(params: {
   // Updates preserve stored branch; creates use HEAD.
   const targetBranch = filePath && branch ? branch : await resolveBranch(repoPath);
 
-  let targetPath = filePath;
-  if (!targetPath) {
-    const slug = text
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-      || 'untitled';
-    targetPath = `${resolveDefaultFolder('todo')}${slug}.json`;
-  }
+  const targetPath = filePath ?? (await findAvailableTodoPath(repoPath, text));
 
   const content = serializeTodo(todo);
 

@@ -203,4 +203,14 @@ describe('noteStore.createNote filePath override', () => {
       expect(CloneSyncService.save).not.toHaveBeenCalled();
     });
   });
+
+  it("gives a second note with the same title its own file", async () => {
+    (StorageService.createNote as jest.Mock).mockImplementation(async (i) => ({ id: 'n', ...i }));
+    (CloneSyncService.listFolderFiles as jest.Mock).mockResolvedValue(['notes/meeting.md']);
+
+    const created = await useNoteStore.getState().createNote({ title: 'Meeting', content: 'B', repo: 'u/r' });
+
+    expect(CloneSyncService.save).toHaveBeenCalledWith(expect.objectContaining({ filePath: 'notes/meeting-1.md' }));
+    expect(created?.filePath).toBe('notes/meeting-1.md');
+  });
 });

@@ -44,10 +44,9 @@ import {
   CanvasChart,
   CanvasImage,
   DEFAULT_SCENE,
-  slugifyCanvasTitle,
 } from '../../models/Canvas';
 import GitContextPicker from '../GitContextPicker';
-import { syncCanvasToGitHub } from '../../services/CanvasGitHubSyncService';
+import { findAvailableCanvasPath, syncCanvasToGitHub } from '../../services/CanvasGitHubSyncService';
 import { useAuth } from '../../contexts/AuthContext';
 import { renderSceneToPng } from '../../utils/canvasPngExport';
 import { parseChartLabels, parseChartValues } from '../../utils/chartParsing';
@@ -1263,10 +1262,10 @@ export default function CanvasEditorContent() {
       background: '#FFFFFF',
       elements,
     };
-    const slug = slugifyCanvasTitle(title);
-    const canvasFilePath = repo
-      ? (existingCanvas?.filePath ?? `canvases/${slug}.json`)
-      : undefined;
+    const canvasFilePath =
+      existingCanvas?.filePath && existingCanvas.repo === repo
+        ? existingCanvas.filePath
+        : await findAvailableCanvasPath(repo, title);
 
     if (canvasId) {
       await updateCanvas({ id: canvasId, title, scene, repo, filePath: canvasFilePath, accountId });

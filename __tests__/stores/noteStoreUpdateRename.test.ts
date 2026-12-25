@@ -1,5 +1,6 @@
 import type { Note } from '@/models/Note';
 import { StorageService } from '@/services/StorageService';
+import { CloneSyncService } from '@/services/cloneSyncServiceImpl';
 import { commitRename } from '@/services/git/commitOps';
 import { useNoteStore } from '@/stores/noteStore';
 
@@ -8,7 +9,7 @@ jest.mock('@/services/StorageService', () => ({
 }));
 
 jest.mock('@/services/cloneSyncServiceImpl', () => ({
-  CloneSyncService: { save: jest.fn() },
+  CloneSyncService: { save: jest.fn(), listFolderFiles: jest.fn(async () => []) },
   NoteSyncQueueService: { onMutationSucceeded: jest.fn(), onDroppedMutation: jest.fn() },
 }));
 
@@ -87,6 +88,17 @@ describe('noteStore.updateNote rename detection', () => {
 
     expect(commitRename).toHaveBeenCalledWith(
       expect.objectContaining({ prevFilePath: 'notes/My Note.md', filePath: 'notes/renamed.md' }),
+    );
+  });
+
+  it("never renames onto another note's file", async () => {
+    jest.mocked(CloneSyncService.listFolderFiles).mockResolvedValueOnce(['notes/My Note.md', 'notes/renamed.md']);
+
+    await useNoteStore.getState().updateNote({ id: 'note-1', title: 'Renamed', content: 'new', repo: 'owner/repo' });
+
+    expect(commitRename).toHaveBeenCalledWith(expect.objectContaining({ filePath: 'notes/renamed-1.md' }));
+    expect(StorageService.updateNote).toHaveBeenCalledWith(
+      expect.objectContaining({ filePath: 'notes/renamed-1.md' }),
     );
   });
 

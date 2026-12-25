@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import * as FileSystem from 'expo-file-system/legacy';
-import { Note, NoteCreateInput, NoteUpdateInput, NoteFormat, sortNotesWithPinnedFirst, filterNotesBySearch } from '../models/Note';
+import { Note, NoteCreateInput, NoteUpdateInput, sortNotesWithPinnedFirst, filterNotesBySearch } from '../models/Note';
 import { StorageService } from '../services/StorageService';
 import { NoteSyncQueueService, CloneSyncService, type MutationSucceededEvent, type DroppedMutationEvent, type SaveResult } from '../services/cloneSyncServiceImpl';
 import { CommitService } from '../services/git/CommitService';
 import { commitRename } from '../services/git/commitOps';
+import { findAvailableFilePath } from '../services/git/availableFilePath';
 import { resolveDefaultBranch, resolveDefaultFolder, resolveDefaultRepo } from '../services/git/defaultsPolicy';
 import { recordDeleteFailure } from '../services/git/deleteFailures';
 import { gitOperationRegistry, useGitOperationStore } from './gitOperationStore';
@@ -18,35 +19,6 @@ import { __recordAndMaybePrompt } from '../services/ReviewPromptService';
 function pathsEqual(a: { owner: string; repo: string } | null, b: { owner: string; repo: string }): boolean {
   return !!a && a.owner === b.owner && a.repo === b.repo;
 }
-
-/**
- * Finds the first available collision-safe untitled filename in the repo clone.
- * Saves are working-tree-first and every committed file is also on disk, so the
- * working-tree folder is the only source of truth; no git ref is resolved, which
- * keeps empty repos and unborn or stale branches from blocking the save.
- * Returns `untitled.md`, `untitled1.md`, `untitled2.md`, … inside the folder.
- */
-async function findUntitledFilePath(
-  repoPath: string,
-  folderPath: string,
-  format: NoteFormat,
-): Promise<string> {
-  const normalizedFolder = folderPath.replace(/\/+$/, '');
-  const ext = getExtensionForFormat(format);
-  const prefix = normalizedFolder ? `${normalizedFolder}/untitled` : 'untitled';
-
-  const existing = new Set(await CloneSyncService.listFolderFiles(repoPath, normalizedFolder));
-
-  let counter = 0;
-  let candidate = `${prefix}${ext}`;
-  while (existing.has(candidate)) {
-    counter += 1;
-    candidate = `${prefix}${counter}${ext}`;
-  }
-  return candidate;
-}
-
-
 
 interface NoteState {
   notes: Note[];
@@ -138,21 +110,14 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
       set({ error: null });
 
       const title = (input.title ?? '').trim();
-      const folderPath = input.folderPath ?? resolveDefaultFolder('note');
-      const normalizedFolderPath = folderPath.replace(/\/+$/, '');
+      const folder = normalizeFolderPath(input.folderPath) || normalizeFolderPath(resolveDefaultFolder('note'));
       const format = input.format ?? 'markdown';
       const branch = input.branch ?? await resolveDefaultBranch(repo);
 
-      let filePath: string;
-      if (input.filePath) {
-        filePath = input.filePath;
-      } else if (title) {
-        const slug = slugifyLocal(title);
-        const ext = getExtensionForFormat(format);
-        filePath = `${normalizedFolderPath}/${slug}${ext}`;
-      } else {
-        filePath = await findUntitledFilePath(repo, normalizedFolderPath, format);
-      }
+      const slug = title ? slugifyLocal(title) : 'untitled';
+      const filePath =
+        input.filePath ??
+        (await findAvailableFilePath(repo, `${folder}/${slug}${getExtensionForFormat(format)}`));
 
       const saveResult = await CloneSyncService.save({
         repoPath: repo,
@@ -207,9 +172,10 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
           folderPath: input.folderPath ?? existingNote.folderPath,
           format: input.format ?? existingNote.format,
         };
-        const newPath = input.filePath ?? deriveDefaultNotePath(virtualNote);
+        const desiredPath = input.filePath ?? deriveDefaultNotePath(virtualNote);
 
-        if (oldPath && newPath && oldPath !== newPath) {
+        if (oldPath && desiredPath && oldPath !== desiredPath) {
+          const newPath = await findAvailableFilePath(existingNote.repo, desiredPath);
           const content = input.content ?? existingNote.content ?? '';
           const renameBranch = existingNote.branch ?? await resolveDefaultBranch(existingNote.repo);
           const opId = gitOperationRegistry.begin({

@@ -22,6 +22,7 @@ import { rewriteEmphasisAfterCode, type EmphasisEmbed } from './emphasisAfterCod
 import { decodeHtmlEntities } from './htmlEntities';
 import { classifyHref } from './linkClassifier';
 import { parseMath, type MathSegment } from './mathParser';
+import { slugify } from './slug';
 import { parseTables, type TableSegment } from './tableParser';
 import { parseWikiLinks, type WikiLink } from './wikiLinksParser';
 import {
@@ -68,14 +69,6 @@ interface CustomRendererDeps {
    * the wildly inaccurate `lineIndex * approxLinePx` heuristic.
    */
   headingPositions?: { current: Map<string, number> };
-}
-
-function slugifyHeading(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 }
 
 function flattenNodeText(input: string | ReactNode | ReactNode[]): string {
@@ -352,7 +345,7 @@ export class NotePreviewRenderer extends Renderer implements RendererInterface {
     const node = super.heading(text, styles);
     const positions = this.deps.headingPositions;
     if (!positions) return node;
-    const slug = slugifyHeading(flattenNodeText(text));
+    const slug = slugify(flattenNodeText(text));
     if (!slug) return node;
     return (
       <View
@@ -431,7 +424,7 @@ export class NotePreviewRenderer extends Renderer implements RendererInterface {
           for (const line of this.deps.previewContent.split('\n')) {
             const match = line.match(/^#{1,6}\s+(.+?)\s*#*\s*$/);
             if (!match) continue;
-            if (slugifyHeading(match[1]) !== slug) continue;
+            if (slugify(match[1]) !== slug) continue;
             for (const [storedSlug, y] of positions) {
               if (storedSlug === slug || storedSlug.includes(slug) || slug.includes(storedSlug)) {
                 measuredY = y;
@@ -459,7 +452,7 @@ export class NotePreviewRenderer extends Renderer implements RendererInterface {
         const targetLine = (this.deps.previewContent ?? '').split('\n').findIndex((line) => {
           const match = line.match(/^#{1,6}\s+(.+?)\s*#*\s*$/);
           if (!match) return false;
-          return slugifyHeading(match[1]) === slug;
+          return slugify(match[1]) === slug;
         });
 
         if (targetLine >= 0 && this.deps.previewScrollRef?.current) {

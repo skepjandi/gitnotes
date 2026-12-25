@@ -1,3 +1,5 @@
+import { slugify } from './slug';
+
 export type LinkKind = 'anchor' | 'note' | 'web' | 'mailto';
 
 export interface ClassifiedHref {
@@ -12,11 +14,7 @@ export interface ClassifiedHref {
 }
 
 function slugifyFragment(fragment: string): string {
-  return decodeURIComponent(fragment)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+  return slugify(decodeURIComponent(fragment));
 }
 
 function normalizePath(path: string): string {

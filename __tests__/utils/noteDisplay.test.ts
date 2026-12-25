@@ -11,6 +11,21 @@ describe('getNoteDisplayParts', () => {
     expect(getNoteDisplayParts({ title: 'my note', filePath: 'a/my-note_v2.norg' }).name).toBe('my-note_v2');
   });
 
+  it.each([
+    ['Buy Milk!', 'notes/buy-milk.md'],
+    ['Buy Milk!', 'notes/buy-milk-1.md'],
+    ['日記 十二月', 'notes/日記-十二月.md'],
+  ])('shows the title %s as typed for %s', (title, filePath) => {
+    expect(getNoteDisplayParts({ title, filePath }).name).toBe(title);
+  });
+
+  it.each([
+    ['Project Plan', 'Project-Plan.md', 'Project-Plan'],
+    ['Buy', 'buy-milk.md', 'buy-milk'],
+  ])('shows the file name when "%s" did not name %s', (title, filePath, name) => {
+    expect(getNoteDisplayParts({ title, filePath }).name).toBe(name);
+  });
+
   it('reports no folder for root-level files', () => {
     expect(getNoteDisplayParts({ title: 'readme', filePath: 'readme.md' })).toEqual({ name: 'readme', folder: null });
   });

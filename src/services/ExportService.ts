@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import { Canvas } from '../models/Canvas';
 import { Note } from '../models/Note';
 import { Todo } from '../models/Todo';
+import { fileNameSlug } from '../utils/slug';
 
 export type ExportFormat = 'pdf' | 'docx';
 
@@ -54,15 +55,6 @@ function escapeXml(value: string): string {
 function formatDate(value?: number): string {
   if (!value) return 'Unknown';
   return new Date(value).toLocaleString();
-}
-
-function sanitizeFilename(value: string | undefined, fallback: string): string {
-  const slug = (value ?? fallback)
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return slug || fallback;
 }
 
 function createHtmlDocument(title: string, metadataLines: string[], bodyText: string): string {
@@ -283,7 +275,7 @@ export class ExportService {
 
   private static buildNoteSource(note: Note, includeMetadata: boolean): ExportSource {
     return {
-      filenameStem: sanitizeFilename(note.title, 'untitled-note'),
+      filenameStem: fileNameSlug(note.title ?? '', 'untitled-note'),
       title: note.title || 'Untitled Note',
       bodyText: note.content || '',
       metadataLines: buildNoteMetadata(note, includeMetadata),
@@ -293,7 +285,7 @@ export class ExportService {
 
   private static buildTodoSource(todo: Todo): ExportSource {
     return {
-      filenameStem: sanitizeFilename(todo.text, 'untitled-todo'),
+      filenameStem: fileNameSlug(todo.text ?? '', 'untitled-todo'),
       title: todo.text || 'Untitled Todo',
       bodyText: this.formatTodoAsText(todo),
       metadataLines: [
@@ -307,7 +299,7 @@ export class ExportService {
 
   private static buildCanvasSource(canvas: Canvas): ExportSource {
     return {
-      filenameStem: sanitizeFilename(canvas.title, 'untitled-canvas'),
+      filenameStem: fileNameSlug(canvas.title ?? '', 'untitled-canvas'),
       title: canvas.title || 'Untitled Canvas',
       bodyText: this.formatCanvasAsText(canvas),
       metadataLines: [

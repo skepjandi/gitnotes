@@ -223,14 +223,6 @@ export function sortCanvasesByUpdated(canvases: Canvas[]): Canvas[] {
   return [...canvases].sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-export function slugifyCanvasTitle(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    || 'untitled-canvas';
-}
-
 export function filterCanvasesBySearch(canvases: Canvas[], query: string): Canvas[] {
   if (!query.trim()) return canvases;
   const q = query.toLowerCase();

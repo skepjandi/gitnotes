@@ -1,5 +1,6 @@
 import { NoteFormat } from '../../models/Note';
 import { NeorgParser } from '../../services/NeorgParser';
+import { slugify } from '../../utils/slug';
 
 export interface TocEntry {
   level: number;
@@ -14,11 +15,7 @@ export function scrollToTocEntry(
   headingPositions: ReadonlyMap<string, number>,
   entry: TocEntry,
 ): void {
-  const slug = entry.text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+  const slug = slugify(entry.text);
   const y = headingPositions.get(slug) ?? entry.lineIndex * APPROX_LINE_PX;
   scrollView?.scrollTo({ y, animated: true });
 }
@@ -93,10 +90,6 @@ export function extractTocFromOrg(content: string): TocEntry[] {
   }
 
   return out;
-}
-
-export function slugifyLocal(title: string): string {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled';
 }
 
 export function getExtensionForFormat(format?: NoteFormat): string {

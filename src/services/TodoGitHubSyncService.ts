@@ -1,6 +1,7 @@
 import { lacksGitHubLogin } from './git/repoAuth';
-import { slugifyTodoText, Todo } from '../models/Todo';
+import { Todo } from '../models/Todo';
 import { parseRepoPath } from '../utils/gitPathParser';
+import { fileNameSlug } from '../utils/slug';
 import { AuthService } from './AuthService';
 import { CloneSyncService } from './cloneSyncServiceImpl';
 import { resolveDefaultFolder, resolveDefaultRepo } from './git/defaultsPolicy';
@@ -36,7 +37,7 @@ function serializeTodo(todo: Partial<Todo>): string {
 
 /** File path for a new todo, numbered when another todo already uses the same slug. */
 export function findAvailableTodoPath(repoPath: string, text: string): Promise<string> {
-  return findAvailableFilePath(repoPath, `${resolveDefaultFolder('todo')}${slugifyTodoText(text)}.json`);
+  return findAvailableFilePath(repoPath, `${resolveDefaultFolder('todo')}${fileNameSlug(text)}.json`);
 }
 
 export async function syncTodoToGitHub(params: {

@@ -10,6 +10,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notes): titles in any language, and long titles
+
+**What:** A note, todo, canvas or template titled in Japanese, Hindi, Arabic or any other non-Latin script was saved as `untitled`, and a link such as `[[日記]]` could open a different note, because all such titles looked the same to the app. Letters of every script are now kept, also in heading links. Very long titles no longer fail to save.
+
+**Also:** note cards show a title as you typed it (`Buy Milk!`) instead of its file name (`buy-milk`), and previews keep the text of wiki links, inline code and prices.
+
 ### fix(sync): "Auto-merge note edits" takes effect
 
 **What:** Turning on Settings → Repositories → Auto-merge note edits (CRDT) changed nothing: notes were saved without the merge data the feature needs, so every conflict still had to be resolved by hand. Saving now checks the setting itself. Notes gain their merge data the next time you save them on each device.

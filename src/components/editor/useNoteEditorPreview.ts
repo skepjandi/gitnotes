@@ -13,6 +13,7 @@ import { getMarkdownStyles } from '../../utils/preview';
 import { NotePreviewRenderer } from '../../utils/markdownRenderer';
 import { hasGitnotesImageUris, resolveGitnotesImageUris } from '../../utils/gitnotesImageResolver';
 import { showRepoImages } from '../../utils/noteImages';
+import { fileNameSlug, slugify } from '../../utils/slug';
 import { GitFsService } from '../../services/git/GitFsService';
 import CanvasPreview from '../CanvasPreview';
 import {
@@ -26,7 +27,6 @@ import {
   getSpeakableContent,
   normalizeNotePathForLookup,
   scrollToTocEntry,
-  slugifyLocal,
 } from './editorShared';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'NoteEditor'>;
@@ -146,7 +146,7 @@ export function useNoteEditorPreview({
     }
 
     return folderPath && title.trim()
-      ? normalizeNotePathForLookup(`${folderPath}/${slugifyLocal(title.trim())}${getExtensionForFormat(noteFormat)}`)
+      ? normalizeNotePathForLookup(`${folderPath}/${fileNameSlug(title.trim())}${getExtensionForFormat(noteFormat)}`)
       : undefined;
   }, [folderPath, noteFormat, noteId, notes, title]);
 
@@ -159,13 +159,11 @@ export function useNoteEditorPreview({
     // Strip extension when comparing since wikiTargetToHref appends .md to wiki links
     const targetForMatch = targetLower.replace(/\.(md|norg|org|pdf|json)$/i, '');
     // Slugify for matching against path-derived titles (e.g. "Welcome to Graph Notes" -> "welcome-to-graph-notes")
-    const targetSlugified = targetForMatch.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const targetSlugified = slugify(targetForMatch);
 
-    const targetNoteByTitle = notes.find((note) => {
-      const titleLower = note.title.toLowerCase();
-      const titleSlugified = note.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      return titleLower === targetForMatch || titleSlugified === targetSlugified;
-    });
+    const targetNoteByTitle =
+      notes.find((note) => note.title.toLowerCase() === targetForMatch) ??
+      (targetSlugified ? notes.find((note) => slugify(note.title) === targetSlugified) : undefined);
 
     let targetNote = targetNoteByTitle || matchByExact(normalizedTargetPath);
 

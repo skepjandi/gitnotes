@@ -365,8 +365,8 @@ impl From<git2::Error> for RebaseOutcome {
 }
 
 /// Replay the local commits that diverge from `remote_tip` on top of it using
-/// `git2::Rebase`. On a conflict the rebase is aborted (restoring the
-/// pre-rebase state) and `RebaseOutcome::Conflicted` is returned.
+/// `git2::Rebase`. On a conflict or any other failure the rebase is aborted,
+/// restoring the pre-rebase state.
 fn rebase_onto_remote(
     repo: &Repository,
     remote_tip: &AnnotatedCommit,
@@ -378,27 +378,39 @@ fn rebase_onto_remote(
     rebase_options.checkout_options(CheckoutBuilder::new());
 
     let mut rebase = repo.rebase(None, Some(remote_tip), None, Some(&mut rebase_options))?;
-    loop {
-        match rebase.next() {
-            Some(Ok(_operation)) => {
-                if repo.index()?.has_conflicts() {
-                    rebase.abort()?;
-                    return Err(RebaseOutcome::Conflicted);
-                }
-                let signature = repo
-                    .signature()
-                    .or_else(|_| git2::Signature::now("GitNotes", "gitnotes@local"))?;
-                rebase.commit(None, &signature, None)?;
-            }
-            Some(Err(e)) if e.code() == git2::ErrorCode::Unmerged => {
-                rebase.abort()?;
-                return Err(RebaseOutcome::Conflicted);
-            }
-            Some(Err(e)) => return Err(RebaseOutcome::Failed(EngineError::Git(e))),
-            None => break,
-        }
+    if let Err(outcome) = replay_commits(repo, &mut rebase) {
+        rebase.abort()?;
+        return Err(outcome);
     }
     rebase.finish(None)?;
+    Ok(())
+}
+
+fn replay_commits(
+    repo: &Repository,
+    rebase: &mut git2::Rebase<'_>,
+) -> std::result::Result<(), RebaseOutcome> {
+    while let Some(operation) = rebase.next() {
+        match operation {
+            Ok(_) => {}
+            Err(e) if e.code() == git2::ErrorCode::Unmerged => {
+                return Err(RebaseOutcome::Conflicted)
+            }
+            Err(e) => return Err(e.into()),
+        }
+        if repo.index()?.has_conflicts() {
+            return Err(RebaseOutcome::Conflicted);
+        }
+        let signature = repo
+            .signature()
+            .or_else(|_| git2::Signature::now("GitNotes", "gitnotes@local"))?;
+        match rebase.commit(None, &signature, None) {
+            Ok(_) => {}
+            // The remote already has this change, so there is nothing to replay.
+            Err(e) if e.code() == git2::ErrorCode::Applied => {}
+            Err(e) => return Err(e.into()),
+        }
+    }
     Ok(())
 }
 

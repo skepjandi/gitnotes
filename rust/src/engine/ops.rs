@@ -872,7 +872,9 @@ pub fn create_branch(path: &Path, name: &str, source: Option<&str>) -> Result<Br
 }
 
 /// Check out `name`, creating a local tracking branch from the remote when it
-/// does not exist locally (ported from GitSync `checkout_branch`).
+/// does not exist locally (ported from GitSync `checkout_branch`). Like
+/// `git switch`, refuses when that would overwrite uncommitted or untracked
+/// files and carries other local changes over.
 pub fn checkout_branch(path: &Path, name: &str, remote_name: &str) -> Result<()> {
     run_with_lock(path, || {
         let repo = open_repo(path)?;
@@ -891,8 +893,14 @@ pub fn checkout_branch(path: &Path, name: &str, remote_name: &str) -> Result<()>
         };
         let object = branch.get().peel(ObjectType::Commit)?;
         let mut checkout_builder = git2::build::CheckoutBuilder::new();
-        checkout_builder.force();
-        repo.checkout_tree(&object, Some(&mut checkout_builder))?;
+        checkout_builder.safe();
+        repo.checkout_tree(&object, Some(&mut checkout_builder))
+            .map_err(|e| match e.code() {
+                git2::ErrorCode::Conflict => EngineError::Invalid(
+                    "commit or discard your local changes first".to_string(),
+                ),
+                _ => EngineError::Git(e),
+            })?;
         let refname = format!("refs/heads/{}", name);
         repo.set_head(&refname)?;
         Ok(())

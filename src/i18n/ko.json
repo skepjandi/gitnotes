@@ -1767,5 +1767,13 @@
     "conflictsBody": "다른 기기에서 같은 줄이 변경되었습니다. 남길 내용을 고른 뒤 다시 푸시하세요.",
     "hint": "팁: Git 버튼을 탭하세요",
     "hintBody": "변경 사항을 엽니다. 길게 누르면 한 번에 커밋하고 푸시합니다."
+  },
+  "conflictResolve": {
+    "markersTitle": "두 버전이 아직 남아 있습니다",
+    "markersBody": "위에서 버전을 고르거나, 내용을 합친 뒤 <<<<<<<, =======, >>>>>>> 로 시작하는 줄을 지우세요.",
+    "deletedThere": "이 파일은 여기에서 변경되고 다른 기기에서 삭제되거나 비워졌습니다. \"Accept ours\"는 유지하고 \"Accept theirs\"는 삭제합니다.",
+    "deletedHere": "이 파일은 여기에서 삭제되거나 비워지고 다른 기기에서 변경되었습니다. \"Accept theirs\"는 유지하고 \"Accept ours\"는 삭제합니다.",
+    "willBeDeleted": "파일이 삭제됩니다",
+    "empty": "빈 파일"
   }
 }

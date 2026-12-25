@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui/text';
 import { Heading } from '@/components/ui/heading';
@@ -25,6 +26,8 @@ import {
   computeCrdtMerge,
   computeSidecarOnlyMerge,
   getConflictChoiceContent,
+  hasConflictMarkers,
+  readMergedFile,
   resolveConflictAndSync,
   resolveSidecarConflictAndSync,
   type ConflictChoice,
@@ -42,6 +45,7 @@ type Route = RouteProp<RootStackParamList, 'ConflictResolve'>;
 export default function ConflictResolveScreen() {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<Route>();
+  const { t } = useTranslation();
   const { colors } = useTokens();
   const { repoId, path } = route.params;
   const setPending = useGitButtonActionStore((s) => s.setPending);
@@ -63,6 +67,7 @@ export default function ConflictResolveScreen() {
 
   const [rawContent, setRawContent] = useState('');
   const [blobs, setBlobs] = useState<ConflictBlobs | null>(null);
+  const [merged, setMerged] = useState<string | null>(null);
   const [selectedChoice, setSelectedChoice] = useState<ConflictChoice | 'crdt'>('edit');
   const [crdtMerged, setCrdtMerged] = useState<string | null>(null);
   const sidecarNotePath = storedRepo?.crdtMergeEnabled ? notePathForSidecar(path) : null;
@@ -89,12 +94,17 @@ export default function ConflictResolveScreen() {
           return;
         }
         const blobs = await GitEngine.getConflictBlobs(localPath, path);
+        const mergedFile = await readMergedFile(localPath, path, blobs);
         if (!cancelled) {
           if (blobs.ours === '' && blobs.theirs === '') {
             setError('File is empty. The conflict may already be resolved.');
           } else {
             setBlobs(blobs);
-            setRawContent(getConflictChoiceContent(blobs, 'edit'));
+            setMerged(mergedFile);
+            // With the file missing on one side there is nothing to combine.
+            const choice = blobs.theirs === '' ? 'ours' : blobs.ours === '' ? 'theirs' : 'edit';
+            setSelectedChoice(choice);
+            setRawContent(getConflictChoiceContent(blobs, choice, mergedFile));
           }
         }
         if (storedRepo?.crdtMergeEnabled && isCrdtNotePath(path)) {
@@ -122,14 +132,23 @@ export default function ConflictResolveScreen() {
     };
   }, [fileUri, localPath, path, storedRepo, sidecarNotePath]);
 
+  const missingSide = blobs?.theirs === '' ? 'theirs' : blobs?.ours === '' ? 'ours' : null;
+  const deletesFile = missingSide !== null && selectedChoice === missingSide && rawContent === '';
+
   const handleResolve = async () => {
     if (!storedRepo || !fileUri || !localPath) return;
+    if (blobs && hasConflictMarkers(rawContent) && !hasConflictMarkers(blobs.ours) && !hasConflictMarkers(blobs.theirs)) {
+      Alert.alert(t('conflictResolve.markersTitle'), t('conflictResolve.markersBody'));
+      return;
+    }
     setResolving(true);
     try {
-      if (sidecarNotePath) {
-        await resolveSidecarConflictAndSync(storedRepo, sidecarNotePath, rawContent);
-      } else {
-        await resolveConflictAndSync(storedRepo, path, rawContent);
+      const remaining = sidecarNotePath
+        ? await resolveSidecarConflictAndSync(storedRepo, sidecarNotePath, rawContent)
+        : await resolveConflictAndSync(storedRepo, path, deletesFile ? null : rawContent);
+      if (remaining > 0) {
+        navigation.goBack();
+        return;
       }
       setPending({ repoId, section: 'staging' });
       navigation.navigate('MainTabs', { screen: 'ExploreTab' });
@@ -150,7 +169,7 @@ export default function ConflictResolveScreen() {
   const handleChoice = (choice: ConflictChoice) => {
     if (!blobs || resolving) return;
     setSelectedChoice(choice);
-    setRawContent(getConflictChoiceContent(blobs, choice));
+    setRawContent(getConflictChoiceContent(blobs, choice, merged));
   };
 
   const handleCrdtChoice = () => {
@@ -222,7 +241,7 @@ export default function ConflictResolveScreen() {
           <ActivityIndicator size="small" color={colors.accent} />
           <Text className="text-sm" style={{ color: colors.textSecondary }}>Reading file…</Text>
         </View>
-      ) : error || !rawContent ? (
+      ) : error || (!blobs && crdtMerged === null) ? (
         <View className="flex-1 items-center justify-center px-8" style={{ flex: 1 }}>
           <Ionicons name="warning-outline" size={40} color={colors.error} />
           <Text className="mt-2 text-center text-sm" style={{ color: colors.error }}>
@@ -243,7 +262,9 @@ export default function ConflictResolveScreen() {
             keyboardShouldPersistTaps="handled"
           >
             <Text className="text-xs font-semibold mb-2" style={{ color: colors.textSecondary }}>
-              Choose a version or edit the combined file below, then tap Mark resolved.
+              {missingSide === null
+                ? 'Choose a version or edit the combined file below, then tap Mark resolved.'
+                : t(missingSide === 'theirs' ? 'conflictResolve.deletedThere' : 'conflictResolve.deletedHere')}
             </Text>
             <View className="gap-2 mb-4">
               {crdtMerged !== null ? (
@@ -278,7 +299,7 @@ export default function ConflictResolveScreen() {
                     Accept theirs
                   </Button>
                   {/* Two JSON documents after each other are not a valid todo or canvas. */}
-                  {!path.endsWith('.json') && (
+                  {!path.endsWith('.json') && missingSide === null && (
                     <Button
                       size="sm"
                       variant={selectedChoice === 'both' ? 'primary' : 'outline'}
@@ -289,15 +310,17 @@ export default function ConflictResolveScreen() {
                       Accept both
                     </Button>
                   )}
-                  <Button
-                    size="sm"
-                    variant={selectedChoice === 'edit' ? 'primary' : 'outline'}
-                    disabled={resolving}
-                    onPress={() => handleChoice('edit')}
-                    testID="conflict-resolve.full-edit"
-                  >
-                    Full edit
-                  </Button>
+                  {missingSide === null ? (
+                    <Button
+                      size="sm"
+                      variant={selectedChoice === 'edit' ? 'primary' : 'outline'}
+                      disabled={resolving}
+                      onPress={() => handleChoice('edit')}
+                      testID="conflict-resolve.full-edit"
+                    >
+                      Full edit
+                    </Button>
+                  ) : null}
                 </>
               ) : null}
             </View>
@@ -318,7 +341,7 @@ export default function ConflictResolveScreen() {
                 multiline
                 value={rawContent}
                 onChangeText={setRawContent}
-                placeholder="File content with conflict markers…"
+                placeholder={t(deletesFile ? 'conflictResolve.willBeDeleted' : 'conflictResolve.empty')}
                 placeholderTextColor={colors.textSecondary}
                 textAlignVertical="top"
                 autoCapitalize="none"

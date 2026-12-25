@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(git): resolving a conflict only touches what collides
+
+**What:** Choosing a version applied to the whole note: "Accept both" repeated all of it twice, and "Accept ours" dropped other changes of the other device. The choice now applies to the passages that were changed on both sides. Saving no longer publishes a note that still contains the markers, several conflicted files can be resolved one after the other, and a file deleted on one side can be kept or deleted.
+
 ### fix(git): the Git button says what happened
 
 **What:** Messages of the Git button and of the Commits tab, such as "Push failed" or a missing name for commits, were never shown, so a failed upload looked like nothing had happened. They now appear at the top of the screen, in all languages. A conflict in the only connected repository now opens the conflict screen, as it did with several repositories.

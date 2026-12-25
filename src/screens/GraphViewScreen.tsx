@@ -437,6 +437,9 @@ export default function GraphViewScreen() {
                   return (
                     <Pressable
                       key={node.id}
+                      accessibilityRole="button"
+                      accessibilityActions={dims.isLong ? [{ name: 'expand', label: t(isExpanded ? 'a11y.collapse' : 'a11y.expand') }] : undefined}
+                      onAccessibilityAction={() => toggleNodeExpanded(node.id)}
                       onPress={() => handleNodePress(node.id)}
                       onLongPress={() => handleNodeLongPress(node)}
                       onPressIn={() => handleNodeDragStart(node.id)}

@@ -283,6 +283,7 @@ export default function CanvasListScreen() {
         onRequestClose={() => setShowViewModePicker(false)}
       >
         <TouchableOpacity
+          accessible={false}
           style={styles.viewModeBackdrop}
           activeOpacity={1}
           onPress={() => setShowViewModePicker(false)}
@@ -293,6 +294,8 @@ export default function CanvasListScreen() {
             <View style={styles.viewModeOptions}>
               <TouchableOpacity
                 testID="canvas-view-mode.button.change-list"
+                accessibilityRole="button"
+                accessibilityState={{ selected: viewMode === 'list' }}
                 style={[styles.viewModeOption, viewMode === 'list' && { backgroundColor: colors.primary + '15' }]}
                 onPress={() => handleViewModeChange('list')}
                 activeOpacity={0.7}
@@ -309,6 +312,8 @@ export default function CanvasListScreen() {
               </TouchableOpacity>
               <TouchableOpacity
                 testID="canvas-view-mode.button.change-grid"
+                accessibilityRole="button"
+                accessibilityState={{ selected: viewMode === 'grid' }}
                 style={[styles.viewModeOption, viewMode === 'grid' && { backgroundColor: colors.primary + '15' }]}
                 onPress={() => handleViewModeChange('grid')}
                 activeOpacity={0.7}

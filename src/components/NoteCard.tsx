@@ -74,6 +74,11 @@ function NoteCardImpl({
       testID={`note-card-${note.id}`}
       accessibilityLabel={`${title}, ${formattedDate}, ${noteFormat}`}
       accessibilityRole="button"
+      // iOS does not expose buttons inside a button, such as the folder below.
+      accessibilityActions={
+        !showCompact && folder && onFolderPress ? [{ name: 'folder', label: `Show notes in ${folder}` }] : undefined
+      }
+      onAccessibilityAction={() => folder && onFolderPress?.(note, folder)}
       style={[
         styles.card,
         {

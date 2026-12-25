@@ -26,7 +26,7 @@ export function NotesViewModePicker({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity testID="notes-view-mode.button.close" style={styles.backdrop} activeOpacity={1} onPress={onClose}>
+      <TouchableOpacity accessible={false} testID="notes-view-mode.button.close" style={styles.backdrop} activeOpacity={1} onPress={onClose}>
         <View style={[styles.sheet, { backgroundColor: colors.background }]}>
           <View style={[styles.handle, { backgroundColor: colors.border + '40' }]} />
           <Text style={[styles.title, { color: colors.textSecondary }]}>View Mode</Text>
@@ -38,6 +38,8 @@ export function NotesViewModePicker({
                 <TouchableOpacity
                   key={mode}
                   testID={`notes-view-mode.button.change-${mode}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   style={[styles.option, isSelected && { backgroundColor: colors.primary + '15' }]}
                   onPress={() => (isLocked ? onLockedPress() : onChange(mode))}
                   activeOpacity={0.7}

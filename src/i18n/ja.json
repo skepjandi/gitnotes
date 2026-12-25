@@ -49,7 +49,8 @@
     "startRecording": "録音を開始",
     "discard": "破棄",
     "accept": "承認",
-    "markDone": "完了"
+    "markDone": "完了",
+    "markNotDone": "未完了"
   },
   "common": {
     "save": "保存",

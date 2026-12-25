@@ -111,6 +111,8 @@ function TextRow({ message, isStreaming, onLongPress }: ChatMessageBubbleProps) 
     return (
       <Pressable
         testID="chat-message-bubble.button.long-press"
+        // As one element, iOS would hide the images inside.
+        accessible={!message.attachedImages?.length}
         style={{ alignSelf: 'flex-end', maxWidth: '85%' }}
         onLongPress={onLongPress ? () => onLongPress(message) : undefined}
         delayLongPress={350}

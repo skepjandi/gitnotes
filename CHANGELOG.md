@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(a11y): todos, notes and view options can be used with VoiceOver
+
+**What:** iOS hides a button inside another button, so VoiceOver could not tick off a todo, open a note's folder, expand a graph card or view an image in a chat message, and could not choose a view mode at all. These are now reachable, mostly as actions of the row. A todo also says whether it is completed or expired, its priority and its deadline.
+
 ### fix(git): committing no longer fails while the app checks the repository
 
 **What:** Committing or marking a conflict as resolved at the moment the app was refreshing the repository status failed with "repository is busy" and a long device path. The commit now waits up to 10 seconds, and the message is readable if that is not enough. "Accept both" is no longer offered for todos and canvases, where it produced a broken file.

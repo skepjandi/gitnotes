@@ -31,7 +31,6 @@ export function PlainLanguageGroup({ colors }: { colors: Colors }) {
               testID="settings.toggle.plain-language"
               value={plainLanguage}
               onValueChange={(next: boolean) => void setPlainLanguage(next)}
-              accessibilityRole="switch"
               accessibilityLabel={t('settings.wording.plainLanguage', { defaultValue: 'Plain language' })}
             />
           </View>

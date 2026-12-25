@@ -249,10 +249,10 @@ describe('SettingsContent telemetry opt-out', () => {
 
   it('reports the checked state of the switch', () => {
     const { getByTestId, rerender } = render(<SettingsContent {...makeProps({ telemetryEnabled: true })} />);
-    expect(getByTestId('settings.toggle.telemetry').props.accessibilityState).toEqual({ checked: true });
+    expect(getByTestId('settings.toggle.telemetry').props.accessibilityState).toMatchObject({ checked: true });
 
     rerender(<SettingsContent {...makeProps({ telemetryEnabled: false })} />);
-    expect(getByTestId('settings.toggle.telemetry').props.accessibilityState).toEqual({ checked: false });
+    expect(getByTestId('settings.toggle.telemetry').props.accessibilityState).toMatchObject({ checked: false });
   });
 
   it('reports the opt-out intent when the switch is turned off', () => {

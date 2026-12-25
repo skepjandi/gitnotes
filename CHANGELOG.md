@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(a11y): settings switches have a name and a state
+
+**What:** VoiceOver and TalkBack read most switches in Settings, among them dark mode, Face ID lock, SSH, background sync and AI, without saying what they control or whether they are on. All switches now do both, and settings rows that open something are announced as buttons.
+
 ### fix(i18n): texts no longer assume GitHub
 
 **What:** Thought dumps, chat storage, templates and "Clear data" spoke of a GitHub account or repository to people using GitLab, Gitea or Forgejo.

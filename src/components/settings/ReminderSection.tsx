@@ -92,6 +92,7 @@ export function ReminderSection({ colors }: ReminderSectionProps) {
               <View className="flex-row items-center gap-1">
                 <Toggle
                   testID={`reminder.toggle-${item.id}`}
+                  accessibilityLabel={item.entityLabel}
                   value={item.isEnabled}
                   onValueChange={(isEnabled) => void ReminderService.setEnabled(item, isEnabled)}
                 />

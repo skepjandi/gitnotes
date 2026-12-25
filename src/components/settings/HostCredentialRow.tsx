@@ -93,6 +93,7 @@ export function HostCredentialRow({
             trailing={
               <Toggle
                 testID={`settings.toggle.ssh.${hostId}`}
+                accessibilityLabel="SSH access"
                 value={sshEnabled}
                 onValueChange={onToggleSSH}
               />

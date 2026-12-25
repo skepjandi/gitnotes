@@ -437,14 +437,14 @@ describe('Toggle rendering across all themes', () => {
 
       it('renders Toggle (off) without crashing', () => {
         const { root } = render(
-          <Toggle value={false} onValueChange={jest.fn()} testID={`toggle-off-${fixture.label}`} />
+          <Toggle accessibilityLabel="Sync" value={false} onValueChange={jest.fn()} testID={`toggle-off-${fixture.label}`} />
         );
         expect(root).toBeTruthy();
       });
 
       it('renders Toggle (on) without crashing', () => {
         const { root } = render(
-          <Toggle value={true} onValueChange={jest.fn()} testID={`toggle-on-${fixture.label}`} />
+          <Toggle accessibilityLabel="Sync" value={true} onValueChange={jest.fn()} testID={`toggle-on-${fixture.label}`} />
         );
         expect(root).toBeTruthy();
       });
@@ -452,6 +452,7 @@ describe('Toggle rendering across all themes', () => {
       it('renders disabled Toggle', () => {
         const { root } = render(
           <Toggle
+            accessibilityLabel="Sync"
             value={false}
             onValueChange={jest.fn()}
             disabled

@@ -130,7 +130,6 @@ export function ToggleRow(props: { label: string; value: boolean; onChange: (val
         value={props.value}
         onValueChange={props.onChange}
         testID={props.testID}
-        accessibilityRole="switch"
         accessibilityLabel={props.label}
       />
     </View>

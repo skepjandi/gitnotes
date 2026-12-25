@@ -140,7 +140,6 @@ export function ElicitationCard({ request, agentName, onResolve }: ElicitationCa
         return (
           <Toggle
             testID={`chat-elicitation.switch.${field.key}`}
-            accessibilityRole="switch"
             accessibilityLabel={field.label}
             value={draft === true}
             onValueChange={(next) => setDraft(field.key, next)}

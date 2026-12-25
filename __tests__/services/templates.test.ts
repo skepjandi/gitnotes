@@ -23,6 +23,8 @@ jest.mock('@/services/git/GitFsService', () => ({
     pullWithFastForward: jest.fn(async () => ({ ok: true })),
     listTree: jest.fn(),
     readFile: jest.fn(),
+    removeRepo: jest.fn(),
+    restoreMissingObjects: jest.fn(async () => undefined),
   },
 }));
 
@@ -89,5 +91,16 @@ describe('pulling templates', () => {
     expect(saved.map(({ name }) => name).sort()).toEqual(['Copy', template.name]);
     expect(new Set(saved.map(({ id }) => id)).size).toBe(2);
     expect((await pull(saved, files)).count).toBe(0);
+  });
+
+  it('restores missing objects instead of replacing the clone', async () => {
+    jest.mocked(GitFsService.pullWithFastForward).mockClear();
+    jest.mocked(GitFsService.pullWithFastForward).mockResolvedValueOnce({ ok: false, reason: 'unknown', error: 'object not found' });
+    const { count } = await pull([], { 'templates/idea.md': serializeTemplate(template) });
+
+    expect(count).toBe(1);
+    expect(GitFsService.restoreMissingObjects).toHaveBeenCalledWith(expect.objectContaining({ repoPath: 'qa/notes', repoId: 'r' }));
+    expect(GitFsService.pullWithFastForward).toHaveBeenCalledTimes(2);
+    expect(GitFsService.removeRepo).not.toHaveBeenCalled();
   });
 });

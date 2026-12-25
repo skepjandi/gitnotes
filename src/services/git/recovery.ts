@@ -2,13 +2,12 @@
  * Push-recovery helpers — extracted from LocalGitWriter.ts.
  *
  * Provides:
- * - `repairCloneAfterCorruption` — remove-and-reclone a corrupted clone
  * - `pushWithRecovery` — push with non-fast-forward detection + recovery
  * - `classifyPushError` / `isPushRejected` — push error classification
  *
  * Internal helpers (not exported):
  * - `ensureCloneNotShallow` — convert a shallow clone to full
- * - `hasUnpushedLocalCommits` — check whether local has commits absent on remote
+ * - `restoreMissingObjects` — bring back objects lost from a clone
  */
 
 import * as FileSystem from 'expo-file-system/legacy';
@@ -117,7 +116,7 @@ function repoDirFs(repoPath: string): string {
   return `${root.replace(/\/$/, '')}/${info.owner}/${info.repo}`;
 }
 
-async function cloneWithRepositoryContext(opts: {
+async function restoreMissingObjects(opts: {
   repoPath: string;
   branch: string;
   token?: string;
@@ -129,7 +128,7 @@ async function cloneWithRepositoryContext(opts: {
     (savedRepo?.hostId ? await AccountStorage.getHostConnection(savedRepo.hostId) : null) ??
     (await AccountStorage.getActiveHostConnection());
 
-  await GitFsService.clone({
+  await GitFsService.restoreMissingObjects({
     ...opts,
     provider: savedRepo?.provider ?? hostConnection?.provider,
     instanceBaseUrl: hostConnection?.instanceBaseUrl,
@@ -176,28 +175,6 @@ async function ensureCloneNotShallow(repoPath: string, repoId?: string): Promise
   await fs.promises.unlink(shallowPath).catch(() => undefined);
 }
 
-/**
- * Returns true when `repoPath@branch` has commits that exist locally but have
- * not been pushed to the remote. Returns false when `localOid === remoteOid`
- * (i.e., local and remote are in sync).
- */
-export async function hasUnpushedLocalCommits(repoPath: string, branch: string): Promise<boolean> {
-  try {
-    const localRef = `refs/heads/${branch}`;
-    const remoteRef = `refs/remotes/origin/${branch}`;
-    const localOid = await GitFsService.getCommitOid({ repoPath, ref: localRef });
-    const remoteOid = await GitFsService.getCommitOid({ repoPath, ref: remoteRef });
-    if (localOid === null || remoteOid === null) return false;
-    if (localOid === remoteOid) return false;
-    const mergeBase = await GitFsService.findMergeBase({ repoPath, ref1: localRef, ref2: remoteRef });
-    if (mergeBase === null) return false;
-    if (localOid === mergeBase) return false;
-    return true;
-  } catch {
-    return true;
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Public surface
 // ---------------------------------------------------------------------------
@@ -215,10 +192,25 @@ export interface PushWithRecoveryResult {
   error?: string;
 }
 
+async function restoreObjectsAndPush(opts: PushWithRecoveryOptions): Promise<PushWithRecoveryResult> {
+  const { repoPath, branch, token, repoId } = opts;
+  try {
+    await restoreMissingObjects({ repoPath, branch, token, repoId });
+    const result = await GitEngine.pushWithIntegrate(repoDirFs(repoPath), 'origin', repoId);
+    if (!result.ok) {
+      throw new Error(result.error ?? 'Push after restoring the clone failed');
+    }
+    return { success: true };
+  } catch (retryError) {
+    const classifiedError = classifyPushError(retryError instanceof Error ? retryError.message : String(retryError));
+    console.warn(`[recovery] push after restoring the clone failed (branch: ${branch}):`, classifiedError);
+    return { success: false, error: classifiedError };
+  }
+}
+
 /**
  * Attempt a push. On non-fast-forward rejection, pull with fast-forward and retry
- * once. On corruption errors, either return hard error (if unpushed commits exist —
- * user data must not be destroyed) or remove the repo, re-clone, and retry.
+ * once. When objects are missing from the clone, bring them back and retry.
  */
 export async function pushWithRecovery(
   opts: PushWithRecoveryOptions,
@@ -238,26 +230,8 @@ export async function pushWithRecovery(
   } catch (pushError) {
     const raw = pushError instanceof Error ? pushError.message : String(pushError);
 
-    // Corruption error: user data must not be destroyed
     if (isCorruptionError(raw)) {
-      const hasLocal = await hasUnpushedLocalCommits(repoPath, branch);
-      if (hasLocal) {
-        return { success: false, error: `Clone corruption with unpushed commits in ${repoPath}@${branch}. Please push or reset.` };
-      }
-      await GitFsService.removeRepo({ repoPath });
-      await cloneWithRepositoryContext({ repoPath, branch, token, repoId });
-      try {
-        const result = await GitEngine.pushWithIntegrate(repoDirFs(repoPath), 'origin', repoId);
-        if (!result.ok) {
-          throw new Error(result.error ?? 'Push after clone recovery failed');
-        }
-        return { success: true };
-      } catch (retryError) {
-        const retryRaw = retryError instanceof Error ? retryError.message : String(retryError);
-        const classifiedError = classifyPushError(retryRaw);
-        console.warn(`[recovery] push after clone recovery failed (branch: ${branch}):`, classifiedError);
-        return { success: false, error: classifiedError };
-      }
+      return restoreObjectsAndPush(opts);
     }
 
     // Non-fast-forward: pull with fast-forward and retry once
@@ -266,26 +240,8 @@ export async function pushWithRecovery(
       if (!ffResult.ok) {
         const ffError = ffResult.error ?? '';
 
-        // Corruption during pull — must protect user data
         if (isCorruptionError(ffError)) {
-          const hasLocal = await hasUnpushedLocalCommits(repoPath, branch);
-          if (hasLocal) {
-            return { success: false, error: `Clone corruption with unpushed commits in ${repoPath}@${branch}. Please push or reset.` };
-          }
-          await GitFsService.removeRepo({ repoPath });
-          await cloneWithRepositoryContext({ repoPath, branch, token, repoId });
-          try {
-            const result = await GitEngine.pushWithIntegrate(repoDirFs(repoPath), 'origin', repoId);
-            if (!result.ok) {
-              throw new Error(result.error ?? 'Push after clone recovery failed');
-            }
-            return { success: true };
-          } catch (retryError) {
-            const retryRaw = retryError instanceof Error ? retryError.message : String(retryError);
-            const classifiedError = classifyPushError(retryRaw);
-            console.warn(`[recovery] push after clone recovery failed (branch: ${branch}):`, classifiedError);
-            return { success: false, error: classifiedError };
-          }
+          return restoreObjectsAndPush(opts);
         } else if (ffResult.reason === 'diverged') {
           return { success: false, error: 'conflict-detected' };
         } else {
@@ -311,52 +267,4 @@ export async function pushWithRecovery(
     // Other errors
     return { success: false, error: classifyPushError(raw) };
   }
-}
-
-/**
- * Remove a corrupted clone and re-clone it. Checks for uncommitted working
- * tree changes and unpushed local commits before attempting recovery — if
- * either exists, throws instead of destroying user data.
- */
-export async function repairCloneAfterCorruption(opts: {
-  repoPath: string;
-  branch: string;
-  token?: string;
-  repoId?: string;
-  filePathForRecoveryCheck?: string;
-}): Promise<void> {
-  const { repoPath, branch, token, repoId, filePathForRecoveryCheck } = opts;
-
-  const fsPath = repoDirFs(repoPath);
-
-  // Check for uncommitted working tree changes that would be lost
-  if (filePathForRecoveryCheck !== undefined) {
-    try {
-      const statuses = await GitEngine.statuses(fsPath);
-      const fileStatus = statuses.find(s => s.path === filePathForRecoveryCheck);
-      if (fileStatus && fileStatus.status !== 'unmodified') {
-        throw new Error(
-          `Clone corruption detected with uncommitted changes to '${filePathForRecoveryCheck}' in ${repoPath}@${branch}. ` +
-          `Please commit your changes before continuing.`,
-        );
-      }
-    } catch (statusCheckError) {
-      // If status check itself failed (e.g., repo already corrupt), propagate
-      // the original error if it was a corruption error
-      if (statusCheckError instanceof Error && isCorruptionError(statusCheckError.message)) {
-        throw statusCheckError;
-      }
-    }
-  }
-
-  const hasLocalCommits = await hasUnpushedLocalCommits(repoPath, branch);
-  if (hasLocalCommits) {
-    throw new Error(
-      `Clone corruption detected with unpushed local commits in ${repoPath}@${branch}. ` +
-      `Please push your changes or reset before continuing.`,
-    );
-  }
-
-  await GitFsService.removeRepo({ repoPath });
-  await cloneWithRepositoryContext({ repoPath, branch, token: token ?? undefined, repoId });
 }

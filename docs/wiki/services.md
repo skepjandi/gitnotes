@@ -58,7 +58,7 @@ GitNotēs uses a **centralized branch model** for clone-mode repositories:
 
 | File | Purpose |
 |------|---------|
-| `Recovery.ts` | Detects and recovers from corrupted git state, stranded commits, and partial sync failures. |
+| `recovery.ts` | Pushes, and recovers from a rejected push or from objects missing in the clone. Those are restored from a fresh clone; the damaged one is never replaced, since unpushed commits and uncommitted files exist only there. |
 | `syncFailure.ts` | Classifies sync failures (network, auth, conflict, corruption) and routes to appropriate recovery. |
 | `SyncTiming.ts` | Timing/throttling for sync operations — enforces minimum intervals between pushes, debounces rapid changes. |
 | `StrandedCommits.ts` | Detects commits that exist in the local repo but are not connected to the current branch head. |

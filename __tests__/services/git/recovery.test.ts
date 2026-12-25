@@ -1,5 +1,5 @@
 import { GitFsService } from '@/services/git/GitFsService';
-import { pushWithRecovery, repairCloneAfterCorruption } from '@/services/git/recovery';
+import { pushWithRecovery } from '@/services/git/recovery';
 import * as GitEngine from '@/services/git/engine/GitEngine';
 
 jest.mock('expo-file-system/legacy', () => ({
@@ -30,10 +30,7 @@ jest.mock('@/services/AccountStorage', () => ({
 
 jest.mock('@/services/git/GitFsService', () => ({
   GitFsService: {
-    clone: jest.fn(),
-    removeRepo: jest.fn(),
-    getCommitOid: jest.fn(),
-    findMergeBase: jest.fn(),
+    restoreMissingObjects: jest.fn(),
     pullWithFastForward: jest.fn(),
   },
   repairHeadRef: jest.fn(),
@@ -46,10 +43,7 @@ jest.mock('@/services/git/engine/GitEngine', () => ({
   pushWithIntegrate: jest.fn(),
 }));
 
-const clone = GitFsService.clone as jest.MockedFunction<typeof GitFsService.clone>;
-const removeRepo = GitFsService.removeRepo as jest.MockedFunction<typeof GitFsService.removeRepo>;
-const getCommitOid = GitFsService.getCommitOid as jest.MockedFunction<typeof GitFsService.getCommitOid>;
-const findMergeBase = GitFsService.findMergeBase as jest.MockedFunction<typeof GitFsService.findMergeBase>;
+const restoreMissingObjects = jest.mocked(GitFsService.restoreMissingObjects);
 const pullWithFastForward = GitFsService.pullWithFastForward as jest.MockedFunction<typeof GitFsService.pullWithFastForward>;
 const status = GitEngine.status as jest.MockedFunction<typeof GitEngine.status>;
 const pushWithIntegrate = GitEngine.pushWithIntegrate as jest.MockedFunction<typeof GitEngine.pushWithIntegrate>;
@@ -62,10 +56,7 @@ const { AccountStorage } = jest.requireMock('@/services/AccountStorage') as {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  clone.mockResolvedValue(undefined);
-  removeRepo.mockResolvedValue(undefined);
-  getCommitOid.mockResolvedValue(null);
-  findMergeBase.mockResolvedValue(null);
+  restoreMissingObjects.mockResolvedValue(undefined);
   pullWithFastForward.mockResolvedValue({ ok: true });
   status.mockResolvedValue({ currentBranch: 'main' });
   pushWithIntegrate.mockResolvedValue({ ok: true, message: 'pushed', conflicts: [], pushed: 1 });
@@ -101,21 +92,35 @@ describe('clone recovery credential identity', () => {
     );
   });
 
-  it('passes repoId when repairing a corrupted clone', async () => {
-    await repairCloneAfterCorruption({
-      repoPath: 'owner/repo',
-      branch: 'main',
-      repoId: 'repo-id',
-      token: 'token',
-    });
+  it.each([
+    ['the push', () => pushWithIntegrate.mockRejectedValueOnce(new Error('object not found - no match for id (abc)'))],
+    [
+      'the pull after a rejected push',
+      () => {
+        pushWithIntegrate.mockRejectedValueOnce(new Error('push rejected'));
+        pullWithFastForward.mockResolvedValueOnce({ ok: false, reason: 'unknown', error: 'object not found' });
+      },
+    ],
+  ])('restores objects that %s misses, then pushes again', async (_name, fail) => {
+    fail();
+    const opts = { repoPath: 'owner/repo', branch: 'main', repoId: 'repo-id', token: 'token' };
 
-    expect(clone).toHaveBeenCalledWith({
-      repoPath: 'owner/repo',
-      branch: 'main',
-      repoId: 'repo-id',
-      token: 'token',
+    await expect(pushWithRecovery(opts)).resolves.toEqual({ success: true });
+    expect(restoreMissingObjects).toHaveBeenCalledWith({
+      ...opts,
       provider: 'gitlab',
       instanceBaseUrl: 'https://gitlab.example.com',
+    });
+    expect(pushWithIntegrate).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports a failed restore', async () => {
+    pushWithIntegrate.mockRejectedValueOnce(new Error('object not found'));
+    restoreMissingObjects.mockRejectedValueOnce(new Error('network unreachable'));
+
+    await expect(pushWithRecovery({ repoPath: 'owner/repo', branch: 'main' })).resolves.toMatchObject({
+      success: false,
+      error: expect.stringContaining('network unreachable'),
     });
   });
 });

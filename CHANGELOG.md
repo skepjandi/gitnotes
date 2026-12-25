@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(sync): a failed pull no longer destroys the local history
+
+**What:** When a pull ended in an error, such as a rejected sign-in or a lost connection, the app deleted the downloaded Git history of the repository. With Gitea, Forgejo and GitLab this happened after every AI chat message. The next sync then reported "object not found" and could replace the whole repository on the device, including notes that were not committed yet. The history is left alone now, and a repository that is already damaged is repaired on the next sync without touching notes or unpushed commits.
+
 ### fix(ai): a saved provider has models to choose from
 
 **What:** "Save Provider" without "Test Connection" first left the provider with an empty list of models and no hint why. Saving now loads the models, and says so if that fails.

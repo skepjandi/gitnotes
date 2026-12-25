@@ -5,6 +5,7 @@ import { ChatThread, ChatThreadSummary } from '../models/Chat';
 import { buildThreadSummary, isDefaultChatTitle } from '../utils/chatThreadSummary';
 import { GitHubService } from './GitHubService';
 import { AccountStorage } from './AccountStorage';
+import { StorageService } from './StorageService';
 import { GitFsService } from './git/GitFsService';
 import { GIT_HOST_API_BASES } from './git/GitHost';
 import type { ChatRepoProvider } from '../models/AIProvider';
@@ -441,7 +442,9 @@ async function refreshCloneAfterChatMutation(owner: string, repo: string, branch
     if (!(await GitFsService.isCloned({ repoPath }))) {
       return;
     }
-    const result = await GitFsService.pullWithFastForward({ repoPath, branch });
+    // Without its id, the pull has no credentials for hosts other than GitHub.
+    const repoId = (await StorageService.getSavedRepositories()).find((saved) => saved.path === repoPath)?.id;
+    const result = await GitFsService.pullWithFastForward({ repoPath, branch, repoId });
     if (result.ok) {
       emitGitContentRefresh({ kind: 'content' });
     }

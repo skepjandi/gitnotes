@@ -30,7 +30,7 @@ interface RepoLocator {
   repoPath: string;
 }
 
-interface CloneOpts extends RepoLocator {
+export interface CloneOpts extends RepoLocator {
   branch: string;
   token?: string;
   depth?: number;
@@ -379,29 +379,18 @@ async function connectedHostSshRemoteUrl(
   });
 }
 
-/**
- * Remove corrupted packfiles from a repo's .git/objects/pack directory.
- * When a fetch times out, partial packfile data may be left on disk, causing
- * "Packfile trailer mismatch" errors on subsequent operations. Cleaning these
- * before clone/fetch prevents the error.
- */
-async function cleanCorruptedPackfiles(repoPath: string): Promise<void> {
-  const info = parseRepoPath(repoPath);
-  if (!info) return;
-  const packDir = `${clonesRoot()}${info.owner}/${info.repo}/.git/objects/pack`;
-  try {
-    const stat = await FileSystem.getInfoAsync(packDir);
-    if (stat.exists && stat.isDirectory) {
-      const files = await FileSystem.readDirectoryAsync(packDir);
-      for (const file of files) {
-        if (file.endsWith('.pack') || file.endsWith('.idx')) {
-          await FileSystem.deleteAsync(`${packDir}/${file}`, { idempotent: true });
-        }
-      }
-    }
-  } catch {
-    // If pack dir doesn't exist or can't be read, no cleanup needed
-  }
+/** The remote a clone comes from: the saved URL, the host's SSH endpoint, or its HTTPS address. */
+async function remoteUrlFor(opts: CloneOpts, owner: string, repo: string): Promise<string> {
+  return (
+    opts.remoteUrlOverride ??
+    (await savedSshRemoteUrl(opts)) ??
+    (await connectedHostSshRemoteUrl(opts, owner, repo)) ??
+    remoteUrlForHost(owner, repo, {
+      useSsh: false,
+      provider: opts.provider ?? 'github',
+      instanceBaseUrl: opts.instanceBaseUrl ?? null,
+    })
+  );
 }
 
 /**
@@ -414,6 +403,10 @@ async function cleanCorruptedPackfiles(repoPath: string): Promise<void> {
  * awaiting the failure forever.
  */
 const inflightClones = new Map<string, Promise<void>>();
+
+/** Repositories whose objects were restored since the app started. A second try would not find more. */
+const restoredRepos = new Set<string>();
+const inflightRestores = new Map<string, Promise<void>>();
 
 /**
  * Thrown when the JS heap can't hold the incoming packfile. The git
@@ -452,21 +445,11 @@ export class GitFsService {
     const fsRoot = clonesRoot();
     await FileSystem.makeDirectoryAsync?.(`${fsRoot}${info.owner}/`, { intermediates: true });
 
-    await cleanCorruptedPackfiles(opts.repoPath);
-
     const MAX_CLONE_RETRIES = 1;
     let lastError: unknown;
     for (let attempt = 0; attempt <= MAX_CLONE_RETRIES; attempt++) {
       try {
-        const remoteUrl =
-          opts.remoteUrlOverride ??
-          (await savedSshRemoteUrl(opts)) ??
-          (await connectedHostSshRemoteUrl(opts, info.owner, info.repo)) ??
-          remoteUrlForHost(info.owner, info.repo, {
-            useSsh: false,
-            provider: opts.provider ?? 'github',
-            instanceBaseUrl: opts.instanceBaseUrl ?? null,
-          });
+        const remoteUrl = await remoteUrlFor(opts, info.owner, info.repo);
         await nativeClone(
           remoteUrl,
           `${fsRoot}${info.owner}/${info.repo}`,
@@ -488,7 +471,6 @@ export class GitFsService {
           throw cloneError;
         }
         await FileSystem.makeDirectoryAsync?.(`${fsRoot}${info.owner}/`, { intermediates: true }).catch(() => undefined);
-        await cleanCorruptedPackfiles(opts.repoPath);
       }
     }
     if (lastError) throw lastError;
@@ -529,6 +511,50 @@ export class GitFsService {
   /** Test seam — drop all in-flight clone dedup entries. */
   static __resetCloneDedupForTest(): void {
     inflightClones.clear();
+    restoredRepos.clear();
+  }
+
+  /**
+   * Brings back objects missing from a clone ("object not found"), by taking them from a
+   * fresh clone. An object is named after its content, so adding them changes nothing else:
+   * unpushed commits and uncommitted files stay. Never replace the damaged clone instead,
+   * since those exist nowhere else.
+   */
+  static restoreMissingObjects(opts: CloneOpts): Promise<void> {
+    const inflight = inflightRestores.get(opts.repoPath);
+    if (inflight) return inflight;
+    const promise = GitFsService.restoreObjectsFromRemote(opts).finally(() => inflightRestores.delete(opts.repoPath));
+    inflightRestores.set(opts.repoPath, promise);
+    return promise;
+  }
+
+  private static async restoreObjectsFromRemote(opts: CloneOpts): Promise<void> {
+    const info = parseRepoPath(opts.repoPath);
+    if (!info) throw new Error(`Invalid repo path: ${opts.repoPath}`);
+    if (restoredRepos.has(opts.repoPath)) {
+      throw new Error(`The local copy of ${opts.repoPath} is damaged. Its files are still on this device.`);
+    }
+
+    const freshClone = `${FileSystem.cacheDirectory}restore-${info.owner}-${info.repo}`;
+    const packs = (repoUri: string) => `${repoUri}/.git/objects/pack`;
+    const target = packs(GitFsService.workingTreeUri({ repoPath: opts.repoPath }));
+    try {
+      await nativeClone(await remoteUrlFor(opts, info.owner, info.repo), freshClone, opts.repoId ?? null);
+      await FileSystem.makeDirectoryAsync(target, { intermediates: true }).catch(() => undefined);
+      const present = new Set(await FileSystem.readDirectoryAsync(target));
+      // Git looks a pack up by its index, so that one must not arrive first.
+      const files = (await FileSystem.readDirectoryAsync(packs(freshClone))).sort(
+        (left, right) => Number(left.endsWith('.idx')) - Number(right.endsWith('.idx')),
+      );
+      for (const file of files) {
+        if (!present.has(file)) {
+          await FileSystem.moveAsync({ from: `${packs(freshClone)}/${file}`, to: `${target}/${file}` });
+        }
+      }
+      restoredRepos.add(opts.repoPath);
+    } finally {
+      await FileSystem.deleteAsync(freshClone, { idempotent: true }).catch(() => undefined);
+    }
   }
 
   /** Fetch updates for the cloned repo. Caller must have run `clone` first. */
@@ -536,15 +562,7 @@ export class GitFsService {
     const info = parseRepoPath(opts.repoPath);
     if (!info) throw new Error(`Invalid repo path: ${opts.repoPath}`);
 
-    try {
-      await GitEngine.fetch(GitFsService.workingTreeUri({ repoPath: opts.repoPath }), 'origin', opts.repoId);
-    } catch (fetchError) {
-      const msg = fetchError instanceof Error ? fetchError.message : String(fetchError);
-      if (isGitCorruptionError(msg)) {
-        await cleanCorruptedPackfiles(opts.repoPath);
-      }
-      throw fetchError;
-    }
+    await GitEngine.fetch(GitFsService.workingTreeUri({ repoPath: opts.repoPath }), 'origin', opts.repoId);
   }
 
   /**
@@ -615,7 +633,6 @@ export class GitFsService {
       ) {
         return { ok: false, reason: 'diverged', error: message };
       }
-      await cleanCorruptedPackfiles(opts.repoPath);
       if (/timed?\s*-?out|etimedout/i.test(message)) {
         return { ok: false, reason: 'timeout', error: message };
       }

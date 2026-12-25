@@ -40,7 +40,6 @@ interface GraphEdge {
   isBlockLevel?: boolean;
 }
 
-const NODE_SIZE = 72;
 const CANVAS_SIZE = 2000;
 const BASE_SCALE = 1.0;
 

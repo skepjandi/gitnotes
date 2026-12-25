@@ -50,6 +50,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { renderSceneToPng } from '../../utils/canvasPngExport';
 import { parseChartLabels, parseChartValues } from '../../utils/chartParsing';
 import { pointInPolygon, elementCenter } from '../../utils/canvasSelection';
+import { getSceneSize } from '../../utils/canvasSize';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as ImagePicker from 'expo-image-picker';
@@ -386,7 +387,7 @@ export default function CanvasEditorContent() {
   const navigation = useNavigation<NavigationProp>();
   const safeBack = useSafeBack();
   const route = useRoute<RouteType>();
-  const { canvasId, canvasWidth, canvasTitle } = route.params;
+  const { canvasId, canvasWidth, canvasHeight, canvasTitle } = route.params;
 
   useEffect(() => {
     return subscribeGitContentRefresh((event) => {
@@ -400,7 +401,7 @@ export default function CanvasEditorContent() {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
-  const cw = canvasWidth ?? Dimensions.get('window').width;
+  const cw = Dimensions.get('window').width;
   const [canvasSize, setCanvasSize] = useState<{ width: number; height: number } | null>(null);
 
   const existingCanvas = canvasId ? getCanvasById(canvasId) : undefined;
@@ -453,6 +454,14 @@ export default function CanvasEditorContent() {
   const activeDrawingElement = useSharedValue<CanvasStroke | CanvasShape | null>(null);
   const isCommittingDrawing = useSharedValue(false);
   const contentBounds = useMemo(() => getCanvasContentBounds(elements), [elements]);
+  const sceneSize = useMemo(() => {
+    const viewport = canvasSize ?? { width: cw, height: 600 };
+    const page = existingCanvas?.scene ?? {
+      width: canvasWidth ?? viewport.width,
+      height: canvasHeight ?? viewport.height,
+    };
+    return getSceneSize(page, contentBounds);
+  }, [canvasSize, cw, existingCanvas?.scene, canvasWidth, canvasHeight, contentBounds]);
   const shouldAutoFitRef = useRef(true);
   const didAutoFitRef = useRef(!!canvasId);
   const imageCacheRef = useRef<Map<string, SkImage | null>>(new Map());
@@ -1246,8 +1255,7 @@ export default function CanvasEditorContent() {
 
     const scene: CanvasScene = {
       version: 1,
-      width: canvasSize?.width ?? cw,
-      height: canvasSize?.height ?? 600,
+      ...sceneSize,
       background: '#FFFFFF',
       elements,
     };
@@ -1279,7 +1287,7 @@ export default function CanvasEditorContent() {
     }
 
     close();
-  }, [canvasId, title, elements, canvasSize, cw, repo, existingCanvas, updateCanvas, createCanvas, close, accountId]);
+  }, [canvasId, title, elements, sceneSize, repo, existingCanvas, updateCanvas, createCanvas, close, accountId]);
 
   const handleExportPng = useCallback(async () => {
     if (exporting) return;
@@ -1287,7 +1295,7 @@ export default function CanvasEditorContent() {
     const fileName = `canvas-export-${Date.now()}.png`;
     const fileUri = `${FileSystem.cacheDirectory}${fileName}`;
     try {
-      const pngBytes = await renderSceneToPng(elements, canvasSize?.width ?? cw, canvasSize?.height ?? 600);
+      const pngBytes = await renderSceneToPng(elements, sceneSize.width, sceneSize.height);
       if (!pngBytes) {
         Alert.alert('Nothing to export', 'Add elements to the canvas before exporting.');
         return;
@@ -1309,7 +1317,7 @@ export default function CanvasEditorContent() {
       }
       setExporting(false);
     }
-  }, [exporting, elements, canvasSize, cw]);
+  }, [exporting, elements, sceneSize]);
 
   const renderElement = useCallback(
     (el: CanvasElement, idx: number) => {
@@ -1880,6 +1888,7 @@ const makeStyles = (colors: StyleColors) => StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 6,
     paddingHorizontal: 8,
+    paddingVertical: 0,
     fontSize: 15,
     color: colors.text,
     backgroundColor: colors.surface,

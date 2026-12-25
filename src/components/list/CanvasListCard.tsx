@@ -23,8 +23,8 @@ export default function CanvasListCard({
   const { colors } = useTheme();
   const title = canvas.title || 'Untitled Canvas';
   const elementCount = canvas.scene?.elements?.length ?? 0;
-  const sceneWidth = canvas.scene?.width ?? 800;
-  const sceneHeight = canvas.scene?.height ?? 600;
+  const sceneWidth = Math.round(canvas.scene?.width ?? 800);
+  const sceneHeight = Math.round(canvas.scene?.height ?? 600);
   const formattedDate = format(new Date(canvas.updatedAt), compact ? 'MMM d' : 'MMM d, yyyy');
 
   return (

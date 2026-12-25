@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(reminders): recurring reminders keep firing, on the right day, and stop when switched off
+
+**What:** Daily and weekly reminders were scheduled as one notification and only rescheduled when you tapped it, so ignoring one ended the reminder. Weekly reminders scheduled the first weekday in the list instead of the next one due, and a time later today was pushed to tomorrow or next week. The on/off switch in Settings changed nothing: an off reminder still fired, and one switched back on never did. Deleting a todo left its notification scheduled. Daily and weekly reminders now use repeating system triggers, the switch schedules and cancels, deleting a todo cancels its reminder, and existing reminders move over on the first launch.
+
 ### fix(notes): files that share a name no longer overwrite each other
 
 **What:** A file name comes from the title, and nothing checked whether that file already existed. A second note called "Meeting", a second Duplicate of the same note, or a rename onto another note's title replaced the other note's file, and titles without Latin letters ("日記", "書類") all landed on `untitled.md`. Todos ("Buy milk" and "buy milk!") and canvases had the same problem. New and renamed files now take the first free name (`meeting-1.md`, `buy-milk-1.json`); if the folder cannot be read, the save stops instead of guessing. A pull also matched todos and canvases by path alone, so `todos/buy-milk.json` in one repository could replace the todo of the same name from another; it now matches the repository too.

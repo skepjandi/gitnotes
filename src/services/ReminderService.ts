@@ -1,38 +1,61 @@
+import * as Notifications from 'expo-notifications';
 import { NotificationService } from './NotificationService';
 import { useReminderStore } from '../stores/reminderStore';
 import { useNoteStore } from '../stores/noteStore';
-import { type ReminderItem, getNextScheduledDates } from '../models/Reminder';
+import {
+  DAY_OF_WEEK_OPTIONS,
+  type ReminderItem,
+  getNextOccurrence,
+  parseReminderTime,
+  toNotificationWeekday,
+} from '../models/Reminder';
+
+interface ScheduledTrigger {
+  identifier: string;
+  trigger: Notifications.SchedulableNotificationTriggerInput;
+}
+
+function buildTriggers(item: ReminderItem): ScheduledTrigger[] {
+  const { hour, minute } = parseReminderTime(item.time);
+  switch (item.repeat) {
+    case 'daily':
+      return [
+        {
+          identifier: item.id,
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute },
+        },
+      ];
+    case 'weekly':
+      return item.daysOfWeek.map((day) => ({
+        identifier: `${item.id}-${day}`,
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+          weekday: toNotificationWeekday(day),
+          hour,
+          minute,
+        },
+      }));
+    case 'one-time': {
+      const date = getNextOccurrence(item.daysOfWeek, item.time);
+      return date
+        ? [{ identifier: item.id, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date } }]
+        : [];
+    }
+  }
+}
 
 export class ReminderService {
   /**
-   * Schedule the next occurrence for this reminder. Idempotent: if the
-   * reminder already has a `notificationId`, it is cancelled first.
-   * Persists the returned notificationId back on the item.
+   * Schedules the reminder, replacing whatever it had scheduled before. Daily
+   * and weekly reminders use triggers the OS repeats on its own, so they keep
+   * firing whether or not the user opens the notification.
    *
-   * Returns null when no future trigger date is available (e.g. a one-time
-   * reminder whose scheduled date has passed) or permissions are denied.
+   * Returns false when nothing could be scheduled, e.g. permission is denied.
    */
-  static async scheduleNotification(
-    item: ReminderItem,
-  ): Promise<string | null> {
-    if (item.notificationId) {
-      try {
-        await NotificationService.cancelReminder(item.notificationId);
-      } catch (err) {
-        console.warn('[ReminderService] cancel existing failed:', err);
-      }
-    }
-
-    const nextDates = getNextScheduledDates(
-      item.daysOfWeek,
-      item.time,
-      item.repeat,
-    );
-    if (nextDates.length === 0) return null;
-    const trigger = nextDates[0];
+  static async scheduleNotification(item: ReminderItem): Promise<boolean> {
+    await ReminderService.cancelNotification(item);
 
     const { title, body } = ReminderService.buildContent(item);
-
     const data: Record<string, unknown> = {
       kind: item.entityType,
       reminderId: item.id,
@@ -42,28 +65,54 @@ export class ReminderService {
     if (item.folderPath) data.folderPath = item.folderPath;
     if (item.tag) data.tag = item.tag;
 
-    const notificationId =
-      await NotificationService.scheduleLearningNotification({
+    const triggers = buildTriggers(item);
+    for (const { identifier, trigger } of triggers) {
+      const scheduled = await NotificationService.scheduleLearningNotification({
+        identifier,
         title,
         body,
         data,
         trigger,
       });
-
-    if (notificationId) {
-      await useReminderStore.getState().updateItem(item.id, {
-        notificationId,
-      });
+      if (!scheduled) return false;
     }
-    return notificationId;
+    return triggers.length > 0;
   }
 
   static async cancelNotification(item: ReminderItem): Promise<void> {
-    if (!item.notificationId) return;
+    const identifiers = [item.id, ...DAY_OF_WEEK_OPTIONS.map(({ value }) => `${item.id}-${value}`)];
+    if (item.notificationId) identifiers.push(item.notificationId);
     try {
-      await NotificationService.cancelReminder(item.notificationId);
+      await Promise.all(identifiers.map((identifier) => NotificationService.cancelReminder(identifier)));
     } catch (err) {
       console.warn('[ReminderService] cancel failed:', err);
+    }
+  }
+
+  static async setEnabled(item: ReminderItem, isEnabled: boolean): Promise<void> {
+    await useReminderStore.getState().updateItem(item.id, { isEnabled });
+    if (isEnabled) {
+      await ReminderService.scheduleNotification(item);
+    } else {
+      await ReminderService.cancelNotification(item);
+    }
+  }
+
+  /**
+   * App versions up to 1.9.3 scheduled one single-shot notification per
+   * reminder: a recurring reminder stopped after firing once, and one that was
+   * switched off still fired. Moves those reminders to repeating triggers.
+   */
+  static async migrateSingleShotReminders(): Promise<void> {
+    await useReminderStore.getState().loadItems();
+    for (const item of useReminderStore.getState().items) {
+      if (!item.notificationId) continue;
+      if (!item.isEnabled) {
+        await ReminderService.cancelNotification(item);
+      } else if (item.repeat === 'one-time' || !(await ReminderService.scheduleNotification(item))) {
+        continue;
+      }
+      await useReminderStore.getState().updateItem(item.id, { notificationId: null });
     }
   }
 

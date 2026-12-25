@@ -101,16 +101,25 @@ export class NotificationService {
   }
 
   static async scheduleLearningNotification(params: {
+    identifier: string;
     title: string;
     body: string;
     data: Record<string, unknown>;
-    trigger: Date;
+    trigger: Notifications.SchedulableNotificationTriggerInput;
   }): Promise<string | null> {
-    const { title, body, data, trigger } = params;
+    const { identifier, title, body, data, trigger } = params;
+    if (!(await this.requestPermissions())) return null;
 
-    if (trigger.getTime() <= Date.now()) return null;
-
-    return this.scheduleDateTrigger({ title, body, data, sound: true }, trigger);
+    try {
+      return await Notifications.scheduleNotificationAsync({
+        identifier,
+        content: { title, body, data, sound: true },
+        trigger,
+      });
+    } catch (error) {
+      console.warn('[NotificationService] failed to schedule notification:', error);
+      return null;
+    }
   }
 
   /**

@@ -197,16 +197,25 @@ interface Folder {
 **File:** `src/models/Reminder.ts`
 
 ```typescript
-interface Reminder {
+interface ReminderItem {
   id: string;
-  noteId?: string;              // Associated note (optional)
-  title: string;
-  dueDate: number;             // Unix timestamp ms
-  repeatInterval?: 'daily' | 'weekly' | 'monthly';
-  isCompleted: boolean;
+  entityType: 'note' | 'folder' | 'repo' | 'tag';
+  noteId: string | null;       // Set for a note reminder
+  repoPath: string | null;     // Set for a folder or repo reminder
+  folderPath: string | null;   // Set for a folder reminder
+  tag: string | null;          // Set for a tag reminder
+  entityLabel: string;         // Shown in the list and the notification
+  time: string;                // "HH:MM", 24-hour, local time
+  repeat: 'daily' | 'weekly' | 'one-time';
+  daysOfWeek: DayOfWeek[];
+  isEnabled: boolean;
+  notificationId: string | null; // Only set by versions up to 1.9.3
   createdAt: number;
+  updatedAt: number;
 }
 ```
+
+Daily and weekly reminders are scheduled with repeating OS triggers (one per weekday, identifier `<id>-<day>`), so nothing has to reschedule them after they fire.
 
 ---
 

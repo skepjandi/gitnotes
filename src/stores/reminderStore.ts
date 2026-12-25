@@ -37,7 +37,6 @@ interface ReminderActions {
     updates: Partial<ReminderItem>,
   ) => Promise<ReminderItem | null>;
   deleteItem: (id: string) => Promise<boolean>;
-  toggleItem: (id: string) => Promise<boolean>;
   setPendingFilter: (filter: ReminderNavigationFilter | null) => void;
   consumePendingFilter: () => ReminderNavigationFilter | null;
   getItem: (id: string) => ReminderItem | undefined;
@@ -121,12 +120,6 @@ export const useReminderStore = create<ReminderState & ReminderActions>()(
         console.error('[reminderStore] deleteItem failed:', err);
         return false;
       }
-    },
-
-    toggleItem: async (id) => {
-      const item = get().items.find((i) => i.id === id);
-      if (!item) return false;
-      return (await get().updateItem(id, { isEnabled: !item.isEnabled })) !== null;
     },
 
     setPendingFilter: (filter) => set({ pendingFilter: filter }),

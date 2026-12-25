@@ -40,7 +40,6 @@ export function ReminderSection({ colors }: ReminderSectionProps) {
   const navigation = useNavigation<Navigation>();
   const items = useReminderStore((s) => s.items);
   const deleteItem = useReminderStore((s) => s.deleteItem);
-  const toggleItem = useReminderStore((s) => s.toggleItem);
 
   const handleDelete = useCallback(
     (item: ReminderItem) => {
@@ -92,7 +91,7 @@ export function ReminderSection({ colors }: ReminderSectionProps) {
                 <Toggle
                   testID={`reminder.toggle-${item.id}`}
                   value={item.isEnabled}
-                  onValueChange={() => void toggleItem(item.id)}
+                  onValueChange={(isEnabled) => void ReminderService.setEnabled(item, isEnabled)}
                 />
                 <TouchableOpacity
                   testID={`reminder.delete-${item.id}`}

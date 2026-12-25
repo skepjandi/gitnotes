@@ -14,7 +14,7 @@ import { readNoteColor, readNoteTags } from './NoteGitHubSyncService';
 import { TemplateRepoPreferenceService } from './TemplateRepoPreferenceService';
 import { parseTemplateMarkdown, serializeTemplate } from './TemplateMarkdownService';
 import type { NoteTemplate } from './TemplateService';
-import { GitFsService } from './git/GitFsService';
+import { GitFsService, type CloneOpts } from './git/GitFsService';
 import { resolveBranch } from './git/branchResolver';
 import { AuthService } from './AuthService';
 import { yieldToMain } from '../utils/yieldToMain';
@@ -44,54 +44,15 @@ export function __resetCanvasParseLogForTests(): void {
   reportedCanvasParseWarns.clear();
 }
 
-async function hasUnpushedCommits(repoPath: string, branch: string): Promise<boolean> {
+/** Runs `read`, and once more after bringing back objects it could not find. */
+async function withMissingObjectsRestored<T>(read: () => Promise<T>, cloneOpts: CloneOpts): Promise<T> {
   try {
-    const localRef = `refs/heads/${branch}`;
-    const remoteRef = `refs/remotes/origin/${branch}`;
-    const localOid = await GitFsService.getCommitOid({ repoPath, ref: localRef });
-    const remoteOid = await GitFsService.getCommitOid({ repoPath, ref: remoteRef });
-    if (localOid === null || remoteOid === null) return false;
-    if (localOid === remoteOid) return false;
-    const mergeBase = await GitFsService.findMergeBase({ repoPath, ref1: localRef, ref2: remoteRef });
-    if (mergeBase === null) return false;
-    if (localOid === mergeBase) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function handleCorruptionErrors<T>(fn: () => Promise<T>, repoPath: string, branch: string, token?: string, repoId?: string, provider?: RepoProvider, instanceBaseUrl?: string | null): Promise<T> {
-  try {
-    return await fn();
+    return await read();
   } catch (error) {
-    const errorMsg = error instanceof Error ? error.message : String(error);
-    if (isGitCorruptionError(errorMsg)) {
-      console.warn(`[RepoPullService] corruption detected during operation, re-cloning...`);
-      const hasLocalCommits = await hasUnpushedCommits(repoPath, branch);
-      if (hasLocalCommits) {
-        throw new Error(
-          `Clone corruption detected in ${repoPath}@${branch} with unpushed local commits. ` +
-          `Please push your changes or reset before continuing.`,
-        );
-      }
-      await GitFsService.removeRepo({ repoPath });
-      const savedRepos = await StorageService.getSavedRepositories();
-      const savedRepo = savedRepos.find((r) => r.path === repoPath);
-      const hostConnection =
-        (savedRepo?.hostId ? await AccountStorage.getHostConnection(savedRepo.hostId) : null) ??
-        (await AccountStorage.getActiveHostConnection());
-      await GitFsService.cloneExclusive({
-        repoPath,
-        branch,
-        token: token ?? undefined,
-        repoId,
-        provider: provider ?? savedRepo?.provider ?? hostConnection?.provider,
-        instanceBaseUrl: instanceBaseUrl ?? hostConnection?.instanceBaseUrl,
-      });
-      return fn();
-    }
-    throw error;
+    if (!isGitCorruptionError(error instanceof Error ? error.message : String(error))) throw error;
+    console.warn(`[RepoPullService] objects missing in ${cloneOpts.repoPath}, restoring them`);
+    await GitFsService.restoreMissingObjects(cloneOpts);
+    return read();
   }
 }
 
@@ -121,38 +82,26 @@ async function getRepoReader(
   const resolvedProvider = provider ?? savedRepo?.provider ?? hostConnection?.provider;
   const instanceBaseUrl = hostConnection?.instanceBaseUrl;
   const cloned = await GitFsService.isCloned({ repoPath });
+  const cloneOpts = { repoPath, branch, token, repoId, provider: resolvedProvider, instanceBaseUrl };
   if (!cloned) {
-    await GitFsService.cloneExclusive({ repoPath, branch, token, repoId, provider: resolvedProvider, instanceBaseUrl });
+    await GitFsService.cloneExclusive(cloneOpts);
   } else {
-    const result = await GitFsService.pullWithFastForward({ repoPath, branch, token, repoId });
+    let result = await GitFsService.pullWithFastForward({ repoPath, branch, token, repoId });
+    if (!result.ok && isGitCorruptionError(result.error ?? '')) {
+      console.warn(`[RepoPullService] objects missing in ${repoPath} (${result.error}), restoring them`);
+      await GitFsService.restoreMissingObjects(cloneOpts);
+      result = await GitFsService.pullWithFastForward({ repoPath, branch, token, repoId });
+    }
     if (!result.ok) {
       if (result.reason === 'diverged') {
-        const remoteRefName = `refs/remotes/origin/${branch}`;
+        const ref = `refs/remotes/origin/${branch}`;
         return {
-          listTree: () => handleCorruptionErrors(() => GitFsService.listTree({ repoPath, ref: remoteRefName }), repoPath, branch, token, repoId, resolvedProvider, instanceBaseUrl),
-          readFile: (path: string) =>
-            handleCorruptionErrors(() => GitFsService.readFile({ repoPath, ref: remoteRefName, filepath: path }), repoPath, branch, token, repoId, resolvedProvider, instanceBaseUrl),
+          listTree: () => withMissingObjectsRestored(() => GitFsService.listTree({ repoPath, ref }), cloneOpts),
+          readFile: (filepath: string) =>
+            withMissingObjectsRestored(() => GitFsService.readFile({ repoPath, ref, filepath }), cloneOpts),
         };
       }
       if (result.reason === 'uncommitted') throw new UncommittedChangesError(repoPath);
-      const errorMsg = result.error ?? '';
-      if (isGitCorruptionError(errorMsg)) {
-        console.warn(`[RepoPullService] clone appears corrupted (${errorMsg}), re-cloning...`);
-        const hasLocalCommits = await hasUnpushedCommits(repoPath, branch);
-        if (hasLocalCommits) {
-          throw new Error(
-            `Clone corruption detected in ${repoPath}@${branch} with unpushed local commits. ` +
-            `Please push your changes or reset before continuing.`,
-          );
-        }
-        await GitFsService.removeRepo({ repoPath });
-        await GitFsService.cloneExclusive({ repoPath, branch, token, repoId, provider: resolvedProvider, instanceBaseUrl });
-        return {
-          listTree: () => GitFsService.listTree({ repoPath, ref: branch }),
-          readFile: (path: string) =>
-            GitFsService.readFile({ repoPath, ref: branch, filepath: path }),
-        };
-      }
       const detail = result.error ? ` — ${result.error}` : '';
       throw new Error(
         `Local repo ${repoPath}@${branch} pull failed (${result.reason}${detail}). Will retry automatically.`,

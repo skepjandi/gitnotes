@@ -5,9 +5,9 @@ import { StorageService } from '../StorageService';
 import { formatSyncError } from './formatSyncError';
 import { GitFsService } from './GitFsService';
 import { commitWrite, commitDelete, ensureOnBranch } from './commitOps';
-import { pushWithRecovery, isCorruptionError, hasUnpushedLocalCommits, classifyPushError } from './recovery';
+import { pushWithRecovery, isCorruptionError, classifyPushError } from './recovery';
 
-export { isCorruptionError, hasUnpushedLocalCommits };
+export { isCorruptionError };
 export function summarizePushError(raw: string | undefined): string { return formatSyncError(raw); }
 
 export interface LocalGitWriterResult { success: boolean; filePath?: string; error?: string; }

@@ -32,6 +32,9 @@ jest.mock('@/services/AccountStorage');
 const MockAccountStorage = require('@/services/AccountStorage');
 MockAccountStorage.AccountStorage.getOAuthCredential = jest.fn(() => Promise.resolve(null));
 
+jest.mock('@/services/StorageService', () => ({
+  StorageService: { getSavedRepositories: jest.fn(async () => [{ id: 'repo-1', path: 'test-owner/test-repo' }]) },
+}));
 jest.mock('@/services/git/GitFsService', () => ({
   GitFsService: {
     isCloned: jest.fn(() => Promise.resolve(false)),
@@ -389,6 +392,7 @@ describe('ChatStorageService regression', () => {
       expect(GitFsService.pullWithFastForward).toHaveBeenCalledWith({
         repoPath: `${OWNER}/${REPO}`,
         branch: BRANCH,
+        repoId: 'repo-1',
       });
     });
 
@@ -490,6 +494,7 @@ describe('ChatStorageService regression', () => {
       expect(GitFsService.pullWithFastForward).toHaveBeenCalledWith({
         repoPath: `${OWNER}/${REPO}`,
         branch: BRANCH,
+        repoId: 'repo-1',
       });
     });
 

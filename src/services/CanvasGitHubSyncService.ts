@@ -5,6 +5,7 @@ import { parseRepoPath } from '../utils/gitPathParser';
 import { AuthService } from './AuthService';
 import { CloneSyncService } from './cloneSyncServiceImpl';
 import { resolveDefaultFolder, resolveDefaultRepo } from './git/defaultsPolicy';
+import { findAvailableFilePath } from './git/availableFilePath';
 import { resolveBranch } from './git/resolveBranch';
 
 async function resolveToken(accountId?: string): Promise<string | undefined> {
@@ -17,6 +18,11 @@ export interface CanvasGitHubSyncResult {
   success: boolean;
   filePath?: string;
   error?: string;
+}
+
+/** File path for a new canvas, numbered when another canvas already uses the same slug. */
+export function findAvailableCanvasPath(repoPath: string, title: string): Promise<string> {
+  return findAvailableFilePath(repoPath, `${resolveDefaultFolder('canvas')}${slugifyCanvasTitle(title)}.json`);
 }
 
 export async function syncCanvasToGitHub(params: {
@@ -48,11 +54,7 @@ export async function syncCanvasToGitHub(params: {
   // Updates preserve stored branch; creates use HEAD.
   const targetBranch = filePath && branch ? branch : await resolveBranch(repoPath);
 
-  let targetPath = filePath;
-  if (!targetPath) {
-    const slug = slugifyCanvasTitle(title);
-    targetPath = `${resolveDefaultFolder('canvas')}${slug}.json`;
-  }
+  const targetPath = filePath ?? (await findAvailableCanvasPath(repoPath, title));
 
   const content = JSON.stringify(scene, null, 2);
   const message = filePath

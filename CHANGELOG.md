@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-25
+
+### fix(notes): files that share a name no longer overwrite each other
+
+**What:** A file name comes from the title, and nothing checked whether that file already existed. A second note called "Meeting", a second Duplicate of the same note, or a rename onto another note's title replaced the other note's file, and titles without Latin letters ("日記", "書類") all landed on `untitled.md`. Todos ("Buy milk" and "buy milk!") and canvases had the same problem. New and renamed files now take the first free name (`meeting-1.md`, `buy-milk-1.json`); if the folder cannot be read, the save stops instead of guessing. A pull also matched todos and canvases by path alone, so `todos/buy-milk.json` in one repository could replace the todo of the same name from another; it now matches the repository too.
+
 ## 2026-12-22
 
 ### fix(git): a refused SSH login now says what to check

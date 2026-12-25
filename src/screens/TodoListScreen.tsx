@@ -9,10 +9,10 @@ import { requireRepo } from '../utils/requireRepo';
 import { useTodos } from '../contexts/TodoContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { slugifyTodoText, Todo, TodoPriority } from '../models/Todo';
+import { Todo, TodoPriority } from '../models/Todo';
 import { SortMode } from '../types/SortTypes';
 import { HapticService } from '../utils/haptics';
-import { syncTodoToGitHub } from '../services/TodoGitHubSyncService';
+import { findAvailableTodoPath, syncTodoToGitHub } from '../services/TodoGitHubSyncService';
 import { syncNow } from '../services/git/manualSync';
 import { IconButton, ScreenHeader, useScreenHeaderHeight, useTabBarHeight } from '../components/ui';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
@@ -274,8 +274,7 @@ export default function TodoListScreen() {
       return;
     }
 
-    const slug = slugifyTodoText(todoText.trim());
-    const todoFilePath = `todos/${slug}.json`;
+    const todoFilePath = await findAvailableTodoPath(todoRepo, todoText.trim());
 
     const newTodo = await createTodo({
       text: todoText.trim(),
@@ -327,8 +326,10 @@ export default function TodoListScreen() {
       return;
     }
 
-    const slug = slugifyTodoText(todoText.trim());
-    const todoFilePath = editingTodo.filePath ?? `todos/${slug}.json`;
+    const todoFilePath =
+      editingTodo.filePath && editingTodo.repo === todoRepo
+        ? editingTodo.filePath
+        : await findAvailableTodoPath(todoRepo, todoText.trim());
     const editAccountId = editingTodo.accountId ?? activeAccountId ?? undefined;
 
     await updateTodo({

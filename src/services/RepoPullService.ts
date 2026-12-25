@@ -566,7 +566,7 @@ async function pullCanvasesFromRepo(
             .replace(/-/g, ' ');
 
           const pulledScene = JSON.stringify(scene);
-          const idx = allCanvases.findIndex((c) => c.filePath === file.path);
+          const idx = allCanvases.findIndex((c) => c.repo === repoPath && c.filePath === file.path);
           if (idx !== -1) {
             const existing = allCanvases[idx];
             if (JSON.stringify(existing.scene) !== pulledScene) {
@@ -712,7 +712,7 @@ async function pullTodosFromRepo(
           .replace(/\.json$/, '')
           .replace(/-/g, ' ');
 
-        const idx = allTodos.findIndex((t) => t.filePath === file.path);
+        const idx = allTodos.findIndex((t) => t.repo === repoPath && t.filePath === file.path);
         if (idx !== -1) {
           const existing = allTodos[idx];
           const updated = applyTodoUpdate(existing, {

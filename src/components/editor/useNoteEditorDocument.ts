@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 
-import { RootStackParamList } from '../../navigation/types';
 import { Folder } from '../../models/Folder';
 import { Attachment, createAttachment } from '../../models/Attachment';
 import { Note, NoteFormat, NoteGitHubLink, deriveFolderPath } from '../../models/Note';
@@ -22,9 +20,9 @@ import type { GitOp } from '../../stores/gitOperationStore';
 import { canvasToLink } from '../../models/Canvas';
 import { getExtensionForFormat, extractCanvasJsonRefs } from './editorShared';
 import { fileNameSlug } from '../../utils/slug';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
+import { useSafeBack } from '../../hooks/useSafeBack';
 import { useHardWrap, applyHardWrap } from '../../hooks/useHardWrap';
-
-type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'NoteEditor'>;
 
 function showDurableSyncFailureAlert(kind: ReturnType<typeof classifyGitHubSyncError>['kind']): void {
   switch (kind) {
@@ -111,7 +109,6 @@ interface NoteEditorDocumentParams {
   getNoteById: (id: string) => Note | undefined;
   createNote: (...args: any[]) => Promise<any>;
   updateNote: (...args: any[]) => Promise<any>;
-  navigation: NavigationProp;
 }
 
 export function useNoteEditorDocument({
@@ -130,7 +127,6 @@ export function useNoteEditorDocument({
   getNoteById,
   createNote,
   updateNote,
-  navigation,
 }: NoteEditorDocumentParams) {
   const { t } = useTranslation();
   const [title, setTitle] = useState(initialTitle ?? '');
@@ -321,6 +317,10 @@ export function useNoteEditorDocument({
     setHasChanges(true);
   }, []);
 
+  const hasUnsavedWork = hasChanges && Boolean(title.trim() || content.trim());
+  const goBack = useSafeBack();
+  const close = useDiscardGuard(hasUnsavedWork);
+
   const handleSave = useCallback(async () => {
     if (!title.trim() && !content.trim()) {
       Alert.alert('Empty Note', 'Please add a title or content before saving.');
@@ -494,7 +494,7 @@ export function useNoteEditorDocument({
       }
 
       if (!noteId) {
-        navigation.goBack();
+        close();
       }
     } catch {
       HapticService.error();
@@ -502,41 +502,40 @@ export function useNoteEditorDocument({
     } finally {
       setIsSaving(false);
     }
-  }, [title, content, repo, noteId, updateNote, tags, branch, commit, folderPath, noteFormat, attachments, accountId, createNote, navigation, hardWrapEnabled, t]);
+  }, [title, content, repo, noteId, updateNote, tags, branch, commit, folderPath, noteFormat, attachments, accountId, createNote, close, hardWrapEnabled, t]);
 
   const handleCancelEdit = useCallback(() => {
-    if (hasChanges && (title.trim() || content.trim())) {
-      Alert.alert('Discard Changes?', 'You have unsaved changes. Are you sure you want to discard them?', [
-        { text: 'Keep Editing', style: 'cancel' },
-        {
-          text: 'Discard',
-          style: 'destructive',
-          onPress: () => {
-            if (noteId) {
-              const existingNote = getNoteById(noteId);
-              if (existingNote) {
-                setTitle(existingNote.title);
-                resetContent(existingNote.content);
-                setRepo(existingNote.repo);
-                setBranch(existingNote.branch);
-                setCommit(existingNote.commit);
-    setFolderPath(existingNote.folderPath ?? deriveFolderPath(existingNote.filePath));
-    setNoteFormat(existingNote.format ?? 'markdown');
-              }
-              setHasChanges(false);
-              setIsEditing(false);
-            } else {
-              navigation.goBack();
-            }
-          },
-        },
-      ]);
-    } else if (noteId) {
-      setIsEditing(false);
-    } else {
-      navigation.goBack();
+    if (!noteId) {
+      goBack();
+      return;
     }
-  }, [hasChanges, title, content, noteId, getNoteById, resetContent, navigation]);
+    if (!hasUnsavedWork) {
+      setIsEditing(false);
+      return;
+    }
+    Alert.alert('Discard changes?', 'You have unsaved changes that will be lost.', [
+      { text: 'Keep Editing', style: 'cancel' },
+      {
+        text: 'Discard',
+        style: 'destructive',
+        onPress: () => {
+          const existingNote = getNoteById(noteId);
+          if (existingNote) {
+            setTitle(existingNote.title);
+            resetContent(existingNote.content);
+            setRepo(existingNote.repo);
+            setBranch(existingNote.branch);
+            setCommit(existingNote.commit);
+            setFolderPath(existingNote.folderPath ?? deriveFolderPath(existingNote.filePath));
+            setNoteFormat(existingNote.format ?? 'markdown');
+            setTags(existingNote.tags || []);
+          }
+          setHasChanges(false);
+          setIsEditing(false);
+        },
+      },
+    ]);
+  }, [hasUnsavedWork, noteId, getNoteById, resetContent, goBack]);
 
   const handleUndo = useCallback(() => {
     if (!canUndo) return;

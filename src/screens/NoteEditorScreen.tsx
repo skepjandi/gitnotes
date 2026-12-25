@@ -89,7 +89,6 @@ function NoteEditorScreenInner() {
     getNoteById,
     createNote,
     updateNote,
-    navigation,
   });
 
   const openFolderDialog = React.useCallback(() => setShowFolderDialog(true), []);

@@ -10,6 +10,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(editor): leaving with unsaved work asks first
+
+**What:** The Android back button and the iOS back swipe closed the note editor, the canvas editor and the file editor without a word, and everything typed or drawn since the last save was gone. The canvas editor's own back button did the same. All of them now ask whether to discard the changes.
+
+**Also:** a canvas opened from a link right after launch could appear empty, and saving it erased the stored drawing. It now waits for the stored canvas.
+
 ### fix(notes): titles in any language, and long titles
 
 **What:** A note, todo, canvas or template titled in Japanese, Hindi, Arabic or any other non-Latin script was saved as `untitled`, and a link such as `[[日記]]` could open a different note, because all such titles looked the same to the app. Letters of every script are now kept, also in heading links. Very long titles no longer fail to save.

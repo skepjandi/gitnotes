@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -18,7 +18,9 @@ import { parseLfsPointer } from '@/services/git/lfs';
 import { WorkingTreeDocumentService, workingTreeDocument } from '@/services/documents/WorkingTreeDocumentService';
 import { useCheckoutSafety } from '@/contexts/CheckoutSafetyContext';
 import { GitBranchCoordinator } from '@/services/git/GitBranchCoordinator';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { subscribeGitContentRefresh } from '@/hooks/useGitRefreshEvent';
+import { useSafeBack } from '@/hooks/useSafeBack';
 import FileContentRenderer from '@/components/FileContentRenderer';
 import { TocSheet } from '@/components/editor/TocSheet';
 import { extractTocFromMarkdown, scrollToTocEntry } from '@/components/editor/editorShared';
@@ -203,43 +205,8 @@ export default function ExploreFileScreen() {
     }
   }, [isSaving, isCheckingOut, isDirty, storedRepo, editorText, filePath]);
 
-  const handleCancel = useCallback(() => {
-    if (!isDirty) {
-      navigation.goBack();
-      return;
-    }
-    Alert.alert(
-      'Discard changes?',
-      'You have unsaved changes that will be lost.',
-      [
-        { text: 'Keep Editing', style: 'cancel' },
-        {
-          text: 'Discard',
-          style: 'destructive',
-          onPress: () => navigation.goBack(),
-        },
-      ],
-    );
-  }, [isDirty, navigation]);
-
-  const handleBack = useCallback(() => {
-    if (isDirty) {
-      Alert.alert(
-        'Discard changes?',
-        'You have unsaved changes that will be lost.',
-        [
-          { text: 'Keep Editing', style: 'cancel' },
-          {
-            text: 'Discard',
-            style: 'destructive',
-            onPress: () => navigation.goBack(),
-          },
-        ],
-      );
-    } else {
-      navigation.goBack();
-    }
-  }, [isDirty, navigation]);
+  useDiscardGuard(isDirty);
+  const handleBack = useSafeBack();
 
   if (!storedRepo) {
     return (
@@ -323,7 +290,7 @@ export default function ExploreFileScreen() {
           {!loading && !error && content != null && !isReadOnly && mode === 'edit' && (
             <>
               <Pressable
-                onPress={handleCancel}
+                onPress={handleBack}
                 hitSlop={6}
                 accessibilityRole="button"
                 accessibilityLabel="Cancel editing"

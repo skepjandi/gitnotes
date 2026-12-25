@@ -342,8 +342,16 @@ export type {
   RepoStatus,
 };
 
+/** iOS hands over the Swift description of the error: `Git(message: "...", corruption: false) (at ...)`. */
+const SWIFT_ERROR = /\(message: "((?:\\.|[^"\\])*)", corruption: (true|false)\)/s;
+
 function normalizeError(error: unknown): GitEngineError {
   const raw = error instanceof Error ? error : new Error(typeof error === 'string' ? error : String(error));
+  const swift = SWIFT_ERROR.exec(raw.message);
+  if (swift) {
+    const message = swift[1].replace(/\\(.)/gs, (_, char: string) => (char === 'n' ? '\n' : char));
+    return Object.assign(new Error(message), { corruption: swift[2] === 'true' });
+  }
   const normalized = raw as GitEngineError;
   if (normalized.corruption === undefined) {
     normalized.corruption =

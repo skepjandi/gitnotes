@@ -1,8 +1,11 @@
 import { CloneSyncService } from '@/services/cloneSyncServiceImpl';
+import { isCrdtMergeEnabled } from '@/services/crdt/crdtRepoSettings';
 import { mergeNoteSides } from '@/services/crdt/noteCrdt';
 import { notePathForSidecar, sidecarPathForNote } from '@/services/crdt/crdtSidecar';
 
 const mockFiles = new Map<string, string>();
+
+jest.mock('@/services/crdt/crdtRepoSettings', () => ({ isCrdtMergeEnabled: jest.fn() }));
 
 jest.mock('expo-file-system/legacy', () => ({
   documentDirectory: 'file:///documents/',
@@ -20,7 +23,7 @@ jest.mock('expo-file-system/legacy', () => ({
 const REPO_DIR = 'file:///documents/GitNotes/owner/repo';
 const NOTE = 'notes/example.md';
 
-const save = (content: string, crdtEnabled?: boolean) =>
+const save = (content: string) =>
   CloneSyncService.save({
     repoPath: 'owner/repo',
     branch: 'main',
@@ -28,13 +31,17 @@ const save = (content: string, crdtEnabled?: boolean) =>
     content,
     message: 'Update',
     intent: 'upsert',
-    crdtEnabled,
   });
 
 describe('CloneSyncService.save with CRDT merge', () => {
-  beforeEach(() => mockFiles.clear());
+  beforeEach(() => {
+    mockFiles.clear();
+    jest.mocked(isCrdtMergeEnabled).mockImplementation(async (repoPath) => repoPath === 'owner/repo');
+  });
 
   it('writes no sidecar when CRDT merge is off for the repo', async () => {
+    jest.mocked(isCrdtMergeEnabled).mockResolvedValue(false);
+
     await save('# Plain\n');
 
     expect(mockFiles.get(`${REPO_DIR}/${NOTE}`)).toBe('# Plain\n');
@@ -42,7 +49,7 @@ describe('CloneSyncService.save with CRDT merge', () => {
   });
 
   it('writes the note and a sidecar that reproduces the note body', async () => {
-    await save('---\ntitle: A\n---\nhello\n', true);
+    await save('---\ntitle: A\n---\nhello\n');
 
     const sidecar = mockFiles.get(`${REPO_DIR}/${sidecarPathForNote(NOTE)}`) ?? null;
     expect(sidecar).not.toBeNull();
@@ -56,12 +63,12 @@ describe('CloneSyncService.save with CRDT merge', () => {
 
   it('seeds an existing note from its on-disk text so two devices share one history', async () => {
     mockFiles.set(`${REPO_DIR}/${NOTE}`, 'shared\n');
-    await save('shared\nfrom A\n', true);
+    await save('shared\nfrom A\n');
     const sidecarA = mockFiles.get(`${REPO_DIR}/${sidecarPathForNote(NOTE)}`) ?? null;
 
     mockFiles.clear();
     mockFiles.set(`${REPO_DIR}/${NOTE}`, 'shared\n');
-    await save('shared\nfrom B\n', true);
+    await save('shared\nfrom B\n');
     const sidecarB = mockFiles.get(`${REPO_DIR}/${sidecarPathForNote(NOTE)}`) ?? null;
 
     const merged = mergeNoteSides({
@@ -75,7 +82,7 @@ describe('CloneSyncService.save with CRDT merge', () => {
   });
 
   it('removes the sidecar when the note is deleted', async () => {
-    await save('body\n', true);
+    await save('body\n');
 
     const result = await CloneSyncService.save({
       repoPath: 'owner/repo',
@@ -83,7 +90,6 @@ describe('CloneSyncService.save with CRDT merge', () => {
       filePath: NOTE,
       message: 'Delete',
       intent: 'delete',
-      crdtEnabled: true,
     });
 
     expect(result).toEqual({ success: true });
@@ -98,7 +104,6 @@ describe('CloneSyncService.save with CRDT merge', () => {
       content: '{}',
       message: 'Update',
       intent: 'upsert',
-      crdtEnabled: true,
     });
 
     expect([...mockFiles.keys()]).toEqual([`${REPO_DIR}/canvases/board.json`]);

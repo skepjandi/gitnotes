@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(sync): "Auto-merge note edits" takes effect
+
+**What:** Turning on Settings → Repositories → Auto-merge note edits (CRDT) changed nothing: notes were saved without the merge data the feature needs, so every conflict still had to be resolved by hand. Saving now checks the setting itself. Notes gain their merge data the next time you save them on each device.
+
 ### fix(notes): photos added to a note are saved in the repository
 
 **What:** A photo inserted into a note was saved only as a link to a temporary file on that phone. It was never committed, did not show on other devices, and disappeared when the system cleared the app's cache. Saving a note now copies its photos into an `images` folder beside it and links them with a relative path, which also works on GitHub and in other editors. Photos already lost this way cannot be recovered; those whose temporary file still exists are stored the next time you save the note.

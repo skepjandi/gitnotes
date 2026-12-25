@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(git): merges and rebases carry your name
+
+**What:** When a push or pull had to combine changes from two devices, the resulting commits were signed by "GitNotes <gitnotes@local>". They now carry the name and email of your own last commit. Needs a new native build.
+
 ### fix(sync): get new versions while you have uncommitted changes
 
 **What:** One uncommitted change anywhere in a repository stopped every new version from another device, and the app only said "Couldn't pull existing files from GitHub", whichever server was used. New versions now arrive as long as they do not touch a file you changed (needs a new native build). When they do, the app names the repository and asks you to commit or discard. Pulling down on notes or todos also says why it failed. Stopping an import no longer shows "Success" above an error.

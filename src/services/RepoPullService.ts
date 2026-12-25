@@ -3,13 +3,14 @@ import { canSyncAnyRepository, lacksGitHubLogin } from './git/repoAuth';
 import { GitService } from './GitService';
 import { StorageService } from './StorageService';
 import { AccountStorage } from './AccountStorage';
-import { createNote, isNoteColor, NoteColor } from '../models/Note';
+import { createNote } from '../models/Note';
 import { createCanvas, updateCanvas, CanvasScene } from '../models/Canvas';
 import { createTodoItem, reorderTodos } from '../models/Todo';
 import { applyTodoFile, todoFieldsFromFile } from '../utils/todoFile';
 import { NotificationService } from './NotificationService';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { canPersistNoteTags } from '../utils/noteTagSupport';
+import { readNoteColor, readNoteTags } from './NoteGitHubSyncService';
 import { TemplateRepoPreferenceService } from './TemplateRepoPreferenceService';
 import { parseTemplateMarkdown } from './TemplateMarkdownService';
 import type { NoteTemplate } from './TemplateService';
@@ -243,77 +244,6 @@ async function fetchInBatches<T, R>(
   return out;
 }
 
-function extractTagsFromMarkdown(content: string): string[] {
-  const match = content.match(/^---\n([\s\S]*?)\n---/);
-  if (!match) return [];
-
-  const tagsLine = match[1].split('\n').find((line) => /^tags\s*:/i.test(line.trim()));
-  if (!tagsLine) return [];
-
-  const raw = tagsLine.replace(/^tags\s*:\s*/i, '').trim();
-  const inner = raw.replace(/^\[/, '').replace(/\]$/, '').trim();
-  if (!inner) return [];
-
-  return inner.split(',').map((tag) => tag.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
-}
-
-function extractTagsFromOrg(content: string): string[] {
-  const match = content.match(/^#\+FILETAGS:\s*:(.+?):\s*$/im);
-  if (!match) return [];
-  return match[1].split(':').map((tag) => tag.trim()).filter(Boolean);
-}
-
-function extractTagsFromNeorg(content: string): string[] {
-  const match = content.match(/^categories:\s*\[(.+?)\]\s*$/im);
-  if (!match) return [];
-  return match[1].split(',').map((tag) => tag.trim()).filter(Boolean);
-}
-
-function extractTagsFromContent(content: string, format: 'markdown' | 'neorg' | 'org'): string[] {
-  if (!canPersistNoteTags(format)) return [];
-  if (format === 'markdown') return extractTagsFromMarkdown(content);
-  if (format === 'org') return extractTagsFromOrg(content);
-  if (format === 'neorg') return extractTagsFromNeorg(content);
-  return [];
-}
-
-function extractColorFromMarkdown(content: string): string | undefined {
-  const match = content.match(/^---\n([\s\S]*?)\n---/);
-  if (!match) return undefined;
-  const colorLine = match[1].split('\n').find((line) => /^color\s*:/i.test(line.trim()));
-  if (!colorLine) return undefined;
-  return colorLine.replace(/^\s*color\s*:\s*/i, '').trim().replace(/^['"]|['"]$/g, '');
-}
-
-function extractColorFromOrg(content: string): string | undefined {
-  const match = content.match(/^#\+COLOR:\s*(.+?)\s*$/im);
-  return match ? match[1].trim() : undefined;
-}
-
-function extractColorFromNeorg(content: string): string | undefined {
-  const lines = content.split('\n');
-  const startIndex = lines.findIndex((line) => line.trim() === '@document.meta');
-  if (startIndex === -1) return undefined;
-  const endIndex = lines.findIndex((line, idx) => idx > startIndex && line.trim() === '@end');
-  if (endIndex === -1) return undefined;
-  const colorLine = lines.slice(startIndex + 1, endIndex).find((line) => /^color\s*:/i.test(line.trim()));
-  if (!colorLine) return undefined;
-  return colorLine.replace(/^\s*color\s*:\s*/i, '').trim();
-}
-
-function extractColorFromContent(
-  content: string,
-  format: 'markdown' | 'neorg' | 'org',
-): NoteColor | undefined {
-  if (!canPersistNoteTags(format)) return undefined;
-  let raw: string | undefined;
-  if (format === 'markdown') raw = extractColorFromMarkdown(content);
-  else if (format === 'org') raw = extractColorFromOrg(content);
-  else if (format === 'neorg') raw = extractColorFromNeorg(content);
-  if (!raw) return undefined;
-  return isNoteColor(raw) ? raw : undefined;
-}
-
 async function pullNotesFromRepo(
   owner: string,
   repo: string,
@@ -407,8 +337,8 @@ async function pullNotesFromRepo(
       onProgress?.('Importing notes…', processedCount, noteBlobs.length);
       const ext = item.path.split('.').pop()?.toLowerCase() ?? 'md';
       const format = noteFormatFromExt(ext);
-      const tags = extractTagsFromContent(item.content, format);
-      const color = extractColorFromContent(item.content, format);
+      const tags = readNoteTags(item.content, format) ?? [];
+      const color = readNoteColor(item.content, format);
       const commitDates = canPersistNoteTags(format) && (provider ?? 'github') === 'github'
         ? await GitHubService.getPathCommitDates(owner, repo, item.path, branch)
         : {};

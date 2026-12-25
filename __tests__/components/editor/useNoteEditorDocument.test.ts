@@ -126,6 +126,60 @@ function createExistingNote(overrides: Partial<Note> = {}): Note {
   };
 }
 
+describe('useNoteEditorDocument saving the header', () => {
+  const content = '---\ntags: [work]\n---\n# Plan\n';
+
+  function open(note: Note | undefined, params: CreateParamsOptions = {}) {
+    const updateNote = jest.fn().mockImplementation(async (input) => ({ ...note, ...input }));
+    const createNote = jest.fn().mockImplementation(async (input) => ({ id: 'new', ...input }));
+    const { result } = renderHook(() =>
+      useNoteEditorDocument(
+        createParams({ noteId: note?.id, notes: note ? [note] : [], getNoteById: () => note, updateNote, createNote, ...params }) as never,
+      ),
+    );
+    return { result, updateNote, createNote };
+  }
+
+  it('saves the text as it is', async () => {
+    const { result, updateNote } = open(createExistingNote({ content, tags: ['work'] }));
+    act(() => result.current.handleContentChange(`${content}more\n\n`));
+    await act(() => result.current.handleSave());
+    expect(updateNote).toHaveBeenCalledWith(expect.objectContaining({ content: `${content}more\n\n`, tags: ['work'] }));
+  });
+
+  it('takes tags that were changed in the text', async () => {
+    const { result, updateNote } = open(createExistingNote({ content, tags: ['work'] }));
+    act(() => result.current.handleContentChange(content.replace('work', 'home, garden')));
+    await act(() => result.current.handleSave());
+    expect(updateNote).toHaveBeenCalledWith(expect.objectContaining({ tags: ['home', 'garden'] }));
+    expect(result.current.tags).toEqual(['home', 'garden']);
+  });
+
+  it('prefers the tag field when that was used', async () => {
+    const { result, updateNote } = open(createExistingNote({ content, tags: ['work'] }));
+    act(() => {
+      result.current.handleContentChange(content.replace('work', 'home'));
+      result.current.handleTagsChange(['work', 'plan']);
+    });
+    await act(() => result.current.handleSave());
+    expect(updateNote).toHaveBeenCalledWith(expect.objectContaining({ tags: ['work', 'plan'] }));
+  });
+
+  it('keeps tags of a note whose text has no header', async () => {
+    const { result, updateNote } = open(createExistingNote({ content: 'text', tags: ['work'] }));
+    act(() => result.current.handleContentChange('text 2'));
+    await act(() => result.current.handleSave());
+    expect(updateNote).toHaveBeenCalledWith(expect.objectContaining({ content: 'text 2', tags: ['work'] }));
+  });
+
+  it('keeps a header typed into a new note and ends the file with a line break', async () => {
+    const { result, createNote } = open(undefined);
+    act(() => result.current.handleContentChange(content.trim()));
+    await act(() => result.current.handleSave());
+    expect(createNote).toHaveBeenCalledWith(expect.objectContaining({ content, tags: ['work'] }));
+  });
+});
+
 describe('useNoteEditorDocument folder choice', () => {
   const folder = { id: 'repo:notes/home', name: 'home', path: '/notes/home', parentId: 'repo:notes', createdAt: 0, updatedAt: 0 };
 

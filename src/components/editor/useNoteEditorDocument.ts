@@ -14,6 +14,7 @@ import { NoteSyncQueueService } from '../../services/cloneSyncServiceImpl';
 import { classifyGitHubSyncError, isRetryableFailure, syncStatusForError } from '../../services/git/syncFailure';
 import { resolveDefaultFolder } from '../../services/git/defaultsPolicy';
 import { useNoteStore } from '../../stores/noteStore';
+import { readNoteColor, readNoteTags } from '../../services/NoteGitHubSyncService';
 import { githubActivity } from '../../stores/githubActivityStore';
 import { useGitOperationStore, gitOperationRegistry, GIT_OP_ALL_REPOS } from '../../stores/gitOperationStore';
 import type { GitOp } from '../../stores/gitOperationStore';
@@ -349,9 +350,26 @@ export function useNoteEditorDocument({
       return;
     }
 
-    const finalContent = applyHardWrap(content.trim(), hardWrapEnabled && noteFormat === 'markdown');
+    // An existing file keeps its line breaks at the end, a new one ends with one like other text files.
+    const text = noteId || !content.trim() ? content : `${content.trim()}\n`;
+    const finalContent = applyHardWrap(text, hardWrapEnabled && noteFormat === 'markdown');
     const contentAtSaveStart = contentRef.current;
     const titleAtSaveStart = titleRef.current;
+
+    // Tags and color can also be edited in the header of the text. That counts
+    // unless the tag field was used as well.
+    const existingNote = noteId ? getNoteByIdRef.current(noteId) : undefined;
+    const originalContent = existingNote?.content ?? initialContent ?? '';
+    const originalTags = existingNote?.tags ?? initialTags ?? [];
+    const sameTags = (a: string[] | undefined, b: string[] | undefined) => JSON.stringify(a ?? []) === JSON.stringify(b ?? []);
+    const typedTags = readNoteTags(finalContent, noteFormat);
+    const noteTags =
+      sameTags(tags, originalTags) && !sameTags(typedTags, readNoteTags(originalContent, noteFormat))
+        ? (typedTags ?? [])
+        : tags;
+    const typedColor = readNoteColor(finalContent, noteFormat);
+    const noteColor =
+      typedColor === readNoteColor(originalContent, noteFormat) ? (existingNote?.color ?? null) : (typedColor ?? null);
 
     setIsSaving(true);
     try {
@@ -364,7 +382,7 @@ export function useNoteEditorDocument({
           id: noteId,
           title: title.trim(),
           content: finalContent,
-          tags,
+          tags: noteTags,
           repo,
           branch,
           commit,
@@ -385,7 +403,7 @@ export function useNoteEditorDocument({
         const newNote = await createNote({
           title: title.trim(),
           content: finalContent,
-          tags,
+          tags: noteTags,
           repo,
           branch,
           commit,
@@ -428,8 +446,6 @@ export function useNoteEditorDocument({
           : null;
         githubActivity.begin('Pushing note');
         try {
-          const existingForColor = getNoteByIdRef.current(savedNoteId);
-
           const syncResult = await useNoteStore.getState().upsertNote({
             id: savedNoteId,
             repoPath: repo,
@@ -439,8 +455,8 @@ export function useNoteEditorDocument({
             title: title.trim(),
             format: noteFormat,
             accountId,
-            tags,
-            color: existingForColor?.color ?? null,
+            tags: noteTags,
+            color: noteColor,
           });
 
           if (!syncResult.success) {
@@ -452,7 +468,6 @@ export function useNoteEditorDocument({
           }
         } catch (error) {
           console.warn('[useNoteEditorDocument] note sync threw:', error);
-          const existingForColor = getNoteByIdRef.current(savedNoteId);
           const syncParams = {
             repo,
             branch,
@@ -461,8 +476,8 @@ export function useNoteEditorDocument({
             content: savedContent,
             format: noteFormat,
             accountId,
-            tags,
-            color: existingForColor?.color ?? null,
+            tags: noteTags,
+            color: noteColor,
           };
           const thrownMessage = error instanceof Error ? error.message : String(error);
           const failure = classifyGitHubSyncError(
@@ -494,6 +509,7 @@ export function useNoteEditorDocument({
       }
 
       if (contentRef.current === contentAtSaveStart && titleRef.current === titleAtSaveStart) {
+        setTags(noteTags);
         setHasChanges(false);
         setIsEditing(false);
       }
@@ -507,7 +523,7 @@ export function useNoteEditorDocument({
     } finally {
       setIsSaving(false);
     }
-  }, [title, content, repo, noteId, updateNote, tags, branch, commit, folderPath, noteFormat, attachments, accountId, createNote, close, hardWrapEnabled, t]);
+  }, [title, content, repo, noteId, updateNote, tags, branch, commit, folderPath, noteFormat, attachments, accountId, createNote, close, hardWrapEnabled, initialContent, initialTags, t]);
 
   const handleCancelEdit = useCallback(() => {
     if (!noteId) {

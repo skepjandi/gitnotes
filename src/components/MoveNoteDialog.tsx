@@ -10,8 +10,6 @@ import {
   Alert,
   TextInput,
   Keyboard,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -471,10 +469,7 @@ export default function MoveNoteDialog({ visible, note, onClose, onMoved }: Move
       fullWidth
       contentStyle={exploreStyles.modalContent}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-      >
+      <View style={{ flex: 1 }}>
         <DragDropBoundary>
           <SafeAreaView style={[exploreStyles.container, { backgroundColor: colors.background }]} edges={['top', 'bottom']}>
           <View style={[exploreStyles.header, { borderBottomColor: colors.border }]}>
@@ -593,7 +588,7 @@ export default function MoveNoteDialog({ visible, note, onClose, onMoved }: Move
           )}
         </SafeAreaView>
         </DragDropBoundary>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }

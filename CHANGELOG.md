@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(ui): dialogs stay above the keyboard
+
+**What:** While typing in a dialog, the keyboard covered its lower edge, in the template editor the buttons to save or cancel. Dialogs now end above the keyboard.
+
 ### fix(templates): edited, pinned and shared templates
 
 **What:** Creating a note from a template you had just edited used its old text. Pinned templates now come first there. A new icon, description, title or tags from another device were not taken over, files with Windows line breaks were not recognized as templates, and of two files with the same id, for example a copy, only one was shown.

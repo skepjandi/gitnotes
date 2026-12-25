@@ -8,8 +8,6 @@ import {
   ActivityIndicator,
   TextInput,
   Linking,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,10 +42,7 @@ function BottomSheet({ visible, title, onClose, children }: BottomSheetProps) {
       fullWidth
       contentStyle={styles.modalContent}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.sheetContainer}
-      >
+      <View style={styles.sheetContainer}>
         <SafeAreaView
           edges={['top', 'bottom']}
           style={[styles.sheet, { backgroundColor: colors.elevated }]}
@@ -60,7 +55,7 @@ function BottomSheet({ visible, title, onClose, children }: BottomSheetProps) {
           </View>
           {children}
         </SafeAreaView>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }

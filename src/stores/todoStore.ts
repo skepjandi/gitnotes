@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { Todo, TodoCreateInput, TodoUpdateInput, reorderTodos } from '../models/Todo';
 import { StorageService } from '../services/StorageService';
+import { NotificationService } from '../services/NotificationService';
 import { formatSyncError } from '../services/git/formatSyncError';
 import { deleteTodoFromGitHub } from '../services/TodoGitHubSyncService';
 import { gitOperationRegistry } from './gitOperationStore';
@@ -111,6 +112,11 @@ export const useTodoStore = create<TodoState & TodoActions>()((set, get) => ({
         const success = await StorageService.deleteTodo(id);
         if (success) {
           if (opId) gitOperationRegistry.succeed(opId);
+          if (todoToDelete) {
+            await NotificationService.cancelAllForTodo(todoToDelete).catch((error) =>
+              console.warn('[TodoStore] reminder cancel failed:', error),
+            );
+          }
           set((state) => ({ todos: state.todos.filter((t) => t.id !== id) }));
         }
         return success;

@@ -124,6 +124,7 @@ export function AppRoot({
     // Phase 2: Non-critical setup — runs after navigation is unblocked.
     // These operations cannot block initial navigation.
     await NotificationService.requestPermissions();
+    void ReminderService.migrateSingleShotReminders().catch(console.warn);
     void reconcileThoughtDumps().catch(console.warn);
     void LastSelectionPreferenceService.migrateFromLegacy();
   }, []);
@@ -177,10 +178,6 @@ export function AppRoot({
             if (data.tag) filter.tag = String(data.tag);
             store.setPendingFilter(filter);
             await Linking.openURL('gitnotes://notes');
-          }
-
-          if (reminder.isEnabled) {
-            await ReminderService.scheduleNotification(reminder);
           }
         }
       });

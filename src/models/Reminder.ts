@@ -48,6 +48,7 @@ export interface ReminderItem {
   repeat: ReminderRepeat;
   daysOfWeek: DayOfWeek[];
   isEnabled: boolean;
+  /** Single-shot notification scheduled by app versions up to 1.9.3; null once migrated. */
   notificationId: string | null;
   createdAt: number;
   updatedAt: number;
@@ -74,10 +75,6 @@ const DAY_ORDER: DayOfWeek[] = [
   'saturday',
   'sunday',
 ];
-
-function getDayOfWeekIndex(day: DayOfWeek): number {
-  return DAY_ORDER.indexOf(day);
-}
 
 function generateId(): string {
   return `rem-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
@@ -149,59 +146,30 @@ export function updateReminder(
   };
 }
 
-export function getNextScheduledDates(
+/** Parses "HH:MM". Older entries may hold "24:05" for five past midnight. */
+export function parseReminderTime(time: string): { hour: number; minute: number } {
+  const [hours, minutes] = time.split(':').map(Number);
+  return { hour: hours % 24, minute: minutes };
+}
+
+/** Weekday number used by notification triggers: Sunday is 1, Saturday is 7. */
+export function toNotificationWeekday(day: DayOfWeek): number {
+  return ((DAY_ORDER.indexOf(day) + 1) % 7) + 1;
+}
+
+/** Earliest moment after `now` that falls on one of the days at `time`; today counts. */
+export function getNextOccurrence(
   daysOfWeek: DayOfWeek[],
   time: string,
-  repeat: ReminderRepeat,
-): Date[] {
-  const now = new Date();
-  const [hours, minutes] = time.split(':').map(Number);
-  const dates: Date[] = [];
-
-  if (repeat === 'daily') {
-    const next = new Date(now);
-    next.setDate(now.getDate() + 1);
-    next.setHours(hours, minutes, 0, 0);
-    dates.push(next);
-    return dates;
+  now: Date = new Date(),
+): Date | null {
+  const { hour, minute } = parseReminderTime(time);
+  for (let offset = 0; offset <= 7; offset += 1) {
+    const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hour, minute);
+    const day = DAY_ORDER[(candidate.getDay() + 6) % 7];
+    if (daysOfWeek.includes(day) && candidate > now) return candidate;
   }
-
-  const dayIndices = daysOfWeek.map(getDayOfWeekIndex).sort((a, b) => a - b);
-  if (dayIndices.length === 0) return dates;
-
-  const currentDayIndex = (now.getDay() + 6) % 7;
-
-  if (repeat === 'one-time') {
-    let daysUntilClosest = Infinity;
-    let closestIdx = -1;
-    for (let i = 0; i < dayIndices.length; i++) {
-      let until = dayIndices[i] - currentDayIndex;
-      if (until <= 0) until += 7;
-      if (until < daysUntilClosest) {
-        daysUntilClosest = until;
-        closestIdx = i;
-      }
-    }
-    const targetDayIndex = dayIndices[closestIdx];
-    let daysUntil = targetDayIndex - currentDayIndex;
-    if (daysUntil <= 0) daysUntil += 7;
-    const next = new Date(now);
-    next.setDate(now.getDate() + daysUntil);
-    next.setHours(hours, minutes, 0, 0);
-    dates.push(next);
-    return dates;
-  }
-
-  // weekly
-  for (const targetDayIndex of dayIndices) {
-    let daysUntil = targetDayIndex - currentDayIndex;
-    if (daysUntil <= 0) daysUntil += 7;
-    const next = new Date(now);
-    next.setDate(now.getDate() + daysUntil);
-    next.setHours(hours, minutes, 0, 0);
-    dates.push(next);
-  }
-  return dates;
+  return null;
 }
 
 export function formatReminderSchedule(item: ReminderItem): string {
@@ -232,7 +200,7 @@ function formatDaysOfWeekList(days: DayOfWeek[]): string {
 }
 
 function formatTime12h(time: string): string {
-  const [h, m] = time.split(':').map(Number);
+  const { hour: h, minute: m } = parseReminderTime(time);
   if (Number.isNaN(h) || Number.isNaN(m)) return time;
   const period = h >= 12 ? 'PM' : 'AM';
   const hour12 = ((h + 11) % 12) + 1;

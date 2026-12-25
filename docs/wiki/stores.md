@@ -162,13 +162,13 @@
 
 ## Reminder Store (`src/stores/reminderStore.ts`)
 
-**Purpose:** Manages scheduled reminders for notes and todos.
+**Purpose:** Manages reminders for notes, folders, repositories and tags. Todo reminders live on the todo itself.
 
 **State:**
-- `reminders: Reminder[]`
+- `items: ReminderItem[]`
 - `isLoading: boolean`
 
-**Key Actions:** `loadReminders`, `createReminder`, `deleteReminder`, `snoozeReminder`
+**Key Actions:** `loadItems`, `createItem`, `updateItem`, `deleteItem`. The store only persists; `ReminderService` schedules and cancels the notifications, including `setEnabled`.
 
 ---
 

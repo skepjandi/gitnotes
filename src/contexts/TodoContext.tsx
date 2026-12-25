@@ -12,7 +12,6 @@ interface TodoContextValue {
   isLoading: boolean;
   createTodo: (input: TodoCreateInput) => Promise<Todo | null>;
   updateTodo: (input: TodoUpdateInput) => Promise<Todo | null>;
-  deleteTodo: (id: string) => Promise<boolean>;
   toggleTodo: (id: string) => Promise<boolean>;
   refreshTodos: () => Promise<void>;
 }
@@ -102,33 +101,6 @@ export function useTodos(): TodoContextValue {
     return finalTodo;
   }, []);
 
-  const deleteTodo = useMemo(() => async (id: string): Promise<boolean> => {
-    try {
-      const todo = useTodoStore.getState().todos.find((t) => t.id === id);
-      if (todo) await NotificationService.cancelAllForTodo(todo);
-
-      if (todo?.repo && todo?.filePath) {
-        const syncResult = await syncTodoToGitHub({
-          repo: todo.repo,
-          branch: todo.branch,
-          filePath: todo.filePath,
-          text: todo.text,
-          todo,
-        });
-        if (!syncResult.success) {
-          console.warn('[TodoContext] GitHub delete sync failed:', syncResult.error);
-        }
-      }
-
-      const ok = await StorageService.deleteTodo(id);
-      if (ok) useTodoStore.setState((s) => ({ todos: s.todos.filter((t) => t.id !== id) }));
-      return ok;
-    } catch (error) {
-      console.warn('[TodoContext] removeTodo failed:', error);
-      return false;
-    }
-  }, []);
-
   const toggleTodo = useMemo(() => async (id: string): Promise<boolean> => {
     const todo = useTodoStore.getState().todos.find((t) => t.id === id);
     if (!todo) return false;
@@ -173,7 +145,7 @@ export function useTodos(): TodoContextValue {
   const refreshTodos = useTodoStore((s) => s.refreshTodos);
 
   return useMemo(
-    () => ({ todos, isLoading, createTodo, updateTodo, deleteTodo, toggleTodo, refreshTodos }),
-    [todos, isLoading, createTodo, updateTodo, deleteTodo, toggleTodo, refreshTodos],
+    () => ({ todos, isLoading, createTodo, updateTodo, toggleTodo, refreshTodos }),
+    [todos, isLoading, createTodo, updateTodo, toggleTodo, refreshTodos],
   );
 }

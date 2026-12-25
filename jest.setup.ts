@@ -628,6 +628,12 @@ jest.mock('expo', () => ({
 }));
 
 jest.mock('expo-notifications', () => ({
+  SchedulableTriggerInputTypes: {
+    DAILY: 'daily',
+    WEEKLY: 'weekly',
+    DATE: 'date',
+    TIME_INTERVAL: 'timeInterval',
+  },
   setNotificationHandler: jest.fn(),
   getExpoPushTokenAsync: jest.fn(async () => ({ data: 'test-push-token' })),
   getDevicePushTokenAsync: jest.fn(async () => ({ data: 'test-device-token' })),

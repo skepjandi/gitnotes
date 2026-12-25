@@ -204,11 +204,9 @@ export function AddReminderScreen() {
       return;
     }
 
-    const timeStr = selectedTime.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
+    const timeStr = [selectedTime.getHours(), selectedTime.getMinutes()]
+      .map((part) => String(part).padStart(2, '0'))
+      .join(':');
 
     setSubmitState('saving');
 

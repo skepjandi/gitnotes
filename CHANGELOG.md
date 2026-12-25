@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(editor): Undo no longer blanks a note you just opened
+
+**What:** Opening a note loaded its text on top of the editor's empty starting state, so Undo was available before any edit and one tap emptied the note; saving then wrote an empty file. Loading a note, or discarding changes, now starts a fresh undo history.
+
 ### fix(git): repositories with `#`, `?` or `%` in a file name import again
 
 **What:** File paths were pasted into `file://` URIs without encoding, so a name like `100% done?.md` or `C#.md` pointed at a different path. One such file anywhere in a repository failed the whole import with `ENOENT`: no notes, todos or canvases appeared ("No notes yet"), and opening, saving, discarding or renaming that file hit the wrong path. Every path into a clone is now percent-encoded by one helper (`joinFileUri`). A dangling symlink, which cannot be read either, is skipped instead of failing the import.

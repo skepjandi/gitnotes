@@ -35,6 +35,9 @@ export function useImageAttachments(threadId: string): ImageAttachments {
             allowsMultipleSelection: true,
             selectionLimit: remaining,
             quality: 0.8,
+            // Providers do not accept HEIC, the format of iPhone photos.
+            preferredAssetRepresentationMode:
+              ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
           });
         }
         if (result.canceled) return null;

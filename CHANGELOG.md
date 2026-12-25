@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(notes): attach photos as they are
+
+**What:** On iPhone, attaching a photo cut it to a square and shrank it, so a portrait photo or screenshot never fit. Photos are now attached whole, without a crop step and without asking for access to the library. HEIC photos are converted to JPEG, in notes and in chat, because Android, browsers and AI providers cannot read them.
+
 ### fix(ui): dialogs stay above the keyboard
 
 **What:** While typing in a dialog, the keyboard covered its lower edge, in the template editor the buttons to save or cancel, and naming a canvas pushed the name off the screen. Dialogs now end above the keyboard.

@@ -593,13 +593,13 @@ export function useNoteEditorDocument({
 
   const handlePickImage = useCallback(async () => {
     try {
-      const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permissionResult.granted) {
-        Alert.alert('Permission Required', 'Please allow access to your photo library to attach images.');
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, quality: 0.8 });
+      // The system picker needs no permission. Its crop step only offers a square on iOS.
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.8,
+        // JPEG instead of HEIC, which Android and most browsers cannot show.
+        preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+      });
       if (result.canceled || !result.assets?.[0]) return;
 
       const asset = result.assets[0];

@@ -1100,7 +1100,7 @@ export async function executeToolCall(
           });
         }
 
-        const created = await useReminderStore.getState().createItem({
+        const created = await ReminderService.create({
           entityType,
           noteId,
           repoPath,
@@ -1113,10 +1113,12 @@ export async function executeToolCall(
         });
 
         if (!created) {
-          return { success: false, requiresConfirmation: false, error: 'Failed to create reminder.' };
+          return {
+            success: false,
+            requiresConfirmation: false,
+            error: 'The reminder could not be scheduled. Notifications may be turned off for GitNotēs in the system settings.',
+          };
         }
-
-        await ReminderService.scheduleNotification(created);
 
         return buildSuccessResult({
           reminderId: created.id,

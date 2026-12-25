@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(reminders): folder reminders work, and a reminder that cannot appear is not added
+
+**What:** A folder could not be chosen for a reminder, only files. Folder, repository and tag are now each one tap in a list. With notifications turned off the app said "Reminder Added" for a reminder that would never appear; it now says why and links to the system settings, also for reminders created by the assistant. On iOS the time picker closed after turning one wheel. A one-time reminder has one day. The screen is available in all languages.
+
 ### fix(notes): moving, naming and selecting notes
 
 **What:** A note from the repository could not be moved from a subfolder to `notes`, "All Notes (Root)" never moved a note, and the folder dialog marked the root for every note. A new folder inside a folder of the repository was created at the top instead. Notes in subfolders were titled with their folders (`home garden` for `notes/home/garden.md`), which also put them in the wrong place when sorting by title; duplicating one put the copy in `notes`. After swiping a note to select it, tapping others opened them instead of selecting them, also for todos, canvases and thought dumps.

@@ -14,6 +14,7 @@ import {
 import { ReminderService } from '../../services/ReminderService';
 import type { RootStackParamList } from '../../navigation/types';
 import { useTranslation } from 'react-i18next';
+import { showNotificationsOffAlert } from './notificationsOffAlert';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -54,7 +55,7 @@ export function ReminderSection({ colors }: ReminderSectionProps) {
   );
 
   return (
-    <Group title="Reminders">
+    <Group title={t('reminders.sectionTitle')}>
       {items.length === 0 ? (
         <GroupRow
           leading={
@@ -65,7 +66,7 @@ export function ReminderSection({ colors }: ReminderSectionProps) {
                 color: colors.textSecondary,
               }}
             >
-              No reminders set up
+              {t('reminders.emptyState')}
             </Text>
           }
           trailing={
@@ -94,7 +95,9 @@ export function ReminderSection({ colors }: ReminderSectionProps) {
                   testID={`reminder.toggle-${item.id}`}
                   accessibilityLabel={item.entityLabel}
                   value={item.isEnabled}
-                  onValueChange={(isEnabled) => void ReminderService.setEnabled(item, isEnabled)}
+                  onValueChange={async (isEnabled) => {
+                    if (!(await ReminderService.setEnabled(item, isEnabled))) showNotificationsOffAlert(t);
+                  }}
                 />
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.delete')}
                   testID={`reminder.delete-${item.id}`}
@@ -136,7 +139,7 @@ export function ReminderSection({ colors }: ReminderSectionProps) {
           className="text-base font-semibold"
           style={{ color: colors.primary }}
         >
-          Add Reminder
+          {t('reminders.addReminder')}
         </Text>
       </GroupRow>
     </Group>

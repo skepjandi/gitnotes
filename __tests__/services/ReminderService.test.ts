@@ -58,6 +58,29 @@ describe('ReminderService', () => {
     expect(useReminderStore.getState().getItem('rem-1')?.isEnabled).toBe(true);
   });
 
+  describe('when notifications are off', () => {
+    const permission = (status: string) => ({ status }) as Awaited<ReturnType<typeof Notifications.getPermissionsAsync>>;
+
+    beforeEach(() => {
+      jest.mocked(Notifications.getPermissionsAsync).mockResolvedValueOnce(permission('denied'));
+      jest.mocked(Notifications.requestPermissionsAsync).mockResolvedValueOnce(permission('denied'));
+    });
+
+    it('does not keep a new reminder', async () => {
+      const { entityType, tag, entityLabel, time } = weekly();
+      const created = await ReminderService.create({ entityType, tag: tag ?? undefined, entityLabel, time });
+      expect(created).toBeNull();
+      expect(useReminderStore.getState().items).toEqual([]);
+    });
+
+    it('leaves a reminder off that is switched on', async () => {
+      const item = weekly({ isEnabled: false });
+      useReminderStore.setState({ items: [item] });
+      await expect(ReminderService.setEnabled(item, true)).resolves.toBe(false);
+      expect(useReminderStore.getState().getItem('rem-1')?.isEnabled).toBe(false);
+    });
+  });
+
   it('moves single-shot reminders from older versions to repeating ones, once', async () => {
     await AsyncStorage.setItem(
       '@gitnotes:reminders',

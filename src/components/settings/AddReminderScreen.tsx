@@ -6,14 +6,17 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useNotes } from '../../contexts/NoteContext';
+import { useRepos } from '../../contexts/RepoContext';
 import {
   Button,
   Group,
@@ -21,52 +24,47 @@ import {
   ScreenHeader,
   useScreenHeaderHeight,
 } from '../ui';
-import { useReminderStore } from '../../stores/reminderStore';
 import {
   type DayOfWeek,
+  type ReminderCreateInput,
   type ReminderEntityType,
   type ReminderRepeat,
   DAY_OF_WEEK_OPTIONS,
 } from '../../models/Reminder';
+import { getNoteFolderPath } from '../../models/Note';
 import { ReminderService } from '../../services/ReminderService';
 import { NotePickerModal } from '../NotePickerModal';
-import RepoFolderPickerModal from '../RepoFolderPickerModal';
+import { showNotificationsOffAlert } from './notificationsOffAlert';
 import type { RootStackParamList } from '../../navigation/types';
-import { useTranslation } from 'react-i18next';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
+type Target = Omit<ReminderCreateInput, 'time' | 'repeat' | 'daysOfWeek'>;
 
-const TARGET_OPTIONS: {
-  value: ReminderEntityType;
+interface PickerOption {
+  key: string;
   label: string;
-  description: string;
-  icon: keyof typeof Ionicons.glyphMap;
-}[] = [
-  {
-    value: 'note',
-    label: 'Note',
-    description: 'Open a specific note when the reminder fires',
-    icon: 'document-outline',
-  },
-  {
-    value: 'folder',
-    label: 'Folder',
-    description: 'Open the notes list filtered to a folder',
-    icon: 'folder-outline',
-  },
-  {
-    value: 'repo',
-    label: 'Repo',
-    description: 'Open the notes list filtered to a repository',
-    icon: 'git-branch-outline',
-  },
-  {
-    value: 'tag',
-    label: 'Tag',
-    description: 'Open the notes list filtered to a tag',
-    icon: 'pricetag-outline',
-  },
+  detail?: string;
+  target: Target;
+}
+
+const TARGET_OPTIONS: { value: ReminderEntityType; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { value: 'note', icon: 'document-outline' },
+  { value: 'folder', icon: 'folder-outline' },
+  { value: 'repo', icon: 'git-branch-outline' },
+  { value: 'tag', icon: 'pricetag-outline' },
 ];
+
+const REPEAT_OPTIONS: { value: ReminderRepeat; labelKey: string }[] = [
+  { value: 'daily', labelKey: 'reminders.daily' },
+  { value: 'weekly', labelKey: 'reminders.weekly' },
+  { value: 'one-time', labelKey: 'reminders.oneTime' },
+];
+
+const PICKER_TEXT: Record<Exclude<ReminderEntityType, 'note'>, { title: string; empty: string }> = {
+  folder: { title: 'reminders.pickFolder', empty: 'reminders.noFoldersYet' },
+  repo: { title: 'reminders.pickRepo', empty: 'reminders.noReposYet' },
+  tag: { title: 'reminders.tagPickerTitle', empty: 'reminders.noTagsYet' },
+};
 
 export function AddReminderScreen() {
   const { t } = useTranslation();
@@ -75,86 +73,67 @@ export function AddReminderScreen() {
   const { spacing, type } = tokens;
   const insets = useSafeAreaInsets();
   const headerHeight = useScreenHeaderHeight();
-  const createItem = useReminderStore((s) => s.createItem);
   const { notes } = useNotes();
+  const { repositories } = useRepos();
 
-  const [entityType, setEntityType] = useState<ReminderEntityType | null>(null);
-  const [noteId, setNoteId] = useState<string | null>(null);
-  const [noteTitle, setNoteTitle] = useState<string>('');
-  const [repoPath, setRepoPath] = useState<string | null>(null);
-  const [branch, setBranch] = useState<string | null>(null);
-  const [folderPath, setFolderPath] = useState<string | null>(null);
-  const [tag, setTag] = useState<string | null>(null);
-
+  const [target, setTarget] = useState<Target | null>(null);
+  const [openPicker, setOpenPicker] = useState<ReminderEntityType | null>(null);
   const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(['monday']);
   const [selectedTime, setSelectedTime] = useState(new Date());
   const [repeat, setRepeat] = useState<ReminderRepeat>('weekly');
-
   const [showTimePicker, setShowTimePicker] = useState(false);
-  const [showNotePicker, setShowNotePicker] = useState(false);
-  const [showRepoFolderPicker, setShowRepoFolderPicker] = useState(false);
-  const [showTagPicker, setShowTagPicker] = useState(false);
   const [submitState, setSubmitState] = useState<
     'idle' | 'saving' | 'added'
   >('idle');
 
-  const allTags = useMemo(() => {
-    const s = new Set<string>();
-    for (const n of notes) n.tags?.forEach((tg) => s.add(tg));
-    return Array.from(s).sort();
-  }, [notes]);
-
-  const resetForm = useCallback(() => {
-    setEntityType(null);
-    setNoteId(null);
-    setNoteTitle('');
-    setRepoPath(null);
-    setBranch(null);
-    setFolderPath(null);
-    setTag(null);
-    setSelectedDays(['monday']);
-    setSelectedTime(new Date());
-    setRepeat('weekly');
-  }, []);
+  const pickerOptions = useMemo((): PickerOption[] => {
+    const options = new Map<string, PickerOption>();
+    if (openPicker === 'repo') {
+      for (const { path, name } of repositories) {
+        options.set(path, { key: path, label: name, detail: path, target: { entityType: 'repo', entityLabel: name, repoPath: path } });
+      }
+    } else if (openPicker === 'tag') {
+      for (const tag of notes.flatMap((note) => note.tags ?? [])) {
+        options.set(tag, { key: tag, label: `#${tag}`, target: { entityType: 'tag', entityLabel: tag, tag } });
+      }
+    } else if (openPicker === 'folder') {
+      for (const note of notes) {
+        const parts = (getNoteFolderPath(note) ?? '').split('/').filter(Boolean);
+        parts.forEach((_, index) => {
+          if (!note.repo) return;
+          const folderPath = parts.slice(0, index + 1).join('/');
+          const key = `${note.repo}:${folderPath}`;
+          options.set(key, {
+            key,
+            label: folderPath,
+            detail: repositories.length > 1 ? note.repo : undefined,
+            target: { entityType: 'folder', entityLabel: folderPath, repoPath: note.repo, folderPath },
+          });
+        });
+      }
+    }
+    return [...options.values()].sort((a, b) => a.key.localeCompare(b.key));
+  }, [openPicker, notes, repositories]);
 
   const toggleDay = useCallback((day: DayOfWeek) => {
-    setSelectedDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day],
-    );
+    setSelectedDays((prev) => {
+      if (repeat === 'one-time') return [day];
+      return prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day];
+    });
+  }, [repeat]);
+
+  const handleRepeatChange = useCallback((next: ReminderRepeat) => {
+    setRepeat(next);
+    if (next === 'one-time') setSelectedDays((prev) => prev.slice(0, 1));
   }, []);
 
   const formatTime = (date: Date) =>
     date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
-  const handleNoteSelected = useCallback(
-    (id: string, title: string) => {
-      setNoteId(id);
-      setNoteTitle(title);
-      setEntityType('note');
-      setShowNotePicker(false);
-    },
-    [],
-  );
-
-  const handleRepoFolderSelect = useCallback(
-    (
-      r: string | null,
-      b: string | null,
-      f: string | null,
-    ) => {
-      setRepoPath(r);
-      setBranch(b);
-      if (f) {
-        setFolderPath(f);
-        setEntityType('folder');
-      } else if (r) {
-        setFolderPath(null);
-        setEntityType('repo');
-      }
-      setShowRepoFolderPicker(false);
-    },
-    [],
-  );
+  const handleNoteSelected = useCallback((noteId: string, title: string) => {
+    setTarget({ entityType: 'note', entityLabel: title || t('common.untitled'), noteId });
+    setOpenPicker(null);
+  }, [t]);
 
   useEffect(() => {
     if (submitState !== 'added') return;
@@ -164,100 +143,47 @@ export function AddReminderScreen() {
     return () => clearTimeout(timer);
   }, [submitState, navigation]);
 
-  const buildEntityLabel = useCallback((): string => {
-    switch (entityType) {
-      case 'note':
-        return noteTitle || 'Untitled note';
-      case 'folder':
-        return folderPath || 'Unnamed folder';
-      case 'repo':
-        return repoPath?.split('/').pop() || repoPath || 'Unnamed repo';
-      case 'tag':
-        return tag || 'Unnamed tag';
-      default:
-        return '';
-    }
-  }, [entityType, noteTitle, folderPath, repoPath, tag]);
-
   const handleAdd = useCallback(async () => {
     if (submitState !== 'idle') return;
-    if (!entityType) {
-      Alert.alert('Pick a target', 'Choose what to be reminded about.');
-      return;
-    }
-    if (entityType === 'note' && !noteId) {
-      Alert.alert('Pick a note', 'Select the note to open.');
-      return;
-    }
-    if (entityType === 'folder' && (!repoPath || !folderPath)) {
-      Alert.alert('Pick a folder', 'Select a repository and folder.');
-      return;
-    }
-    if (entityType === 'repo' && !repoPath) {
-      Alert.alert('Pick a repo', 'Select a repository.');
-      return;
-    }
-    if (entityType === 'tag' && !tag) {
-      Alert.alert('Pick a tag', 'Select a tag to filter by.');
+    if (!target) {
+      Alert.alert(t('reminders.pickTarget'), t('reminders.pickTargetBody'));
       return;
     }
     if (selectedDays.length === 0 && repeat !== 'daily') {
-      Alert.alert('Pick a day', 'Select at least one day.');
+      Alert.alert(t('reminders.pickDay'), t('reminders.pickDayBody'));
       return;
     }
 
-    const timeStr = [selectedTime.getHours(), selectedTime.getMinutes()]
+    const time = [selectedTime.getHours(), selectedTime.getMinutes()]
       .map((part) => String(part).padStart(2, '0'))
       .join(':');
 
     setSubmitState('saving');
-
-    const newItem = await createItem({
-      entityType,
-      entityLabel: buildEntityLabel(),
-      time: timeStr,
-      repeat,
-      daysOfWeek: repeat === 'daily' ? selectedDays : selectedDays,
-      noteId: noteId ?? undefined,
-      repoPath: repoPath ?? undefined,
-      folderPath: folderPath ?? undefined,
-      tag: tag ?? undefined,
-    });
-
-    if (newItem) {
-      await ReminderService.scheduleNotification(newItem);
+    const created = await ReminderService.create({ ...target, time, repeat, daysOfWeek: selectedDays });
+    if (created) {
       setSubmitState('added');
-      resetForm();
-      return;
+    } else {
+      setSubmitState('idle');
+      showNotificationsOffAlert(t);
     }
-
-    setSubmitState('idle');
-  }, [
-    submitState,
-    entityType,
-    noteId,
-    repoPath,
-    folderPath,
-    tag,
-    selectedDays,
-    selectedTime,
-    repeat,
-    createItem,
-    resetForm,
-    buildEntityLabel,
-  ]);
-
-  const clearTarget = useCallback(() => {
-    setEntityType(null);
-    setNoteId(null);
-    setNoteTitle('');
-    setRepoPath(null);
-    setBranch(null);
-    setFolderPath(null);
-    setTag(null);
-  }, []);
+  }, [submitState, target, selectedDays, selectedTime, repeat, t]);
 
   const showDaysRow = repeat !== 'daily';
+
+  const timePicker = (
+    <DateTimePicker
+      value={selectedTime}
+      mode="time"
+      display="spinner"
+      onChange={(_, date) => {
+        // Android shows its own dialog, which closes itself.
+        if (Platform.OS !== 'ios') setShowTimePicker(false);
+        if (date) setSelectedTime(date);
+      }}
+      accentColor={colors.primary}
+      themeVariant={isDark ? 'dark' : 'light'}
+    />
+  );
 
   return (
     <SafeAreaView
@@ -275,22 +201,16 @@ export function AddReminderScreen() {
           gap: spacing[4],
         }}
       >
-        <Group title="Target">
+        <Group title={t('reminders.targetTitle')}>
           <View style={{ padding: spacing[4], gap: spacing[3] }}>
             {TARGET_OPTIONS.map((opt) => {
-              const isSelected = entityType === opt.value;
+              const isSelected = target?.entityType === opt.value;
               return (
                 <TouchableOpacity
                   key={opt.value}
-                  onPress={() => {
-                    if (opt.value === 'note') {
-                      setShowNotePicker(true);
-                    } else if (opt.value === 'folder' || opt.value === 'repo') {
-                      setShowRepoFolderPicker(true);
-                    } else {
-                      setShowTagPicker(true);
-                    }
-                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  onPress={() => setOpenPicker(opt.value)}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -317,7 +237,7 @@ export function AddReminderScreen() {
                         fontWeight: '600',
                       }}
                     >
-                      {opt.label}
+                      {t(`reminders.${opt.value}`)}
                     </Text>
                     <Text
                       style={{
@@ -326,7 +246,7 @@ export function AddReminderScreen() {
                         marginTop: 2,
                       }}
                     >
-                      {opt.description}
+                      {t(`reminders.${opt.value}Description`)}
                     </Text>
                   </View>
                   {isSelected ? (
@@ -340,7 +260,7 @@ export function AddReminderScreen() {
               );
             })}
 
-            {entityType && (
+            {target && (
               <View
                 style={{
                   flexDirection: 'row',
@@ -357,7 +277,7 @@ export function AddReminderScreen() {
               >
                 <Ionicons
                   name={
-                    TARGET_OPTIONS.find((o) => o.value === entityType)?.icon ??
+                    TARGET_OPTIONS.find((o) => o.value === target.entityType)?.icon ??
                     'help-outline'
                   }
                   size={16}
@@ -371,9 +291,9 @@ export function AddReminderScreen() {
                   }}
                   numberOfLines={1}
                 >
-                  {buildEntityLabel()}
+                  {target.entityLabel}
                 </Text>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clear')} onPress={clearTarget} hitSlop={4}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.clear')} onPress={() => setTarget(null)} hitSlop={4}>
                   <Ionicons
                     name="close-circle"
                     size={18}
@@ -385,7 +305,7 @@ export function AddReminderScreen() {
           </View>
         </Group>
 
-        <Group title="Schedule">
+        <Group title={t('reminders.scheduleTitle')}>
           <View
             style={{
               paddingHorizontal: spacing[4],
@@ -394,84 +314,30 @@ export function AddReminderScreen() {
             }}
           >
             <View style={{ flexDirection: 'row', gap: spacing[1] }}>
-              <TouchableOpacity
-                onPress={() => setRepeat('daily')}
-                style={{
-                  flex: 1,
-                  paddingVertical: spacing[3],
-                  borderRadius: 16,
-                  alignItems: 'center',
-                  backgroundColor:
-                    repeat === 'daily'
-                      ? colors.primary
-                      : colors.surfaceSecondary,
-                  borderWidth: 1,
-                  borderColor:
-                    repeat === 'daily' ? colors.primary : colors.border,
-                }}
-              >
-                <Text
-                  style={{
-                    color: repeat === 'daily' ? '#fff' : colors.text,
-                    fontSize: type.sm,
-                    fontWeight: '600',
-                  }}
-                >
-                  Daily
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setRepeat('weekly')}
-                style={{
-                  flex: 1,
-                  paddingVertical: spacing[3],
-                  borderRadius: 16,
-                  alignItems: 'center',
-                  backgroundColor:
-                    repeat === 'weekly'
-                      ? colors.primary
-                      : colors.surfaceSecondary,
-                  borderWidth: 1,
-                  borderColor:
-                    repeat === 'weekly' ? colors.primary : colors.border,
-                }}
-              >
-                <Text
-                  style={{
-                    color: repeat === 'weekly' ? '#fff' : colors.text,
-                    fontSize: type.sm,
-                    fontWeight: '600',
-                  }}
-                >
-                  Weekly
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => setRepeat('one-time')}
-                style={{
-                  flex: 1,
-                  paddingVertical: spacing[3],
-                  borderRadius: 16,
-                  alignItems: 'center',
-                  backgroundColor:
-                    repeat === 'one-time'
-                      ? colors.primary
-                      : colors.surfaceSecondary,
-                  borderWidth: 1,
-                  borderColor:
-                    repeat === 'one-time' ? colors.primary : colors.border,
-                }}
-              >
-                <Text
-                  style={{
-                    color: repeat === 'one-time' ? '#fff' : colors.text,
-                    fontSize: type.sm,
-                    fontWeight: '600',
-                  }}
-                >
-                  One-time
-                </Text>
-              </TouchableOpacity>
+              {REPEAT_OPTIONS.map(({ value, labelKey }) => {
+                const isSelected = repeat === value;
+                return (
+                  <TouchableOpacity
+                    key={value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    onPress={() => handleRepeatChange(value)}
+                    style={{
+                      flex: 1,
+                      paddingVertical: spacing[3],
+                      borderRadius: 16,
+                      alignItems: 'center',
+                      backgroundColor: isSelected ? colors.primary : colors.surfaceSecondary,
+                      borderWidth: 1,
+                      borderColor: isSelected ? colors.primary : colors.border,
+                    }}
+                  >
+                    <Text style={{ color: isSelected ? '#fff' : colors.text, fontSize: type.sm, fontWeight: '600' }}>
+                      {t(labelKey)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             {showDaysRow && (
@@ -481,6 +347,9 @@ export function AddReminderScreen() {
                   return (
                     <TouchableOpacity
                       key={opt.value}
+                      accessibilityRole="button"
+                      accessibilityLabel={opt.label}
+                      accessibilityState={{ selected: isSelected }}
                       onPress={() => toggleDay(opt.value)}
                       style={{
                         flex: 1,
@@ -515,6 +384,8 @@ export function AddReminderScreen() {
             )}
 
             <TouchableOpacity
+              testID="add-reminder.button.time"
+              accessibilityRole="button"
               onPress={() => setShowTimePicker(true)}
               style={{
                 flexDirection: 'row',
@@ -534,7 +405,7 @@ export function AddReminderScreen() {
                 className="text-base"
                 style={{ color: colors.text }}
               >
-                Time
+                {t('reminders.time')}
               </Text>
               <View className="flex-row items-center gap-1">
                 <Text
@@ -560,7 +431,6 @@ export function AddReminderScreen() {
           style={{
             backgroundColor:
               submitState === 'added' ? '#22c55e' : colors.primary,
-            minHeight: 54,
             opacity: submitState === 'saving' ? 0.85 : 1,
           }}
           textStyle={{ color: '#fff', fontWeight: '600' }}
@@ -574,133 +444,88 @@ export function AddReminderScreen() {
           testID="add-reminder-submit"
         >
           {submitState === 'saving'
-            ? 'Saving'
+            ? t('reminders.saving')
             : submitState === 'added'
-              ? 'Reminder Added'
-              : 'Add Reminder'}
+              ? t('reminders.saved')
+              : t('reminders.save')}
         </Button>
       </ScrollView>
 
       <ScreenHeader
-        title="New Reminder"
+        title={t('reminders.title')}
         onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined}
       />
 
-      <Modal
-        visible={showTimePicker}
-        onRequestClose={() => setShowTimePicker(false)}
-        bottomSheet
-        contentStyle={{ padding: 16, paddingBottom: 36 }}
-      >
-        <View className="flex-row justify-between items-center mb-4">
-          <Text
-            style={{ fontSize: 18, fontWeight: '600', color: colors.text }}
-          >
-            Select Time
-          </Text>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')}
-            onPress={() => setShowTimePicker(false)}
-            hitSlop={8}
-          >
-            <Ionicons
-              name="close"
-              size={22}
-              color={colors.textSecondary}
-            />
-          </TouchableOpacity>
-        </View>
-        <DateTimePicker
-          value={selectedTime}
-          mode="time"
-          display="spinner"
-          onChange={(_, date) => {
-            if (date) {
-              setSelectedTime(date);
-              setShowTimePicker(false);
-            }
-          }}
-          accentColor={colors.primary}
-          themeVariant={isDark ? 'dark' : 'light'}
-        />
-      </Modal>
+      {Platform.OS === 'ios' ? (
+        <Modal
+          visible={showTimePicker}
+          onRequestClose={() => setShowTimePicker(false)}
+          bottomSheet
+          contentStyle={{ padding: 16, paddingBottom: 36 }}
+        >
+          <View className="flex-row justify-between items-center mb-4">
+            <Text style={{ fontSize: 18, fontWeight: '600', color: colors.text }}>{t('reminders.selectTime')}</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setShowTimePicker(false)} hitSlop={8}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: colors.primary }}>{t('common.done')}</Text>
+            </TouchableOpacity>
+          </View>
+          {timePicker}
+        </Modal>
+      ) : showTimePicker ? (
+        timePicker
+      ) : null}
 
       <NotePickerModal
-        visible={showNotePicker}
-        onClose={() => setShowNotePicker(false)}
+        visible={openPicker === 'note'}
+        onClose={() => setOpenPicker(null)}
         onSelect={handleNoteSelected}
       />
 
-      <RepoFolderPickerModal
-        visible={showRepoFolderPicker}
-        repoPath={repoPath}
-        branch={branch}
-        folderPath={folderPath}
-        onSelect={handleRepoFolderSelect}
-        onClose={() => setShowRepoFolderPicker(false)}
-      />
-
-      <Modal
-        visible={showTagPicker}
-        onRequestClose={() => setShowTagPicker(false)}
-        bottomSheet
-        contentStyle={{ padding: 16, paddingBottom: 36, maxHeight: '70%' }}
-      >
-        <View className="flex-row justify-between items-center mb-4">
-          <Text
-            style={{ fontSize: 18, fontWeight: '600', color: colors.text }}
-          >
-            Pick a Tag
-          </Text>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.close')}
-            onPress={() => setShowTagPicker(false)}
-            hitSlop={8}
-          >
-            <Ionicons
-              name="close"
-              size={22}
-              color={colors.textSecondary}
-            />
-          </TouchableOpacity>
-        </View>
-        <ScrollView>
-          {allTags.length === 0 ? (
-            <Text
-              style={{
-                textAlign: 'center',
-                color: colors.textSecondary,
-                paddingVertical: 24,
-              }}
+      {openPicker && openPicker !== 'note' ? (
+        <Modal
+          visible
+          onRequestClose={() => setOpenPicker(null)}
+          bottomSheet
+          contentStyle={{ padding: 16, paddingBottom: 36, maxHeight: '70%' }}
+        >
+          <View className="flex-row justify-between items-center mb-4">
+            <Text style={{ fontSize: 18, fontWeight: '600', color: colors.text }}>{t(PICKER_TEXT[openPicker].title)}</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
+              onPress={() => setOpenPicker(null)}
+              hitSlop={8}
             >
-              No tags yet
-            </Text>
-          ) : (
-            allTags.map((tg) => (
-              <TouchableOpacity
-                key={tg}
-                onPress={() => {
-                  setTag(tg);
-                  setEntityType('tag');
-                  setShowTagPicker(false);
-                }}
-                style={{
-                  paddingVertical: 12,
-                  borderBottomWidth: 0.5,
-                  borderBottomColor: colors.border,
-                }}
-              >
-                <Text
-                  style={{
-                    color: tag === tg ? colors.primary : colors.text,
-                    fontSize: 16,
+              <Ionicons name="close" size={22} color={colors.textSecondary} />
+            </TouchableOpacity>
+          </View>
+          <ScrollView>
+            {pickerOptions.length === 0 ? (
+              <Text style={{ textAlign: 'center', color: colors.textSecondary, paddingVertical: 24 }}>
+                {t(PICKER_TEXT[openPicker].empty)}
+              </Text>
+            ) : (
+              pickerOptions.map((option) => (
+                <TouchableOpacity
+                  key={option.key}
+                  testID={`add-reminder.option.${option.key}`}
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setTarget(option.target);
+                    setOpenPicker(null);
                   }}
+                  style={{ paddingVertical: 12, borderBottomWidth: 0.5, borderBottomColor: colors.border }}
                 >
-                  #{tg}
-                </Text>
-              </TouchableOpacity>
-            ))
-          )}
-        </ScrollView>
-      </Modal>
+                  <Text style={{ color: colors.text, fontSize: 16 }}>{option.label}</Text>
+                  {option.detail ? (
+                    <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>{option.detail}</Text>
+                  ) : null}
+                </TouchableOpacity>
+              ))
+            )}
+          </ScrollView>
+        </Modal>
+      ) : null}
     </SafeAreaView>
   );
 }

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { Appearance, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getBootValue } from '../services/StorageBootstrap';
 import { syncToTheme } from '../services/AppIconService';
@@ -102,6 +102,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   useEffect(() => {
     loadPersisted();
   }, [loadPersisted]);
+
+  // Alerts, date pickers, menus and the keyboard are drawn by the system.
+  useEffect(() => {
+    Appearance.setColorScheme(theme === 'system' ? 'unspecified' : theme);
+  }, [theme]);
 
   const isDark = useMemo(() => {
     if (theme === 'system') {

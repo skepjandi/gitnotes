@@ -171,6 +171,7 @@ jest.mock('react-native', () => {
     SectionList: View,
     TextInput,
     useColorScheme: () => 'light',
+    Appearance: { getColorScheme: () => 'light', setColorScheme: jest.fn() },
     Switch: View,
     ActivityIndicator: View,
     RefreshControl: View,

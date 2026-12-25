@@ -1,5 +1,6 @@
 jest.mock('react-native', () => ({
   useColorScheme: () => ({ colorScheme: 'light' }),
+  Appearance: { setColorScheme: jest.fn() },
   AccessibilityInfo: { isReduceMotionEnabled: () => Promise.resolve(false), addEventListener: () => ({ remove: jest.fn() }) },
   StyleSheet: { create: (s: object) => s, flatten: (s: object) => s },
   Platform: { OS: 'ios', select: (o: object) => o },
@@ -785,5 +786,22 @@ describe('ThemeContext retrofuturistic style persistence', () => {
     expect(result2.current.style).toBe('retrofuturistic');
     expect(result2.current.isDark).toBe(true);
     expect(result2.current.colors).toEqual(RETROFUTURISTIC_DARK);
+  });
+});
+
+describe('system-drawn controls', () => {
+  const { Appearance } = jest.requireMock('react-native') as { Appearance: { setColorScheme: jest.Mock } };
+
+  it('follow the theme chosen in the app, and the system again when that is chosen', async () => {
+    await prepStorage({ '@gitnotes:theme': 'dark' });
+    const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(Appearance.setColorScheme).toHaveBeenLastCalledWith('dark');
+
+    await act(async () => { await result.current.setTheme('light'); });
+    expect(Appearance.setColorScheme).toHaveBeenLastCalledWith('light');
+
+    await act(async () => { await result.current.setTheme('system'); });
+    expect(Appearance.setColorScheme).toHaveBeenLastCalledWith('unspecified');
   });
 });

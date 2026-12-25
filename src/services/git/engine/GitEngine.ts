@@ -304,7 +304,7 @@ type PullKind = string;
 type NativePullResult = { kind: PullKind; message: string; conflicts: NativePullConflict[] };
 type PullResult = { ok: boolean; error?: string };
 type PushIntegrateKind = string;
-type PushIntegrateResult = { ok: boolean; error?: string; kind?: string; message: string; conflicts: { path: string }[]; pushed: number; integrate?: string; integrated?: string };
+type PushIntegrateResult = { ok: boolean; error?: string; kind?: string; message: string; conflicts: { path: string }[]; pushed: number; integrated?: boolean };
 type PushResult = { ok: boolean; error?: string };
 type RemoteInfo = { name: string; url: string; fetchSpecs: string[]; pushSpecs: string[] };
 type RepairReport = { corrupted: string[]; repaired: string[]; isHealthy: boolean; unrecoverable: string[]; conflicts: string[] };
@@ -1082,7 +1082,7 @@ export async function pushWithIntegrate(
   if (result.kind !== 'Conflicts' || !repoId) return result;
   const repo = (await StorageService.getSavedRepositories()).find((entry) => entry.id === repoId);
   if (!repo || !(await autoMergeCrdtConflicts(repo))) return result;
-  return pushWithIntegrateOnce(repoPath, remoteName, repoId);
+  return { ...(await pushWithIntegrateOnce(repoPath, remoteName, repoId)), integrated: true };
 }
 
 async function pushWithIntegrateOnce(

@@ -55,6 +55,8 @@ jest.mock('@/services/git/engine/GitEngine', () => ({
   pushWithIntegrate: jest.fn(),
 }));
 
+jest.mock('@/services/git/manualSync', () => ({ syncNow: jest.fn() }));
+
 jest.mock('@/services/git/GitFsService', () => ({
   GitFsService: { isCloned: jest.fn() },
 }));
@@ -110,6 +112,7 @@ jest.mock('@/components/ui/Button', () => ({
 import { CommitsSection } from '@/components/explore/CommitsSection';
 import * as GitEngine from '@/services/git/engine/GitEngine';
 import { GitFsService } from '@/services/git/GitFsService';
+import { syncNow } from '@/services/git/manualSync';
 import { useToast } from '@/components/ui/toast';
 
 const mockRepo = {
@@ -197,6 +200,28 @@ describe('CommitsSection push', () => {
     const toast = renderToast({ id: 'push-failure' });
     expect(toast.props.action).toBe('error');
     expect(toast.props.children[1].props.children).toBe('Push failed — check credentials');
+  });
+
+  it('imports the remote commits a push took over', async () => {
+    const show = jest.fn();
+    (useToast as jest.Mock).mockReturnValue({ show });
+    (GitEngine.pushWithIntegrate as jest.Mock).mockResolvedValue({
+      ok: true,
+      kind: 'Rebased',
+      message: 'rebased',
+      conflicts: [],
+      pushed: true,
+      integrated: true,
+    });
+
+    const { getByTestId } = render(
+      <CommitsSection repo={mockRepo} active={true} onChanged={jest.fn()} status={null} />,
+    );
+    fireEvent.press(await waitFor(() => getByTestId('explore.commits.push')));
+
+    await waitFor(() => expect(show).toHaveBeenCalled());
+    expect(syncNow).toHaveBeenCalledWith({ repos: [mockRepo.path] });
+    expect(show.mock.calls[0][0].render({ id: 'x' }).props.action).toBe('success');
   });
 
   it('shows an actionable alert when native push rejects', async () => {

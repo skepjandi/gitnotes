@@ -5,6 +5,7 @@ import * as GitEngine from '../../../src/services/git/engine/GitEngine';
 import { GitFsService } from '../../../src/services/git/GitFsService';
 import { GitSyncGate } from '../../../src/services/git/GitSyncGate';
 import { commitAll, pushAll } from '../../../src/services/git/multiRepoGitOps';
+import { syncNow } from '../../../src/services/git/manualSync';
 import { gitOperationRegistry } from '../../../src/stores/gitOperationStore';
 
 const COMMIT_INFO: CommitInfo = {
@@ -23,10 +24,11 @@ jest.mock('../../../src/services/git/engine/GitEngine', () => ({
   statuses: jest.fn(),
   commit: jest.fn(),
   pushWithIntegrate: jest.fn(),
+  repoInfo: jest.fn(),
 }));
 
 jest.mock('../../../src/services/git/GitFsService', () => ({
-  GitFsService: { workingTreeUri: jest.fn() },
+  GitFsService: { workingTreeUri: jest.fn(), getCommitOid: jest.fn() },
 }));
 
 jest.mock('../../../src/services/git/GitSyncGate', () => ({
@@ -39,6 +41,8 @@ jest.mock('../../../src/services/git/GitSyncGate', () => ({
     releasePushMarker: jest.fn(),
   },
 }));
+
+jest.mock('../../../src/services/git/manualSync', () => ({ syncNow: jest.fn() }));
 
 jest.mock('../../../src/stores/gitOperationStore', () => ({
   gitOperationRegistry: {
@@ -78,7 +82,7 @@ describe('pushAll', () => {
     pushWithIntegrate.mockResolvedValue({
       ok: true,
       pushed: 1,
-      integrated: 'false',
+      integrated: false,
       kind: 'Direct',
       conflicts: [],
       message: 'pushed refs/heads/master to origin/master',
@@ -109,7 +113,7 @@ describe('pushAll', () => {
     pushWithIntegrate.mockResolvedValue({
       ok: true,
       pushed: 1,
-      integrated: 'false',
+      integrated: false,
       kind: 'Direct',
       conflicts: [],
       message: 'pushed refs/heads/master to origin/master',
@@ -119,6 +123,51 @@ describe('pushAll', () => {
 
     expect(result.ok).toBe(false);
     expect(gitOperationRegistry.fail).toHaveBeenCalledWith('push-op', 'Branch state changed during push (head-changed)');
+  });
+});
+
+describe('pushAll when the remote had new commits', () => {
+  const repo = { id: 'repo-1', path: 'owner/repo', name: 'repo' } as GitRepository;
+  const { GitSyncGate: RealGate } = jest.requireActual<typeof import('../../../src/services/git/GitSyncGate')>(
+    '../../../src/services/git/GitSyncGate',
+  );
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(GitFsService.workingTreeUri).mockReturnValue('file:///repo');
+    jest.mocked(GitSyncGate.capturePreflight).mockResolvedValue({
+      repoId: 'repo-1',
+      repoPath: 'file:///repo',
+      activeBranch: 'main',
+      headOid: 'before',
+    });
+    jest.mocked(GitEngine.repoInfo).mockResolvedValue({ currentBranch: 'main' } as never);
+    jest.mocked(GitFsService.getCommitOid).mockResolvedValue('after');
+    jest.mocked(GitSyncGate.verifyPostflight).mockImplementation((...args) => RealGate.verifyPostflight(...args));
+  });
+
+  const push = (fields: object) =>
+    jest.mocked(GitEngine.pushWithIntegrate).mockResolvedValue({ ok: true, conflicts: [], message: '', pushed: 1, ...fields });
+
+  it('succeeds and imports what came in', async () => {
+    push({ kind: 'Rebased', integrated: true });
+    await expect(pushAll([repo])).resolves.toMatchObject({ ok: true });
+    expect(syncNow).toHaveBeenCalledWith({ repos: ['owner/repo'] });
+    expect(jest.mocked(GitSyncGate.clearPushActive).mock.invocationCallOrder[0]).toBeLessThan(
+      jest.mocked(syncNow).mock.invocationCallOrder[0],
+    );
+  });
+
+  it('succeeds when there was nothing to push, only commits to take over', async () => {
+    push({ kind: 'FastForward', integrated: true, pushed: 0 });
+    await expect(pushAll([repo])).resolves.toMatchObject({ ok: true });
+    expect(syncNow).toHaveBeenCalled();
+  });
+
+  it('still notices a commit made elsewhere during a plain push', async () => {
+    push({ kind: 'Direct', integrated: false });
+    await expect(pushAll([repo])).resolves.toMatchObject({ ok: false });
+    expect(syncNow).not.toHaveBeenCalled();
   });
 });
 

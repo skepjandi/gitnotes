@@ -10,6 +10,7 @@ import { Button, ButtonText } from '@/components/ui/Button';
 import * as GitEngine from '@/services/git/engine/GitEngine';
 import type { PushIntegrateResult, RepoInfo, RepairReport } from '@/services/git/engine/GitEngine';
 import { GitFsService } from '@/services/git/GitFsService';
+import { syncNow } from '@/services/git/manualSync';
 import { useRepoStore } from '@/stores/repoStore';
 import { relativeTime, type SectionProps } from './exploreShared';
 import type { RootStackParamList } from '@/navigation/types';
@@ -86,7 +87,7 @@ export function RepoInfoSection({ repo, status, active, onChanged, chromeTopInse
     if (active) void load();
   }, [active, load, version]);
 
-  const syncNow = useCallback(async () => {
+  const handleSync = useCallback(async () => {
     if (busy) return;
     setBusy('sync');
     setSyncResult(null);
@@ -99,6 +100,7 @@ export function RepoInfoSection({ repo, status, active, onChanged, chromeTopInse
         setSyncFailed(true);
         setSyncResult(`Integration stopped on conflicts (${paths}). Resolve them in the Conflicts section.`);
       } else {
+        if (result.integrated) await syncNow({ repos: [repo.path] });
         setSyncResult(describeSync(result, aheadBefore));
       }
       await refreshStore();
@@ -210,7 +212,7 @@ export function RepoInfoSection({ repo, status, active, onChanged, chromeTopInse
 
       <Button
         className="mt-3"
-        onPress={() => void syncNow()}
+        onPress={() => void handleSync()}
         disabled={busy !== null}
         testID="explore.info.sync"
       >

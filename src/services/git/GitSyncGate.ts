@@ -160,7 +160,12 @@ class GitSyncGateClass {
     }
   }
 
-  async verifyPostflight(preflight: PreflightState, registryOpId?: string): Promise<PostflightResult> {
+  /** `headMayMove` is for a push that merged remote commits, which replaces the local tip. */
+  async verifyPostflight(
+    preflight: PreflightState,
+    registryOpId?: string,
+    headMayMove = false,
+  ): Promise<PostflightResult> {
     try {
       const repoInfo = await GitEngine.repoInfo(preflight.repoPath);
       const currentOid = await GitFsService.getCommitOid({ repoPath: preflight.repoPath, ref: `refs/heads/${repoInfo.currentBranch}` });
@@ -170,7 +175,7 @@ class GitSyncGateClass {
         }
         return { ok: false, reason: 'branch-changed' };
       }
-      if (currentOid !== preflight.headOid) {
+      if (!headMayMove && currentOid !== preflight.headOid) {
         if (registryOpId) {
           gitOperationRegistry.fail(registryOpId, 'HEAD changed during operation (stale)');
         }

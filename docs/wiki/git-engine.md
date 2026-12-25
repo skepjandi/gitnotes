@@ -312,7 +312,7 @@ Pushes the current branch. Force-push is deliberately NOT exposed — the facade
 
 ### `GitEngine.pushWithIntegrate(repoPath: string, remoteName?: string, repoId?: string | null): Promise<PushIntegrateResult>`
 
-Pushes with transparent fetch + integrate (rebase or merge) when non-fast-forward. Returns `{ ok, error?, conflicts, pushed, integrated }`.
+Pushes with transparent fetch + integrate (rebase or merge) when non-fast-forward. Returns `{ ok, error?, conflicts, pushed, integrated }`. When `integrated` is true the working tree has new remote content: call `syncNow({ repos: [repoPath] })` afterwards so the stores do not keep, and later save, the old text (`pushAll` does this itself).
 
 ---
 

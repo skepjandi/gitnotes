@@ -4,6 +4,7 @@ import { GitSyncGate } from './GitSyncGate';
 import { gitOperationRegistry } from '@/stores/gitOperationStore';
 import type { GitRepository } from '@/services/GitService';
 import type { Author } from '@/services/git/engine/GitEngine';
+import { syncNow } from './manualSync';
 import { classifyPushError, type PushErrorKind } from '@/components/git/pushErrors';
 
 export type { PushErrorKind };
@@ -88,6 +89,7 @@ export async function commitAll(
 export async function pushAll(
   repos: readonly GitRepository[],
 ): Promise<AggregateOpOutcome> {
+  const integrated: string[] = [];
   const outcomes = await Promise.all(
     repos.map(async (repo): Promise<RepoOpOutcome> => {
       try {
@@ -113,7 +115,7 @@ export async function pushAll(
             return { repoId: repo.id, repoPath: repo.path, repoName: repo.name, ok: false, actedCount: 0, error: conflictError.message, failureKind: 'rejected' };
           }
           const postflightResult = preflight
-            ? await GitSyncGate.verifyPostflight(preflight, registryOpId)
+            ? await GitSyncGate.verifyPostflight(preflight, registryOpId, result.integrated)
             : { ok: true as const };
           if (!postflightResult.ok) {
             const reasonError = new Error(`Branch state changed during push (${postflightResult.reason})`);
@@ -122,8 +124,9 @@ export async function pushAll(
             return { repoId: repo.id, repoPath: repo.path, repoName: repo.name, ok: false, actedCount: 0, error: failure.message, failureKind: failure.kind };
           }
           gitOperationRegistry.succeed(registryOpId);
-          const succeeded = result.pushed > 0;
-          return { repoId: repo.id, repoPath: repo.path, repoName: repo.name, ok: succeeded, actedCount: result.pushed, error: succeeded ? undefined : result.message };
+          if (result.integrated) integrated.push(repo.path);
+          const succeeded = Boolean(result.pushed || result.integrated);
+          return { repoId: repo.id, repoPath: repo.path, repoName: repo.name, ok: succeeded, actedCount: Number(result.pushed), error: succeeded ? undefined : result.message };
         } catch (err) {
           gitOperationRegistry.fail(registryOpId, err instanceof Error ? err.message : String(err));
           const failure = classifyPushError(err);
@@ -138,6 +141,9 @@ export async function pushAll(
       }
     }),
   );
+  // The app still holds the notes as they were before the remote commits came
+  // in; editing one of them would undo the other device's change.
+  for (const repoPath of integrated) await syncNow({ repos: [repoPath] });
   return summarize(outcomes);
 }
 

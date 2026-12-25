@@ -1058,7 +1058,7 @@
       "label": "Provider"
     },
     "instanceUrlPlaceholder": "https://gitea.mycompany.com",
-    "tokenPlaceholder": "glpat_xxxxxxxxxxxxxxxxxxxx",
+    "tokenPlaceholder": "토큰 붙여넣기",
     "aiTitle": "GitNotēs AI",
     "aiDescription": "Chat over your notes, todos, and canvases. AI can read context and apply edits when you allow it.",
     "aiHelper": "You can turn this on or off anytime in Settings → AI.",

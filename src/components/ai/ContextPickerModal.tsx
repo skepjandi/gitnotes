@@ -184,6 +184,7 @@ export default function ContextPickerModal({
       renderEmptyState('document-text-outline', 'Connect a chat repo', 'Files appear after a repository is selected')
     ) : (
       <FlatList
+        keyboardShouldPersistTaps="handled"
         data={filteredFiles}
         keyExtractor={(item) => item.path}
         contentContainerStyle={listContentContainerStyle}
@@ -235,6 +236,7 @@ export default function ContextPickerModal({
       renderEmptyState('folder-open-outline', 'Connect a chat repo', 'Folders appear after a repository is selected')
     ) : (
       <FlatList
+        keyboardShouldPersistTaps="handled"
         data={filteredFolders}
         keyExtractor={(item) => item.path}
         contentContainerStyle={listContentContainerStyle}
@@ -277,6 +279,7 @@ export default function ContextPickerModal({
 
   const renderRepos = () => (
       <FlatList
+        keyboardShouldPersistTaps="handled"
         data={repos}
         keyExtractor={item => item.path}
       contentContainerStyle={listContentContainerStyle}
@@ -331,6 +334,7 @@ export default function ContextPickerModal({
 
     return (
       <FlatList
+        keyboardShouldPersistTaps="handled"
         data={filteredNotes}
         keyExtractor={item => item.id}
         contentContainerStyle={listContentContainerStyle}
@@ -392,6 +396,7 @@ export default function ContextPickerModal({
 
     return (
       <FlatList
+        keyboardShouldPersistTaps="handled"
         data={sortedTodos}
         keyExtractor={item => item.id}
         contentContainerStyle={listContentContainerStyle}
@@ -526,6 +531,7 @@ export default function ContextPickerModal({
             </View>
 
             <ScrollView
+              keyboardShouldPersistTaps="handled"
               horizontal
               showsHorizontalScrollIndicator={false}
               style={styles.tabsScroller}

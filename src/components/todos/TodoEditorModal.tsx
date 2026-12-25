@@ -97,7 +97,7 @@ export function TodoEditorModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView ref={modalScrollRef} style={styles.modalBody} contentContainerStyle={{ flexGrow: 1 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" ref={modalScrollRef} style={styles.modalBody} contentContainerStyle={{ flexGrow: 1 }}>
             <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>{t('todos.todoText')} *</Text>
             <TextInput
               testID="todo-editor.input.title"

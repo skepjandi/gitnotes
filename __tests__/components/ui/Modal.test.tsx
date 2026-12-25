@@ -36,4 +36,16 @@ describe('Modal', () => {
     const style = flattenStyle(getByLabelText('surface').props.style);
     expect(style.width).toBe('100%');
   });
+
+  it.each([{ bottomSheet: true }, { bottomSheet: false }])('lets a screen reader reach its content (%p)', (layout) => {
+    const { getByLabelText } = render(
+      <Modal visible onRequestClose={() => undefined} accessibilityLabel="surface" {...layout}>
+        <Text>content</Text>
+      </Modal>
+    );
+
+    // An accessible container is announced as one element and hides its children.
+    expect(getByLabelText('surface').props.accessible).not.toBe(true);
+    expect(getByLabelText('surface').props.accessibilityViewIsModal).toBe(true);
+  });
 });

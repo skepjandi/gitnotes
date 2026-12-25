@@ -207,7 +207,7 @@ export function RemotesSection({ repo, active, onChanged, chromeTopInset = 0 }: 
   }
 
   return (
-    <FlatList className="flex-1"
+    <FlatList keyboardShouldPersistTaps="handled" className="flex-1"
       data={remotes ?? []}
       keyExtractor={(item) => item.name}
       renderItem={renderItem}

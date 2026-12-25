@@ -240,6 +240,7 @@ export default function CanvasListScreen() {
       />
 
       <FlatList
+        keyboardShouldPersistTaps="handled"
         data={displayCanvases}
         keyExtractor={(item) => item.id}
         renderItem={renderCanvas}

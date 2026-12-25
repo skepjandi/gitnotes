@@ -417,6 +417,7 @@ export default function ThoughtDumpScreen({ onDumpChange }: Props) {
         </View>
 
         <FlatList
+          keyboardShouldPersistTaps="handled"
           data={dumps}
           renderItem={renderItem}
           keyExtractor={(item) => item.id}

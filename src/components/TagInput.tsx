@@ -68,7 +68,7 @@ export default function TagInput({
   return (
     <View style={[styles.container, { borderTopColor: colors.border, paddingTop: spacing[2], paddingHorizontal: spacing[4] }]}>
       <View style={styles.tagsContainer}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tagsScrollView}>
+        <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.tagsScrollView}>
           {tags.map((tag) => (
             <Chip
               key={tag}

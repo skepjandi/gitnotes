@@ -47,7 +47,7 @@ export function OnboardingProgress({ current, total }: OnboardingProgressProps) 
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={tx('stepOf', { current: current + 1, total })}
-      accessibilityValue={{ min: 1, max: total, now: current + 1 }}
+      accessibilityValue={{ min: 0, max: total, now: current + 1 }}
       style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}
     >
       {Array.from({ length: total }, (_, index) => (

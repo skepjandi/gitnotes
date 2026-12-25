@@ -125,7 +125,7 @@ export function Modal(props: ModalProps) {
                 elevation="floating"
                 radius="lg"
                 style={[surfaceStyle, contentStyle]}
-                accessible
+                accessibilityViewIsModal
                 accessibilityLabel={accessibilityLabel}
               >
                 {children}
@@ -136,7 +136,7 @@ export function Modal(props: ModalProps) {
               elevation="floating"
               radius="lg"
               style={[surfaceStyle, contentStyle]}
-              accessible
+              accessibilityViewIsModal
               accessibilityLabel={accessibilityLabel}
             >
               {children}

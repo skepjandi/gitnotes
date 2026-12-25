@@ -185,6 +185,8 @@ return (
           const iconName = focused ? config.focused : config.outline;
           return <Ionicons name={iconName} size={size} color={color} />;
         },
+        // The default label counts the hidden CanvasList route ("1 of 6").
+        tabBarAccessibilityLabel: TAB_ICONS[route.name] && t(TAB_ICONS[route.name].labelKey),
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSecondary,
         headerShown: false,

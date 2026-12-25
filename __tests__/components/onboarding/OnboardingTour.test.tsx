@@ -215,7 +215,7 @@ describe('OnboardingProgress', () => {
   it('reports a 1-based position to assistive tech', () => {
     const { getByTestId } = render(<OnboardingProgress current={2} total={8} />);
     const bar = getByTestId('onboarding.progress');
-    expect(bar.props.accessibilityValue).toEqual({ min: 1, max: 8, now: 3 });
+    expect(bar.props.accessibilityValue).toEqual({ min: 0, max: 8, now: 3 });
     expect(bar.props.accessibilityLabel).toBe('Step 3 of 8');
   });
 });

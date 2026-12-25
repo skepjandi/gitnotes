@@ -198,8 +198,10 @@ export default function GraphViewScreen() {
   }, [selectedNodeId, searchQuery, isNodeHighlighted]);
 
   const handleNodePress = useCallback((nodeId: string) => {
+    // A quick tap reports its press-in after the pan gesture has already finished.
+    draggingNodeId.value = null;
     setSelectedNodeId(nodeId);
-  }, []);
+  }, [draggingNodeId]);
 
   const handleNodeLongPress = useCallback((node: GraphNode) => {
     if (node.note.repo && node.note.branch) {
@@ -330,7 +332,7 @@ export default function GraphViewScreen() {
       savedFocusX.value = focusX.value;
       savedFocusY.value = focusY.value;
     })
-    // Also after a tap that never became a pan, or the next pan would drag that node.
+    // Also after a press that never became a pan, or the next pan would drag that node.
     .onFinalize(() => {
       draggingNodeId.value = null;
     });

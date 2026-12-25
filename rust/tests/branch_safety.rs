@@ -5,6 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use git2::ConfigLevel;
 use gitnotes_git2::api::types::{PullKind, PushIntegrateKind};
 use gitnotes_git2::engine::{ops, ops_remote};
 use uuid::Uuid;
@@ -108,6 +109,11 @@ fn push_skips_a_local_commit_the_remote_already_has() {
     commit(&b, "a.md", "two\n", "from b");
     git(&b, &["push", "-q", "origin", "HEAD:main"]);
 
+    // Phones have no global Git config to take a name from.
+    for level in [ConfigLevel::Global, ConfigLevel::XDG, ConfigLevel::System] {
+        unsafe { git2::opts::set_search_path(level, "/nonexistent").unwrap() };
+    }
+
     commit(&a, "a.md", "two\n", "from a");
     commit(&a, "mine.md", "mine\n", "only on a");
     let result = ops_remote::push_with_integrate(&a, "origin", None, |_| {}).unwrap();
@@ -115,6 +121,7 @@ fn push_skips_a_local_commit_the_remote_already_has() {
     assert!(result.pushed, "{}", result.message);
     assert!(matches!(result.kind, PushIntegrateKind::Rebased));
     assert_eq!(git(&bare, &["log", "--format=%s", "main"]), "only on a\nfrom b\nseed");
+    assert_eq!(git(&bare, &["log", "-1", "--format=%cn <%ce>", "main"]), "T <t@example.com>");
     assert_eq!(git(&a, &["branch", "--show-current"]), "main");
     assert!(!a.join(".git/rebase-merge").exists());
 }

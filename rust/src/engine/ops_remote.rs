@@ -243,9 +243,7 @@ pub fn pull_repo(
             let tree = repo.find_tree(index.write_tree()?)?;
             let head_commit = repo.head()?.peel_to_commit()?;
             let remote_commit = repo.find_commit(fetch_commit.id())?;
-            let signature = repo
-                .signature()
-                .or_else(|_| git2::Signature::now("GitNotes", "gitnotes@local"))?;
+            let signature = local_signature(&repo, &head_commit)?;
             let message = format!(
                 "Merge remote-tracking branch '{}' into {}",
                 tracking, branch
@@ -391,19 +389,17 @@ fn replay_commits(
     rebase: &mut git2::Rebase<'_>,
 ) -> std::result::Result<(), RebaseOutcome> {
     while let Some(operation) = rebase.next() {
-        match operation {
-            Ok(_) => {}
+        let operation = match operation {
+            Ok(operation) => operation,
             Err(e) if e.code() == git2::ErrorCode::Unmerged => {
                 return Err(RebaseOutcome::Conflicted)
             }
             Err(e) => return Err(e.into()),
-        }
+        };
         if repo.index()?.has_conflicts() {
             return Err(RebaseOutcome::Conflicted);
         }
-        let signature = repo
-            .signature()
-            .or_else(|_| git2::Signature::now("GitNotes", "gitnotes@local"))?;
+        let signature = local_signature(repo, &repo.find_commit(operation.id())?)?;
         match rebase.commit(None, &signature, None) {
             Ok(_) => {}
             // The remote already has this change, so there is nothing to replay.
@@ -412,6 +408,22 @@ fn replay_commits(
         }
     }
     Ok(())
+}
+
+/// Who signs a merge or rebase. The app keeps no `user.name` in the config, so
+/// take the committer of the local commit being integrated.
+fn local_signature(
+    repo: &Repository,
+    local: &git2::Commit<'_>,
+) -> std::result::Result<git2::Signature<'static>, git2::Error> {
+    if let Ok(signature) = repo.signature() {
+        return Ok(signature);
+    }
+    let committer = local.committer();
+    git2::Signature::now(
+        committer.name().unwrap_or("GitNotes"),
+        committer.email().unwrap_or("gitnotes@local"),
+    )
 }
 
 /// Conflict entries as `ConflictFile` (base/ours/theirs blob ids).
@@ -600,9 +612,7 @@ pub fn push_with_integrate(
                 let tree = repo.find_tree(index.write_tree()?)?;
                 let head_commit = repo.head()?.peel_to_commit()?;
                 let remote_commit = repo.find_commit(remote_tip.id())?;
-                let signature = repo
-                    .signature()
-                    .or_else(|_| git2::Signature::now("GitNotes", "gitnotes@local"))?;
+                let signature = local_signature(&repo, &head_commit)?;
                 let merge_message = format!(
                     "Merge remote-tracking branch '{}' into {}",
                     tracking, branch

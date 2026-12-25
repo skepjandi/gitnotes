@@ -16,6 +16,7 @@ import type { FileDiff, FileStatus } from '@/services/git/engine/GitEngine';
 import { GitFsService } from '@/services/git/GitFsService';
 import type { RootStackParamList } from '@/navigation/types';
 import type { SectionProps } from './exploreShared';
+import { joinFileUri } from '@/utils/fileUri';
 import { useTokens } from '@/contexts/ThemeContext';
 import { useCheckoutSafety } from '@/contexts/CheckoutSafetyContext';
 
@@ -129,7 +130,7 @@ export function StagingSection({ repo, active, onChanged, chromeTopInset = 0, on
       try {
         await GitEngine.unstage(repo.localPath, [path]);
         if (originalStatus === 'Added') {
-          await new File(`${repo.localPath}/${path}`).delete();
+          await new File(joinFileUri(repo.localPath, path)).delete();
         } else {
           await GitEngine.discardFiles(repo.localPath, [path]);
         }

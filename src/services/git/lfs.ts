@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
+import { joinFileUri } from '../../utils/fileUri';
 import { parseRepoPath } from '../../utils/gitPathParser';
 
 /**
@@ -128,7 +129,7 @@ async function scanForPointers(opts: ScanOpts): Promise<Map<string, LfsPointer>>
 
     await mapLimit(entries, SCAN_CONCURRENCY, async (name) => {
       if (name === '.git') return;
-      const childUri = `${dirUri}${name}`;
+      const childUri = joinFileUri(dirUri, name);
       const childRel = relPath ? `${relPath}/${name}` : name;
       let info;
       try {

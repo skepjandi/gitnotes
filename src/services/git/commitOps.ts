@@ -14,6 +14,7 @@
  */
 
 import * as FileSystem from 'expo-file-system/legacy';
+import { joinFileUri } from '../../utils/fileUri';
 import { parseRepoPath } from '../../utils/gitPathParser';
 import { makeGitFs } from './gitFs';
 import { repairHeadRef } from './GitFsService';
@@ -46,7 +47,7 @@ async function ensureParentDirs(rootDir: string, virtualPath: string): Promise<v
   parts.pop();
   let acc = rootDir;
   for (const part of parts) {
-    acc = acc + (acc.endsWith('/') ? '' : '/') + part;
+    acc = joinFileUri(acc, part);
     const info = await FileSystem.getInfoAsync(acc);
     if (!info.exists) {
       await FileSystem.makeDirectoryAsync(acc, { intermediates: true });
@@ -91,7 +92,7 @@ export async function commitWrite(params: CommitWriteParams): Promise<CommitOpsR
     await ensureOnBranch(repoDir, branch);
 
     const absVirtual = `${dir}/${relPath}`;
-    const absUri = `${fsRoot}${absVirtual.replace(/^\//, '')}`;
+    const absUri = joinFileUri(fsRoot, absVirtual);
     await ensureParentDirs(fsRoot, absVirtual);
     await FileSystem.writeAsStringAsync(absUri, content);
 
@@ -140,7 +141,7 @@ export async function commitDelete(params: CommitDeleteParams): Promise<CommitOp
 
     await ensureOnBranch(repoDir, branch);
 
-    const absUri = `${fsRoot}${info.owner}/${info.repo}/${relPath}`;
+    const absUri = joinFileUri(fsRoot, `${info.owner}/${info.repo}/${relPath}`);
     await FileSystem.deleteAsync(absUri, { idempotent: true });
 
     try {
@@ -202,7 +203,7 @@ export async function commitRename(params: CommitRenameParams): Promise<CommitOp
     // ensures checkout_index sees the file is already gone and does NOT
     // restore it — leaving the working tree clean for rename detection.
     const oldAbsVirtual = `${dir}/${prevRelPath}`;
-    const oldAbsUri = `${fsRoot}${oldAbsVirtual.replace(/^\//, '')}`;
+    const oldAbsUri = joinFileUri(fsRoot, oldAbsVirtual);
     try {
       await FileSystem.deleteAsync(oldAbsUri);
     } catch { /* ignore — file may already be gone */ }
@@ -221,7 +222,7 @@ export async function commitRename(params: CommitRenameParams): Promise<CommitOp
 
     // 3. Write the new file to disk
     const newAbsVirtual = `${dir}/${newRelPath}`;
-    const newAbsUri = `${fsRoot}${newAbsVirtual.replace(/^\//, '')}`;
+    const newAbsUri = joinFileUri(fsRoot, newAbsVirtual);
     await ensureParentDirs(fsRoot, newAbsVirtual);
     await FileSystem.writeAsStringAsync(newAbsUri, content);
 

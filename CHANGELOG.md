@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(git): repositories with `#`, `?` or `%` in a file name import again
+
+**What:** File paths were pasted into `file://` URIs without encoding, so a name like `100% done?.md` or `C#.md` pointed at a different path. One such file anywhere in a repository failed the whole import with `ENOENT`: no notes, todos or canvases appeared ("No notes yet"), and opening, saving, discarding or renaming that file hit the wrong path. Every path into a clone is now percent-encoded by one helper (`joinFileUri`). A dangling symlink, which cannot be read either, is skipped instead of failing the import.
+
 ### fix(reminders): recurring reminders keep firing, on the right day, and stop when switched off
 
 **What:** Daily and weekly reminders were scheduled as one notification and only rescheduled when you tapped it, so ignoring one ended the reminder. Weekly reminders scheduled the first weekday in the list instead of the next one due, and a time later today was pushed to tomorrow or next week. The on/off switch in Settings changed nothing: an off reminder still fired, and one switched back on never did. Deleting a todo left its notification scheduled. Daily and weekly reminders now use repeating system triggers, the switch schedules and cancels, deleting a todo cancels its reminder, and existing reminders move over on the first launch.

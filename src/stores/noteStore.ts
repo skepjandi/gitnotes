@@ -12,6 +12,7 @@ import { recordDeleteFailure } from '../services/git/deleteFailures';
 import { gitOperationRegistry, useGitOperationStore } from './gitOperationStore';
 import type { GitOp } from './gitOperationStore';
 import { slugifyLocal, getExtensionForFormat } from '../components/editor/editorShared';
+import { joinFileUri } from '../utils/fileUri';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { applyNoteTagsToContent, applyNoteColorToContent } from '../services/NoteGitHubSyncService';
 import { __recordAndMaybePrompt } from '../services/ReviewPromptService';
@@ -410,7 +411,7 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
     if (!info) return;
     const relPath = filePath.replace(/^\/+/, '');
     const repoDir = `${FileSystem.documentDirectory ?? ''}GitNotes/${info.owner}/${info.repo}`;
-    const fullPath = `${repoDir}/${relPath}`;
+    const fullPath = joinFileUri(repoDir, relPath);
     try {
       const content = await FileSystem.readAsStringAsync(fullPath);
       const pathSet = new Set([relPath]);

@@ -1,4 +1,5 @@
 import * as FileSystem from 'expo-file-system/legacy';
+import { joinFileUri } from '../../utils/fileUri';
 
 import { sidecarForSave } from './noteCrdt';
 
@@ -27,16 +28,16 @@ async function readIfExists(uri: string): Promise<string | null> {
 }
 
 export function readSidecar(repoDir: string, notePath: string): Promise<string | null> {
-  return readIfExists(`${repoDir}/${sidecarPathForNote(notePath)}`);
+  return readIfExists(joinFileUri(repoDir, sidecarPathForNote(notePath)));
 }
 
 export async function writeSidecar(repoDir: string, notePath: string, sidecar: string): Promise<void> {
   const sidecarPath = sidecarPathForNote(notePath);
   const slash = sidecarPath.lastIndexOf('/');
-  await FileSystem.makeDirectoryAsync(`${repoDir}/${sidecarPath.slice(0, slash)}`, {
+  await FileSystem.makeDirectoryAsync(joinFileUri(repoDir, sidecarPath.slice(0, slash)), {
     intermediates: true,
   });
-  await FileSystem.writeAsStringAsync(`${repoDir}/${sidecarPath}`, sidecar);
+  await FileSystem.writeAsStringAsync(joinFileUri(repoDir, sidecarPath), sidecar);
 }
 
 /** Write the note and advance its sidecar with the edit, seeding from the on-disk text on first use. */
@@ -46,14 +47,14 @@ export async function writeNoteWithSidecar(
   content: string,
 ): Promise<void> {
   const [previousText, sidecar] = await Promise.all([
-    readIfExists(`${repoDir}/${notePath}`),
+    readIfExists(joinFileUri(repoDir, notePath)),
     readSidecar(repoDir, notePath),
   ]);
   const nextSidecar = sidecarForSave({ sidecar, previousText, content });
-  await FileSystem.writeAsStringAsync(`${repoDir}/${notePath}`, content);
+  await FileSystem.writeAsStringAsync(joinFileUri(repoDir, notePath), content);
   await writeSidecar(repoDir, notePath, nextSidecar);
 }
 
 export function deleteSidecar(repoDir: string, notePath: string): Promise<void> {
-  return FileSystem.deleteAsync(`${repoDir}/${sidecarPathForNote(notePath)}`, { idempotent: true });
+  return FileSystem.deleteAsync(joinFileUri(repoDir, sidecarPathForNote(notePath)), { idempotent: true });
 }

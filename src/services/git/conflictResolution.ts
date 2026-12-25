@@ -1,5 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
+import { joinFileUri } from '../../utils/fileUri';
 import type { GitRepository } from '../GitService';
 import type * as ManualSync from './manualSync';
 import * as GitEngine from './engine/GitEngine';
@@ -113,7 +114,7 @@ async function loadSidecarOnlyConflict(
   notePath: string,
 ): Promise<SidecarOnlyConflict> {
   const [current, sidecars] = await Promise.all([
-    FileSystem.readAsStringAsync(`${localPath}/${notePath}`),
+    FileSystem.readAsStringAsync(joinFileUri(localPath, notePath)),
     loadSidecarSides(localPath, notePath),
   ]);
   return {
@@ -168,7 +169,7 @@ async function writeResolvedNote(
   sidecar: string | null,
 ): Promise<void> {
   // Both files reach disk before either is staged: a failed write leaves the conflict stages intact.
-  await FileSystem.writeAsStringAsync(`${localPath}/${notePath}`, content);
+  await FileSystem.writeAsStringAsync(joinFileUri(localPath, notePath), content);
   if (sidecar !== null) await writeSidecar(localPath, notePath, sidecar);
   await GitEngine.markConflictResolved(localPath, notePath);
   if (sidecar !== null) await GitEngine.markConflictResolved(localPath, sidecarPathForNote(notePath));

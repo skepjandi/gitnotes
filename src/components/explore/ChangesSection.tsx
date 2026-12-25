@@ -14,6 +14,7 @@ import type { FileDiff, FileStatus } from '@/services/git/engine/GitEngine';
 import { GitFsService } from '@/services/git/GitFsService';
 import type { RootStackParamList } from '@/navigation/types';
 import { resolveStatusTone, STATUS_META, type SectionProps } from './exploreShared';
+import { joinFileUri } from '@/utils/fileUri';
 import { useTokens } from '@/contexts/ThemeContext';
 import { useCheckoutSafety } from '@/contexts/CheckoutSafetyContext';
 
@@ -108,7 +109,7 @@ export function ChangesSection({ repo, active, onChanged, chromeTopInset = 0, on
       setBusyPath(path);
       try {
         if (status === 'Untracked') {
-          await new File(`${repo.localPath}/${path}`).delete();
+          await new File(joinFileUri(repo.localPath, path)).delete();
         } else {
           await GitEngine.discardFiles(repo.localPath, [path]);
         }

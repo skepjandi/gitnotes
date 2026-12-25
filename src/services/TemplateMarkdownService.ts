@@ -2,15 +2,6 @@ import type { NoteTemplate, NoteTemplateIcon } from './TemplateService';
 
 const FRONTMATTER_RE = /^---\n([\s\S]*?)\n---\n?/;
 
-export function templateSlug(name: string): string {
-  const slug = name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return slug || 'untitled';
-}
-
 function quoteIfNeeded(value: string): string {
   if (value === '') return "''";
   if (/[:#-?&*!|>'"%@`,[\]{}]/.test(value) || /^\s|\s$/.test(value)) {

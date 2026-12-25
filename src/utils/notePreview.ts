@@ -37,7 +37,7 @@ function stripFencedCode(text: string): string {
 function stripMath(text: string): string {
   return text
     .replace(/\$\$[\s\S]*?\$\$/g, '')
-    .replace(/\$([^$\n]+)\$/g, '');
+    .replace(/\$(?=\S)[^$\n]*\S\$(?!\d)/g, '');
 }
 
 function stripCheckboxes(text: string): string {
@@ -53,14 +53,16 @@ function stripInlineMarkup(text: string): string {
     .replace(/\*{1,2}([^*\n]+)\*{1,2}/g, '$1')
     .replace(/_{1,2}([^_\n]+)_{1,2}/g, '$1')
     .replace(/(?<![A-Za-z0-9])\/([^/\n]+)\/(?![A-Za-z0-9])/g, '$1')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/`[^`]+`/g, '')
+    .replace(/`([^`]+)`/g, '$1')
     .replace(/\{[^}]+\}\[[^\]]+\]/g, '')
     .replace(/\{https?:\/\/[^}]+\}/g, '')
     .replace(/\{\*[^}]+\}/g, '')
     .replace(/\{:[^:]+:\}/g, '')
-    .replace(/\[\[[^\]]+\]\[[^\]]+\]\]/g, '')
-    .replace(/\[\[[^\]]+\]\]/g, '')
+    .replace(/\[\[file:[^\]]+\]\](?:\[[^\]]*\])?/g, '')
+    .replace(/\[\[[^\]]+\]\[([^\]]+)\]\]/g, '$1')
+    .replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1')
     .replace(/\+([^+\s][^+]*[^+\s]?)\+/g, '$1')
     .replace(/=([^=\s][^=]*[^=\s]?)=/g, '$1')
     .replace(/~([^~\s][^~]*[^~\s]?)~/g, '$1')

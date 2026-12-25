@@ -4,7 +4,8 @@ import { LocalGitWriter } from './LocalGitWriter';
 import { NoteSyncQueueService } from '../cloneSyncServiceImpl';
 import { TemplateRepoPreferenceService } from '../TemplateRepoPreferenceService';
 import { useTemplateStore } from '../../stores/templateStore';
-import { serializeTemplate, templateSlug } from '../TemplateMarkdownService';
+import { serializeTemplate } from '../TemplateMarkdownService';
+import { fileNameSlug } from '../../utils/slug';
 import { applyNoteTagsToContent, applyNoteColorToContent } from '../NoteGitHubSyncService';
 import type { Note } from '../../models/Note';
 import type { Todo } from '../../models/Todo';
@@ -147,7 +148,7 @@ export class CloneMigrationService {
     if (tplPref?.repoPath === repoPath) {
       const customs = useTemplateStore.getState().customTemplates;
       for (const t of customs) {
-        const targetPath = t.filePath || `templates/${templateSlug(t.name)}.md`;
+        const targetPath = t.filePath || `templates/${fileNameSlug(t.name)}.md`;
         const body = serializeTemplate({ ...t, filePath: undefined } as NoteTemplate);
         const result = await LocalGitWriter.writeAndCommit({
           repoPath,

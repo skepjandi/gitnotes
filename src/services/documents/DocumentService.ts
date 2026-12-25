@@ -12,6 +12,7 @@
 import { File, Directory, Paths } from 'expo-file-system';
 import { parseFrontmatter, serializeFrontmatter } from '@/utils/frontmatterParser';
 import { generateId } from '@/utils/ids';
+import { fileNameSlug } from '@/utils/slug';
 import {
   type BacklinkRow,
   type Document,
@@ -106,17 +107,6 @@ function normalizeTags(tags?: string[]): string[] {
     out.push(tag);
   }
   return out;
-}
-
-/** Slug generation adapted from main's `editorShared.slugifyLocal`. */
-export function slugify(title: string): string {
-  return (
-    title
-      .trim()
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, '-')
-      .replace(/^-+|-+$/g, '') || 'untitled'
-  );
 }
 
 export function documentsRoot(): Directory {
@@ -252,7 +242,7 @@ export class DocumentService {
     const now = input.createdAt ?? Date.now();
     const id = generateId();
     const ext = extensionForFormat(input.format ?? DEFAULT_FORMAT[type]);
-    const baseSlug = slugify(input.title);
+    const baseSlug = fileNameSlug(input.title);
     const slug = await this.ensureUniqueSlug(type, baseSlug);
     const tags = normalizeTags(input.tags);
     const meta: DocumentMeta = {
@@ -324,7 +314,7 @@ export class DocumentService {
     const isPinned = input.isPinned !== undefined ? input.isPinned : meta.isPinned;
     const ext = input.format !== undefined ? extensionForFormat(input.format) : extensionFromPath(meta.path);
     const slug =
-      input.title !== undefined ? await this.ensureUniqueSlug(meta.type, slugify(title), id) : meta.slug;
+      input.title !== undefined ? await this.ensureUniqueSlug(meta.type, fileNameSlug(title), id) : meta.slug;
     const path = relativePathFor(meta.type, slug, ext);
     const updatedAt = input.preserveTimestamp ? meta.updatedAt : Date.now();
 

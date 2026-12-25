@@ -1,5 +1,6 @@
 import { lacksGitHubLogin } from './git/repoAuth';
-import { serializeTemplate, templateSlug } from './TemplateMarkdownService';
+import { serializeTemplate } from './TemplateMarkdownService';
+import { fileNameSlug } from '../utils/slug';
 import type { NoteTemplate } from './TemplateService';
 import { CloneSyncService } from './cloneSyncServiceImpl';
 import { findAvailableFilePath } from './git/availableFilePath';
@@ -31,7 +32,7 @@ export async function syncTemplateToGitHub(params: {
 
   const targetPath =
     template.filePath ||
-    (await findAvailableFilePath(repoPath, `${resolveDefaultFolder('template')}${templateSlug(template.name)}.md`));
+    (await findAvailableFilePath(repoPath, `${resolveDefaultFolder('template')}${fileNameSlug(template.name)}.md`));
   const isUpdate = Boolean(template.filePath);
   const message = `${isUpdate ? 'Update' : 'Add'} template ${template.name}`;
   const body = serializeTemplate({ ...template, filePath: undefined });

@@ -132,14 +132,6 @@ export function reorderTodos(todos: Todo[]): Todo[] {
   return [...todos].sort(compareTodos);
 }
 
-export function slugifyTodoText(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    || 'untitled';
-}
-
 export const PRIORITY_COLORS: Record<TodoPriority, string> = {
   low: '#34C759',
   medium: '#FF9500',

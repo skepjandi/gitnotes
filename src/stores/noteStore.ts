@@ -11,7 +11,8 @@ import { resolveDefaultBranch, resolveDefaultFolder, resolveDefaultRepo } from '
 import { recordDeleteFailure } from '../services/git/deleteFailures';
 import { gitOperationRegistry, useGitOperationStore } from './gitOperationStore';
 import type { GitOp } from './gitOperationStore';
-import { slugifyLocal, getExtensionForFormat } from '../components/editor/editorShared';
+import { getExtensionForFormat } from '../components/editor/editorShared';
+import { fileNameSlug } from '../utils/slug';
 import { joinFileUri } from '../utils/fileUri';
 import { folderOf, moveRepoImages } from '../utils/noteImages';
 import { parseRepoPath } from '../utils/gitPathParser';
@@ -68,7 +69,7 @@ function normalizeFolderPath(folderPath: string | undefined): string {
 export function deriveDefaultNotePath(note: Note): string | null {
   const title = (note.title ?? '').trim();
   if (!title) return null;
-  const slug = slugifyLocal(title);
+  const slug = fileNameSlug(title);
   const ext = getExtensionForFormat(note.format);
   const folder = normalizeFolderPath(note.folderPath);
   return folder ? `${folder}/${slug}${ext}` : `${resolveDefaultFolder('note')}${slug}${ext}`;
@@ -94,9 +95,9 @@ function editedNotePath(note: Note, currentPath: string | null, input: NoteUpdat
   const extension = dot > 0 ? fileName.slice(dot) : '';
   const folder = folderOf(before) === folderOf(after) ? folderOf(currentPath) : folderOf(after);
   const name =
-    slugifyLocal((note.title ?? '').trim()) === slugifyLocal((title ?? '').trim())
+    fileNameSlug((note.title ?? '').trim()) === fileNameSlug((title ?? '').trim())
       ? fileName.slice(0, fileName.length - extension.length)
-      : slugifyLocal((title ?? '').trim());
+      : fileNameSlug((title ?? '').trim());
   const newExtension =
     getExtensionForFormat(note.format) === getExtensionForFormat(format) ? extension : getExtensionForFormat(format);
   return `${folder && `${folder}/`}${name}${newExtension}`;
@@ -150,7 +151,7 @@ export const useNoteStore = create<NoteState & NoteActions>()((set, get) => ({
       const format = input.format ?? 'markdown';
       const branch = input.branch ?? await resolveDefaultBranch(repo);
 
-      const slug = title ? slugifyLocal(title) : 'untitled';
+      const slug = title ? fileNameSlug(title) : 'untitled';
       const filePath =
         input.filePath ??
         (await findAvailableFilePath(repo, `${folder}/${slug}${getExtensionForFormat(format)}`));

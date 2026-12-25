@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import type { RecentItem, BentoSize } from '../../utils/recentItems';
 import type { NoteFormat } from '../../models/Note';
+import { stripPreview } from '../../utils/notePreview';
 import { NOTE_COLORS } from '../../theme/tokens';
 import CanvasThumbnail from '../CanvasThumbnail';
 
@@ -50,55 +51,8 @@ function titleFor(item: RecentItem): string {
   return 'Untitled';
 }
 
-/**
- * Strip frontmatter blocks and Markdown noise from a note's content so we can
- * preview the first ~120 chars as plain text in a small tile. Mirrors the
- * intent of `stripPreview` in NoteCard but kept lean and inline since this is
- * the only home tile that needs it.
- */
-function stripMarkdownPreview(content: string, format?: NoteFormat): string {
-  let text = content ?? '';
-  // YAML frontmatter at the very start: ---\n...\n---\n
-  text = text.replace(/^---\n[\s\S]*?\n---\n?/, '');
-  // neorg @document.meta ... @end
-  if (format === 'neorg') {
-    const trimmed = text.trimStart();
-    if (trimmed.startsWith('@document.meta')) {
-      const lines = text.split('\n');
-      const endIdx = lines.findIndex((l, i) => i > 0 && l.trim() === '@end');
-      if (endIdx !== -1) text = lines.slice(endIdx + 1).join('\n');
-    }
-  }
-  // org-mode #+KEY: header lines
-  if (format === 'org') {
-    const lines = text.split('\n');
-    let i = 0;
-    while (i < lines.length && /^\s*#\+[A-Za-z0-9_]+:/.test(lines[i])) i++;
-    text = lines.slice(i).join('\n');
-  }
-  return text
-    .replace(/^#{1,6}\s+/gm, '') // markdown heading markers
-    .replace(/^\*{1,6}\s+/gm, '') // org/neorg heading markers
-    .replace(/\*{1,2}([^*\n]+)\*{1,2}/g, '$1')
-    .replace(/_{1,2}([^_\n]+)_{1,2}/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/`[^`]+`/g, '')
-    .replace(/\{[^}]+\}\[[^\]]+\]/g, '')
-    .replace(/\{https?:\/\/[^}]+\}/g, '')
-    .replace(/\{\*[^}]+\}/g, '')
-    .replace(/\{:[^:]+:\}/g, '')
-    .replace(/\[\[[^\]]+\]\[[^\]]+\]\]/g, '')
-    .replace(/\[\[[^\]]+\]\]/g, '')
-    .replace(/\+([^+\s][^+]*[^+\s]?)\+/g, '$1')
-    .replace(/=([^=\s][^=]*[^=\s]?)=/g, '$1')
-    .replace(/~([^~\s][^~]*[^~\s]?)~/g, '$1')
-    .replace(/^>\s*/gm, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 function snippetFor(content: string | undefined, format: NoteFormat | undefined, max = 120): string {
-  const stripped = stripMarkdownPreview(content ?? '', format);
+  const stripped = stripPreview(content ?? '', format);
   if (stripped.length <= max) return stripped;
   return stripped.slice(0, max).trimEnd() + '…';
 }

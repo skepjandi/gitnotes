@@ -1,6 +1,7 @@
 import { lacksGitHubLogin } from './git/repoAuth';
-import { CanvasScene, slugifyCanvasTitle } from '../models/Canvas';
+import { CanvasScene } from '../models/Canvas';
 import { parseRepoPath } from '../utils/gitPathParser';
+import { fileNameSlug } from '../utils/slug';
 import { AuthService } from './AuthService';
 import { CloneSyncService } from './cloneSyncServiceImpl';
 import { resolveDefaultFolder, resolveDefaultRepo } from './git/defaultsPolicy';
@@ -21,7 +22,7 @@ export interface CanvasGitHubSyncResult {
 
 /** File path for a new canvas, numbered when another canvas already uses the same slug. */
 export function findAvailableCanvasPath(repoPath: string, title: string): Promise<string> {
-  return findAvailableFilePath(repoPath, `${resolveDefaultFolder('canvas')}${slugifyCanvasTitle(title)}.json`);
+  return findAvailableFilePath(repoPath, `${resolveDefaultFolder('canvas')}${fileNameSlug(title, 'untitled-canvas')}.json`);
 }
 
 export async function syncCanvasToGitHub(params: {

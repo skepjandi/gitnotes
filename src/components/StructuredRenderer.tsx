@@ -13,6 +13,7 @@ import CodeBlock from './CodeBlock';
 import KatexView from './KatexView';
 import MermaidView, { isMermaidLanguage } from './MermaidView';
 import { OrgInlineParser } from '../services/OrgInlineParser';
+import { slugify } from '../utils/slug';
 
 interface StructuredRendererProps {
   blocks: NeorgContentBlock[];
@@ -64,7 +65,7 @@ const inlinePatterns: InlinePattern[] = [
         }
         if (/^\*/.test(target)) {
           const headingName = target.slice(1);
-          const slug = headingName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          const slug = slugify(headingName);
           return { type: 'link', label: headingName, target: `#${slug}` };
         }
         return { type: 'tag', name: target };

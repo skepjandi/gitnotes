@@ -20,7 +20,8 @@ import { githubActivity } from '../../stores/githubActivityStore';
 import { useGitOperationStore, gitOperationRegistry, GIT_OP_ALL_REPOS } from '../../stores/gitOperationStore';
 import type { GitOp } from '../../stores/gitOperationStore';
 import { canvasToLink } from '../../models/Canvas';
-import { getExtensionForFormat, extractCanvasJsonRefs, slugifyLocal } from './editorShared';
+import { getExtensionForFormat, extractCanvasJsonRefs } from './editorShared';
+import { fileNameSlug } from '../../utils/slug';
 import { useHardWrap, applyHardWrap } from '../../hooks/useHardWrap';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'NoteEditor'>;
@@ -337,7 +338,7 @@ export function useNoteEditorDocument({
     }
 
     const syncBlockPath =
-      existingFilePath ?? (folderPath ? `${folderPath}/${slugifyLocal(title.trim())}${getExtensionForFormat(noteFormat)}` : undefined);
+      existingFilePath ?? (folderPath ? `${folderPath}/${fileNameSlug(title.trim())}${getExtensionForFormat(noteFormat)}` : undefined);
     if (hasActiveDeleteLock(useGitOperationStore.getState().ops, noteId, repo, branch, syncBlockPath)) {
       Alert.alert(t('common.error'), t('sync.deleteInProgress'));
       return;
@@ -405,7 +406,7 @@ export function useNoteEditorDocument({
         // a push + restart. Writing to the repo root (the old fallback) left
         // the file on GitHub but invisible to the notes/ import filter — the
         // note appeared "gone" after restart (data-loss report).
-        const defaultSlug = `${slugifyLocal(title.trim())}${getExtensionForFormat(noteFormat)}`;
+        const defaultSlug = `${fileNameSlug(title.trim())}${getExtensionForFormat(noteFormat)}`;
         const syncPath =
           currentFilePathRef.current ??
           (folderPath ? `${folderPath}/${defaultSlug}` : `notes/${defaultSlug}`);

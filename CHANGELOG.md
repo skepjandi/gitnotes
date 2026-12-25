@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(theme): system dialogs follow the theme set in the app
+
+**What:** With dark mode set in the app and the phone in light mode (or the other way round), alerts, date pickers and the keyboard kept the phone's colors. They now match the app.
+
 ### fix(todos): a board you can use, and todo changes that sync completely
 
 **What:** On the board, todos can now be moved between To do, In progress and Done, long columns scroll, and search, filter and sort apply. A todo due within a week is no longer shown as in progress by itself. The column is saved in the todo's file. A deadline, priority or note removed on one device now disappears on the others, a todo finished or rescheduled elsewhere no longer sends its old reminder, and syncing no longer marks every todo as just modified.

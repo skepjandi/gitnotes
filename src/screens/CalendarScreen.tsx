@@ -1,5 +1,5 @@
 import React, { useMemo, useCallback } from 'react';
-import { View, Text, TouchableOpacity, FlatList } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,7 +11,7 @@ import {
   isSameMonth,
   isToday,
   startOfWeek,
-  getDay,
+  endOfWeek,
   addMonths,
   subMonths,
 } from 'date-fns';
@@ -25,10 +25,10 @@ import {
   getJournalEntries,
   findJournalEntry,
   buildJournalEditorParams,
-  journalNoteTitle,
   parseJournalDateFromTitle,
 } from '../services/JournalService';
 import { HapticService } from '../utils/haptics';
+import { stripPreview } from '../utils/notePreview';
 import { useTranslation } from 'react-i18next';
 
 type CalendarRouteProp = RouteProp<RootStackParamList, 'Calendar'>;
@@ -58,13 +58,12 @@ export default function CalendarScreen() {
     return getJournalEntries(notes, start, end);
   }, [notes, currentMonth]);
 
-  const calendarDays = useMemo(() => {
-    const monthStart = startOfMonth(currentMonth);
-    const monthEnd = endOfMonth(currentMonth);
-    const gridStart = startOfWeek(monthStart);
-    const gridEnd = monthEnd;
-
-    return eachDayOfInterval({ start: gridStart, end: gridEnd });
+  const calendarWeeks = useMemo(() => {
+    const days = eachDayOfInterval({
+      start: startOfWeek(startOfMonth(currentMonth)),
+      end: endOfWeek(endOfMonth(currentMonth)),
+    });
+    return Array.from({ length: days.length / 7 }, (_, week) => days.slice(week * 7, week * 7 + 7));
   }, [currentMonth]);
 
   const hasEntryOnDate = useCallback(
@@ -98,13 +97,16 @@ export default function CalendarScreen() {
   );
 
   const renderDay = useCallback(
-    ({ item }: { item: Date }) => {
+    (item: Date) => {
       const inMonth = isSameMonth(item, currentMonth);
       const today = isToday(item);
       const entryExists = hasEntryOnDate(item);
 
       return (
         <TouchableOpacity
+          key={item.getTime()}
+          accessibilityRole="button"
+          accessibilityLabel={`${format(item, 'EEEE, MMMM d')}${entryExists ? ', journal entry' : ''}`}
           onPress={() => handleDayPress(item)}
           style={{
             flex: 1,
@@ -157,7 +159,7 @@ export default function CalendarScreen() {
         onBack={() => navigation.goBack()}
       />
 
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12, paddingTop: headerHeight }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 96, paddingTop: headerHeight }}>
         {/* Month Navigation Header */}
         <View
           style={{
@@ -203,15 +205,11 @@ export default function CalendarScreen() {
         </View>
 
         {/* Calendar Grid */}
-        <FlatList
-          data={calendarDays}
-          renderItem={renderDay}
-          keyExtractor={(item) => format(item, 'yyyy-MM-dd')}
-          numColumns={7}
-          scrollEnabled={false}
-          contentContainerStyle={{ gap: 0 }}
-        />
-
+        {calendarWeeks.map((week) => (
+          <View key={week[0].getTime()} testID="calendar.week" style={{ flexDirection: 'row' }}>
+            {week.map(renderDay)}
+          </View>
+        ))}
 
         <View style={{ marginTop: 16 }}>
           <Text
@@ -226,18 +224,14 @@ export default function CalendarScreen() {
               ? 'No entries this month'
               : `${journalEntries.length} ${journalEntries.length === 1 ? 'entry' : 'entries'} this month`}
           </Text>
-          <FlatList
-            data={journalEntries}
-            keyExtractor={(item) => item.id}
-            scrollEnabled={false}
-            renderItem={({ item }) => {
+          {journalEntries.map((item) => {
               const entryDate = parseJournalDateFromTitle(item.title);
               const dayLabel = entryDate ? format(entryDate, 'EEE, MMM d') : '';
-              const preview =
-                item.content.split('\n')[0]?.slice(0, 60) ||
-                item.content.slice(0, 60);
+              const preview = stripPreview(item.content, item.format).slice(0, 60);
               return (
                 <TouchableOpacity
+                  key={item.id}
+                  accessibilityRole="button"
                   onPress={() => navigation.navigate('NoteEditor', { noteId: item.id })}
                   style={{
                     flexDirection: 'row',
@@ -264,10 +258,9 @@ export default function CalendarScreen() {
                   <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
                 </TouchableOpacity>
               );
-            }}
-          />
+            })}
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

@@ -20,7 +20,8 @@ import { useTranslation } from 'react-i18next';
 interface GitContextPickerProps {
   repo?: string;
   entityType?: SelectionEntityType;
-  onRepoChange: (repo: string | undefined) => void;
+  /** `autoFilled` is set when the picker chose a default, not the user. */
+  onRepoChange: (repo: string | undefined, autoFilled?: boolean) => void;
 }
 
 type SheetView = 'main' | 'repo';
@@ -100,7 +101,7 @@ export default function GitContextPicker({
     didAutoFillRef.current = true;
 
     if (repositories.length === 1) {
-      onRepoChange(repositories[0].path);
+      onRepoChange(repositories[0].path, true);
       void LastUsedRepoService.set(repositories[0].path);
       return;
     }
@@ -108,7 +109,7 @@ export default function GitContextPicker({
     void LastUsedRepoService.get().then((lastPath) => {
       if (!lastPath) return;
       const stillExists = repositories.some((r) => r.path === lastPath);
-      if (stillExists) onRepoChange(lastPath);
+      if (stillExists) onRepoChange(lastPath, true);
     });
   }, [repo, repositories, onRepoChange]);
 

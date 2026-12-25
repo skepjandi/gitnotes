@@ -281,11 +281,11 @@ export function useNoteEditorDocument({
     setHasChanges(true);
   }, [setContent]);
 
-  const handleRepoChange = useCallback((newRepo: string | undefined) => {
+  const handleRepoChange = useCallback((newRepo: string | undefined, autoFilled?: boolean) => {
     setRepo(newRepo);
     setBranch(undefined);
     setCommit(undefined);
-    setHasChanges(true);
+    if (!autoFilled) setHasChanges(true);
   }, []);
 
   const handleBranchChange = useCallback((newBranch: string | undefined) => {

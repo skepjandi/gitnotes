@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(calendar): days line up with their weekday
+
+**What:** The last week of a month was stretched, so the 31st could sit under Saturday on a Thursday. The screen now scrolls, so months with many journal entries are no longer cut off, entries show their text instead of `---`, and each day is read out with its date. Leaving a new journal or template you did not touch no longer asks to discard changes.
+
 ### fix(notes): ask before deleting a note from its menu
 
 **What:** "Delete" in the menu of a long press removed the note at once, right below "Duplicate". It now asks first, like the home screen and deleting several notes do.

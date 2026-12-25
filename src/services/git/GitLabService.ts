@@ -14,6 +14,7 @@ import type {
   GitHostUser,
   GitHostWriteService,
 } from './GitHost';
+import { deleteHostSessionToken, readHostSessionToken, writeHostSessionToken } from './hostTokenStorage';
 
 const GITLAB_USER_KEY = '@gitnotes:gitlab_user';
 const GITLAB_TOKEN_KEY = '@gitnotes:gitlab_token';
@@ -118,7 +119,7 @@ export class GitLabService implements GitHostService, GitHostWriteService {
 
   async initialize(): Promise<void> {
     try {
-      this.token = await AsyncStorage.getItem(GITLAB_TOKEN_KEY);
+      this.token = await readHostSessionToken(GITLAB_TOKEN_KEY);
       if (!this.token) return;
       const storedBase = await AsyncStorage.getItem(GITLAB_BASE_KEY);
       if (storedBase) this.setBaseUrl(storedBase);
@@ -138,7 +139,7 @@ export class GitLabService implements GitHostService, GitHostWriteService {
 
   async setToken(token: string, baseUrl?: string): Promise<GitLabUser | null> {
     this.token = token;
-    await AsyncStorage.setItem(GITLAB_TOKEN_KEY, token);
+    await writeHostSessionToken(GITLAB_TOKEN_KEY, token);
     // SECURITY: always reset baseUrl so a SaaS connect after a self-hosted
     // connect doesn't verify the token against the stale self-hosted instance.
     const nextBaseUrl = (baseUrl ?? GITLAB_BASE_DEFAULT).replace(/\/+$/, '');
@@ -158,7 +159,7 @@ export class GitLabService implements GitHostService, GitHostWriteService {
     this.token = null;
     this.user = null;
     await AsyncStorage.removeItem(GITLAB_USER_KEY);
-    await AsyncStorage.removeItem(GITLAB_TOKEN_KEY);
+    await deleteHostSessionToken(GITLAB_TOKEN_KEY);
     await AsyncStorage.removeItem(GITLAB_BASE_KEY);
   }
 

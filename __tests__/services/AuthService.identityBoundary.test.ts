@@ -66,12 +66,10 @@ function mockFetchSamlError() {
 
 jest.mock('@/services/git/gitHostFactory', () => ({
   giteaHostService: {
-    storeHostCredentials: jest.fn(async () => { /* noop */ }),
     setToken: jest.fn(async () => ({ id: 1, login: 'giteauser', name: 'Gitea User' })),
     getBaseUrl: () => 'https://gitea.example.com',
   },
   forgejoHostService: {
-    storeHostCredentials: jest.fn(async () => { /* noop */ }),
     setToken: jest.fn(async () => ({ id: 1, login: 'forgejouser', name: 'Forgejo User' })),
     getBaseUrl: () => 'https://forgejo.example.com',
   },

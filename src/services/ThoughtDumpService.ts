@@ -1,9 +1,8 @@
-import { GitHubService } from './GitHubService';
 import { StorageService } from './StorageService';
-import { isHostedRepository } from './GitService';
 import { ThoughtDump, createThoughtDump, serializeThoughtDump, parseThoughtDump } from '../models/ThoughtDump';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { resolveBranch } from './git/branchResolver';
+import { lacksGitHubLogin } from './git/repoAuth';
 import { CloneSyncService } from './cloneSyncServiceImpl';
 import type { GitHostProvider } from './git/GitHost';
 
@@ -54,20 +53,16 @@ export interface ThoughtDumpDeleteOptions {
   provider?: GitHostProvider;
 }
 
-async function getFirstRepo(): Promise<{ repoPath: string; branch?: string; provider?: GitHostProvider } | null> {
-  const repos = (await StorageService.getSavedRepositories()).filter(isHostedRepository);
+async function getFirstRepo(): Promise<{ repoPath: string; branch?: string } | null> {
+  const repos = await StorageService.getSavedRepositories();
   if (repos.length === 0) return null;
   const repo = repos[0];
   const branch = await resolveBranch(repo.path, repo.branch);
-  return { repoPath: repo.path, branch, provider: repo.provider };
+  return { repoPath: repo.path, branch };
 }
 
 export class ThoughtDumpService {
   static async create(text: string, options?: ThoughtDumpCreateOptions): Promise<ThoughtDumpCreateResult> {
-    if (!(await GitHubService.isAuthenticatedAsync())) {
-      return { ok: false, reason: 'not-authenticated' };
-    }
-
     let repoPath: string;
     let branch: string;
 
@@ -83,6 +78,7 @@ export class ThoughtDumpService {
 
     const repoInfo = parseRepoPath(repoPath);
     if (!repoInfo) return { ok: false, reason: 'invalid-repo' };
+    if (await lacksGitHubLogin(repoPath)) return { ok: false, reason: 'not-authenticated' };
 
     const dump = createThoughtDump(text);
     const content = serializeThoughtDump(dump);
@@ -116,8 +112,6 @@ export class ThoughtDumpService {
   }
 
   static async list(options?: { repoPath?: string; branch?: string; provider?: GitHostProvider }): Promise<ThoughtDump[]> {
-    if (!(await GitHubService.isAuthenticatedAsync())) return [];
-
     let repoPath: string;
     let branch: string;
     if (options?.repoPath) {
@@ -131,7 +125,7 @@ export class ThoughtDumpService {
     }
 
     const repoInfo = parseRepoPath(repoPath);
-    if (!repoInfo) return [];
+    if (!repoInfo || (await lacksGitHubLogin(repoPath))) return [];
 
     const dumps: ThoughtDump[] = [];
 
@@ -156,9 +150,9 @@ export class ThoughtDumpService {
   }
 
   static async delete(_id: string, options: ThoughtDumpDeleteOptions): Promise<boolean> {
-    if (!(await GitHubService.isAuthenticatedAsync())) return false;
-
     const repoPath = options.repoPath;
+    if (await lacksGitHubLogin(repoPath)) return false;
+
     const branch = await resolveBranch(repoPath, options.branch);
     const repoInfo = parseRepoPath(repoPath);
     if (!repoInfo) return false;

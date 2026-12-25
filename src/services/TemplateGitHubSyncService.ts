@@ -1,8 +1,8 @@
-import { GitHubService } from './GitHubService';
-import { isSshRepository } from './git/sshRepos';
+import { lacksGitHubLogin } from './git/repoAuth';
 import { serializeTemplate, templateSlug } from './TemplateMarkdownService';
 import type { NoteTemplate } from './TemplateService';
 import { CloneSyncService } from './cloneSyncServiceImpl';
+import { findAvailableFilePath } from './git/availableFilePath';
 import { resolveDefaultFolder } from './git/defaultsPolicy';
 import { resolveDefaultRepo } from './git/defaultsPolicy';
 
@@ -25,11 +25,13 @@ export async function syncTemplateToGitHub(params: {
     return { success: false, error: 'No repository configured' };
   }
 
-  if (!(await isSshRepository(repoPath)) && !(await GitHubService.isAuthenticatedAsync())) {
+  if (await lacksGitHubLogin(repoPath)) {
     return { success: false, error: 'GitHub not authenticated' };
   }
 
-  const targetPath = template.filePath || `${resolveDefaultFolder('template')}${templateSlug(template.name)}.md`;
+  const targetPath =
+    template.filePath ||
+    (await findAvailableFilePath(repoPath, `${resolveDefaultFolder('template')}${templateSlug(template.name)}.md`));
   const isUpdate = Boolean(template.filePath);
   const message = `${isUpdate ? 'Update' : 'Add'} template ${template.name}`;
   const body = serializeTemplate({ ...template, filePath: undefined });
@@ -55,7 +57,7 @@ export async function deleteTemplateFromGitHub(params: {
 }): Promise<TemplateSyncResult> {
   const { repoPath, branch, filePath, name } = params;
 
-  if (!(await isSshRepository(repoPath)) && !(await GitHubService.isAuthenticatedAsync())) {
+  if (await lacksGitHubLogin(repoPath)) {
     return { success: false, error: 'GitHub not authenticated' };
   }
 

@@ -496,6 +496,25 @@ describe('GitHostService.listRepositories()', () => {
       mockSetItem.mockReset();
       mockGetItem.mockResolvedValue(null);
       mockSetItem.mockResolvedValue(undefined);
+      // Answers the /user lookup that setToken validates with.
+      jest
+        .spyOn(global, 'fetch')
+        .mockImplementation(async () => new Response(JSON.stringify({ id: 1, login: 'testuser' }), { status: 200 }));
+    });
+
+    it('lists repositories beyond the first page', async () => {
+      const service = new GiteaLikeHostService('gitea', 'https://git.example.com/api/v1');
+      await service.setToken('test-pat');
+      const pages: Record<string, number[]> = { '1': [1, 2], '2': [3], '3': [] };
+      jest.spyOn(global, 'fetch').mockImplementation(async (url) => {
+        const page = new URL(String(url)).searchParams.get('page') ?? '';
+        const repos = pages[page].map((id) => ({ id, name: `r${id}`, full_name: `me/r${id}`, private: false }));
+        return new Response(JSON.stringify(repos), { status: 200 });
+      });
+
+      const result = await service.listRepositories();
+
+      expect(result.map((repo) => ('repo' in repo ? repo.repo : repo.kind))).toEqual(['r1', 'r2', 'r3']);
     });
 
     it('maps Gitea repos correctly', async () => {
@@ -533,7 +552,7 @@ describe('GitHostService.listRepositories()', () => {
       const result = await giteaService.listRepositories();
 
       expect(fetchSpy).toHaveBeenCalledWith(
-        'https://gitea.com/api/v1/user/repos',
+        'https://gitea.com/api/v1/user/repos?limit=50&page=1',
         expect.objectContaining({
           headers: expect.objectContaining({
             Authorization: 'token test-pat',
@@ -578,7 +597,7 @@ describe('GitHostService.listRepositories()', () => {
       await giteaService.listRepositories();
 
       expect(fetchSpy).toHaveBeenCalledWith(
-        'https://my-forgejo.example.com/api/v1/user/repos',
+        'https://my-forgejo.example.com/api/v1/user/repos?limit=50&page=1',
         expect.objectContaining({
           headers: expect.objectContaining({
             Authorization: 'token forgejo-pat',
@@ -750,7 +769,7 @@ describe('GitHostService.listRepositories()', () => {
 
       // Verify the correct host-specific base URL and token were used (not singleton's)
       expect(fetchSpy).toHaveBeenCalledWith(
-        'https://my-forgejo.example.com/api/v1/user/repos',
+        'https://my-forgejo.example.com/api/v1/user/repos?limit=50&page=1',
         expect.objectContaining({
           headers: expect.objectContaining({
             Authorization: 'token host-specific-pat',
@@ -825,7 +844,7 @@ describe('GitHostService.listRepositories()', () => {
 
       // When hostId token is null, falls back to singleton token → repos returned
       expect(fetchSpy).toHaveBeenCalledWith(
-        'https://codeberg.org/api/v1/user/repos',
+        'https://codeberg.org/api/v1/user/repos?limit=50&page=1',
         expect.objectContaining({
           headers: expect.objectContaining({
             Authorization: 'token singleton-pat',

@@ -1,5 +1,4 @@
-import { GitHubService } from './GitHubService';
-import { isSshRepository } from './git/sshRepos';
+import { lacksGitHubLogin } from './git/repoAuth';
 import { slugifyTodoText, Todo } from '../models/Todo';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { AuthService } from './AuthService';
@@ -57,7 +56,7 @@ export async function syncTodoToGitHub(params: {
   }
   const tokenOverride = await resolveToken(accountId);
 
-  if (!tokenOverride && !(await isSshRepository(repoPath)) && !(await GitHubService.isAuthenticatedAsync())) {
+  if (!tokenOverride && (await lacksGitHubLogin(repoPath))) {
     return { success: false, error: 'GitHub not authenticated' };
   }
 

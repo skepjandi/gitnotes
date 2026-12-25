@@ -361,7 +361,7 @@ class GitHubServiceClass {
 
   async initialize(): Promise<void> {
     try {
-      this.token = await AuthService.getToken();
+      this.token = await this.readStoredGitHubToken();
       if (!this.token) return;
       setAuthToken(this.token);
       const userJson = await AsyncStorage.getItem(USER_KEY);
@@ -376,6 +376,21 @@ class GitHubServiceClass {
     } catch (error) {
       console.warn('[GitHubService] Failed to initialize:', error);
     }
+  }
+
+  /**
+   * The active host's token when that host is GitHub, else the token of the
+   * first connected GitHub host. A GitLab, Gitea or Forgejo token must never
+   * reach api.github.com.
+   */
+  private async readStoredGitHubToken(): Promise<string | null> {
+    const active = await AccountStorage.getActiveHostConnection();
+    if (!active || active.provider === 'github') return AuthService.getToken();
+    for (const host of await AccountStorage.listHostConnections()) {
+      const token = host.provider === 'github' ? await AccountStorage.getHostToken(host.id) : null;
+      if (token) return token;
+    }
+    return null;
   }
 
   /**

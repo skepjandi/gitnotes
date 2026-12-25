@@ -13,7 +13,7 @@ import { ThoughtDumpService } from '../services/ThoughtDumpService';
 import { StorageService } from '../services/StorageService';
 import { ThoughtDumpRepoPreferenceService } from '../services/ThoughtDumpRepoPreferenceService';
 import { LastUsedRepoService } from '../services/LastUsedRepoService';
-import { GitHubService } from '../services/GitHubService';
+import { canSyncAnyRepository } from '../services/git/repoAuth';
 import type { GitRepository } from '../services/GitService';
 import { ThoughtDump } from '../models/ThoughtDump';
 import { gitOperationRegistry } from '../stores/gitOperationStore';
@@ -73,7 +73,7 @@ export default function ThoughtDumpScreen({ onDumpChange }: Props) {
     try {
       const repos = await StorageService.getSavedRepositories();
       setSavedRepos(repos);
-      setIsAuthenticated(await GitHubService.isAuthenticatedAsync());
+      setIsAuthenticated(await canSyncAnyRepository());
 
       const preference = await ThoughtDumpRepoPreferenceService.get();
       const lastUsed = await LastUsedRepoService.get();

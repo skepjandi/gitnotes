@@ -1,5 +1,4 @@
-import { GitHubService } from './GitHubService';
-import { isSshRepository } from './git/sshRepos';
+import { lacksGitHubLogin } from './git/repoAuth';
 import { CanvasScene, slugifyCanvasTitle } from '../models/Canvas';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { AuthService } from './AuthService';
@@ -42,7 +41,7 @@ export async function syncCanvasToGitHub(params: {
   }
   const tokenOverride = await resolveToken(accountId);
 
-  if (!tokenOverride && !(await isSshRepository(repoPath)) && !(await GitHubService.isAuthenticatedAsync())) {
+  if (!tokenOverride && (await lacksGitHubLogin(repoPath))) {
     return { success: false, error: 'GitHub not authenticated' };
   }
 
@@ -87,7 +86,7 @@ export async function deleteCanvasFromGitHub(params: {
   const { repo: repoPath, branch, filePath, title, accountId } = params;
   const tokenOverride = await resolveToken(accountId);
 
-  if (!tokenOverride && !(await isSshRepository(repoPath)) && !(await GitHubService.isAuthenticatedAsync())) {
+  if (!tokenOverride && (await lacksGitHubLogin(repoPath))) {
     return { success: false, error: 'GitHub not authenticated' };
   }
 

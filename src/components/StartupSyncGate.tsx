@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { hasSshRepository } from '../services/git/sshRepos';
+import { canSyncAnyRepository } from '../services/git/repoAuth';
 import { AppState } from 'react-native';
 import { GitHubService } from '../services/GitHubService';
 import {
@@ -75,7 +75,7 @@ export function StartupSyncGate({ children }: { children: React.ReactNode }) {
       const releaseExternalSync = acquireExternalSync();
       try {
         await GitHubService.initialize();
-        if (!(await GitHubService.isAuthenticatedAsync()) && !(await hasSshRepository())) return;
+        if (!(await canSyncAnyRepository())) return;
         // Do NOT wrap this in a gate cycle: syncNow acquires the cycle
         // itself, and holding one here would deadlock its acquisition.
         // 'startup' keeps these auto-pulls non-blocking for the sync UI.

@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(settings): app lock is not called "Touch ID" on Android
+
+**What:** The app lock used Apple's names on Android as well. It is called "Biometrics" there, and the description speaks of face and fingerprint on both platforms.
+
 ### fix(reminders): floating buttons no longer cover the form
 
 **What:** On "New reminder", the Git and AI buttons lay on top of "One-time" and hid Sunday. They are not shown on that screen now.

@@ -1631,7 +1631,7 @@
       "accentColor": "Choose any hex color to personalize your app's accent. Applies across all themes and styles.",
       "useSystemTheme": "Automatically match your device's light or dark mode setting.",
       "language": "Choose your preferred language for the app interface. System default follows your device.",
-      "biometricLock": "Require Face ID or Touch ID to unlock the app and protect your notes.",
+      "biometricLock": "Require your face or fingerprint to unlock the app and protect your notes.",
       "lockTimeout": "How long after closing the app before the biometric lock activates.",
       "syncFrequently": "Pulls from tracked repositories when the app comes to the foreground, when network reconnects, and on the chosen interval. Recommended for multi-device use.",
       "syncInterval": "How often the app automatically pulls for new changes when sync frequently is enabled.",
@@ -1779,7 +1779,7 @@
       },
       "biometricLock": {
         "title": "Biometric lock",
-        "description": "Protect your notes with Face ID or Touch ID"
+        "description": "Protect your notes with your face or fingerprint"
       },
       "unlimitedRepos": {
         "title": "Unlimited repositories",

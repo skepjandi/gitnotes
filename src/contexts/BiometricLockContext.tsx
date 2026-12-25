@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react';
-import { AppState, AppStateStatus } from 'react-native';
+import { AppState, AppStateStatus, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as LocalAuthentication from 'expo-local-authentication';
 
@@ -83,6 +83,8 @@ export function BiometricLockProvider({ children }: BiometricLockProviderProps) 
   }, [supportedAuthTypes]);
 
   const biometricLabel = useMemo(() => {
+    // Android tells which sensors there are, not which one is set up, and has its own names for them.
+    if (Platform.OS === 'android') return 'Biometrics';
     if (biometricKind === 'face') return 'Face ID';
     if (biometricKind === 'fingerprint') return 'Touch ID';
     if (biometricKind === 'iris') return 'Iris';

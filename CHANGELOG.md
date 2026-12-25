@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(sync): "Syncing" no longer stays on screen after reopening on Android
+
+**What:** Leaving the app with the Back button while it was syncing and opening it again left the "Syncing" label on screen until the app was force-closed.
+
 ### fix(theme): system dialogs follow the theme set in the app
 
 **What:** With dark mode set in the app and the phone in light mode (or the other way round), alerts, date pickers and the keyboard kept the phone's colors. They now match the app.

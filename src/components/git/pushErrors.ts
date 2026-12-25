@@ -43,10 +43,6 @@ function messageOf(error: unknown): string {
       message = String(error);
     }
   }
-  // The bridge serializes errors as `Git(message: "...", corruption: ..) (at ..)`;
-  // surface the inner human-readable message when present.
-  const inner = /message:\s*"([^"]*)"/.exec(message);
-  if (inner && inner[1]) return inner[1];
   return message;
 }
 
@@ -55,9 +51,8 @@ export function classifyPushError(error: unknown): PushFailure {
   const message = messageOf(error);
   const lower = message.toLowerCase();
 
-  // Match auth/permission/transport before the corruption flag: the serialized
-  // error text embeds a literal `corruption:` field, so that flag alone would
-  // misroute authentication failures as repo corruption.
+  // Match auth/permission/transport before the corruption flag: on Android it is
+  // guessed from words like "repository", which authentication failures also use.
   let kind: PushErrorKind;
   if (/non-fast-forward|fetch first|fast-forward|not fast.forward/i.test(lower)) {
     kind = 'rejected';

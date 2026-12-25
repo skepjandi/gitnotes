@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(git): readable Git errors on iOS
+
+**What:** Errors in the Git workspace showed the native wrapper, such as `UnexpectedException: GitEngine.BridgeError.Git(message: "...", corruption: true) (at ...)`. They now show only the message. The same text made every iOS push failure of an unknown kind read as "Repository needs repair". Spaces in a new branch name are turned into hyphens instead of failing.
+
 ### fix(git): partial staging no longer corrupts files without a final newline
 
 **What:** "Stage selected" could write git's `\ No newline at end of file` note into the committed file, and could drop the previous last line when only a newly appended line was selected. Notes saved in the app have no final newline, so most of them were affected. Selecting lines of a new file staged nothing. All three are fixed in the Git engine, the note no longer appears in diffs as a deleted line, and new files are no longer shown with a doubled `+`.

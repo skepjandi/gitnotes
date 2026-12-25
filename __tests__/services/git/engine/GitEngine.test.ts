@@ -11,6 +11,7 @@ jest.mock('expo-modules-core', () => ({
     readBlobAtRef: jest.fn(),
     checkout: jest.fn(),
     resetSoft: jest.fn(),
+    createBranch: jest.fn(),
   })),
 }));
 
@@ -1241,5 +1242,34 @@ describe('GitEngine SSH host-key trust', () => {
     expect(prompt).not.toHaveBeenCalled();
     expect(AccountStorage.setKnownSshHost).not.toHaveBeenCalled();
     expect(nativeModule.clone).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('native error text', () => {
+  const nativeModule = (requireNativeModule as jest.Mock).mock.results[0].value;
+  const failWith = async (message: string) => {
+    nativeModule.createBranch.mockRejectedValue(new Error(message));
+    return GitEngine.createBranch('/repo', 'x').catch((error: unknown) => error);
+  };
+
+  it('shows the message inside an iOS error, not its Swift wrapper', async () => {
+    const error = await failWith(
+      'UnexpectedException: GitEngine.BridgeError.Git(message: "a branch named \\\'x\\\' has \\"quotes\\"", corruption: false) (at ExpoModulesCore/AsyncFunctionDefinition.swift:126)',
+    );
+
+    expect(error).toMatchObject({ message: 'a branch named \'x\' has "quotes"', corruption: false });
+  });
+
+  it('keeps the corruption flag the engine reported', async () => {
+    const error = await failWith('GitEngine.BridgeError.Git(message: "bad header", corruption: true) (at x.swift:1)');
+
+    expect(error).toMatchObject({ message: 'bad header', corruption: true });
+  });
+
+  it('leaves Android error text alone', async () => {
+    await expect(failWith('git error: a branch named x exists')).resolves.toMatchObject({
+      message: 'git error: a branch named x exists',
+      corruption: false,
+    });
   });
 });

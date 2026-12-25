@@ -17,6 +17,9 @@ type BranchRow =
   | { kind: 'header'; key: string; title: string; count: number }
   | { kind: 'branch'; key: string; branch: BranchInfo };
 
+/** Git does not allow spaces in a branch name. */
+const toBranchName = (typed: string): string => typed.trim().replace(/\s+/g, '-');
+
 export function BranchesSection({ repo, active, onChanged, chromeTopInset = 0, branchInvalidationKey: _branchInvalidationKey = 0 }: SectionProps) {
   const { colors } = useTokens();
   const { isCheckingOut } = useCheckoutSafety();
@@ -71,7 +74,7 @@ export function BranchesSection({ repo, active, onChanged, chromeTopInset = 0, b
   }, [branches]);
 
   const create = useCallback(async () => {
-    const name = newName.trim();
+    const name = toBranchName(newName);
     if (!name) return;
     setBusy('create');
     try {
@@ -130,7 +133,7 @@ export function BranchesSection({ repo, active, onChanged, chromeTopInset = 0, b
 
   const saveRename = useCallback(
     async (name: string) => {
-      const target = renameValue.trim();
+      const target = toBranchName(renameValue);
       if (!target || target === name) {
         setRenaming(null);
         return;

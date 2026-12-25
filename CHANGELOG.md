@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(graph): the graph is centered and zooms around the middle of the screen
+
+**What:** The graph opened shifted to the right with notes cut off, and pinching moved it away. It now opens with every note in view and stays in place while zooming. Cards show the text of a note instead of its metadata.
+
 ### fix(a11y): todos, notes and view options can be used with VoiceOver
 
 **What:** iOS hides a button inside another button, so VoiceOver could not tick off a todo, open a note's folder, expand a graph card or view an image in a chat message, and could not choose a view mode at all. These are now reachable, mostly as actions of the row. A todo also says whether it is completed or expired, its priority and its deadline.

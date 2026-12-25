@@ -34,7 +34,9 @@ export default function ImageViewerScreen() {
   const { owner, repo, branch, path, title, size } = route.params;
   const { colors } = useTheme();
 
-  const { uri: localUri, error } = useRepoFile({ owner, repo, branch, path });
+  const { uri: localUri, error: loadError } = useRepoFile({ owner, repo, branch, path });
+  const [renderError, setRenderError] = useState<string | null>(null);
+  const error = loadError ?? renderError;
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
 
   const fileName = useMemo(() => path.split('/').pop() ?? path, [path]);
@@ -92,9 +94,10 @@ export default function ImageViewerScreen() {
         >
           <Image
             source={{ uri: localUri }}
-            className="w-full h-full min-h-[300px]"
+            style={{ width: '100%', aspectRatio: dimensions ? dimensions.width / dimensions.height : 1 }}
             contentFit="contain"
             accessibilityLabel={title || fileName}
+            onError={({ error: message }) => setRenderError(message)}
             onLoad={(e: ImageLoadEventData) => {
               if (e.source) {
                 setDimensions({ width: e.source.width, height: e.source.height });

@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(i18n): texts no longer assume GitHub
+
+**What:** Thought dumps, chat storage, templates and "Clear data" spoke of a GitHub account or repository to people using GitLab, Gitea or Forgejo.
+
 ### fix(graph): the graph is centered and zooms around the middle of the screen
 
 **What:** The graph opened shifted to the right with notes cut off, and pinching moved it away. It now opens with every note in view and stays in place while zooming. A dragged card follows your finger instead of flying off, and a tapped card is no longer dragged by the next swipe. Cards show the text of a note instead of its metadata.

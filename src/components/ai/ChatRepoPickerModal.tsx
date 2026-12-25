@@ -305,7 +305,7 @@ export const ChatRepoPickerModal: React.FC<ChatRepoPickerModalProps> = ({
 
         <View className="flex-1 px-4 pt-4">
           <Text className="text-sm mb-4 text-text-secondary" style={{ lineHeight: 20 }}>
-            Select a GitHub repository to store your AI chat conversations.
+            Select a repository to store your AI chat conversations.
           </Text>
 
           {isLoadingGithubRepos || isAuthenticated === null ? (

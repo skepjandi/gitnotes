@@ -356,7 +356,7 @@
       "crdtMerge": "Combines edits made on several devices automatically instead of asking you to resolve clashes. Adds a .gitnotes/crdt file next to each note you save.",
       "cloneMode": "Local copy mode syncs through a copy of your notebook stored on this device. Requires more storage but works fully offline with LFS support.",
       "lfsFiles": "Large files handled by Git LFS (Large File Storage) are downloaded on demand. Download pending files to view them offline.",
-      "templatesRepo": "Connect a GitHub notebook to store and sync your custom note templates.",
+      "templatesRepo": "Connect a notebook to store and sync your custom note templates.",
       "chatStorage": "Choose which notebook to store AI chat conversations in.",
       "reminders": "Set up reminders to review a note, folder, notebook, or tag. The app sends a local notification at the scheduled time.",
       "githubTools": "When enabled, your AI agent can list your notebooks, create issues, open change requests, review changes, and post reviews using your connected GitHub account. Uses the same access key you already set up.",
@@ -381,7 +381,7 @@
   "thoughtDump": {
     "repoPickerDescription": "Thought dumps are saved as Markdown in the thoughts/ folder of the selected notebook.",
     "noRepoConfiguredTitle": "No notebook set up",
-    "noRepoConfiguredBody": "Add a GitHub notebook to start saving thought dumps.",
+    "noRepoConfiguredBody": "Add a notebook to start saving thought dumps.",
     "noAuthBody": "Sign in to save thought dumps to a notebook.",
     "errorNoRepo": "No notebook selected. Choose where thought dumps are saved.",
     "errorWriteFailed": "Couldn't save the thought dump. Check your network and notebook write access.",

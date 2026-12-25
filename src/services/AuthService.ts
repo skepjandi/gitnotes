@@ -549,7 +549,13 @@ export class AuthService {
 
   static async getActiveSummary(): Promise<AccountSummary | null> {
     const summaries = await this.listAccountSummaries();
-    return summaries.find((s) => s.activeHostId) ?? summaries[0] ?? null;
+    const activeAccountId = await AccountStorage.getActiveAccountId();
+    return (
+      summaries.find((s) => s.account.id === activeAccountId) ??
+      summaries.find((s) => s.activeHostId) ??
+      summaries[0] ??
+      null
+    );
   }
 
   static async switchToHost(

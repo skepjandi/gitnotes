@@ -6,7 +6,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StorageService } from './StorageService';
-import { AuthService } from './AuthService';
+import { GitHubService } from './GitHubService';
 import { parseRepoPath } from '../utils/gitPathParser';
 import { fetchGitHubDefaultBranch, fetchGitLabDefaultBranch, fetchGiteaLikeDefaultBranch } from './git/branchResolver';
 import type { GitHostProvider, RepoProvider } from './git/GitHost';
@@ -112,11 +112,15 @@ export class GitService {
     }
   }
 
-  static async getBranches(
-    repoPath: string,
-    provider: GitHostProvider = 'github',
-    authToken?: string,
-  ): Promise<GitBranch[]> {
+  private static async providerOf(repoPath: string): Promise<RepoProvider> {
+    const repo = (await StorageService.getSavedRepositories()).find((entry) => entry.path === repoPath);
+    return repo?.provider ?? 'github';
+  }
+
+  static async getBranches(repoPath: string): Promise<GitBranch[]> {
+    const provider = await this.providerOf(repoPath);
+    // An SSH remote has no hosting API to ask.
+    if (provider === 'ssh') return [];
     const cacheKey = `branches_${provider}_${repoPath.replace(/[^a-zA-Z0-9]/g, '_')}`;
 
     const cached = await this.getCachedData<GitBranch[]>(cacheKey);
@@ -136,27 +140,8 @@ export class GitService {
           return result;
         }
 
-        const token = authToken ?? (provider === 'github' ? await AuthService.getToken() : null);
-        if (provider === 'github' && !token) {
-          const fetchedToken = await AuthService.getToken();
-          if (fetchedToken) {
-            const branchesUrl = `${GITHUB_API_BASE}/repos/${repoInfo.owner}/${repoInfo.repo}/branches`;
-            const metaUrl = `${GITHUB_API_BASE}/repos/${repoInfo.owner}/${repoInfo.repo}`;
-            const [ghBranches, ghMeta] = await Promise.all([
-              this.fetchFromGitHub<Array<{ name: string }>>(branchesUrl, fetchedToken),
-              this.fetchFromGitHub<{ default_branch?: string }>(metaUrl, fetchedToken),
-            ]);
-            if (ghBranches && ghBranches.length > 0) {
-              const defaultBranch = ghMeta?.default_branch;
-              const result = ghBranches.map((b) => ({
-                name: b.name,
-                isCurrent: defaultBranch ? b.name === defaultBranch : false,
-              }));
-              await this.setCachedData(cacheKey, result);
-              return result;
-            }
-          }
-        } else if (token) {
+        const token = provider === 'github' ? await GitHubService.getSessionToken() : null;
+        if (token) {
           const branchesUrl = `${GITHUB_API_BASE}/repos/${repoInfo.owner}/${repoInfo.repo}/branches`;
           const metaUrl = `${GITHUB_API_BASE}/repos/${repoInfo.owner}/${repoInfo.repo}`;
           const [ghBranches, ghMeta] = await Promise.all([
@@ -184,8 +169,10 @@ export class GitService {
   static async getRepositoryFolders(
     repoPath: string,
     branch?: string,
-    provider: GitHostProvider = 'github',
   ): Promise<GitRepositoryFolder[]> {
+    const provider = await this.providerOf(repoPath);
+    // An SSH remote has no hosting API to ask.
+    if (provider === 'ssh') return [];
     const branchKey = branch || 'HEAD';
     const cacheKey = `repo_folders_${provider}_${repoPath.replace(/[^a-zA-Z0-9]/g, '_')}_${branchKey.replace(/[^a-zA-Z0-9]/g, '_')}`;
 

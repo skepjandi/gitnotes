@@ -10,6 +10,14 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(accounts): switching, signing out and removing accounts affect the right one
+
+**What:** With more than one account, the app always treated the first one as active, so switching had no effect. Adding a second GitHub account sent GitHub requests with its token while the first was still shown as active. Signing out of one account could disconnect the next ones too. The app now follows the account you selected everywhere.
+
+**Security:** removing an account left its token and SSH key on the device; both are now erased. Tokens of GitLab, Gitea and Forgejo accounts could still reach `api.github.com` when opening the Notes list, attaching a repository to a chat, or listing branches. Requests to GitHub now only ever use a GitHub token.
+
+**Also:** the branch and folder pickers ask the host of the repository instead of always asking GitHub.
+
 ### fix(notes): color changes and AI edits are saved to the file
 
 **What:** Changing a note's color from a list, and every note edit made by the assistant (edit, link, grade), changed only the copy on the device. The next pull put the old version back. Both are now written to the note's file.

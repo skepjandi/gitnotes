@@ -590,7 +590,7 @@ export default function SettingsScreen() {
   }, [cloningRepo, repositories, handleEnableCloneMode]);
 
   const handleDownloadLfsObjects = useCallback(async (repo: GitRepository) => {
-    const token = (await AuthService.getToken()) ?? undefined;
+    const token = await GitHubService.getSessionToken();
     if (!token) {
       Alert.alert(t('settings.lfsGithubRequiredTitle'), t('settings.lfsGithubRequiredBody'));
       return;

@@ -98,8 +98,9 @@ describe('GitHubService.initialize() — GitHub App credential', () => {
     const appCred = makeAppCredential();
     const hostConn = makeHostConnection();
 
-    mockAuthService.getToken.mockResolvedValue(appCred.token);
+    mockAccountStorage.getHostToken.mockResolvedValue(appCred.token);
     mockAccountStorage.getActiveHostConnection.mockResolvedValue(hostConn);
+    mockAccountStorage.listHostConnections.mockResolvedValue([hostConn]);
     mockAccountStorage.getGitHubAppCredential.mockResolvedValue(appCred);
 
     await GitHubService.initialize();
@@ -115,8 +116,9 @@ describe('GitHubService.initialize() — GitHub App credential', () => {
     const appCred = makeAppCredential();
     const hostConn = makeHostConnection();
 
-    mockAuthService.getToken.mockResolvedValue(appCred.token);
+    mockAccountStorage.getHostToken.mockResolvedValue(appCred.token);
     mockAccountStorage.getActiveHostConnection.mockResolvedValue(hostConn);
+    mockAccountStorage.listHostConnections.mockResolvedValue([hostConn]);
     mockAccountStorage.getGitHubAppCredential.mockResolvedValue(appCred);
 
     await GitHubService.initialize();
@@ -136,8 +138,9 @@ describe('GitHubService.initialize() — GitHub App credential', () => {
     const appCred = makeAppCredential();
     const hostConn = makeHostConnection();
 
-    mockAuthService.getToken.mockResolvedValue(appCred.token);
+    mockAccountStorage.getHostToken.mockResolvedValue(appCred.token);
     mockAccountStorage.getActiveHostConnection.mockResolvedValue(hostConn);
+    mockAccountStorage.listHostConnections.mockResolvedValue([hostConn]);
     mockAccountStorage.getGitHubAppCredential.mockResolvedValue(appCred);
     mockAsyncStorage.getItem.mockResolvedValue(null);
 
@@ -203,8 +206,9 @@ describe('GitHubService.initialize() — GitHub App credential', () => {
     const hostConn = makeHostConnection();
     hostConn.avatarUrl = null;
 
-    mockAuthService.getToken.mockResolvedValue(appCred.token);
+    mockAccountStorage.getHostToken.mockResolvedValue(appCred.token);
     mockAccountStorage.getActiveHostConnection.mockResolvedValue(hostConn);
+    mockAccountStorage.listHostConnections.mockResolvedValue([hostConn]);
     mockAccountStorage.getGitHubAppCredential.mockResolvedValue(appCred);
 
     await GitHubService.initialize();

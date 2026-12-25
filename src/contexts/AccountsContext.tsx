@@ -80,8 +80,6 @@ const AccountsContext = createContext<AccountsContextValue | undefined>(undefine
 
 const EMPTY_AUTH: AuthState = { isAuthenticated: false, user: null, token: null };
 
-type GhSetTokenUser = NonNullable<Parameters<typeof GitHubService.setToken>[1]>;
-
 function flattenAccounts(summaries: AccountSummary[]): StoredAccount[] {
   return summaries.map((s) => s.account);
 }
@@ -111,25 +109,6 @@ export async function rebindRevenueCatToActiveAccount(): Promise<void> {
   await syncRevenueCatIdentity(summary);
 }
 
-/** Loads the account's GitHub host, if it has one, into the shared GitHub client. */
-async function hydrateGitHubSession(summary: AccountSummary): Promise<void> {
-  const host =
-    summary.hosts.find((h) => h.provider === 'github' && h.id === summary.activeHostId) ??
-    summary.hosts.find((h) => h.provider === 'github');
-  if (!host) return;
-  // The active token may belong to another provider; it must not be sent to GitHub.
-  const token =
-    host.id === summary.activeHostId ? await AuthService.getToken() : await AccountStorage.getHostToken(host.id);
-  if (!token) return;
-  await GitHubService.hydrateToken(token, {
-    id: host.hostUserId,
-    login: host.hostLogin,
-    name: host.name,
-    email: host.email ?? '',
-    avatar_url: host.avatarUrl ?? '',
-  } as unknown as GhSetTokenUser).catch(() => undefined);
-}
-
 export function AccountsProvider({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<AuthState>(EMPTY_AUTH);
   const [accountSummaries, setAccountSummaries] = useState<AccountSummary[]>([]);
@@ -138,6 +117,7 @@ export function AccountsProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const refreshAccounts = useCallback(async () => {
+    await GitHubService.syncSession();
     const summaries = await AuthService.listAccountSummaries();
     const activeSummary = await AuthService.getActiveSummary();
     setAccountSummaries(summaries);
@@ -171,21 +151,10 @@ export function AccountsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        await refreshAccounts();
         await GitHubService.initialize();
+        await refreshAccounts();
         const { removed } = await AuthService.validateAllAccounts();
-        if (removed.length > 0) {
-          const active = await AuthService.getActiveSummary();
-          if (active && (await AuthService.getToken())) {
-            await hydrateGitHubSession(active);
-          } else {
-            await GitHubService.clearToken();
-          }
-          await refreshAccounts();
-        } else {
-          const active = await AuthService.getActiveSummary();
-          if (active) await hydrateGitHubSession(active);
-        }
+        if (removed.length > 0) await refreshAccounts();
       } catch (err) {
         console.warn('[AccountsContext] bootstrap failed:', err);
       } finally {
@@ -211,19 +180,6 @@ export function AccountsProvider({ children }: { children: ReactNode }) {
       const result = await AuthService.connectHost(input);
       await refreshAccounts();
       if (!result.ok) return { ok: false, error: 'Invalid token', reason: result.reason };
-      // Keep the legacy GitHubService singleton in sync so repo listing /
-      // preflight checks (which gate on GitHubService.isAuthenticated) work
-      // immediately after connecting a host, not just after an app restart.
-      // Mirrors the addAccount/setToken/switchToHost hydration pattern.
-      if (result.host.provider === 'github') {
-        await GitHubService.setToken(input.token, {
-          id: result.host.hostUserId,
-          login: result.host.hostLogin,
-          name: result.host.name ?? result.host.hostLogin,
-          email: result.host.email ?? '',
-          avatar_url: result.host.avatarUrl ?? '',
-        } as unknown as GhSetTokenUser).catch(() => undefined);
-      }
       return { ok: true, host: result.host };
     },
     [refreshAccounts],
@@ -234,6 +190,7 @@ export function AccountsProvider({ children }: { children: ReactNode }) {
       const summary = accountSummaries.find((s) => s.hosts.some((h) => h.id === hostId));
       const owningAccountId = summary?.account.id ?? null;
       const wasActive = owningAccountId !== null && activeAccountId === owningAccountId;
+      await GitHubServiceStatic.clearNativeCredentialsForHost(hostId);
       await AuthService.disconnectHost(hostId);
       await refreshAccounts();
       if (owningAccountId) {
@@ -246,11 +203,10 @@ export function AccountsProvider({ children }: { children: ReactNode }) {
   const disconnectAllHosts = useCallback(async () => {
     const hostIds = accountSummaries.flatMap((summary) => summary.hosts.map((host) => host.id));
     for (const hostId of hostIds) {
+      await GitHubServiceStatic.clearNativeCredentialsForHost(hostId);
       await AuthService.disconnectHost(hostId);
     }
     await AuthService.clearToken();
-    await GitHubService.clearToken();
-    setAuthState(EMPTY_AUTH);
     await refreshAccounts();
     useAIStore.getState().setChatRepo(null, null, 'main', null);
   }, [accountSummaries, refreshAccounts]);
@@ -260,21 +216,6 @@ export function AccountsProvider({ children }: { children: ReactNode }) {
       const result = await AuthService.switchToHost(hostId);
       if (!result.ok) return false;
       await refreshAccounts();
-      // Re-sync GitHubService if we just switched to a GitHub host.
-      const active = await AuthService.getActiveSummary();
-      if (active?.hosts.find((h) => h.id === active.activeHostId)?.provider === 'github') {
-        const tok = await AuthService.getToken();
-        const host = active.hosts.find((h) => h.id === active.activeHostId);
-        if (tok && host) {
-          await GitHubService.setToken(tok, {
-            id: host.hostUserId,
-            login: host.hostLogin,
-            name: host.name,
-            email: host.email ?? '',
-            avatar_url: host.avatarUrl ?? '',
-          } as unknown as GhSetTokenUser).catch(() => undefined);
-        }
-      }
       return true;
     },
     [refreshAccounts],
@@ -284,15 +225,6 @@ export function AccountsProvider({ children }: { children: ReactNode }) {
     async (accountId: string): Promise<boolean> => {
       const result = await AuthService.switchAccount(accountId);
       if (!result.ok) return false;
-      // SECURITY: re-sync GitHubService singleton with the new account's
-      // token — without this, the previous account's token is still in
-      // memory and direct GitHubService calls run as the wrong user.
-      const state = await AuthService.checkAuthState();
-      if (state.isAuthenticated && state.token) {
-        await GitHubService.setToken(state.token, state.user as unknown as GhSetTokenUser).catch(
-          () => undefined,
-        );
-      }
       await refreshAccounts();
       return true;
     },
@@ -302,78 +234,37 @@ export function AccountsProvider({ children }: { children: ReactNode }) {
   const removeAccount = useCallback(
     async (accountId: string) => {
       const wasActive = activeAccountId === accountId;
+      const hosts = accountSummaries.find((s) => s.account.id === accountId)?.hosts ?? [];
+      await Promise.all(hosts.map((host) => GitHubServiceStatic.clearNativeCredentialsForHost(host.id)));
       await AuthService.removeAccount(accountId);
       await refreshAccounts();
       clearChatRepoIfOrphaned(accountId, wasActive);
-      if (wasActive) {
-        const state = await AuthService.checkAuthState();
-        if (state.isAuthenticated && state.token) {
-          await GitHubService.setToken(state.token, state.user as unknown as GhSetTokenUser).catch(
-            () => undefined,
-          );
-          setAuthState(state);
-        } else {
-          await GitHubService.clearToken();
-          setAuthState(EMPTY_AUTH);
-        }
-      }
     },
-    [activeAccountId, refreshAccounts, clearChatRepoIfOrphaned],
+    [accountSummaries, activeAccountId, refreshAccounts, clearChatRepoIfOrphaned],
   );
 
   const setToken = useCallback(
     async (token: string): Promise<boolean> => {
       const result = await AuthService.connectHost({ provider: 'github', token });
       await refreshAccounts();
-      if (!result.ok) {
-        setAuthState(EMPTY_AUTH);
-        return false;
-      }
-      const ghUser = await GitHubService.setToken(token, {
-        id: result.host.hostUserId,
-        login: result.host.hostLogin,
-        name: result.host.name ?? result.host.hostLogin,
-        email: result.host.email ?? '',
-        avatar_url: result.host.avatarUrl ?? '',
-      } as unknown as GhSetTokenUser);
-      if (!ghUser) {
-        await AuthService.disconnectHost(result.host.id);
-        setAuthState(EMPTY_AUTH);
-        await refreshAccounts();
-        return false;
-      }
-      return true;
+      return result.ok;
     },
     [refreshAccounts],
   );
 
   const clearToken = useCallback(async () => {
-    if (activeHostId) await AuthService.disconnectHost(activeHostId);
-    await AuthService.clearToken();
-    await GitHubService.clearToken();
-    setAuthState(EMPTY_AUTH);
+    // clearToken disconnects the active host, so calling both would also
+    // disconnect the account that becomes active next.
+    if (activeHostId) await disconnectHost(activeHostId);
+    else await AuthService.clearToken();
     await refreshAccounts();
     useAIStore.getState().setChatRepo(null, null, 'main', null);
-    // Guard against unused imports.
-    void AccountStorage;
-  }, [activeHostId, refreshAccounts]);
+  }, [activeHostId, disconnectHost, refreshAccounts]);
 
   const addAccount = useCallback(
     async (token: string): Promise<StoredAccount | null> => {
       const result = await AuthService.connectHost({ provider: 'github', token });
       await refreshAccounts();
-      if (result.ok) {
-        // Keep the legacy GitHubService singleton in sync so repo listing /
-        // preflight checks (which gate on GitHubService.isAuthenticated) work
-        // immediately after adding an account, not just after an app restart.
-        await GitHubService.setToken(token, {
-          id: result.host.hostUserId,
-          login: result.host.hostLogin,
-          name: result.host.name ?? result.host.hostLogin,
-          email: result.host.email ?? '',
-          avatar_url: result.host.avatarUrl ?? '',
-        } as unknown as GhSetTokenUser).catch(() => undefined);
-      }
       return result.ok ? result.account : null;
     },
     [refreshAccounts],

@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { parseRepoPath } from '../../utils/gitPathParser';
 import { GitFsService } from './GitFsService';
-import AuthService from '../AuthService';
+import { GitHubService } from '../GitHubService';
 import { getActiveGitHost } from './activeHost';
 
 const GITHUB_API_BASE = 'https://api.github.com';
@@ -138,7 +138,7 @@ export async function fetchGitHubDefaultBranch(
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const resolvedToken = token !== undefined ? token : await AuthService.getToken();
+    const resolvedToken = token !== undefined ? token : await GitHubService.getSessionToken();
     const headers: Record<string, string> = { Accept: 'application/vnd.github.v3+json' };
     if (resolvedToken) {
       headers.Authorization = `Bearer ${resolvedToken}`;

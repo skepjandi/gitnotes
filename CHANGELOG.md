@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(ai): a saved provider has models to choose from
+
+**What:** "Save Provider" without "Test Connection" first left the provider with an empty list of models and no hint why. Saving now loads the models, and says so if that fails.
+
 ### fix(android): more dialogs stay above the keyboard
 
 **What:** On Android, the keyboard covered the lower half of the to-do editor, of "Add provider", and of the lists of AI models and chat context, including the buttons to save. They now end above it.

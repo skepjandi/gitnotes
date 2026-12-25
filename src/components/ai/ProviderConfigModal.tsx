@@ -93,6 +93,20 @@ export function ProviderConfigModal({ visible, onClose, provider }: ProviderConf
     }
   };
 
+  /** The models the provider offers. MiniMax cannot list them, so those are fixed. */
+  const discoverModels = async (url: string, providerId: string): Promise<AIModelConfig[]> => {
+    if (apiType === 'openai-compatible' && isMiniMaxBaseURL(url)) {
+      return MINIMAX_MODELS.map((modelId) => ({
+        id: modelId,
+        name: modelId,
+        providerId,
+        providerType: 'openai-compatible',
+        requiresDownload: false,
+      }));
+    }
+    return (await getFactory(apiType).testConnection(url, apiKey.trim(), providerId)).models;
+  };
+
   const handleTestConnection = async () => {
     if (!baseURL.trim()) {
       Alert.alert('Error', 'Please enter a base URL first.');
@@ -135,14 +149,7 @@ export function ProviderConfigModal({ visible, onClose, provider }: ProviderConf
           throw new Error('MiniMax returned an empty response.');
         }
 
-        const providerId = provider?.id || `custom-${Date.now()}`;
-        const discoveredModels: AIModelConfig[] = MINIMAX_MODELS.map((modelId) => ({
-          id: modelId,
-          name: modelId,
-          providerId,
-          providerType: 'openai-compatible',
-          requiresDownload: false,
-        }));
+        const discoveredModels = await discoverModels(normalizedBaseURL, provider?.id || `custom-${Date.now()}`);
         setBaseURL(normalizedBaseURL);
         setTestedModels(discoveredModels);
         Alert.alert(
@@ -150,37 +157,22 @@ export function ProviderConfigModal({ visible, onClose, provider }: ProviderConf
           `Connected to MiniMax. Using base URL ${normalizedBaseURL} and loaded ${discoveredModels.length} known models.`,
         );
       } else {
-        const url = normalizedBaseURL.endsWith('/') ? `${normalizedBaseURL}models` : `${normalizedBaseURL}/models`;
-        const response = await axios.get(url, { headers, timeout: 10000 });
-        const modelsData = response.data?.data || response.data;
+        const discoveredModels = await discoverModels(normalizedBaseURL, provider?.id || `custom-${Date.now()}`);
+        setTestedModels(discoveredModels);
 
-        if (Array.isArray(modelsData)) {
-          const discoveredModels: AIModelConfig[] = modelsData.map((m: any) => ({
-            id: String(m.id || m.name),
-            name: String(m.name || m.id),
-            providerId: provider?.id || `custom-${Date.now()}`,
-            providerType: 'openai-compatible',
-            requiresDownload: false,
-          }));
-
-          setTestedModels(discoveredModels);
-
-          let warning = '';
-          if (isOpenRouterBaseURL(normalizedBaseURL) && apiKey.trim()) {
-            const keyInfo = await checkOpenRouterKey(normalizedBaseURL, apiKey.trim());
-            if (keyInfo?.isFreeTier) {
-              const limitText = keyInfo.limit != null
-                ? `${keyInfo.limit} req/day`
-                : 'a daily request limit';
-              const usageText = keyInfo.usage != null ? ` (${keyInfo.usage} used)` : '';
-              warning = `\n\nThis API key is on the OpenRouter free tier — ${limitText}${usageText}. Streaming will fail when the daily quota is exhausted.`;
-            }
+        let warning = '';
+        if (isOpenRouterBaseURL(normalizedBaseURL) && apiKey.trim()) {
+          const keyInfo = await checkOpenRouterKey(normalizedBaseURL, apiKey.trim());
+          if (keyInfo?.isFreeTier) {
+            const limitText = keyInfo.limit != null
+              ? `${keyInfo.limit} req/day`
+              : 'a daily request limit';
+            const usageText = keyInfo.usage != null ? ` (${keyInfo.usage} used)` : '';
+            warning = `\n\nThis API key is on the OpenRouter free tier — ${limitText}${usageText}. Streaming will fail when the daily quota is exhausted.`;
           }
-
-          Alert.alert('Success', `Connected and discovered ${discoveredModels.length} models.${warning}`);
-        } else {
-          throw new Error('Unexpected response format. Expected an array of models.');
         }
+
+        Alert.alert('Success', `Connected and discovered ${discoveredModels.length} models.${warning}`);
       }
     } catch (err: any) {
       Alert.alert('Connection Failed', err.message || 'Could not connect to the provider.');
@@ -233,7 +225,22 @@ export function ProviderConfigModal({ visible, onClose, provider }: ProviderConf
     }
 
     const providerId = provider?.id || `custom-${Date.now()}`;
-    const sourceModels = testedModels.length > 0 ? testedModels : (provider?.models || []);
+    let sourceModels = testedModels.length > 0 ? testedModels : (provider?.models || []);
+    if (!isBuiltIn && sourceModels.length === 0) {
+      // Without models there would be nothing to select, and no hint why.
+      setIsTesting(true);
+      try {
+        sourceModels = await discoverModels(normalizedBaseURL ?? '', providerId);
+      } catch (error) {
+        Alert.alert(
+          'Connection Failed',
+          `The provider was not saved, because its models could not be loaded: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        return;
+      } finally {
+        setIsTesting(false);
+      }
+    }
     const models = sourceModels.map((m) => ({ ...m, providerId }));
 
     const baseProvider: AIProviderConfig = {
@@ -425,6 +432,7 @@ export function ProviderConfigModal({ visible, onClose, provider }: ProviderConf
               testID="provider-config-modal.button.save"
               style={[styles.actionBtn, { backgroundColor: colors.primary }]}
               onPress={handleSave}
+              disabled={isTesting}
             >
               <Text style={[styles.actionBtnText, { color: '#FFF' }]}>Save Provider</Text>
             </TouchableOpacity>

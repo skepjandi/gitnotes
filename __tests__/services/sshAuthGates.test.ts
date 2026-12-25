@@ -2,7 +2,7 @@
  * Writes to an arbitrary-host SSH repository authenticate with its stored SSH
  * key, never a GitHub credential. A user whose only repository is on an SSH
  * server has no GitHub login, so the per-repo "is GitHub authenticated" gates
- * in the note, canvas, todo and template writers must not block it. Hosted
+ * in the canvas, todo and template writers must not block it. Hosted
  * repositories keep the existing gate.
  */
 
@@ -10,7 +10,6 @@ jest.mock('@/services/GitHubService', () => ({
   GitHubService: {
     isAuthenticated: jest.fn(() => false),
     isAuthenticatedAsync: jest.fn(async () => false),
-    getRepoPrivacy: jest.fn(async () => null),
   },
 }));
 
@@ -49,7 +48,6 @@ jest.mock('@/services/git/GitFsService', () => ({
 import { CloneSyncService } from '@/services/cloneSyncServiceImpl';
 import { StorageService } from '@/services/StorageService';
 import { GitHubService } from '@/services/GitHubService';
-import { deleteNoteFromGitHub, syncNoteToGitHub } from '@/services/NoteGitHubSyncService';
 import { deleteCanvasFromGitHub, syncCanvasToGitHub } from '@/services/CanvasGitHubSyncService';
 import { deleteTodoFromGitHub, syncTodoToGitHub } from '@/services/TodoGitHubSyncService';
 import { deleteTemplateFromGitHub, syncTemplateToGitHub } from '@/services/TemplateGitHubSyncService';
@@ -65,10 +63,6 @@ const savedRepos: GitRepository[] = [
 
 const NOT_AUTHENTICATED = { success: false, error: 'GitHub not authenticated' };
 
-const note = (repo: string) =>
-  syncNoteToGitHub({ repo, branch: 'main', filePath: 'a.md', title: 'A', content: 'hi', format: 'md' } as never);
-const noteDelete = (repo: string) =>
-  deleteNoteFromGitHub({ repo, branch: 'main', filePath: 'a.md', title: 'A' });
 const canvas = (repo: string) =>
   syncCanvasToGitHub({ repo, branch: 'main', filePath: 'c.json', title: 'C', scene: { elements: [] } as never });
 const canvasDelete = (repo: string) =>
@@ -90,8 +84,6 @@ type Writer = (repo: string) => Promise<{ success: boolean; error?: string }>;
 
 // `todo delete` has never had a GitHub gate, so there is nothing to keep for hosted repos.
 const gatedWriters: Array<[string, Writer]> = [
-  ['note upsert', note],
-  ['note delete', noteDelete],
   ['canvas upsert', canvas],
   ['canvas delete', canvasDelete],
   ['todo upsert', todo],
@@ -140,7 +132,7 @@ describe('per-repo GitHub auth gates', () => {
   });
 
   it('does not treat a repository sharing a name prefix with an SSH repo as SSH', async () => {
-    const result = await note('git.example.com/me-notes-other');
+    const result = await canvas('git.example.com/me-notes-other');
 
     expect(result).toEqual(NOT_AUTHENTICATED);
   });

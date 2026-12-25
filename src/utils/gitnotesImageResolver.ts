@@ -1,13 +1,7 @@
-// Resolves the app-internal `gitnotes://repo-image/<owner>/<repo>/<branch>/<path>`
-// image scheme that `NoteGitHubSyncService.uploadLocalImages` writes for
-// **private** repos (#733). The renderer can't load these directly because
-// `https://raw.githubusercontent.com/...` 404s on private repos and signed
-// `?token=` raw URLs expire after a few minutes — so we fetch the bytes via
-// the authenticated Contents API on demand and inline them as a `data:` URI.
-//
-// Public-repo images keep using the cheap raw URL (cacheable on GitHub's CDN,
-// no token needed). This module is a no-op for content that contains no
-// `gitnotes://repo-image/...` URIs.
+// Resolves `gitnotes://repo-image/<owner>/<repo>/<branch>/<path>` images. App
+// versions before clone mode wrote these for images in private GitHub
+// repositories; notes saved then still contain them. New images are stored
+// beside the note and linked relatively (see `noteImageStorage`).
 
 import { GitHubService } from '../services/GitHubService';
 
@@ -27,7 +21,7 @@ const dataUriCache = new Map<string, string>();
 // the same image.
 const inFlight = new Map<string, Promise<string | null>>();
 
-function mimeFromPath(path: string): string {
+export function mimeFromPath(path: string): string {
   const lower = path.toLowerCase();
   const dot = lower.lastIndexOf('.');
   const ext = dot >= 0 ? lower.slice(dot + 1) : '';

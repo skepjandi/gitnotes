@@ -1,5 +1,5 @@
 import { Note } from '../../models/Note';
-import { resolveGitnotesImageUris } from '../../utils/gitnotesImageResolver';
+import { embedNoteImages } from '../noteImageStorage';
 import { buildSiteCss } from './siteCss';
 import { escapeHtml, htmlToText, renderNoteBody, RenderContext, RenderedNote, slugify, TocEntry } from './siteHtml';
 import { createDefaultSiteConfig } from './siteThemes';
@@ -7,7 +7,7 @@ import { normalizeSiteConfig, SiteArtifact, SiteConfig, SiteFile, SitePage, Site
 
 export interface BuildSiteOptions {
   /** Replaces app-internal image URIs with data: URIs. Injectable for tests. */
-  resolveImages?: (content: string) => Promise<string>;
+  resolveImages?: (note: Note) => Promise<string>;
 }
 
 const EXCERPT_LENGTH = 180;
@@ -135,7 +135,7 @@ function sitemapXml(config: SiteConfig, pages: { slug: string; updatedAt: number
 
 export async function buildSite(notes: Note[], rawConfig: SiteConfig, options: BuildSiteOptions = {}): Promise<SiteArtifact> {
   const config = normalizeSiteConfig(rawConfig, createDefaultSiteConfig());
-  const resolveImages = options.resolveImages ?? resolveGitnotesImageUris;
+  const resolveImages = options.resolveImages ?? embedNoteImages;
   const warnings: SiteWarning[] = [];
   const files: SiteFile[] = [];
   const assets = new Map<string, string>();
@@ -176,7 +176,7 @@ export async function buildSite(notes: Note[], rawConfig: SiteConfig, options: B
       warn: (code, detail) => warnings.push({ noteId: note.id, noteTitle: entry.title, code, detail }),
     };
 
-    const resolved = { ...note, content: await resolveImages(note.content) };
+    const resolved = { ...note, content: await resolveImages(note) };
     const body = renderNoteBody(resolved, ctx);
     if (!body) {
       warnings.push({ noteId: note.id, noteTitle: entry.title, code: 'unsupported-format', detail: note.format });

@@ -4,6 +4,7 @@ import { NeorgContentBlock, NeorgListItem } from '../../models/NeorgContent';
 import { Note } from '../../models/Note';
 import { parseFrontmatter } from '../../utils/frontmatterParser';
 import { NeorgContentParser } from '../NeorgContentParser';
+import { stripNeorgMeta } from '../../utils/notePreview';
 import { OrgContentParser } from '../OrgContentParser';
 import { SiteWarning } from './siteTypes';
 
@@ -379,8 +380,9 @@ export function renderNoteBody(note: Note, ctx: RenderContext): RenderedNote | n
       return parsed.success ? renderBlocks(parsed.blocks ?? [], 'org', title, ctx) : renderMarkdown(note.content, title, ctx);
     }
     case 'neorg': {
-      const parsed = NeorgContentParser.parseContent(note.content);
-      return parsed.success ? renderBlocks(parsed.blocks ?? [], 'neorg', title, ctx) : renderMarkdown(note.content, title, ctx);
+      const content = stripNeorgMeta(note.content);
+      const parsed = NeorgContentParser.parseContent(content);
+      return parsed.success ? renderBlocks(parsed.blocks ?? [], 'neorg', title, ctx) : renderMarkdown(content, title, ctx);
     }
     default:
       return null;

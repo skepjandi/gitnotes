@@ -537,7 +537,7 @@ export class OrgContentParser {
   private static shouldSkipLine(line: string): boolean {
     return (
       /^#\s/.test(line) ||
-      /^#\+(?!BEGIN_)(?!END_)(TITLE|AUTHOR|DATE|NAME|OPTIONS|TBLFM|RESULTS|ATTR(?:_[A-Z]+)?|CAPTION|STARTUP|PROPERTY|SEQ_TODO|TAGS|LANGUAGE|EMAIL|SETUPFILE|INCLUDE|MACRO|LINK|FILETAGS|DESCRIPTION|SUBTITLE):/i.test(line) ||
+      /^#\+(?!BEGIN_)(?!END_)(TITLE|AUTHOR|DATE|NAME|OPTIONS|TBLFM|RESULTS|ATTR(?:_[A-Z]+)?|CAPTION|STARTUP|PROPERTY|SEQ_TODO|TAGS|LANGUAGE|EMAIL|SETUPFILE|INCLUDE|MACRO|LINK|FILETAGS|COLOR|DESCRIPTION|SUBTITLE):/i.test(line) ||
       /^CLOCK:/i.test(line) ||
       /^-\s+State\s+"/i.test(line)
     );

@@ -1,3 +1,4 @@
+import { readNoteTags } from './NoteGitHubSyncService';
 import type { NoteTemplate, NoteTemplateIcon } from './TemplateService';
 
 const FRONTMATTER_RE = /^---\n([\s\S]*?)\n---\n?/;
@@ -37,15 +38,6 @@ export function serializeTemplate(t: NoteTemplate): string {
   return lines.join('\n') + t.content;
 }
 
-function parseTagList(raw: string): string[] {
-  const inner = raw.trim().replace(/^\[/, '').replace(/\]$/, '').trim();
-  if (!inner) return [];
-  return inner
-    .split(',')
-    .map((tag) => unquote(tag))
-    .filter((tag) => tag.length > 0);
-}
-
 function nameFromPath(path: string): string {
   return path
     .replace(/^templates\//, '')
@@ -53,7 +45,8 @@ function nameFromPath(path: string): string {
     .replace(/[-_]/g, ' ');
 }
 
-export function parseTemplateMarkdown(path: string, raw: string): NoteTemplate | null {
+export function parseTemplateMarkdown(path: string, file: string): NoteTemplate | null {
+  const raw = file.replace(/\r\n/g, '\n');
   const match = raw.match(FRONTMATTER_RE);
   if (!match) return null;
 
@@ -72,7 +65,7 @@ export function parseTemplateMarkdown(path: string, raw: string): NoteTemplate |
   const icon = (fields.has('icon') ? unquote(fields.get('icon')!) : 'document-outline') as NoteTemplateIcon;
   const description = fields.has('description') ? unquote(fields.get('description')!) : '';
   const title = fields.has('title') ? unquote(fields.get('title')!) : undefined;
-  const tags = fields.has('tags') ? parseTagList(fields.get('tags')!) : [];
+  const tags = readNoteTags(raw, 'markdown') ?? [];
   const createdAt = fields.has('createdat') ? Number(fields.get('createdat')) : undefined;
   const updatedAt = fields.has('updatedat') ? Number(fields.get('updatedat')) : undefined;
 

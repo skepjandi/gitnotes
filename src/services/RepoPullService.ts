@@ -12,7 +12,7 @@ import { parseRepoPath } from '../utils/gitPathParser';
 import { canPersistNoteTags } from '../utils/noteTagSupport';
 import { readNoteColor, readNoteTags } from './NoteGitHubSyncService';
 import { TemplateRepoPreferenceService } from './TemplateRepoPreferenceService';
-import { parseTemplateMarkdown } from './TemplateMarkdownService';
+import { parseTemplateMarkdown, serializeTemplate } from './TemplateMarkdownService';
 import type { NoteTemplate } from './TemplateService';
 import { GitFsService } from './git/GitFsService';
 import { resolveBranch } from './git/branchResolver';
@@ -778,9 +778,13 @@ async function pullTemplatesFromRepo(
     const byId = new Map<string, NoteTemplate>();
     for (const t of survivors) byId.set(t.id, t);
     let count = 0;
-    for (const t of remote) {
+    for (const parsed of remote) {
+      // A copied template file still has the id of the original.
+      const holder = byId.get(parsed.id);
+      const isCopy = holder?.filePath !== undefined && holder.filePath !== parsed.filePath;
+      const t = isCopy ? { ...parsed, id: `custom-${parsed.filePath}` } : parsed;
       const existing = byId.get(t.id);
-      if (!existing || existing.content !== t.content || existing.name !== t.name) {
+      if (!existing || existing.filePath !== t.filePath || serializeTemplate(existing) !== serializeTemplate(t)) {
         byId.set(t.id, { ...existing, ...t, isCustom: true });
         count++;
       }

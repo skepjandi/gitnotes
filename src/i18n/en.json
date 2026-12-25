@@ -1302,11 +1302,6 @@
         "captionIdle": "Tap: start a new chat",
         "captionHold": "Hold…",
         "captionOpen": "The hub opens",
-        "itemNewChat": "New chat",
-        "itemVoice": "Voice dump",
-        "itemHistory": "Chat history",
-        "itemSettings": "AI settings",
-        "itemThought": "Thought dump",
         "p1": {
           "lead": "Tap to chat",
           "text": "Starts a new chat with your notes, todos and canvases as context."

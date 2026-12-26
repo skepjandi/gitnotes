@@ -14,6 +14,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 **What:** The "Reminders" section in Settings only appeared once artificial intelligence was switched on, although reminders have nothing to do with it. It is there for every GitNotēs Pro user now.
 
+### chore: remove unused source files
+
+**What:** 69 source files that nothing in the app loaded any more are gone, together with their tests, six unused GitHub API methods and the `class-variance-authority` package. The app also stops recalculating a backlinks index that no screen displayed.
+
 ## 2026-12-25
 
 ### fix(paywall): the Git button no longer covers a subscribe button

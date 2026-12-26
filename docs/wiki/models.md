@@ -253,7 +253,6 @@ interface NeorgDocument {
   paragraphs: NeorgContent[];
   headings: NeorgHeading[];
   lists: NeorgList[];
-  links: NeorgLink[];
   todoItems: NeorgTodoItem[];
   tags: string[];
 }
@@ -292,20 +291,6 @@ interface NeorgMark {
   type: 'bold' | 'italic' | 'code' | 'underline' | 'strike';
   from: number;               // Start offset
   to: number;                 // End offset
-}
-```
-
----
-
-## NeorgLink
-
-**File:** `src/models/NeorgLink.ts`
-
-```typescript
-interface NeorgLink {
-  type: 'wiki' | 'external' | 'anchor';
-  target: string;              // 'Note Title' or 'https://...'
-  displayText?: string;        // Custom display text
 }
 ```
 

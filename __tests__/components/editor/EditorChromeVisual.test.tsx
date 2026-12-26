@@ -2,7 +2,7 @@
  * Editor chrome baseline characterization tests.
  *
  * Verifies token-awareness, touch target sizes, and accessibility role/label contracts
- * for EditorHeader, EditorToolbar, MarkdownToolbar, TagInput, BacklinksSection, NoteEditorForm.
+ * for EditorHeader, EditorToolbar, MarkdownToolbar, TagInput, NoteEditorForm.
  */
 
 import React from 'react';
@@ -291,39 +291,6 @@ describe('TagInput', () => {
     render(<TagInput tags={[]} onTagsChange={jest.fn()} />);
     const tree = screen.toJSON();
     expect(tree).toBeTruthy();
-  });
-});
-
-// ── BacklinksSection ────────────────────────────────────────────────────────
-
-jest.mock('@/contexts/BacklinksContext', () => {
-  const mockFn = jest.fn(() => ({
-    getBacklinks: () => [
-      {
-        sourceNoteId: 'note-2',
-        sourceNoteTitle: 'Referenced Note',
-        snippet: '...link to current note...',
-      },
-    ],
-  }));
-  return { useBacklinks: mockFn };
-});
-
-import { BacklinksSection } from '@/components/backlinks/BacklinksSection';
-
-describe('BacklinksSection', () => {
-  it('renders backlink count and title', () => {
-    render(<BacklinksSection noteId="note-1" onNavigateToNote={jest.fn()} />);
-    expect(screen.getByText('Backlinks (1)')).toBeTruthy();
-    expect(screen.getByText('Referenced Note')).toBeTruthy();
-  });
-
-  it('returns null when no backlinks exist', () => {
-    const { useBacklinks } = jest.requireMock('@/contexts/BacklinksContext');
-    (useBacklinks as jest.Mock).mockReturnValueOnce({ getBacklinks: () => [] });
-
-    const { toJSON } = render(<BacklinksSection noteId="note-1" onNavigateToNote={jest.fn()} />);
-    expect(toJSON()).toBeNull();
   });
 });
 

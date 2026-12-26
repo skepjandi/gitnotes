@@ -139,18 +139,6 @@ Each of these also writes the todo's file and schedules or cancels its reminder,
 
 ---
 
-## Account Store (`src/stores/accountStore.ts`)
-
-**Purpose:** Manages user accounts (GitHub, GitLab, etc.) and authentication tokens.
-
-**State:**
-- `accounts: Account[]`
-- `activeAccountId: string | null`
-
-**Key Actions:** `addAccount`, `removeAccount`, `setActiveAccount`
-
----
-
 ## Folder Store (`src/stores/folderStore.ts`)
 
 **Purpose:** Manages folder tree and folder selection for note organization.
@@ -212,19 +200,6 @@ Each of these also writes the todo's file and schedules or cancels its reminder,
 **Key Actions:** `hydrate`, `updateConfig`, `setPreset`, `setAccent`, `setPaletteColor`, `toggleNote`, `setNoteIds`
 
 Storage key `@gitnotes:publish_site`. Hydrate and `updateConfig` run values through `normalizeSiteConfig`; the store is hydrated in `App.tsx`.
-
----
-
-## Conflict Store (`src/stores/conflictStore.ts`)
-
-**Purpose:** Manages sync conflicts requiring user resolution.
-
-**State:**
-- `conflicts: Conflict[]`
-- `selectedConflictId: string | null`
-- `isResolving: boolean`
-
-**Key Actions:** `loadConflicts`, `resolveConflict`, `dismissConflict`
 
 ---
 

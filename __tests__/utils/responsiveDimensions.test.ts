@@ -10,27 +10,6 @@ describe('responsive dimension invariants', () => {
   // components, which would require extensive Skia / react-native-reanimated mocking.
   // The source pattern check is deterministic and covers the exact regression.
 
-  describe('NoteImage reads dimensions during render', () => {
-    test('does not import useWindowDimensions', () => {
-      const source = require('fs').readFileSync(
-        require('path').join(__dirname, '../../src/components/NoteImage.tsx'),
-        'utf-8',
-      );
-      expect(source).not.toMatch(/useWindowDimensions/);
-    });
-
-    test('reads window dimensions inside the component function', () => {
-      const source = require('fs').readFileSync(
-        require('path').join(__dirname, '../../src/components/NoteImage.tsx'),
-        'utf-8',
-      );
-      const fnDeclIndex = source.indexOf('export default function NoteImage');
-      const dimensionReadIndex = source.indexOf("Dimensions.get('window')");
-      expect(fnDeclIndex).toBeGreaterThanOrEqual(0);
-      expect(dimensionReadIndex).toBeGreaterThan(fnDeclIndex);
-    });
-  });
-
   describe('GraphViewScreen reads dimensions during render', () => {
     test('does not import useWindowDimensions', () => {
       const source = require('fs').readFileSync(

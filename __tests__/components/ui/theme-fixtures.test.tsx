@@ -823,7 +823,7 @@ describe('buildElevation neo-brutalist unit tests', () => {
 // NATIVE RENDER ASSERTION IMPOSSIBLE IN JEST:
 // NativeWind className props (e.g., "bg-surface rounded-md") are not processed
 // in the Jest test environment. Components that use NativeWind (NoteCard,
-// CanvasCard, BulkActionBar, GitButtonHalo, TabBar) cannot have their rendered
+// BulkActionBar, GitButtonHalo, TabBar) cannot have their rendered
 // shadow styles verified via integration tests.
 //
 // WORKAROUND:
@@ -835,7 +835,6 @@ describe('buildElevation neo-brutalist unit tests', () => {
 //
 // IMPOSSIBLE TO TEST IN JEST (documented):
 // - NoteCard native shadow rendering with NativeWind className
-// - CanvasCard native shadow rendering with NativeWind className
 // - BulkActionBar native shadow rendering with NativeWind className
 // - GitButtonHalo animated style with NativeWind className
 // - TabBar native shadow with NativeWind className

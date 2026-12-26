@@ -22,6 +22,7 @@ import type { RepoProvider } from './git/GitHost';
 import type { CloneProgressCallback } from './RepoImportService';
 import { isGitCorruptionError } from './git/corruptionErrors';
 import { UncommittedChangesError } from './git/UncommittedChangesError';
+import { SignInRejectedError } from './git/SignInRejectedError';
 
 // Paths of todo files already reported as unparseable, per repo. Without this
 // cache the same malformed remote files re-warn on every pull (#1161); a file
@@ -102,6 +103,7 @@ async function getRepoReader(
         };
       }
       if (result.reason === 'uncommitted') throw new UncommittedChangesError(repoPath);
+      if (result.reason === 'auth') throw new SignInRejectedError(repoPath);
       const detail = result.error ? ` — ${result.error}` : '';
       throw new Error(
         `Local repo ${repoPath}@${branch} pull failed (${result.reason}${detail}). Will retry automatically.`,

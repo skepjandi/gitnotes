@@ -8,6 +8,7 @@ import { StorageService } from '../StorageService';
 import { telemetryService } from '../TelemetryService';
 import type { PullResult } from '../RepoPullService';
 import { UncommittedChangesError } from './UncommittedChangesError';
+import { SignInRejectedError } from './SignInRejectedError';
 
 /**
  * Single manual-sync entry point ("sync now") for user-facing pulls:
@@ -45,6 +46,8 @@ export interface SyncNowResult {
   error?: string;
   /** Repository whose uncommitted changes made the pull fail. */
   uncommittedRepo?: string;
+  /** Repository whose server rejected the sign-in. */
+  signInRejectedRepo?: string;
 }
 
 const SYNC_TIMEOUT_MS = 60_000;
@@ -147,6 +150,7 @@ export async function syncNow(options?: SyncNowOptions): Promise<SyncNowResult> 
       ok: false,
       error: error instanceof Error ? error.message : 'Sync failed',
       uncommittedRepo: error instanceof UncommittedChangesError ? error.repoPath : undefined,
+      signInRejectedRepo: error instanceof SignInRejectedError ? error.repoPath : undefined,
     };
   } finally {
     if (timeoutId !== null) clearTimeout(timeoutId);

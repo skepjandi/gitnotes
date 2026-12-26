@@ -14,6 +14,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 **What:** On Android, the keyboard covered the message field of the AI chat, so you could not see what you typed, and lower fields in conflict resolution, setup, code review, website export and the style editor.
 
+### fix(sync): say when the server rejected your sign-in
+
+**What:** When a token had expired or was revoked, the app only said that new versions could not be loaded and asked you to pull down to try again, which could not work. It now names the repository and asks you to connect the account again in Settings.
+
 ### fix(sync): a failed pull no longer destroys the local history
 
 **What:** When a pull ended in an error, such as a rejected sign-in or a lost connection, the app deleted the downloaded Git history of the repository. With Gitea, Forgejo and GitLab this happened after every AI chat message. The next sync then reported "object not found" and could replace the whole repository on the device, including notes that were not committed yet. The history is left alone now, and a repository that is already damaged is repaired on the next sync without touching notes or unpushed commits.

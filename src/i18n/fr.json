@@ -475,6 +475,8 @@
     "autoSyncFailedBody": "Impossible de récupérer les nouvelles versions de votre dépôt. Tirez vos notes vers le bas pour réessayer.",
     "syncBlockedTitle": "Validez vos modifications pour synchroniser",
     "syncBlockedBody": "{{name}} a de nouvelles versions sur le serveur, mais les fichiers modifiés ici ne sont pas encore validés. Validez-les ou annulez-les dans l’onglet Git.",
+    "signInRejectedTitle": "Connexion refusée",
+    "signInRejectedBody": "Le serveur n’a pas accepté la connexion pour {{name}}. Le jeton a peut-être expiré ou été révoqué. Reconnectez le compte dans les réglages pour récupérer les nouvelles versions.",
     "importStoppedTitle": "Importation arrêtée",
     "importStoppedBody": "{{name}} a été ajouté. Ses fichiers arriveront à la prochaine synchronisation.",
     "addRepoFailedTitle": "Erreur",

@@ -380,7 +380,7 @@ export default function NotesListScreen() {
         HapticService.success();
       } else {
         HapticService.warning();
-        if (result.error !== 'already-running') showSyncFailedAlert(t, result.uncommittedRepo);
+        if (result.error !== 'already-running') showSyncFailedAlert(t, result);
       }
     } finally {
       clearTimeout(safetyTimeout);

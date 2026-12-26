@@ -475,6 +475,8 @@
     "autoSyncFailedBody": "No se pudieron obtener las nuevas versiones de tu repositorio. Desliza tus notas hacia abajo para reintentarlo.",
     "syncBlockedTitle": "Haz commit de tus cambios para sincronizar",
     "syncBlockedBody": "{{name}} tiene nuevas versiones en el servidor, pero los archivos que cambiaste aquí aún no tienen commit. Haz commit o descártalos en la pestaña Git.",
+    "signInRejectedTitle": "Inicio de sesión rechazado",
+    "signInRejectedBody": "El servidor no aceptó el inicio de sesión de {{name}}. Es posible que el token haya caducado o se haya revocado. Vuelve a conectar la cuenta en Ajustes para obtener las nuevas versiones.",
     "importStoppedTitle": "Importación detenida",
     "importStoppedBody": "Se añadió {{name}}. Sus archivos llegarán con la próxima sincronización.",
     "addRepoFailedTitle": "Error",

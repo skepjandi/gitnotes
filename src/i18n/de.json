@@ -475,6 +475,8 @@
     "autoSyncFailedBody": "Neue Versionen konnten nicht aus deinem Repository geladen werden. Ziehe deine Notizen nach unten, um es erneut zu versuchen.",
     "syncBlockedTitle": "Committe deine Änderungen, um zu synchronisieren",
     "syncBlockedBody": "{{name}} hat neue Versionen auf dem Server, aber deine Änderungen auf diesem Gerät sind noch nicht committet. Committe oder verwirf sie im Git-Tab.",
+    "signInRejectedTitle": "Anmeldung abgelehnt",
+    "signInRejectedBody": "Der Server hat die Anmeldung für {{name}} nicht akzeptiert. Das Token ist möglicherweise abgelaufen oder wurde widerrufen. Verbinde das Konto in den Einstellungen erneut, um neue Versionen zu erhalten.",
     "importStoppedTitle": "Import abgebrochen",
     "importStoppedBody": "{{name}} wurde hinzugefügt. Die Dateien kommen mit der nächsten Synchronisierung.",
     "addRepoFailedTitle": "Fehler",

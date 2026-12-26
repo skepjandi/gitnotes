@@ -18,7 +18,7 @@ import { SettingsContent } from '../../../src/components/settings/SettingsConten
 // ---------------------------------------------------------------------------
 
 // Mock react-native Alert (used by promptProUpgrade → Alert.alert)
-let mockAlertCalls: Array<{ title: string; message: string; buttons: unknown[] }> = [];
+const mockAlertCalls: Array<{ title: string; message: string; buttons: unknown[] }> = [];
 jest.mock('react-native', () => {
   const React = require('react');
   const View = (props: object & { children?: React.ReactNode }) =>
@@ -426,5 +426,17 @@ describe('SettingsContent guide placements', () => {
     const { queryByTestId, getByTestId } = render(<SettingsContent {...makeProps()} />);
     expect(getByTestId('settings.row.guides-all')).toBeTruthy();
     expect(queryByTestId('settings.row.guide-glossary')).toBeNull();
+  });
+});
+
+describe('SettingsContent reminders', () => {
+  it.each([
+    [true, false, true],
+    [true, true, true],
+    [false, false, false],
+    [false, true, false],
+  ])('with Pro %s and AI %s, reminders shown: %s', (isPro, isAIEnabled, shown) => {
+    const { queryByTestId } = render(<SettingsContent {...makeProps({ isPro, isAIEnabled })} />);
+    expect(queryByTestId('reminders.button.add') !== null).toBe(shown);
   });
 });

@@ -1717,10 +1717,10 @@ export function SettingsContent(props: SettingsContentProps) {
             <Text style={[styles.settingLabel, { color: colors.primary }]}>{t('settings.addProvider')}</Text>
           </GroupRow>
         </Group>
-
-        {isPro && isAIEnabled ? <ReminderSection colors={colors} /> : null}
         </>
       ) : null}
+
+      {isPro ? <ReminderSection colors={colors} /> : null}
 
       <HelpGuidesGroup colors={colors} />
 

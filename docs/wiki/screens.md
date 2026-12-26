@@ -125,7 +125,6 @@ The canonical route param types are in `src/navigation/types.ts`:
 - `EditorHeader` — title input, folder breadcrumb
 - `MarkdownBody` — rendered Markdown preview pane
 - `TagInput` — tag editor
-- `BacklinksSection` — notes that link to this note
 - `FloatingAIButton` — AI assist trigger
 - `NoteHistoryModal` — read-only Git history browser (bottom sheet)
 
@@ -332,7 +331,7 @@ The `NoteHistoryModal` is accessible from both Preview mode (`NoteViewer`) and E
 
 **Sections:**
 - Account management (`AccountsContext`)
-- GitHub connection (`GitHubAuthContext`)
+- GitHub connection
 - Theme selection (`ThemeContext`)
 - App icon selection — choose between Default (base), Neon, Grayscale, or Gold launcher icons via `AppIconService`; persisted locally via AsyncStorage; available on iOS and Android; web shows unavailable
 - Sync settings (`ForegroundSyncSettings`)

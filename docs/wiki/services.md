@@ -25,7 +25,6 @@
 | File | Purpose |
 |------|---------|
 | `CommitService.ts` | Creates git commits with metadata (author, message, timestamp). Handles commit message generation. |
-| `BatchGitOperations.ts` | Batches multiple git operations (stage, commit, push) for efficiency. Reduces round-trips. |
 | `GitFsService.ts` | Git filesystem operations — read/write files in working tree, list directory contents. |
 | `LocalGitWriter.ts` | Writes changes to the local working tree and stages them for commit. Coordinates with CloneSyncService. |
 | `GitSyncGate.ts` | Gate/keeper that prevents concurrent sync operations. Ensures push/pull don't race each other. |
@@ -79,11 +78,8 @@ GitNotēs uses a **centralized branch model** for clone-mode repositories:
 | File | Purpose |
 |------|---------|
 | `AtlasComposer.ts` | Composes multiple canvas tiles into a single canvas document. Handles tile layout and z-ordering. |
-| `SparseTileService.ts` | Manages sparse tile storage — only stores tiles that have content, not empty space. |
 | `CanvasVisionService.ts` | Vision/AI capabilities for canvas — OCR, object detection, smart tile placement. |
-| `TilePersistenceService.ts` | Persists individual canvas tiles to disk/cache. Handles tile serialization and deserialization. |
 | `VisionCapabilityChecker.ts` | Checks device capability for vision features (ONNX runtime availability, memory). |
-| `RecognizedTextService.ts` | Extracts and indexes text recognized from canvas images via OCR. |
 | `VisionResponseParser.ts` | Parses AI/vision model responses into structured canvas data (shapes, text, connections). |
 | `HotspotGrid.ts` | Manages interactive hotspot grid on canvases — regions that trigger actions when tapped. |
 | `AtlasEncoder.ts` | Encodes canvas data to/from the atlas format used for storage and transmission. |
@@ -205,10 +201,8 @@ type BlobReadOutcome = BlobReadSuccess | BlobReadFailure;
 |------|---------|
 | `NeorgParser.ts` | Parses `.norg` Neorg format notes into Note model. Handles todo items, headings, links. |
 | `NeorgContentParser.ts` | Parses Neorg document content blocks (paragraphs, lists, quotes). |
-| `NeorgLinkParser.ts` | Parses Neorg `[[wiki-links]]` and `[[#anchors]]`. Resolves link targets. |
 | `OrgContentParser.ts` | Parses Org mode (`.org`) files into Note model. Handles org headlines, properties, deadlines. |
 | `OrgInlineParser.ts` | Parses inline Org elements — bold, italic, code, links within Org documents. |
-| `NeorgInlineParser.ts` | Parses inline Neorg elements — bold, italic, code, links within Neorg documents. |
 
 ## AI (`src/services/ai/`)
 

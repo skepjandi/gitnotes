@@ -27,7 +27,6 @@ import { RepoProvider } from './src/contexts/RepoContext';
 import { BiometricLockProvider } from './src/contexts/BiometricLockContext';
 import { BiometricLockScreen } from './src/components/BiometricLockScreen';
 import { AppLoadingView } from './src/components/ui/AppLoadingView';
-import { BacklinksProvider } from './src/contexts/BacklinksContext';
 import AppNavigator from './src/navigation/AppNavigator';
 import { OnboardingService } from './src/services/OnboardingService';
 import { initializeOnLaunch } from './src/services/ReviewPromptService';
@@ -217,30 +216,28 @@ export function AppRoot({
             <RepoProvider>
               <FolderProvider>
                 <NoteProvider>
-                  <BacklinksProvider>
-                    <TodoProvider>
-                      <CanvasProvider>
-                        <ViewModeProvider>
-                          <BiometricLockProvider>
-                            <StartupSyncGate>
-                              <AppNavigator
-              observeNavigationContainer={observeNavigationContainer}
-              observeInteractiveMarker={observeInteractiveMarker}
-              onNavigationReady={handleNavigationReady}
-              showOnboarding={showOnboarding}
-              onOnboardingComplete={handleOnboardingComplete}
-              onOnboardingSkip={handleOnboardingSkip}
-            />
-                            </StartupSyncGate>
-                            <GitHubActivityIndicator />
-                            <SyncBlockOverlay />
-                            <ToastHost />
-                            <BiometricLockScreen />
-                          </BiometricLockProvider>
-                        </ViewModeProvider>
-                      </CanvasProvider>
-                    </TodoProvider>
-                  </BacklinksProvider>
+                  <TodoProvider>
+                    <CanvasProvider>
+                      <ViewModeProvider>
+                        <BiometricLockProvider>
+                          <StartupSyncGate>
+                            <AppNavigator
+            observeNavigationContainer={observeNavigationContainer}
+            observeInteractiveMarker={observeInteractiveMarker}
+            onNavigationReady={handleNavigationReady}
+            showOnboarding={showOnboarding}
+            onOnboardingComplete={handleOnboardingComplete}
+            onOnboardingSkip={handleOnboardingSkip}
+          />
+                          </StartupSyncGate>
+                          <GitHubActivityIndicator />
+                          <SyncBlockOverlay />
+                          <ToastHost />
+                          <BiometricLockScreen />
+                        </BiometricLockProvider>
+                      </ViewModeProvider>
+                    </CanvasProvider>
+                  </TodoProvider>
                 </NoteProvider>
               </FolderProvider>
             </RepoProvider>

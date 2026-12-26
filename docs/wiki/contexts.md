@@ -17,22 +17,21 @@ App
 │       └── RepoContext.Provider
 │           └── FolderContext.Provider
 │               └── NoteContext.Provider
-│                   └── BacklinksContext.Provider
-│                       └── TodoContext.Provider
-│                           └── CanvasContext.Provider
-│                               └── ViewModeContext.Provider
-│                                   └── BiometricLockContext.Provider
-│                                       ├── StatusBar
-│                                       ├── StartupSyncGate
-│                                       │   ├── CheckoutSafetyProvider
-│                                       │   │   └── AppNavigator
-│                                       │   │       └── ExploreScreen
-│                                       ├── GitHubActivityIndicator
-│                                       ├── SyncBlockOverlay
-│                                       └── BiometricLockScreen
+│                   └── TodoContext.Provider
+│                       └── CanvasContext.Provider
+│                           └── ViewModeContext.Provider
+│                               └── BiometricLockContext.Provider
+│                                   ├── StatusBar
+│                                   ├── StartupSyncGate
+│                                   │   ├── CheckoutSafetyProvider
+│                                   │   │   └── AppNavigator
+│                                   │   │       └── ExploreScreen
+│                                   ├── GitHubActivityIndicator
+│                                   ├── SyncBlockOverlay
+│                                   └── BiometricLockScreen
 ```
 
-> **Note:** `AuthContext` (app-level auth lock) and `GitHubAuthContext` (GitHub OAuth) are NOT in the provider tree in App.tsx. They are consumed directly by screens that need them.
+> **Note:** `AuthContext` (app-level auth lock) is NOT in the provider tree in App.tsx. It is consumed directly by screens that need it.
 
 ## AccountsContext
 
@@ -49,7 +48,7 @@ App
 }
 ```
 
-**Consumed by:** `useAccounts()` hook, `AddRepoModal`, `SettingsScreen`
+**Consumed by:** `useAccounts()` hook, `SettingsScreen`
 
 ---
 
@@ -85,25 +84,7 @@ App
 }
 ```
 
-**Consumed by:** `AddRepoModal`, `CloneProgressModal`, `RepoTreeItem`
-
----
-
-## GitHubAuthContext
-
-**Purpose:** GitHub-specific OAuth authentication.
-
-**Provides:**
-```typescript
-{
-  githubToken: string | null;
-  isAuthenticated: boolean;
-  signIn: () => Promise<void>;
-  signOut: () => Promise<void>;
-}
-```
-
-**Consumed by:** `OnboardingScreen`, `ExploreScreen` (for GitHub API queries)
+**Consumed by:** `CloneProgressModal`
 
 ---
 
@@ -148,7 +129,7 @@ App
 }
 ```
 
-**Consumed by:** `useRepoStore()`, `RepoFileBrowser`, `NoteEditorScreen`, `NotesListScreen`
+**Consumed by:** `useRepoStore()`, `NoteEditorScreen`, `NotesListScreen`
 
 ---
 
@@ -167,7 +148,7 @@ App
 }
 ```
 
-**Consumed by:** `NotesListScreen`, `NoteEditorScreen`, `RepoFileBrowser`
+**Consumed by:** `NotesListScreen`, `NoteEditorScreen`
 
 ---
 
@@ -188,24 +169,7 @@ App
 }
 ```
 
-**Consumed by:** `NoteEditorScreen`, `BacklinksSection`, `NotesListScreen`
-
----
-
-## BacklinksContext
-
-**Purpose:** Computes and caches notes that link to the current note.
-
-**Provides:**
-```typescript
-{
-  backlinks: Note[];
-  isLoading: boolean;
-  refreshBacklinks: (noteId: string) => Promise<void>;
-}
-```
-
-**Consumed by:** `BacklinksSection` component in `NoteEditorScreen`
+**Consumed by:** `NoteEditorScreen`, `NotesListScreen`
 
 ---
 

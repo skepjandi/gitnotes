@@ -14,16 +14,6 @@
 
 ---
 
-### `useGitBusy()`
-
-**Purpose:** Returns whether a git operation is currently in flight (blocks the floating git button).
-
-**Returns:** `boolean`
-
-**Source:** `src/hooks/useGitBusy.ts`
-
----
-
 ### `useForegroundSyncSettings()`
 
 **Purpose:** Returns foreground sync settings — whether auto-sync is enabled, sync interval.
@@ -54,26 +44,6 @@
 
 ---
 
-### `useGitHostQueries()`
-
-**Purpose:** React Query hooks for git host API calls — repo list, branches, commits.
-
-**Returns:** TanStack Query results for `useRepoList`, `useBranches`, `useCommits`, etc.
-
-**Source:** `src/hooks/useGitHostQueries.ts`
-
----
-
-### `useGitHubQueries()`
-
-**Purpose:** React Query hooks specifically for GitHub API — issues, PRs, notifications.
-
-**Returns:** TanStack Query results for GitHub-specific queries.
-
-**Source:** `src/hooks/useGitHubQueries.ts`
-
----
-
 ### `useBackgroundSync()`
 
 **Purpose:** Manages background sync registration and lifecycle — registers `expo-background-task`.
@@ -93,16 +63,6 @@
 **Returns:** `Availability` — `{ kind: 'available' } | { kind: 'unavailable', reason: { code, message } }`
 
 **Source:** `src/hooks/useProviderAvailability.ts`
-
----
-
-### `useRecognitionIndexing()`
-
-**Purpose:** Wires `RecognizedTextService` to `AIMemoryIndexService` for chat recall — saves, lists, and deletes OCR text indexed from canvas images.
-
-**Returns:** `{ saveRecognition, listRecognitions, deleteRecognition, isLoading, error }`
-
-**Source:** `src/hooks/useRecognitionIndexing.ts`
 
 ---
 

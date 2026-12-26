@@ -120,6 +120,18 @@ describe('GitFsService.pullWithFastForward', () => {
     });
   });
 
+  it('tells a rejected sign-in apart from other failures', async () => {
+    const error =
+      "Call to function 'GitEngine.pull' has been rejected.\n→ Caused by: git error: server requires authentication that we do not support";
+    (GitEngine.pull as jest.Mock).mockRejectedValue(new Error(error));
+
+    await expect(GitFsService.pullWithFastForward({ repoPath: 'owner/repo', branch: 'main' })).resolves.toEqual({
+      ok: false,
+      reason: 'auth',
+      error,
+    });
+  });
+
   describe('with CRDT merge enabled', () => {
     const savedRepo = { id: 'repo-id', path: 'owner/repo', name: 'repo', branch: 'main', crdtMergeEnabled: true };
     const pullOpts = { repoPath: 'owner/repo', branch: 'main', repoId: 'repo-id' };

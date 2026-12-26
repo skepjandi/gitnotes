@@ -476,6 +476,8 @@
     "autoSyncFailedBody": "リポジトリから新しいバージョンを取得できませんでした。ノート一覧を下に引いて再試行してください。",
     "syncBlockedTitle": "同期するには変更をコミットしてください",
     "syncBlockedBody": "{{name}}のサーバーに新しいバージョンがありますが、この端末で変更したファイルがまだコミットされていません。Gitタブでコミットするか破棄してください。",
+    "signInRejectedTitle": "サインインが拒否されました",
+    "signInRejectedBody": "{{name}}のサーバーがサインインを受け付けませんでした。トークンの期限が切れたか、取り消された可能性があります。新しいバージョンを取得するには、設定でアカウントを接続し直してください。",
     "importStoppedTitle": "読み込みを中止しました",
     "importStoppedBody": "{{name}}を追加しました。ファイルは次の同期で届きます。",
     "addRepoFailedTitle": "エラー",

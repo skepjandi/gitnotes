@@ -18,6 +18,6 @@ export function useForegroundSyncAlert(): void {
     if (!failed || alertedFailureStreak.current) return;
 
     alertedFailureStreak.current = true;
-    showSyncFailedAlert(t, health.uncommittedRepo);
-  }, [health.status, health.uncommittedRepo, t]);
+    showSyncFailedAlert(t, health);
+  }, [health, t]);
 }

@@ -428,6 +428,9 @@ function looksLikeOutOfMemory(error: unknown): boolean {
   return /out of memory|allocation failed|Array buffer allocation failed|exceeded memory|heap/i.test(message);
 }
 
+/** libgit2 words for a missing, expired or revoked sign-in. */
+const SIGN_IN_REJECTED_PATTERN = /requires authentication|authentication (required|replays)|status code: 401/i;
+
 export class GitFsService {
   /**
    * Clone a repo into the per-app document directory. Defaults to depth=1
@@ -578,7 +581,7 @@ export class GitFsService {
    * UX is a separate, larger product surface.
    */
   static async pullWithFastForward(opts: FetchOpts): Promise<
-    { ok: true } | { ok: false; reason: 'uncommitted' | 'diverged' | 'timeout' | 'network' | 'unknown'; error?: string }
+    { ok: true } | { ok: false; reason: 'uncommitted' | 'diverged' | 'auth' | 'timeout' | 'network' | 'unknown'; error?: string }
   > {
     const info = parseRepoPath(opts.repoPath);
     if (!info) return { ok: false, reason: 'unknown', error: `Invalid repo path: ${opts.repoPath}` };
@@ -603,6 +606,9 @@ export class GitFsService {
         }
         if (/not.*fast.?forward|diverged|merge.?conflict|conflict/i.test(message)) {
           return { ok: false, reason: 'diverged', error: message };
+        }
+        if (SIGN_IN_REJECTED_PATTERN.test(message)) {
+          return { ok: false, reason: 'auth', error: message };
         }
         if (/timed?\s*-?out|etimedout/i.test(message)) {
           return { ok: false, reason: 'timeout', error: message };
@@ -632,6 +638,9 @@ export class GitFsService {
         /not.*fast.?forward/i.test(message)
       ) {
         return { ok: false, reason: 'diverged', error: message };
+      }
+      if (SIGN_IN_REJECTED_PATTERN.test(message)) {
+        return { ok: false, reason: 'auth', error: message };
       }
       if (/timed?\s*-?out|etimedout/i.test(message)) {
         return { ok: false, reason: 'timeout', error: message };

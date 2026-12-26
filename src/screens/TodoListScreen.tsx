@@ -419,7 +419,7 @@ export default function TodoListScreen() {
       // Do NOT acquire the gate cycle here: syncNow acquires it internally,
       // and a held cycle would deadlock its own acquisition.
       const result = await syncNow();
-      if (!result.ok && result.error !== 'already-running') showSyncFailedAlert(t, result.uncommittedRepo);
+      if (!result.ok && result.error !== 'already-running') showSyncFailedAlert(t, result);
     } finally {
       clearTimeout(safetyTimeout);
       isRefreshingRef.current = false;

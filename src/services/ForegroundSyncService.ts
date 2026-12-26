@@ -7,6 +7,7 @@ import { reconcileThoughtDumps } from './ai/thoughtDumpIndexing';
 import { GitSyncGate } from './git/GitSyncGate';
 import { __recordAndMaybePrompt } from './ReviewPromptService';
 import { UncommittedChangesError } from './git/UncommittedChangesError';
+import { SignInRejectedError } from './git/SignInRejectedError';
 
 /**
  * Foreground auto-pull driver: pulls every tracked repo when the app becomes
@@ -62,6 +63,8 @@ export interface ForegroundSyncHealth {
   consecutiveFailures: number;
   /** Repository whose uncommitted changes made the last pull fail. */
   uncommittedRepo?: string;
+  /** Repository whose server rejected the sign-in during the last pull. */
+  signInRejectedRepo?: string;
 }
 
 const INITIAL_HEALTH: ForegroundSyncHealth = {
@@ -164,6 +167,7 @@ async function runPull(reason: string): Promise<void> {
   const startedAt = Date.now();
   let success = false;
   let uncommittedRepo: string | undefined;
+  let signInRejectedRepo: string | undefined;
   const PULL_TIMEOUT_MS = 600_000;
   backgroundWork = (async () => {
     // ONE cycle acquisition spans the pull; the release lives with the work
@@ -201,6 +205,7 @@ async function runPull(reason: string): Promise<void> {
     });
   } catch (error) {
     if (error instanceof UncommittedChangesError) uncommittedRepo = error.repoPath;
+    if (error instanceof SignInRejectedError) signInRejectedRepo = error.repoPath;
     console.warn(`[ForegroundSync] pull (${reason}) failed after ${Date.now() - startedAt}ms:`, error);
   } finally {
     if (watchdog !== null) clearTimeout(watchdog);
@@ -209,7 +214,14 @@ async function runPull(reason: string): Promise<void> {
     lastRunAt = Date.now();
     if (success) {
       consecutiveFailures = 0;
-      health = { ...health, status: 'ok', lastCompletedAt: Date.now(), consecutiveFailures: 0, uncommittedRepo: undefined };
+      health = {
+        ...health,
+        status: 'ok',
+        lastCompletedAt: Date.now(),
+        consecutiveFailures: 0,
+        uncommittedRepo: undefined,
+        signInRejectedRepo: undefined,
+      };
       void __recordAndMaybePrompt('sync');
     } else {
       consecutiveFailures++;
@@ -220,6 +232,7 @@ async function runPull(reason: string): Promise<void> {
         lastFailedAt: Date.now(),
         consecutiveFailures,
         uncommittedRepo,
+        signInRejectedRepo,
       };
     }
     notify();

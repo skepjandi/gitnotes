@@ -894,6 +894,8 @@
     "autoSyncFailedBody": "Couldn't get new versions from your repository. Pull down on your notes to try again.",
     "syncBlockedTitle": "Commit your changes to sync",
     "syncBlockedBody": "{{name}} has new versions on the server, but files you changed here are not committed yet. Commit or discard them in the Git tab.",
+    "signInRejectedTitle": "Sign-in rejected",
+    "signInRejectedBody": "The server did not accept the sign-in for {{name}}. The token may have expired or been revoked. Connect the account again in Settings to get new versions.",
     "importStoppedTitle": "Import stopped",
     "importStoppedBody": "{{name}} was added. Its files arrive with the next sync.",
     "addRepoFailedTitle": "Error",

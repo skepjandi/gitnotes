@@ -81,6 +81,20 @@ describe('useForegroundSyncAlert', () => {
     expect(alert).toHaveBeenCalledWith('settings.syncBlockedTitle:', 'settings.syncBlockedBody:me/notes');
   });
 
+  it('asks to connect the account again when the server rejected the sign-in', () => {
+    health.mockReturnValue({
+      status: 'failed',
+      lastRunAt: 1,
+      lastCompletedAt: 0,
+      lastFailedAt: 100,
+      consecutiveFailures: 1,
+      signInRejectedRepo: 'me/notes',
+    });
+    renderHook(() => useForegroundSyncAlert());
+
+    expect(alert).toHaveBeenCalledWith('settings.signInRejectedTitle:', 'settings.signInRejectedBody:me/notes');
+  });
+
   it.each(['idle', 'syncing'] as const)('does not alert while sync is %s', (status) => {
     setHealth(status, 0);
     renderHook(() => useForegroundSyncAlert());

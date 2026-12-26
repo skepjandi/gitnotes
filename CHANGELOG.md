@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-26
+
+### fix(reminders): reminders no longer need AI
+
+**What:** The "Reminders" section in Settings only appeared once artificial intelligence was switched on, although reminders have nothing to do with it. It is there for every GitNotēs Pro user now.
+
 ## 2026-12-25
 
 ### fix(paywall): the Git button no longer covers a subscribe button

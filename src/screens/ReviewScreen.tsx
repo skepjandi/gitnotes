@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
   RefreshControl,
   ScrollView,
   Text,
@@ -254,7 +253,7 @@ export default function ReviewScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={[]}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
           testID="review.scroll"
           keyboardShouldPersistTaps="handled"

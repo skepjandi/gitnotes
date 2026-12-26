@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useNavigation } from '@react-navigation/native';
@@ -309,9 +309,9 @@ export function ChatConversation({ threadId, onBack, embedded = false }: ChatCon
       <View className="flex-1" style={{ flexDirection: 'row' }}>
         <KeyboardAvoidingView
           className="flex-1"
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior="padding"
           // It starts below the status bar, and the composer brings its own room for the home indicator.
-          keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top - insets.bottom + 8 : 0}
+          keyboardVerticalOffset={insets.top - insets.bottom + 8}
         >
           <View className="flex-1">
             {renderBody()}

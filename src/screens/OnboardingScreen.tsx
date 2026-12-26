@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   Linking,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
@@ -704,7 +703,7 @@ export default function OnboardingScreen({
     >
       <KeyboardAvoidingView
         className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
       >
         <View className="flex-row items-center justify-between px-5 pt-3" style={{ minHeight: 48 }}>
           <Button

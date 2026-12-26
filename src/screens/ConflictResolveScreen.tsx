@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   TextInput,
@@ -252,8 +251,7 @@ export default function ConflictResolveScreen() {
         <KeyboardAvoidingView
           className="flex-1"
           style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          keyboardVerticalOffset={0}
+          behavior="padding"
         >
           <ScrollView
             className="flex-1"

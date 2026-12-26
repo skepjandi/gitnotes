@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -247,20 +247,23 @@ export default function PublishSiteScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScreenHeader title={t('publishSite.title')} badge="PRO" onBack={safeBack} />
-      <FlatList
-        data={visibleNotes}
-        keyExtractor={(n) => n.id}
-        renderItem={renderNote}
-        ListHeaderComponent={header}
-        ListFooterComponent={footer}
-        ListEmptyComponent={
-          <Text className="text-center text-sm py-6" style={{ color: colors.textSecondary }}>
-            {t('publishSite.noNotes')}
-          </Text>
-        }
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: ACTION_BAR_HEIGHT + insets.bottom + 16 }}
-      />
+      <KeyboardAvoidingView behavior={Platform.OS === 'android' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <FlatList
+          data={visibleNotes}
+          keyExtractor={(n) => n.id}
+          renderItem={renderNote}
+          ListHeaderComponent={header}
+          ListFooterComponent={footer}
+          ListEmptyComponent={
+            <Text className="text-center text-sm py-6" style={{ color: colors.textSecondary }}>
+              {t('publishSite.noNotes')}
+            </Text>
+          }
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingBottom: ACTION_BAR_HEIGHT + insets.bottom + 16 }}
+          automaticallyAdjustKeyboardInsets
+        />
+      </KeyboardAvoidingView>
       <View
         className="absolute left-0 right-0 bottom-0 flex-row gap-3 px-4 pt-3"
         style={{ paddingBottom: insets.bottom + 12, backgroundColor: colors.surface, borderTopWidth: 0.5, borderTopColor: colors.border }}

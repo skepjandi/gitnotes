@@ -213,7 +213,7 @@ export default function AppNavigator({
   };
   const hasChatRepo = Boolean(chatRepoOwner && chatRepoName);
   const canUseChat = hasChatRepo || hasBridges;
-  // The form fills the screen without scrolling, so its controls could not be moved clear of the buttons.
+  // On these screens the buttons would sit on top of controls: days and times of a reminder, or "Subscribe".
   const coversForm = currentRouteName === 'AddReminder' || currentRouteName === 'Paywall';
   const Navigation = observeNavigationContainer ?? NavigationContainer;
 

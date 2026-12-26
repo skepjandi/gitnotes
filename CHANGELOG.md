@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(paywall): the Git button no longer covers a subscribe button
+
+**What:** The floating Git button sat on top of the yearly "Subscribe" button. Floating buttons are hidden on the GitNotēs Pro page now.
+
 ### fix(graph): the legend stays clear of the system bar
 
 **What:** In the graph view, the bar at the bottom of the screen ran through the legend. The legend now sits above it.

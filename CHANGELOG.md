@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-25
 
+### fix(graph): the legend stays clear of the system bar
+
+**What:** In the graph view, the bar at the bottom of the screen ran through the legend. The legend now sits above it.
+
 ### fix(android): text fields stay above the keyboard
 
 **What:** On Android, the keyboard covered the message field of the AI chat, so you could not see what you typed, and lower fields in conflict resolution, setup, code review, website export and the style editor.

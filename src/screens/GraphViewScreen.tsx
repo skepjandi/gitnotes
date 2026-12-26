@@ -19,6 +19,7 @@ import { parseWikiLinks } from '../utils/wikiLinksParser';
 import { RootStackParamList } from '../navigation/types';
 import { ScreenHeader, useScreenHeaderHeight } from '../components/ui';
 import { SafeAreaView } from '../components/ui/SafeAreaView';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SearchBar from '../components/SearchBar';
 import { draggedPosition, fitGraph, getGraphContentTopInset, getGraphViewportStyle, MAX_SCALE, MIN_SCALE } from './graphViewLayout';
 import { stripPreview } from '../utils/notePreview';
@@ -47,6 +48,7 @@ export default function GraphViewScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { notes } = useNotes();
   const { setViewMode } = useViewMode();
   const setChatRepo = useAIStore((s) => s.setChatRepo);
@@ -512,7 +514,7 @@ export default function GraphViewScreen() {
         )}
       </View>
 
-      <View className="flex-row items-center justify-center py-2 px-4 gap-3" style={{ backgroundColor: colors.surface }}>
+      <View className="flex-row items-center justify-center pt-2 px-4 gap-3" style={{ backgroundColor: colors.surface, paddingBottom: insets.bottom + 8 }}>
         <View className="flex-row items-center gap-1.5">
           <View className="w-2.5 h-2.5 rounded-[5px]" style={{ backgroundColor: colors.primary }} />
           <Text className="text-xs" style={{ color: colors.textSecondary }}>Notes</Text>

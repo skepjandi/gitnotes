@@ -18,6 +18,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 **What:** 69 source files that nothing in the app loaded any more are gone, together with their tests, six unused GitHub API methods and the `class-variance-authority` package. The app also stops recalculating a backlinks index that no screen displayed.
 
+### chore(deps): remove packages with known vulnerabilities
+
+**What:** Fixes all nine open security alerts. The Rust engine no longer includes the `rsa` crate, which it only pulled in to print key fingerprints; `domutils`, `css-select`, `minimatch` and the lint tools are updated, and `babel-jest` matches the installed Jest version again.
+
 ## 2026-12-25
 
 ### fix(paywall): the Git button no longer covers a subscribe button

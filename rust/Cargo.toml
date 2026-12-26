@@ -25,7 +25,7 @@ required-features = ["uniffi-cli"]
 
 [dependencies]
 git2 = { version = "0.21", features = ["vendored-libgit2", "vendored-openssl", "https", "ssh"] }
-ssh-key = { version = "0.6.7", features = ["crypto", "encryption"] }
+ssh-key = { version = "0.6.7", default-features = false, features = ["alloc", "ecdsa"] }
 osshkeys = "0.7.0"
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"

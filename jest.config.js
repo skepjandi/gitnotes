@@ -31,7 +31,7 @@ module.exports = {
     '<rootDir>/../.worktrees/',
   ],
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|@react-navigation|expo|expo-[^/]+|@expo|react-native-reanimated|@shopify|nativewind|react-native-css|@rn-primitives|class-variance-authority|tailwind-merge|tailwindcss-animate|marked)/)',
+    'node_modules/(?!(react-native|@react-native|@react-navigation|expo|expo-[^/]+|@expo|react-native-reanimated|@shopify|nativewind|react-native-css|@rn-primitives|tailwind-merge|tailwindcss-animate|marked)/)',
   ],
   collectCoverage: true,
   coveragePathIgnorePatterns: [

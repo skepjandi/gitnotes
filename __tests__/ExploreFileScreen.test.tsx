@@ -893,5 +893,31 @@ describe('ExploreFileScreen', () => {
 
       expect(mockScrollTo).toHaveBeenCalledWith({ y: 1624 - 12 + 24 - 400, animated: true });
     });
+
+    it('does not scroll when tapping visible text in a long file', async () => {
+      const paragraph = 'lorem ipsum dolor sit amet '.repeat(12);
+      const longText = [...Array(40).fill(paragraph), ...Array(250).fill('- item')].join('\n');
+      mockFileText.mockResolvedValue(longText);
+      const { editor, UNSAFE_getAllByType } = await openEditor();
+      const editorScroll = UNSAFE_getAllByType('ScrollView' as never).find(
+        (node) => node.props.keyboardDismissMode === 'interactive',
+      )!;
+      await act(async () => {
+        fireEvent(editor, 'layout', { nativeEvent: { layout: { width: 360, height: 12000 } } });
+        fireEvent(editor, 'contentSizeChange', { nativeEvent: { contentSize: { width: 360, height: 12000 } } });
+        fireEvent(editorScroll, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 700 } } });
+        fireEvent(editorScroll, 'scroll', { nativeEvent: { contentOffset: { x: 0, y: 2000 } } });
+      });
+      mockScrollTo.mockClear();
+
+      const caret = longText.indexOf('- item') + 700;
+      await act(async () => {
+        fireEvent(editor, 'touchStart', { nativeEvent: { locationY: 2300 } });
+        fireEvent(editor, 'touchEnd', { nativeEvent: { locationY: 2300 } });
+        fireEvent(editor, 'selectionChange', { nativeEvent: { selection: { start: caret, end: caret } } });
+      });
+
+      expect(mockScrollTo).not.toHaveBeenCalled();
+    });
   });
 });

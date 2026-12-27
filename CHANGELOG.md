@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-27
+
+### fix(editor): the text no longer jumps away when you place the cursor or use the formatting toolbar
+
+**What:** In long notes, tapping into the text or formatting a selected word could scroll the editor to a different paragraph. The editor guessed how far down the cursor was from the length of the text, and in a long note that guess could be off by a whole screen. It now uses the place you touched. The same fix applies to the file editor in the Git tab. Formatting also keeps the word selected, so you can tap bold and then italic, and with nothing selected the cursor lands between the markers.
+
 ## 2026-12-26
 
 ### fix(reminders): reminders no longer need AI

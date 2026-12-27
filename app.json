@@ -2,7 +2,7 @@
   "expo": {
     "name": "GitNotēs",
     "slug": "gitnotes",
-    "version": "1.9.3",
+    "version": "1.9.4",
     "orientation": "default",
     "icon": "./assets/generated/icon.png",
     "userInterfaceStyle": "automatic",

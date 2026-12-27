@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-27
 
+### chore(release): bump app version to 1.9.4
+
+**What:** Updated the package and Expo app versions to 1.9.4. Includes the fix for text jumping away in the note editor ([#1981](https://github.com/skepjandi/gitnotes/pull/1981)) and everything merged since 1.9.3.
+
 ### fix(editor): the text no longer jumps away when you place the cursor or use the formatting toolbar
 
 **What:** In long notes, tapping into the text or formatting a selected word could scroll the editor to a different paragraph. The editor guessed how far down the cursor was from the length of the text, and in a long note that guess could be off by a whole screen. It now uses the place you touched. The same fix applies to the file editor in the Git tab. On Android, the first tap could also throw you to the end of the note, and formatting could scroll away while the text was being redrawn; both are fixed. Formatting also keeps the word selected, so you can tap bold and then italic, and with nothing selected the cursor lands between the markers.

@@ -24,20 +24,16 @@ jest.mock('../../../src/services/git/engine/GitEngine', () => ({
   statuses: jest.fn(),
   commit: jest.fn(),
   pushWithIntegrate: jest.fn(),
-  repoInfo: jest.fn(),
 }));
 
 jest.mock('../../../src/services/git/GitFsService', () => ({
-  GitFsService: { workingTreeUri: jest.fn(), getCommitOid: jest.fn() },
+  GitFsService: { workingTreeUri: jest.fn() },
 }));
 
 jest.mock('../../../src/services/git/GitSyncGate', () => ({
   GitSyncGate: {
-    capturePreflight: jest.fn(),
     markPushActive: jest.fn(),
-    verifyPostflight: jest.fn(),
     clearPushActive: jest.fn(),
-    clearPreflight: jest.fn(),
     releasePushMarker: jest.fn(),
   },
 }));
@@ -61,8 +57,6 @@ describe('pushAll', () => {
     const status = GitEngine.status as jest.MockedFunction<typeof GitEngine.status>;
     const pushWithIntegrate = GitEngine.pushWithIntegrate as jest.MockedFunction<typeof GitEngine.pushWithIntegrate>;
     const workingTreeUri = GitFsService.workingTreeUri as jest.MockedFunction<typeof GitFsService.workingTreeUri>;
-    const capturePreflight = GitSyncGate.capturePreflight as jest.MockedFunction<typeof GitSyncGate.capturePreflight>;
-    const verifyPostflight = GitSyncGate.verifyPostflight as jest.MockedFunction<typeof GitSyncGate.verifyPostflight>;
 
     status.mockResolvedValue({
       branch: 'master',
@@ -72,13 +66,6 @@ describe('pushAll', () => {
       behind: 0,
     });
     workingTreeUri.mockReturnValue('file:///repo');
-    capturePreflight.mockResolvedValue({
-      repoId: 'repo-1',
-      repoPath: 'file:///repo',
-      activeBranch: 'master',
-      headOid: 'head-1',
-    });
-    verifyPostflight.mockResolvedValue({ ok: true });
     pushWithIntegrate.mockResolvedValue({
       ok: true,
       pushed: 1,
@@ -92,58 +79,39 @@ describe('pushAll', () => {
 
     expect(pushWithIntegrate).toHaveBeenCalledWith('file:///repo', 'origin', 'repo-1');
     expect(result.ok).toBe(true);
+    expect(gitOperationRegistry.succeed).toHaveBeenCalledWith('push-op');
+    expect(gitOperationRegistry.fail).not.toHaveBeenCalled();
+    expect(syncNow).not.toHaveBeenCalled();
   });
 
-  it('fails the registry operation when postflight verification rejects the push', async () => {
+  it('reports a push the server did not accept', async () => {
     const status = GitEngine.status as jest.MockedFunction<typeof GitEngine.status>;
     const pushWithIntegrate = GitEngine.pushWithIntegrate as jest.MockedFunction<typeof GitEngine.pushWithIntegrate>;
     const workingTreeUri = GitFsService.workingTreeUri as jest.MockedFunction<typeof GitFsService.workingTreeUri>;
-    const capturePreflight = GitSyncGate.capturePreflight as jest.MockedFunction<typeof GitSyncGate.capturePreflight>;
-    const verifyPostflight = GitSyncGate.verifyPostflight as jest.MockedFunction<typeof GitSyncGate.verifyPostflight>;
 
     status.mockResolvedValue({ branch: 'master', branches: [], currentBranch: 'master', ahead: 0, behind: 0 });
     workingTreeUri.mockReturnValue('file:///repo');
-    capturePreflight.mockResolvedValue({
-      repoId: 'repo-1',
-      repoPath: 'file:///repo',
-      activeBranch: 'master',
-      headOid: 'head-1',
-    });
-    verifyPostflight.mockResolvedValue({ ok: false, reason: 'head-changed' });
     pushWithIntegrate.mockResolvedValue({
       ok: true,
-      pushed: 1,
+      pushed: 0,
       integrated: false,
-      kind: 'Direct',
+      kind: 'None',
       conflicts: [],
-      message: 'pushed refs/heads/master to origin/master',
+      message: 'integration was skipped',
     });
 
     const result = await pushAll([{ id: 'repo-1', path: 'owner/repo', name: 'repo' } as GitRepository]);
 
-    expect(result.ok).toBe(false);
-    expect(gitOperationRegistry.fail).toHaveBeenCalledWith('push-op', 'Branch state changed during push (head-changed)');
+    expect(result).toMatchObject({ ok: false, failures: [{ error: 'integration was skipped' }] });
   });
 });
 
 describe('pushAll when the remote had new commits', () => {
   const repo = { id: 'repo-1', path: 'owner/repo', name: 'repo' } as GitRepository;
-  const { GitSyncGate: RealGate } = jest.requireActual<typeof import('../../../src/services/git/GitSyncGate')>(
-    '../../../src/services/git/GitSyncGate',
-  );
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(GitFsService.workingTreeUri).mockReturnValue('file:///repo');
-    jest.mocked(GitSyncGate.capturePreflight).mockResolvedValue({
-      repoId: 'repo-1',
-      repoPath: 'file:///repo',
-      activeBranch: 'main',
-      headOid: 'before',
-    });
-    jest.mocked(GitEngine.repoInfo).mockResolvedValue({ currentBranch: 'main' } as never);
-    jest.mocked(GitFsService.getCommitOid).mockResolvedValue('after');
-    jest.mocked(GitSyncGate.verifyPostflight).mockImplementation((...args) => RealGate.verifyPostflight(...args));
   });
 
   const push = (fields: object) =>
@@ -162,12 +130,6 @@ describe('pushAll when the remote had new commits', () => {
     push({ kind: 'FastForward', integrated: true, pushed: 0 });
     await expect(pushAll([repo])).resolves.toMatchObject({ ok: true });
     expect(syncNow).toHaveBeenCalled();
-  });
-
-  it('still notices a commit made elsewhere during a plain push', async () => {
-    push({ kind: 'Direct', integrated: false });
-    await expect(pushAll([repo])).resolves.toMatchObject({ ok: false });
-    expect(syncNow).not.toHaveBeenCalled();
   });
 });
 

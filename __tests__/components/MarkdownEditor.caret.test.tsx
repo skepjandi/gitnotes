@@ -193,3 +193,25 @@ describe('MarkdownEditor toolbar formatting', () => {
     expect(setupFormat('one\n# two', 5)(heading)).toEqual({ value: 'one\ntwo', selection: [4, 4] });
   });
 });
+
+describe('MarkdownEditor delayed replacement', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('waits as long as asked, then formats what is there by then, in order', () => {
+    const editor = React.createRef<MarkdownEditorHandle>();
+    render(<MarkdownEditor ref={editor} content="a word b" onContentChange={jest.fn()} onBeforeReplaceText={() => 100} inputTestID="input" showToolbar={false} />);
+    const input = screen.getByTestId('input');
+    fireEvent(input, 'selectionChange', selection(2, 6));
+    act(() => {
+      editor.current!.applyFormat({ type: 'wrap', before: '**', after: '**' });
+      editor.current!.applyFormat({ type: 'wrap', before: '*', after: '*' });
+    });
+    expect(screen.getByTestId('input').props.value).toBe('a word b');
+
+    fireEvent.changeText(input, '- a word b');
+    fireEvent(input, 'selectionChange', selection(4, 8));
+    act(() => { jest.advanceTimersByTime(100); });
+    expect(screen.getByTestId('input').props.value).toBe('- a ***word*** b');
+  });
+});

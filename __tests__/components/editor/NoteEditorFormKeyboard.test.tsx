@@ -19,12 +19,12 @@ jest.mock('@/utils/noteTagSupport', () => ({ canPersistNoteTags: () => false }))
 jest.mock('@/components/editor/editorShared', () => ({ FORMAT_OPTIONS: [] }));
 
 let reportCaret: (bottom: number) => void = () => undefined;
-let beforeReplaceText: () => void = () => undefined;
+let beforeReplaceText: () => number = () => 0;
 jest.mock('@/components/MarkdownEditor', () => {
   const { View } = jest.requireActual('react-native');
   return {
     __esModule: true,
-    default: ({ onCaretBottomChange, onBeforeReplaceText }: { onCaretBottomChange: (bottom: number) => void; onBeforeReplaceText: () => void }) => {
+    default: ({ onCaretBottomChange, onBeforeReplaceText }: { onCaretBottomChange: (bottom: number) => void; onBeforeReplaceText: () => number }) => {
       reportCaret = onCaretBottomChange;
       beforeReplaceText = onBeforeReplaceText;
       return <View testID="body" />;
@@ -167,11 +167,47 @@ describe('NoteEditorForm native scroll while text is replaced', () => {
 
   it('stays off when another replacement follows', () => {
     const utils = renderForm();
-    act(() => beforeReplaceText());
+    act(() => { beforeReplaceText(); });
     act(() => { jest.advanceTimersByTime(900); });
-    act(() => beforeReplaceText());
+    act(() => { beforeReplaceText(); });
     act(() => { jest.advanceTimersByTime(900); });
     expect(scrollsToCaret(utils)).toBe(false);
+  });
+});
+
+describe('NoteEditorForm wait before replacing text', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => {
+    jest.useRealTimers();
+    RN.Platform.OS = originalOS;
+  });
+
+  const waitNow = () => {
+    let wait = -1;
+    act(() => { wait = beforeReplaceText(); });
+    return wait;
+  };
+
+  it('is needed on Android when nothing was touched first, as with a screen reader', () => {
+    RN.Platform.OS = 'android';
+    renderForm();
+    expect(waitNow()).toBeGreaterThan(0);
+    act(() => { jest.advanceTimersByTime(5000); });
+    expect(waitNow()).toBeGreaterThan(0);
+  });
+
+  it('is not needed once a toolbar touch has had time to take effect', () => {
+    RN.Platform.OS = 'android';
+    renderForm();
+    fireEvent(screen.getByTestId('note-editor-form.toolbar.sticky'), 'touchStart');
+    act(() => { jest.advanceTimersByTime(150); });
+    expect(waitNow()).toBe(0);
+  });
+
+  it('is never needed on iOS', () => {
+    RN.Platform.OS = 'ios';
+    renderForm();
+    expect(waitNow()).toBe(0);
   });
 });
 

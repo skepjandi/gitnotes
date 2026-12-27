@@ -112,8 +112,11 @@ interface MarkdownEditorProps {
    * caret line so a parent scroller can keep it above the keyboard / toolbar.
    */
   onCaretBottomChange?: (caretBottom: number) => void;
-  /** Called before the editor itself replaces the text, and already when undo or redo is touched. */
-  onBeforeReplaceText?: () => void;
+  /**
+   * Called before the editor itself replaces the text, and already when undo or
+   * redo is touched. Returns how long (ms) the replacement has to wait.
+   */
+  onBeforeReplaceText?: () => number;
 }
 
 /**
@@ -262,23 +265,23 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
     setSelection({ start: found[safeIndex].start, end: found[safeIndex].end });
   }, [currentMatchIndex, isSearching, searchQuery, text]);
 
-  const handleUndo = useCallback(() => {
-    onBeforeReplaceText?.();
-    undo();
-  }, [onBeforeReplaceText, undo]);
+  const replaceText = useCallback((replace: () => void) => {
+    const wait = onBeforeReplaceText?.() ?? 0;
+    if (wait > 0) setTimeout(replace, wait);
+    else replace();
+  }, [onBeforeReplaceText]);
 
-  const handleRedo = useCallback(() => {
-    onBeforeReplaceText?.();
-    redo();
-  }, [onBeforeReplaceText, redo]);
+  const handleUndo = useCallback(() => replaceText(undo), [replaceText, undo]);
 
-  const handleFormat = useCallback((action: FormatAction) => {
+  const handleRedo = useCallback(() => replaceText(redo), [replaceText, redo]);
+
+  const handleFormat = useCallback((action: FormatAction) => replaceText(() => {
     const result = applyFormatAction(textRef.current, selectionRef.current, action);
+    textRef.current = result.text;
     selectionRef.current = result.selection;
     pendingSelectionRef.current = result.selection;
-    onBeforeReplaceText?.();
     setText(result.text);
-  }, [onBeforeReplaceText, selectionRef, setText]);
+  }), [replaceText, selectionRef, setText]);
 
   handleFormatRef.current = handleFormat;
 

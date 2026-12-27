@@ -226,14 +226,21 @@ export function NoteEditorForm({
   }, [revealCaret]);
 
   // When the editor replaces its text, Android scrolls to a wrong caret position
-  // while the new text is still being laid out. Switching that off takes a frame
-  // to reach the native view, so it already starts when a toolbar is touched.
+  // while the new text is still being laid out. Switching that off takes a moment
+  // to reach the native view, so it already starts when a toolbar is touched. A
+  // screen reader activates buttons without a touch; the replacement then waits.
   const [holdsScroll, setHoldsScroll] = useState(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const heldSince = useRef<number | null>(null);
   const holdScroll = useCallback(() => {
+    heldSince.current ??= Date.now();
     setHoldsScroll(true);
     clearTimeout(holdTimer.current);
-    holdTimer.current = setTimeout(() => setHoldsScroll(false), REPLACE_TEXT_SETTLE_MS);
+    holdTimer.current = setTimeout(() => {
+      heldSince.current = null;
+      setHoldsScroll(false);
+    }, REPLACE_TEXT_SETTLE_MS);
+    return Platform.OS === 'android' ? Math.max(0, heldSince.current + HOLD_REACHES_NATIVE_MS - Date.now()) : 0;
   }, []);
   useEffect(() => () => clearTimeout(holdTimer.current), []);
 
@@ -309,6 +316,7 @@ export function NoteEditorForm({
 // Extra space kept below the caret line when auto-scrolling.
 const CARET_BOTTOM_MARGIN = 24;
 const REPLACE_TEXT_SETTLE_MS = 1000;
+const HOLD_REACHES_NATIVE_MS = 100;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },

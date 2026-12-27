@@ -314,7 +314,7 @@ export function BridgeSetupGuide({ visible, onClose, onTryDemo, demoBusy }: Brid
         <View style={{ gap: spacing[3] }}>
           {ROUTES.map((route) => (
             <View key={route.id} testID={`bridge-guide.route.${route.id}`} style={{ flexDirection: 'row', gap: spacing[3] }}>
-              <Ionicons name={route.icon} size={18} color={colors.textSecondary} style={{ marginTop: 1 }} />
+              <Ionicons name={route.icon} size={18} color={colors.textSecondary} />
               <View style={{ flex: 1 }}>
                 <Text style={{ ...CHAT_TYPE.status, color: colors.text, fontWeight: '600' }}>
                   {t(`agents.guide.routes.${route.id}.name`)}

@@ -6,6 +6,8 @@ import { create } from 'zustand';
 
 import { useTokens } from '../../contexts/ThemeContext';
 
+const ICON_SIZE = 20;
+
 export interface ToastMessage {
   action: 'success' | 'error';
   title: string;
@@ -59,11 +61,13 @@ export function ToastHost() {
       >
         <Ionicons
           name={isError ? 'alert-circle' : 'checkmark-circle'}
-          size={20}
+          size={ICON_SIZE}
           color={isError ? colors.error : colors.success}
         />
         <View style={styles.text}>
-          <Text style={{ color: colors.text, fontSize: type.sm, fontWeight: '600' }}>{toast.title}</Text>
+          <View style={styles.title}>
+            <Text style={{ color: colors.text, fontSize: type.sm, fontWeight: '600' }}>{toast.title}</Text>
+          </View>
           {toast.description ? (
             <Text style={{ color: colors.textSecondary, fontSize: type.xs, marginTop: 2 }} numberOfLines={4}>
               {toast.description}
@@ -89,4 +93,5 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   text: { flex: 1 },
+  title: { minHeight: ICON_SIZE, justifyContent: 'center' },
 });

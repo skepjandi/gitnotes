@@ -63,7 +63,7 @@ export function EverydayIntro() {
       <View className="mt-7 gap-4">
         {INTRO_POINTS.map((point) => (
           <View key={point.key} className="flex-row items-start gap-3">
-            <View className="items-center justify-center" style={{ width: 24, height: 24, marginTop: 2 }}>
+            <View className="items-center justify-center" style={{ width: 24, height: 20 }}>
               <Ionicons name={point.icon} size={20} color={colors.textSecondary} />
             </View>
             <View style={{ flex: 1 }}>

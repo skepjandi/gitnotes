@@ -181,7 +181,7 @@ export default function PaywallScreen() {
           style={{ backgroundColor: colors.accent + '14', borderColor: colors.accent + '44' }}
           testID="paywall.byok-note"
         >
-          <Ionicons name="key" size={22} color={colors.accent} />
+          <Ionicons name="key" size={20} color={colors.accent} />
           <View className="flex-1">
             <Text className="text-sm font-semibold" style={{ color: colors.text }}>
               {t('paywall.byok.title')}
@@ -194,7 +194,7 @@ export default function PaywallScreen() {
 
         {error ? (
           <View className="mt-6 rounded-xl border p-4 flex-row items-start gap-3" style={{ backgroundColor: colors.error + '14', borderColor: colors.error + '44' }} testID="paywall.error">
-            <Ionicons name="alert-circle" size={22} color={colors.error} />
+            <Ionicons name="alert-circle" size={20} color={colors.error} />
             <View className="flex-1">
               <Text className="text-sm font-semibold" style={{ color: colors.error }}>
                 {t('paywall.purchaseError')}

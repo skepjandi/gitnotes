@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-28
+
+### fix(ui): icons line up with the text beside them
+
+**What:** The title in the message at the top of the screen (for example "Everything is uploaded") sat slightly higher than its icon. The same kind of offset is fixed in the issue and pull request lists, the chat list, the agent setup guide, the welcome screen and the Pro screen.
+
 ## 2026-12-27
 
 ### chore(release): bump app version to 1.9.5

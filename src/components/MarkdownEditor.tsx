@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 const EDITOR_PADDING = 16;
 const EDITOR_FONT_SIZE = 16;
 const EDITOR_LINE_HEIGHT = 24;
+const EDITOR_MIN_HEIGHT = 300;
 
 function lineRange(text: string, pos: number): { lineStart: number; lineEnd: number } {
   let lineStart = pos;
@@ -111,6 +112,8 @@ interface MarkdownEditorProps {
    * caret line so a parent scroller can keep it above the keyboard / toolbar.
    */
   onCaretBottomChange?: (caretBottom: number) => void;
+  /** Called before the editor itself replaces the text, and already when undo or redo is touched. */
+  onBeforeReplaceText?: () => void;
 }
 
 /**
@@ -130,7 +133,7 @@ export interface MarkdownEditorHandle {
   applyFormat: (action: FormatAction) => void;
 }
 
-const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(function MarkdownEditor({ content, onContentChange, placeholder = 'Start writing...', inputTestID, showToolbar = true, format, autoOpenSearch = false, onCaretBottomChange }, ref) {
+const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(function MarkdownEditor({ content, onContentChange, placeholder = 'Start writing...', inputTestID, showToolbar = true, format, autoOpenSearch = false, onCaretBottomChange, onBeforeReplaceText }, ref) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const inputRef = useRef<TextInput>(null);
@@ -171,10 +174,11 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
     if (content !== prevPropContentRef.current && content !== previousTextRef.current) {
       previousTextRef.current = content;
       prevPropContentRef.current = content;
+      onBeforeReplaceText?.();
       reset(content);
     }
     prevPropContentRef.current = content;
-  }, [content, reset]);
+  }, [content, onBeforeReplaceText, reset]);
 
   const handleCaretBottomChange = useCallback((bottom: number) => {
     onCaretBottomChange?.(inputTopRef.current + bottom);
@@ -185,6 +189,7 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
     fontSize: EDITOR_FONT_SIZE,
     lineHeight: EDITOR_LINE_HEIGHT,
     padding: EDITOR_PADDING,
+    minHeight: EDITOR_MIN_HEIGHT,
     onCaretBottomChange: handleCaretBottomChange,
   });
 
@@ -258,19 +263,22 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
   }, [currentMatchIndex, isSearching, searchQuery, text]);
 
   const handleUndo = useCallback(() => {
+    onBeforeReplaceText?.();
     undo();
-  }, [undo]);
+  }, [onBeforeReplaceText, undo]);
 
   const handleRedo = useCallback(() => {
+    onBeforeReplaceText?.();
     redo();
-  }, [redo]);
+  }, [onBeforeReplaceText, redo]);
 
   const handleFormat = useCallback((action: FormatAction) => {
     const result = applyFormatAction(textRef.current, selectionRef.current, action);
     selectionRef.current = result.selection;
     pendingSelectionRef.current = result.selection;
+    onBeforeReplaceText?.();
     setText(result.text);
-  }, [selectionRef, setText]);
+  }, [onBeforeReplaceText, selectionRef, setText]);
 
   handleFormatRef.current = handleFormat;
 
@@ -281,7 +289,7 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
           <Ionicons name={isSearching ? 'search' : 'search-outline'} size={20} color={isSearching ? colors.primary ?? colors.text : colors.textSecondary} />
         </TouchableOpacity>
 
-        <View style={styles.headerActions}>
+        <View style={styles.headerActions} onTouchStart={onBeforeReplaceText}>
           <TouchableOpacity
             testID="hardwrap-toggle"
             onPress={toggleHardWrap}
@@ -381,7 +389,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     padding: 16,
     lineHeight: 24,
-    minHeight: 300,
+    minHeight: EDITOR_MIN_HEIGHT,
     flex: 1,
   },
 });

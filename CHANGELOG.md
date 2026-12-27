@@ -12,7 +12,7 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ### fix(editor): the text no longer jumps away when you place the cursor or use the formatting toolbar
 
-**What:** In long notes, tapping into the text or formatting a selected word could scroll the editor to a different paragraph. The editor guessed how far down the cursor was from the length of the text, and in a long note that guess could be off by a whole screen. It now uses the place you touched. The same fix applies to the file editor in the Git tab. Formatting also keeps the word selected, so you can tap bold and then italic, and with nothing selected the cursor lands between the markers.
+**What:** In long notes, tapping into the text or formatting a selected word could scroll the editor to a different paragraph. The editor guessed how far down the cursor was from the length of the text, and in a long note that guess could be off by a whole screen. It now uses the place you touched. The same fix applies to the file editor in the Git tab. On Android, the first tap could also throw you to the end of the note, and formatting could scroll away while the text was being redrawn; both are fixed. Formatting also keeps the word selected, so you can tap bold and then italic, and with nothing selected the cursor lands between the markers.
 
 ## 2026-12-26
 

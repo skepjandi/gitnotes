@@ -67,6 +67,8 @@ describe('MarkdownEditor in a long note', () => {
   const touch = (locationY: number) => ({ nativeEvent: { locationY } });
   const caretAt = longNote.indexOf('- item 100') + 3;
 
+  const inputLayout = (height: number) => ({ nativeEvent: { layout: { x: 0, y: 0, width: 360, height } } });
+
   function setupLongNote() {
     const onCaret = jest.fn();
     const setSelection = jest.fn();
@@ -76,8 +78,9 @@ describe('MarkdownEditor in a long note', () => {
       { createNodeMock: (element) => (element.type === 'TextInput' ? { setSelection } : null) },
     );
     const input = screen.getByTestId('input');
-    fireEvent(input, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 360, height: CONTENT_HEIGHT } } });
-    fireEvent(input, 'contentSizeChange', contentSize(CONTENT_HEIGHT));
+    fireEvent(input, 'layout', inputLayout(CONTENT_HEIGHT));
+    // iOS reports a guessed height for long text until the first edit.
+    fireEvent(input, 'contentSizeChange', contentSize(CONTENT_HEIGHT - 608));
     return { input, onCaret, setSelection, editor };
   }
 
@@ -114,6 +117,7 @@ describe('MarkdownEditor in a long note', () => {
     const typed = '\n'.repeat(30);
     fireEvent.changeText(input, longNote.slice(0, caretAt) + typed + longNote.slice(caretAt));
     fireEvent(input, 'selectionChange', selection(caretAt + typed.length));
+    fireEvent(input, 'layout', inputLayout(CONTENT_HEIGHT + 30 * LINE));
     fireEvent(input, 'contentSizeChange', contentSize(CONTENT_HEIGHT + 30 * LINE));
     expect(lastBottom(onCaret)).toBeCloseTo(before + 30 * LINE, 5);
   });

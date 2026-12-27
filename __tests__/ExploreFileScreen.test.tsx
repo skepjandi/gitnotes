@@ -878,7 +878,7 @@ describe('ExploreFileScreen', () => {
       )!;
 
       await act(async () => {
-        fireEvent(editor, 'layout', { nativeEvent: { layout: { width: 360, height: 1600 } } });
+        fireEvent(editor, 'layout', { nativeEvent: { layout: { width: 360, height: 1624 } } });
         fireEvent(editor, 'contentSizeChange', { nativeEvent: { contentSize: { width: 360, height: 1624 } } });
         fireEvent(editor, 'selectionChange', {
           nativeEvent: { selection: { start: longText.length, end: longText.length } },

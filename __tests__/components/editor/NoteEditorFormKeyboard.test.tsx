@@ -19,12 +19,14 @@ jest.mock('@/utils/noteTagSupport', () => ({ canPersistNoteTags: () => false }))
 jest.mock('@/components/editor/editorShared', () => ({ FORMAT_OPTIONS: [] }));
 
 let reportCaret: (bottom: number) => void = () => undefined;
+let beforeReplaceText: () => void = () => undefined;
 jest.mock('@/components/MarkdownEditor', () => {
   const { View } = jest.requireActual('react-native');
   return {
     __esModule: true,
-    default: ({ onCaretBottomChange }: { onCaretBottomChange: (bottom: number) => void }) => {
+    default: ({ onCaretBottomChange, onBeforeReplaceText }: { onCaretBottomChange: (bottom: number) => void; onBeforeReplaceText: () => void }) => {
       reportCaret = onCaretBottomChange;
+      beforeReplaceText = onBeforeReplaceText;
       return <View testID="body" />;
     },
   };
@@ -142,6 +144,34 @@ describe('NoteEditorForm caret visibility', () => {
     layout(scroll, 600);
 
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('NoteEditorForm native scroll while text is replaced', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const scrollsToCaret = (utils: ReturnType<typeof renderForm>) =>
+    utils.UNSAFE_getByType(MockScrollView).props.scrollsChildToFocus;
+
+  it('is off from the moment the toolbar is touched until the new text has settled', () => {
+    const utils = renderForm();
+    expect(scrollsToCaret(utils)).toBe(true);
+
+    fireEvent(screen.getByTestId('note-editor-form.toolbar.sticky'), 'touchStart');
+    expect(scrollsToCaret(utils)).toBe(false);
+
+    act(() => { jest.advanceTimersByTime(5000); });
+    expect(scrollsToCaret(utils)).toBe(true);
+  });
+
+  it('stays off when another replacement follows', () => {
+    const utils = renderForm();
+    act(() => beforeReplaceText());
+    act(() => { jest.advanceTimersByTime(900); });
+    act(() => beforeReplaceText());
+    act(() => { jest.advanceTimersByTime(900); });
+    expect(scrollsToCaret(utils)).toBe(false);
   });
 });
 

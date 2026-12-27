@@ -12,6 +12,8 @@ interface CaretTrackerOptions {
   fontSize: number;
   lineHeight: number;
   padding: number;
+  /** The input's `minHeight`, below which it can be taller than its text. */
+  minHeight?: number;
   /** Receives the caret line's bottom edge in px, relative to the input's top. */
   onCaretBottomChange: (bottom: number) => void;
 }
@@ -21,11 +23,12 @@ interface CaretTrackerOptions {
  * A caret placed by touch is where the finger is; anything else is estimated
  * from the last touched position.
  */
-export function useCaretTracker({ text, fontSize, lineHeight, padding, onCaretBottomChange }: CaretTrackerOptions) {
+export function useCaretTracker({ text, fontSize, lineHeight, padding, minHeight = 0, onCaretBottomChange }: CaretTrackerOptions) {
   const textRef = useRef(text);
   textRef.current = text;
   const selectionRef = useRef<Selection>({ start: 0, end: 0 });
-  const contentHeight = useRef(0);
+  const layoutHeight = useRef(0);
+  const reportedHeight = useRef(0);
   const width = useRef(0);
   const anchor = useRef<CaretAnchor | null>(null);
   const touch = useRef<{ y: number; validUntil: number } | null>(null);
@@ -34,13 +37,15 @@ export function useCaretTracker({ text, fontSize, lineHeight, padding, onCaretBo
     (caret: number) => ({
       text: textRef.current,
       caret,
-      contentHeight: contentHeight.current,
+      // iOS first reports a guessed content height for long text, hundreds of px
+      // off until the first edit. The layout height is always measured.
+      contentHeight: layoutHeight.current > minHeight ? layoutHeight.current : reportedHeight.current,
       width: width.current,
       fontSize,
       lineHeight,
       padding,
     }),
-    [fontSize, lineHeight, padding],
+    [fontSize, lineHeight, minHeight, padding],
   );
 
   const reportCaret = useCallback(() => {
@@ -69,9 +74,11 @@ export function useCaretTracker({ text, fontSize, lineHeight, padding, onCaretBo
       onLayout: (event: LayoutChangeEvent) => {
         if (event.nativeEvent.layout.width !== width.current) anchor.current = null;
         width.current = event.nativeEvent.layout.width;
+        layoutHeight.current = event.nativeEvent.layout.height;
+        reportCaret();
       },
       onContentSizeChange: (event: TextInputContentSizeChangeEvent) => {
-        contentHeight.current = event.nativeEvent.contentSize.height;
+        reportedHeight.current = event.nativeEvent.contentSize.height;
         reportCaret();
       },
       onSelectionChange: (event: TextInputSelectionChangeEvent) => {

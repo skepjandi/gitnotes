@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -225,6 +225,18 @@ export function NoteEditorForm({
     revealCaret(false);
   }, [revealCaret]);
 
+  // When the editor replaces its text, Android scrolls to a wrong caret position
+  // while the new text is still being laid out. Switching that off takes a frame
+  // to reach the native view, so it already starts when a toolbar is touched.
+  const [holdsScroll, setHoldsScroll] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const holdScroll = useCallback(() => {
+    setHoldsScroll(true);
+    clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => setHoldsScroll(false), REPLACE_TEXT_SETTLE_MS);
+  }, []);
+  useEffect(() => () => clearTimeout(holdTimer.current), []);
+
   const focusBody = useCallback(() => bodyRef.current?.focus(), []);
 
   return (
@@ -232,6 +244,7 @@ export function NoteEditorForm({
     <ScrollView
       ref={scrollRef}
       style={styles.scrollView}
+      scrollsChildToFocus={!holdsScroll}
       scrollEventThrottle={16}
       onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
       onLayout={(e) => {
@@ -274,6 +287,7 @@ export function NoteEditorForm({
         format={noteFormat}
         autoOpenSearch={autoOpenSearch}
         onCaretBottomChange={handleCaretBottomChange}
+        onBeforeReplaceText={holdScroll}
       />
       </View>
     </ScrollView>
@@ -281,6 +295,7 @@ export function NoteEditorForm({
     <View
       style={[styles.stickyToolbar, { backgroundColor: colors.surface, borderTopColor: colors.border }, Platform.OS === 'android' && !keyboardVisible && styles.stickyToolbarAndroid]}
       testID="note-editor-form.toolbar.sticky"
+      onTouchStart={holdScroll}
     >
       <MarkdownToolbar
         onFormat={(action) => bodyRef.current?.applyFormat(action)}
@@ -293,6 +308,7 @@ export function NoteEditorForm({
 
 // Extra space kept below the caret line when auto-scrolling.
 const CARET_BOTTOM_MARGIN = 24;
+const REPLACE_TEXT_SETTLE_MS = 1000;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },

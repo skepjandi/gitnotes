@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -225,6 +225,25 @@ export function NoteEditorForm({
     revealCaret(false);
   }, [revealCaret]);
 
+  // When the editor replaces its text, Android scrolls to a wrong caret position
+  // while the new text is still being laid out. Switching that off takes a moment
+  // to reach the native view, so it already starts when a toolbar is touched. A
+  // screen reader activates buttons without a touch; the replacement then waits.
+  const [holdsScroll, setHoldsScroll] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const heldSince = useRef<number | null>(null);
+  const holdScroll = useCallback(() => {
+    heldSince.current ??= Date.now();
+    setHoldsScroll(true);
+    clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => {
+      heldSince.current = null;
+      setHoldsScroll(false);
+    }, REPLACE_TEXT_SETTLE_MS);
+    return Platform.OS === 'android' ? Math.max(0, heldSince.current + HOLD_REACHES_NATIVE_MS - Date.now()) : 0;
+  }, []);
+  useEffect(() => () => clearTimeout(holdTimer.current), []);
+
   const focusBody = useCallback(() => bodyRef.current?.focus(), []);
 
   return (
@@ -232,6 +251,7 @@ export function NoteEditorForm({
     <ScrollView
       ref={scrollRef}
       style={styles.scrollView}
+      scrollsChildToFocus={!holdsScroll}
       scrollEventThrottle={16}
       onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
       onLayout={(e) => {
@@ -274,6 +294,7 @@ export function NoteEditorForm({
         format={noteFormat}
         autoOpenSearch={autoOpenSearch}
         onCaretBottomChange={handleCaretBottomChange}
+        onBeforeReplaceText={holdScroll}
       />
       </View>
     </ScrollView>
@@ -281,6 +302,7 @@ export function NoteEditorForm({
     <View
       style={[styles.stickyToolbar, { backgroundColor: colors.surface, borderTopColor: colors.border }, Platform.OS === 'android' && !keyboardVisible && styles.stickyToolbarAndroid]}
       testID="note-editor-form.toolbar.sticky"
+      onTouchStart={holdScroll}
     >
       <MarkdownToolbar
         onFormat={(action) => bodyRef.current?.applyFormat(action)}
@@ -293,6 +315,8 @@ export function NoteEditorForm({
 
 // Extra space kept below the caret line when auto-scrolling.
 const CARET_BOTTOM_MARGIN = 24;
+const REPLACE_TEXT_SETTLE_MS = 1000;
+const HOLD_REACHES_NATIVE_MS = 100;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },

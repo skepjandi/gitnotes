@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
@@ -10,12 +10,13 @@ import { MarkdownToolbar } from './MarkdownToolbar';
 import type { FormatAction, Selection } from '../utils/markdownFormatting';
 import { useHardWrap } from '../hooks/useHardWrap';
 import type { NoteFormat } from '../models/Note';
-import { estimateCaretBottom } from '../utils/caretPosition';
+import { useCaretTracker } from '../hooks/useCaretTracker';
 import { useTranslation } from 'react-i18next';
 
 const EDITOR_PADDING = 16;
 const EDITOR_FONT_SIZE = 16;
 const EDITOR_LINE_HEIGHT = 24;
+const EDITOR_MIN_HEIGHT = 300;
 
 function lineRange(text: string, pos: number): { lineStart: number; lineEnd: number } {
   let lineStart = pos;
@@ -34,11 +35,16 @@ function lineRange(text: string, pos: number): { lineStart: number; lineEnd: num
  * `/italic/`, `=code=`, …). Dispatch by `action.type` instead so any
  * future format preset works without an editor change.
  */
-function applyFormatAction(text: string, sel: Selection, action: FormatAction): { text: string; selection: Selection } | undefined {
+function applyFormatAction(text: string, sel: Selection, action: FormatAction): { text: string; selection: Selection } {
   if (action.type === 'wrap') {
     const after = action.after ?? action.before;
     const selected = text.slice(sel.start, sel.end);
+    // In Markdown `**word**` starts with the italic marker `*` without being italic.
+    let markerRun = 0;
+    while (selected[markerRun] === action.before) markerRun++;
+    const isDoubledMarker = markerRun > 0 && markerRun % 2 === 0;
     if (
+      !isDoubledMarker &&
       selected.startsWith(action.before) &&
       selected.endsWith(after) &&
       selected.length >= action.before.length + after.length
@@ -50,9 +56,10 @@ function applyFormatAction(text: string, sel: Selection, action: FormatAction): 
       };
     }
     const wrapped = action.before + selected + after;
+    const caret = sel.start + action.before.length;
     return {
       text: text.slice(0, sel.start) + wrapped + text.slice(sel.end),
-      selection: { start: sel.start, end: sel.start + wrapped.length },
+      selection: selected ? { start: sel.start, end: sel.start + wrapped.length } : { start: caret, end: caret },
     };
   }
 
@@ -61,9 +68,13 @@ function applyFormatAction(text: string, sel: Selection, action: FormatAction): 
     const line = text.slice(lineStart, lineEnd);
     const prefix = action.before;
     const newLine = line.startsWith(prefix) ? line.slice(prefix.length) : prefix + line;
+    const shift = newLine.length - line.length;
     return {
       text: text.slice(0, lineStart) + newLine + text.slice(lineEnd),
-      selection: sel,
+      selection: {
+        start: Math.max(lineStart, sel.start + shift),
+        end: Math.max(lineStart, sel.end + shift),
+      },
     };
   }
 
@@ -101,6 +112,11 @@ interface MarkdownEditorProps {
    * caret line so a parent scroller can keep it above the keyboard / toolbar.
    */
   onCaretBottomChange?: (caretBottom: number) => void;
+  /**
+   * Called before the editor itself replaces the text, and already when undo or
+   * redo is touched. Returns how long (ms) the replacement has to wait.
+   */
+  onBeforeReplaceText?: () => number;
 }
 
 /**
@@ -120,7 +136,7 @@ export interface MarkdownEditorHandle {
   applyFormat: (action: FormatAction) => void;
 }
 
-const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(function MarkdownEditor({ content, onContentChange, placeholder = 'Start writing...', inputTestID, showToolbar = true, format, autoOpenSearch = false, onCaretBottomChange }, ref) {
+const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(function MarkdownEditor({ content, onContentChange, placeholder = 'Start writing...', inputTestID, showToolbar = true, format, autoOpenSearch = false, onCaretBottomChange, onBeforeReplaceText }, ref) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const inputRef = useRef<TextInput>(null);
@@ -137,12 +153,10 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
   const previousTextRef = useRef(text);
   const prevPropContentRef = useRef(content);
   const { hardWrapEnabled, toggleHardWrap } = useHardWrap();
-  const cursorRef = useRef<Selection>({ start: 0, end: 0 });
   const textRef = useRef(text);
   textRef.current = text;
   const inputTopRef = useRef(0);
-  const inputWidthRef = useRef(0);
-  const contentHeightRef = useRef(0);
+  const pendingSelectionRef = useRef<Selection | null>(null);
 
   const [isSearching, setIsSearching] = useState(autoOpenSearch);
   const [searchQuery, setSearchQuery] = useState('');
@@ -163,28 +177,33 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
     if (content !== prevPropContentRef.current && content !== previousTextRef.current) {
       previousTextRef.current = content;
       prevPropContentRef.current = content;
+      onBeforeReplaceText?.();
       reset(content);
     }
     prevPropContentRef.current = content;
-  }, [content, reset]);
+  }, [content, onBeforeReplaceText, reset]);
 
-  const reportCaret = useCallback(() => {
-    if (!onCaretBottomChange) return;
-    const bottom = estimateCaretBottom({
-      text: textRef.current,
-      caret: cursorRef.current.end,
-      contentHeight: contentHeightRef.current,
-      width: inputWidthRef.current,
-      fontSize: EDITOR_FONT_SIZE,
-      lineHeight: EDITOR_LINE_HEIGHT,
-      padding: EDITOR_PADDING,
-    });
-    if (bottom !== null) onCaretBottomChange(inputTopRef.current + bottom);
+  const handleCaretBottomChange = useCallback((bottom: number) => {
+    onCaretBottomChange?.(inputTopRef.current + bottom);
   }, [onCaretBottomChange]);
 
-  useEffect(() => {
-    reportCaret();
-  }, [text, reportCaret]);
+  const { selectionRef, inputHandlers } = useCaretTracker({
+    text,
+    fontSize: EDITOR_FONT_SIZE,
+    lineHeight: EDITOR_LINE_HEIGHT,
+    padding: EDITOR_PADDING,
+    minHeight: EDITOR_MIN_HEIGHT,
+    onCaretBottomChange: handleCaretBottomChange,
+  });
+
+  // Replacing the text natively collapses the selection, so put it back once
+  // the formatted text has been handed to the input.
+  useLayoutEffect(() => {
+    const pending = pendingSelectionRef.current;
+    if (!pending) return;
+    pendingSelectionRef.current = null;
+    inputRef.current?.setSelection(pending.start, pending.end);
+  }, [text]);
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
@@ -246,19 +265,23 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
     setSelection({ start: found[safeIndex].start, end: found[safeIndex].end });
   }, [currentMatchIndex, isSearching, searchQuery, text]);
 
-  const handleUndo = useCallback(() => {
-    undo();
-  }, [undo]);
+  const replaceText = useCallback((replace: () => void) => {
+    const wait = onBeforeReplaceText?.() ?? 0;
+    if (wait > 0) setTimeout(replace, wait);
+    else replace();
+  }, [onBeforeReplaceText]);
 
-  const handleRedo = useCallback(() => {
-    redo();
-  }, [redo]);
+  const handleUndo = useCallback(() => replaceText(undo), [replaceText, undo]);
 
-  const handleFormat = useCallback((action: FormatAction) => {
-    const sel = { start: cursorRef.current.start, end: cursorRef.current.end };
-    const result = applyFormatAction(text, sel, action);
-    if (result) setText(result.text);
-  }, [text, setText]);
+  const handleRedo = useCallback(() => replaceText(redo), [replaceText, redo]);
+
+  const handleFormat = useCallback((action: FormatAction) => replaceText(() => {
+    const result = applyFormatAction(textRef.current, selectionRef.current, action);
+    textRef.current = result.text;
+    selectionRef.current = result.selection;
+    pendingSelectionRef.current = result.selection;
+    setText(result.text);
+  }), [replaceText, selectionRef, setText]);
 
   handleFormatRef.current = handleFormat;
 
@@ -269,7 +292,7 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
           <Ionicons name={isSearching ? 'search' : 'search-outline'} size={20} color={isSearching ? colors.primary ?? colors.text : colors.textSecondary} />
         </TouchableOpacity>
 
-        <View style={styles.headerActions}>
+        <View style={styles.headerActions} onTouchStart={onBeforeReplaceText}>
           <TouchableOpacity
             testID="hardwrap-toggle"
             onPress={toggleHardWrap}
@@ -312,18 +335,13 @@ const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(fun
         textAlignVertical="top"
         blurOnSubmit={false}
         selection={selection}
+        {...inputHandlers}
         onLayout={(e) => {
           inputTopRef.current = e.nativeEvent.layout.y;
-          inputWidthRef.current = e.nativeEvent.layout.width;
-        }}
-        onContentSizeChange={(e) => {
-          contentHeightRef.current = e.nativeEvent.contentSize.height;
-          reportCaret();
+          inputHandlers.onLayout(e);
         }}
         onSelectionChange={(e) => {
-          const { start, end } = e.nativeEvent.selection;
-          cursorRef.current = { start, end };
-          reportCaret();
+          inputHandlers.onSelectionChange(e);
           if (selection !== undefined) {
             setSelection(undefined);
           }
@@ -374,7 +392,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     padding: 16,
     lineHeight: 24,
-    minHeight: 300,
+    minHeight: EDITOR_MIN_HEIGHT,
     flex: 1,
   },
 });

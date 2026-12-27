@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
-import type { LayoutChangeEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -25,7 +24,7 @@ import FileContentRenderer from '@/components/FileContentRenderer';
 import { TocSheet } from '@/components/editor/TocSheet';
 import { extractTocFromMarkdown, scrollToTocEntry } from '@/components/editor/editorShared';
 import { useCaretReveal } from '@/hooks/useCaretReveal';
-import { estimateCaretBottom } from '@/utils/caretPosition';
+import { useCaretTracker } from '@/hooks/useCaretTracker';
 import { stripTopMetadata } from '@/utils/preview';
 import { classifyFile } from '@/utils/fileLanguage';
 import { joinFileUri } from '@/utils/fileUri';
@@ -125,28 +124,13 @@ export default function ExploreFileScreen() {
   );
 
   const { scrollRef: editorScrollRef, scrollHandlers: editorScrollHandlers, setCaretBottom } = useCaretReveal();
-  const latestEditorText = useRef('');
-  const caretEnd = useRef(0);
-  const editorContentHeight = useRef(0);
-  const editorWidth = useRef(0);
-
-  const reportCaret = useCallback(() => {
-    const bottom = estimateCaretBottom({
-      text: latestEditorText.current,
-      caret: caretEnd.current,
-      contentHeight: editorContentHeight.current,
-      width: editorWidth.current,
-      fontSize: EDITOR_FONT_SIZE,
-      lineHeight: EDITOR_LINE_HEIGHT,
-      padding: EDITOR_PADDING_VERTICAL,
-    });
-    if (bottom !== null) setCaretBottom(bottom);
-  }, [setCaretBottom]);
-
-  useEffect(() => {
-    latestEditorText.current = editorText;
-    reportCaret();
-  }, [editorText, reportCaret]);
+  const { inputHandlers: editorInputHandlers } = useCaretTracker({
+    text: editorText,
+    fontSize: EDITOR_FONT_SIZE,
+    lineHeight: EDITOR_LINE_HEIGHT,
+    padding: EDITOR_PADDING_VERTICAL,
+    onCaretBottomChange: setCaretBottom,
+  });
 
   useEffect(() => {
     if (!storedRepo) return;
@@ -422,17 +406,7 @@ export default function ExploreFileScreen() {
                 paddingVertical: EDITOR_PADDING_VERTICAL,
                 fontFamily: 'monospace',
               }}
-              onLayout={(event: LayoutChangeEvent) => {
-                editorWidth.current = event.nativeEvent.layout.width;
-              }}
-              onContentSizeChange={(event) => {
-                editorContentHeight.current = event.nativeEvent.contentSize.height;
-                reportCaret();
-              }}
-              onSelectionChange={(event) => {
-                caretEnd.current = event.nativeEvent.selection.end;
-                reportCaret();
-              }}
+              {...editorInputHandlers}
               value={editorText}
               onChangeText={(text) => {
                 setEditorText(text);

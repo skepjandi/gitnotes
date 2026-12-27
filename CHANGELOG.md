@@ -10,6 +10,14 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-27
 
+### chore(release): bump app version to 1.9.5
+
+**What:** Updated the package and Expo app versions to 1.9.5. Includes the fix for successful pushes being reported as failed.
+
+### fix(sync): a successful push is no longer reported as failed
+
+**What:** The Git button showed "Upload failed … Branch state changed during push (head-changed)" although the commits had reached the server. After each push the app compared the latest commit with the one from before, but looked it up under a path it could not read, so every ordinary push failed that check. The check is gone: the push itself already reports whether the server accepted it.
+
 ### chore(release): bump app version to 1.9.4
 
 **What:** Updated the package and Expo app versions to 1.9.4. Includes the fix for text jumping away in the note editor ([#1981](https://github.com/skepjandi/gitnotes/pull/1981)) and everything merged since 1.9.3.

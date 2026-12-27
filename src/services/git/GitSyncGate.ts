@@ -1,5 +1,4 @@
 import { gitOperationRegistry, GIT_OP_ALL_REPOS } from '../../stores/gitOperationStore';
-import { GitFsService } from './GitFsService';
 import * as GitEngine from './engine/GitEngine';
 
 /**
@@ -45,19 +44,11 @@ interface PushMarker {
   branch: string;
   since: number;
   registryOpId: string;
-  headOid: string;
-}
-
-export interface PreflightState {
-  repoId: string;
-  repoPath: string;
-  activeBranch: string;
-  headOid: string;
 }
 
 export type PostflightResult =
   | { ok: true }
-  | { ok: false; reason: 'branch-changed' | 'head-changed' | 'error' };
+  | { ok: false; reason: 'branch-changed' | 'error' };
 
 class GitSyncGateClass {
   private cycleHeld = false;
@@ -66,7 +57,6 @@ class GitSyncGateClass {
   private cycleWatchdog: ReturnType<typeof setTimeout> | null = null;
   private cycleWaiters: Array<{ source: CycleSource; grant: () => void }> = [];
   private pushMarkers = new Map<string, PushMarker>();
-  private preflightStates = new Map<string, PreflightState>();
   private pushMarkerByRepo = new Map<string, string>();
 
   /**
@@ -94,13 +84,12 @@ class GitSyncGateClass {
     return this.cycleHeld;
   }
 
-  markPushActive(repo: string, branch?: string, headOid?: string): void {
+  markPushActive(repo: string, branch?: string): void {
     this.sweepStuckMarkers();
     const key = this.markerKey(repo, branch);
     const existing = this.pushMarkers.get(key);
     if (existing) {
       existing.since = Date.now();
-      if (headOid) existing.headOid = headOid;
       return;
     }
     const normalizedBranch = branch || DEFAULT_MARKER_BRANCH;
@@ -112,13 +101,11 @@ class GitSyncGateClass {
       attempts: 0,
       status: 'running',
     });
-    const markerHeadOid = headOid ?? '';
     this.pushMarkers.set(key, {
       repo,
       branch: normalizedBranch,
       since: Date.now(),
       registryOpId,
-      headOid: markerHeadOid,
     });
     this.pushMarkerByRepo.set(repo, key);
   }
@@ -143,53 +130,6 @@ class GitSyncGateClass {
     }
   }
 
-  async capturePreflight(repoId: string, localPath: string): Promise<PreflightState | null> {
-    try {
-      const repoInfo = await GitEngine.repoInfo(localPath);
-      const headOid = await GitFsService.getCommitOid({ repoPath: localPath, ref: `refs/heads/${repoInfo.currentBranch}` });
-      const state: PreflightState = {
-        repoId,
-        repoPath: localPath,
-        activeBranch: repoInfo.currentBranch,
-        headOid: headOid ?? '',
-      };
-      this.preflightStates.set(repoId, state);
-      return state;
-    } catch {
-      return null;
-    }
-  }
-
-  /** `headMayMove` is for a push that merged remote commits, which replaces the local tip. */
-  async verifyPostflight(
-    preflight: PreflightState,
-    registryOpId?: string,
-    headMayMove = false,
-  ): Promise<PostflightResult> {
-    try {
-      const repoInfo = await GitEngine.repoInfo(preflight.repoPath);
-      const currentOid = await GitFsService.getCommitOid({ repoPath: preflight.repoPath, ref: `refs/heads/${repoInfo.currentBranch}` });
-      if (repoInfo.currentBranch !== preflight.activeBranch) {
-        if (registryOpId) {
-          gitOperationRegistry.fail(registryOpId, 'Branch changed during operation (stale)');
-        }
-        return { ok: false, reason: 'branch-changed' };
-      }
-      if (!headMayMove && currentOid !== preflight.headOid) {
-        if (registryOpId) {
-          gitOperationRegistry.fail(registryOpId, 'HEAD changed during operation (stale)');
-        }
-        return { ok: false, reason: 'head-changed' };
-      }
-      return { ok: true };
-    } catch {
-      if (registryOpId) {
-        gitOperationRegistry.fail(registryOpId, 'Postflight verification error');
-      }
-      return { ok: false, reason: 'error' };
-    }
-  }
-
   async verifyCheckoutPostflight(
     repoPath: string,
     expectedBranch: string,
@@ -210,10 +150,6 @@ class GitSyncGateClass {
       }
       return { ok: false, reason: 'error' };
     }
-  }
-
-  clearPreflight(repoId: string): void {
-    this.preflightStates.delete(repoId);
   }
 
   /** True if any marker is held; with a repo arg, only that repo's markers count. */
@@ -246,7 +182,6 @@ class GitSyncGateClass {
       gitOperationRegistry.succeed(marker.registryOpId);
     }
     this.pushMarkers.clear();
-    this.preflightStates.clear();
     this.pushMarkerByRepo.clear();
     this.cycleWaiters = [];
     this.cycleHeld = false;

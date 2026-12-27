@@ -95,10 +95,8 @@ export async function pushAll(
       try {
         const localPath = GitFsService.workingTreeUri({ repoPath: repo.path });
         const status = await GitEngine.status(repo.id, localPath).catch(() => null);
-        const preflight = await GitSyncGate.capturePreflight(repo.id, localPath);
-        const headOid = preflight?.headOid ?? '';
-        const branch = status?.currentBranch ?? preflight?.activeBranch;
-        GitSyncGate.markPushActive(repo.id, branch ?? undefined, headOid);
+        const branch = status?.currentBranch;
+        GitSyncGate.markPushActive(repo.id, branch ?? undefined);
         const registryOpId = gitOperationRegistry.begin({
           kind: 'push',
           repo: repo.id,
@@ -114,15 +112,6 @@ export async function pushAll(
             const conflictError = new Error(`Push conflicts: ${(result.conflicts ?? []).map((c) => c.path).join(', ')}`);
             return { repoId: repo.id, repoPath: repo.path, repoName: repo.name, ok: false, actedCount: 0, error: conflictError.message, failureKind: 'rejected' };
           }
-          const postflightResult = preflight
-            ? await GitSyncGate.verifyPostflight(preflight, registryOpId, result.integrated)
-            : { ok: true as const };
-          if (!postflightResult.ok) {
-            const reasonError = new Error(`Branch state changed during push (${postflightResult.reason})`);
-            const failure = classifyPushError(reasonError);
-            gitOperationRegistry.fail(registryOpId, reasonError.message);
-            return { repoId: repo.id, repoPath: repo.path, repoName: repo.name, ok: false, actedCount: 0, error: failure.message, failureKind: failure.kind };
-          }
           gitOperationRegistry.succeed(registryOpId);
           if (result.integrated) integrated.push(repo.path);
           const succeeded = Boolean(result.pushed || result.integrated);
@@ -133,7 +122,6 @@ export async function pushAll(
           return { repoId: repo.id, repoPath: repo.path, repoName: repo.name, ok: false, actedCount: 0, error: failure.message, failureKind: failure.kind };
         } finally {
           GitSyncGate.clearPushActive(repo.id, branch ?? undefined);
-          if (preflight) GitSyncGate.clearPreflight(repo.id);
         }
       } catch (err) {
         GitSyncGate.releasePushMarker(repo.id);

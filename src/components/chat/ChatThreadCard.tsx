@@ -58,7 +58,7 @@ function ChatThreadCardImpl({ thread, status = 'idle', selected = false, onPress
         backgroundColor: selected ? `${colors.primary}1A` : 'transparent',
       }}
     >
-      <View style={{ width: 24, alignItems: 'center', paddingTop: 2 }}>{renderGlyph()}</View>
+      <View style={{ width: 24, alignItems: 'center' }}>{renderGlyph()}</View>
       <View style={{ flex: 1 }}>
         <View className="flex-row items-center">
           <Text className="flex-1 font-semibold text-md text-text" numberOfLines={1}>

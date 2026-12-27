@@ -73,6 +73,7 @@ export function PullRequestsSection({ repo, active, chromeTopInset = 0 }: Sectio
               name="git-pull-request-outline"
               size={16}
               color={isOpen ? colors.accent : colors.textSecondary}
+              style={{ marginTop: 2 }}
             />
             <View className="flex-1 gap-0.5">
               <Text className="text-sm font-semibold" style={{ color: colors.text }} numberOfLines={2}>
@@ -98,7 +99,7 @@ export function PullRequestsSection({ repo, active, chromeTopInset = 0 }: Sectio
               accessibilityRole="button"
               accessibilityLabel="Open pull request in browser"
             >
-              <Ionicons name="open-outline" size={16} color={colors.textSecondary} />
+              <Ionicons name="open-outline" size={16} color={colors.textSecondary} style={{ marginTop: 2 }} />
             </Pressable>
           </View>
         </Pressable>

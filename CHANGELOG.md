@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-28
 
+### chore(release): bump app version to 1.9.6
+
+**What:** Updated the package and Expo app versions to 1.9.6. Includes the icon and text alignment fixes ([#1984](https://github.com/skepjandi/gitnotes/pull/1984)).
+
 ### fix(ui): icons line up with the text beside them
 
 **What:** The title in the message at the top of the screen (for example "Everything is uploaded") sat slightly higher than its icon. The same kind of offset is fixed in the issue and pull request lists, the chat list, the agent setup guide, the welcome screen and the Pro screen.

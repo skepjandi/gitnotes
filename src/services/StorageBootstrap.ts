@@ -79,6 +79,20 @@ export function getBootValue(key: StartupKey): string | null | undefined {
 }
 
 /**
+ * Reads a pre-loaded value without consuming it, for state that has to come
+ * back synchronously when its provider remounts (Android rebuilds the whole
+ * React tree when it recreates the activity). Writers of such a key must call
+ * `updateBootValue`, or a remount restores the value from app startup.
+ */
+export function peekBootValue(key: StartupKey): string | null | undefined {
+  return bootCache?.get(key);
+}
+
+export function updateBootValue(key: StartupKey, value: string | null): void {
+  bootCache?.set(key, value);
+}
+
+/**
  * Invalidate the boot cache (e.g. after logout).
  */
 export function clearBootCache(): void {

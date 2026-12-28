@@ -129,6 +129,7 @@
       "expo-web-browser",
       "./plugins/withGitQuicWorkaround",
       "./plugins/withGradleMemory",
+      "./plugins/withAlternateIconActivity",
       "./plugins/withExpoSqliteXcode26",
       [
         "expo-notifications",

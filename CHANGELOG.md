@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-28
 
+### chore(release): bump app version to 1.9.7
+
+**What:** Updated the package and Expo app versions to 1.9.7. Includes the Android dark mode loop fix and the custom accent colour fixes.
+
 ### fix(theme): custom accent colours that could not be seen or were ignored
 
 **What:** A custom accent that almost matches the background, such as near-black in dark mode, made icons and the selected tab invisible; it is now lightened or darkened just enough to read, and other accents are unchanged. Tapping Done in the colour picker also applies a value that was typed but not yet submitted with the keyboard's Enter key.

@@ -1,13 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getBootValue } from '../services/StorageBootstrap';
+import { peekBootValue, updateBootValue } from '../services/StorageBootstrap';
 import { syncToTheme } from '../services/AppIconService';
 import {
   Palette,
   ThemeStyle,
   resolveColors,
   deriveAccentMuted,
+  visibleAccent,
   RADII,
   SPACING,
   TYPE,
@@ -51,19 +52,19 @@ function isValidHex(hex: string): boolean {
 }
 
 function readBootTheme(): ThemeMode {
-  const v = getBootValue('@gitnotes:theme');
+  const v = peekBootValue('@gitnotes:theme');
   if (v === 'light' || v === 'dark' || v === 'system') return v;
   return 'system';
 }
 
 function readBootStyle(): ThemeStyle {
-  const v = getBootValue('@gitnotes:style');
+  const v = peekBootValue('@gitnotes:style');
   if (v === 'neumorphic' || v === 'flat' || v === 'neo-brutalist' || v === 'retrofuturistic' || v === 'terminal-mono' || v === 'crt-green' || v === 'developer-desk') return v;
   return 'flat';
 }
 
 function readBootAccent(): string | null {
-  const v = getBootValue('@gitnotes:accent');
+  const v = peekBootValue('@gitnotes:accent');
   if (typeof v === 'string' && isValidHex(v)) return v.toLowerCase();
   return null;
 }
@@ -76,19 +77,19 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   const loadPersisted = useCallback(async () => {
     try {
-      if (getBootValue('@gitnotes:theme') === undefined) {
+      if (peekBootValue('@gitnotes:theme') === undefined) {
         const savedTheme = await AsyncStorage.getItem(THEME_STORAGE_KEY);
         if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') {
           setThemeState(savedTheme);
         }
       }
-      if (getBootValue('@gitnotes:style') === undefined) {
+      if (peekBootValue('@gitnotes:style') === undefined) {
         const savedStyle = await AsyncStorage.getItem(STYLE_STORAGE_KEY);
         if (savedStyle === 'neumorphic' || savedStyle === 'flat' || savedStyle === 'neo-brutalist' || savedStyle === 'retrofuturistic' || savedStyle === 'terminal-mono' || savedStyle === 'crt-green' || savedStyle === 'developer-desk') {
           setStyleState(savedStyle);
         }
       }
-      if (getBootValue('@gitnotes:accent') === undefined) {
+      if (peekBootValue('@gitnotes:accent') === undefined) {
         const savedAccent = await AsyncStorage.getItem(ACCENT_STORAGE_KEY);
         if (typeof savedAccent === 'string' && isValidHex(savedAccent)) {
           setAccentColorState(savedAccent.toLowerCase());
@@ -125,6 +126,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const setTheme = useCallback(async (newTheme: ThemeMode) => {
     try {
       setThemeState(newTheme);
+      updateBootValue(THEME_STORAGE_KEY, newTheme);
       await AsyncStorage.setItem(THEME_STORAGE_KEY, newTheme);
     } catch (error) {
       console.error('Error saving theme:', error);
@@ -134,6 +136,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const setStyle = useCallback(async (newStyle: ThemeStyle) => {
     try {
       setStyleState(newStyle);
+      updateBootValue(STYLE_STORAGE_KEY, newStyle);
       await AsyncStorage.setItem(STYLE_STORAGE_KEY, newStyle);
     } catch (error) {
       console.error('Error saving style:', error);
@@ -145,6 +148,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     const normalized = color?.toLowerCase() ?? null;
     try {
       setAccentColorState(normalized);
+      updateBootValue(ACCENT_STORAGE_KEY, normalized);
       if (normalized === null) {
         await AsyncStorage.removeItem(ACCENT_STORAGE_KEY);
       } else {
@@ -159,11 +163,12 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   const colors = useMemo<Palette>(() => {
     if (accentColor === null) return baseColors;
+    const accent = visibleAccent(accentColor, baseColors);
     return {
       ...baseColors,
-      accent: accentColor,
-      primary: accentColor,
-      accentMuted: deriveAccentMuted(accentColor, isDark),
+      accent,
+      primary: accent,
+      accentMuted: deriveAccentMuted(accent, isDark),
     };
   }, [baseColors, accentColor, isDark]);
 

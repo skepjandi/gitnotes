@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { TextInput, View, Text, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ColorPicker, {
   Panel1,
@@ -28,6 +28,9 @@ export interface HexColorPickerModalProps {
 }
 
 const DEFAULT_INITIAL = '#3b82f6';
+
+// The picker reports a typed value through the UI thread shortly after its field loses focus.
+const TYPED_VALUE_DELAY_MS = 200;
 
 function normalizeHex(value?: string | null): string {
   if (!value) return DEFAULT_INITIAL;
@@ -62,18 +65,34 @@ export default function HexColorPickerModal({
 
   const initial = normalizeHex(initialColor);
   const [currentHex, setCurrentHex] = useState<string>(initial);
+  const latestHexRef = useRef(initial);
+  const isConfirmingRef = useRef(false);
 
   // Re-seed the working color whenever the modal is (re-)opened with a
   // new initial value.
   useEffect(() => {
     if (visible) {
       setCurrentHex(normalizeHex(initialColor));
+      latestHexRef.current = normalizeHex(initialColor);
+      isConfirmingRef.current = false;
     }
   }, [visible, initialColor]);
 
-  const handleConfirm = () => {
-    onSelect(currentHex);
+  const confirm = () => {
+    onSelect(latestHexRef.current);
     onClose();
+  };
+
+  const handleConfirm = () => {
+    if (isConfirmingRef.current) return;
+    const typingIn = TextInput.State.currentlyFocusedInput();
+    if (!typingIn) {
+      confirm();
+      return;
+    }
+    isConfirmingRef.current = true;
+    typingIn.blur();
+    setTimeout(confirm, TYPED_VALUE_DELAY_MS);
   };
 
   const handleClear = () => {
@@ -130,7 +149,10 @@ export default function HexColorPickerModal({
           sliderThickness={20}
           thumbSize={22}
           thumbShape="circle"
-          onCompleteJS={(c) => setCurrentHex(c.hex)}
+          onCompleteJS={(c) => {
+            latestHexRef.current = c.hex;
+            setCurrentHex(c.hex);
+          }}
           style={styles.picker}
         >
           <Preview style={styles.preview} hideInitialColor={false} />

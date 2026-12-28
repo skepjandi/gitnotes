@@ -39,6 +39,7 @@ import {
   RETROFUTURISTIC_DARK,
   resolveColors,
   deriveAccentMuted,
+  contrastRatio,
   type Palette,
   type ThemeStyle,
 } from '../../src/theme/tokens';
@@ -803,5 +804,52 @@ describe('system-drawn controls', () => {
 
     await act(async () => { await result.current.setTheme('system'); });
     expect(Appearance.setColorScheme).toHaveBeenLastCalledWith('unspecified');
+  });
+
+  it('comes back with the current theme, style and accent when the provider remounts', async () => {
+    await prepStorage({ '@gitnotes:accent': '#ff5500' });
+    const { Appearance } = require('react-native');
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <ThemeProvider>{children}</ThemeProvider>
+    );
+    const first = renderHook(() => useTheme(), { wrapper });
+    await act(async () => {
+      await first.result.current.setTheme('dark');
+      await first.result.current.setStyle('neumorphic');
+      await first.result.current.setAccentColor('#0A0A0A');
+    });
+    first.unmount();
+    Appearance.setColorScheme.mockClear();
+
+    const second = renderHook(() => useTheme(), { wrapper });
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+
+    expect(second.result.current).toMatchObject({
+      theme: 'dark',
+      style: 'neumorphic',
+      accentColor: '#0a0a0a',
+    });
+    expect(Appearance.setColorScheme.mock.calls).toEqual([['dark']]);
+  });
+
+  it.each([
+    ['dark', '#0a0a0a'],
+    ['light', '#fefefe'],
+  ])('keeps an accent that matches the %s background readable', async (theme, accent) => {
+    await prepStorage({ '@gitnotes:theme': theme, '@gitnotes:accent': accent });
+    const { result } = renderHook(() => useTheme(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <ThemeProvider>{children}</ThemeProvider>
+      ),
+    });
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+
+    const { colors, accentColor } = result.current;
+    expect(accentColor).toBe(accent);
+    expect(contrastRatio(colors.accent, colors.bg)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(colors.accent, colors.surface)).toBeGreaterThanOrEqual(3);
+
+    await act(async () => { await result.current.setTheme(theme === 'dark' ? 'light' : 'dark'); });
+    expect(result.current.colors.accent).toBe(accent);
   });
 });

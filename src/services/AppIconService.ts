@@ -10,7 +10,7 @@
  *    'NeonLight'/'NeonDark', 'GrayscaleLight'/'GrayscaleDark', etc.
  *  - `set(name)` auto-resolves the correct native variant via `Appearance.getColorScheme()`
  *  - `setForTheme(name, isDark)` applies the explicit native variant
- *  - ThemeContext sync keeps the active icon in sync on initial mount and isDark changes
+ *  - ThemeContext sync keeps the active icon in sync on initial mount and isDark changes (iOS only)
  *
  * Does NOT depend on Git/repository state. Safe on web/unsupported platforms
  * (returns unavailable result; never calls native APIs).
@@ -365,13 +365,16 @@ export async function setForTheme(name: AppIconName, isDark: boolean): Promise<A
  * Reads the stored logical name and applies the correct native variant.
  *
  * Call this on ThemeContext `isDark` changes and on initial mount
- * after the theme is known.
+ * after the theme is known. No-op on Android.
  *
  * @returns AppIconResult for the requested theme variant.
  */
 export async function syncToTheme(isDark: boolean): Promise<AppIconResult> {
   const stored = await current();
   if (stored === null) return { success: true, current: null, isDefault: true };
+  // Android closes the app when the component it was launched from is disabled,
+  // so there the variant only changes when the user picks an icon.
+  if (Platform.OS === 'android') return { success: true, current: stored, isDefault: false };
   return setForTheme(stored, isDark);
 }
 

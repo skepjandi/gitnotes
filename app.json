@@ -2,7 +2,7 @@
   "expo": {
     "name": "GitNotēs",
     "slug": "gitnotes",
-    "version": "1.9.6",
+    "version": "1.9.7",
     "orientation": "default",
     "icon": "./assets/generated/icon.png",
     "userInterfaceStyle": "automatic",
@@ -129,6 +129,7 @@
       "expo-web-browser",
       "./plugins/withGitQuicWorkaround",
       "./plugins/withGradleMemory",
+      "./plugins/withAlternateIconActivity",
       "./plugins/withExpoSqliteXcode26",
       [
         "expo-notifications",

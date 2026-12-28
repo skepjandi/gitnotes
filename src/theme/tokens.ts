@@ -361,6 +361,32 @@ export function contrastRatio(a: string, b: string): number {
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
 
+const INVISIBLE_CONTRAST = 1.5;
+const READABLE_CONTRAST = 3;
+
+function mixHex(from: string, to: string, amount: number): string {
+  const channels = [1, 3, 5].map((offset) => {
+    const start = parseInt(from.slice(offset, offset + 2), 16);
+    const end = parseInt(to.slice(offset, offset + 2), 16);
+    return Math.round(start + (end - start) * amount).toString(16).padStart(2, '0');
+  });
+  return `#${channels.join('')}`;
+}
+
+// Icons, links and the selected tab are drawn in the accent colour, so a custom
+// accent that all but matches the theme's backgrounds (near-black in dark mode)
+// moves towards the text colour until it is readable. Any other accent is kept.
+export function visibleAccent(accent: string, palette: Pick<Palette, 'bg' | 'surface' | 'text'>): string {
+  const contrast = (color: string) =>
+    Math.min(contrastRatio(color, palette.bg), contrastRatio(color, palette.surface));
+  if (contrast(accent) >= INVISIBLE_CONTRAST) return accent;
+  for (let amount = 0.1; amount < 1; amount += 0.1) {
+    const candidate = mixHex(accent, palette.text, amount);
+    if (contrast(candidate) >= READABLE_CONTRAST) return candidate;
+  }
+  return palette.text;
+}
+
 // Ink for content on a filled surface. White stays while it clears 3:1 — the
 // WCAG bar for large/bold text and icon glyphs, which is what tile titles and
 // badges are — so the iOS blue and neumorphic-light periwinkle keep their

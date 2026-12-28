@@ -10,6 +10,18 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-28
 
+### chore(release): bump app version to 1.9.7
+
+**What:** Updated the package and Expo app versions to 1.9.7. Includes the Android dark mode loop fix and the custom accent colour fixes.
+
+### fix(theme): custom accent colours that could not be seen or were ignored
+
+**What:** A custom accent that almost matches the background, such as near-black in dark mode, made icons and the selected tab invisible; it is now lightened or darkened just enough to read, and other accents are unchanged. Tapping Done in the colour picker also applies a value that was typed but not yet submitted with the keyboard's Enter key.
+
+### fix(android): dark mode no longer restarts the app in a loop
+
+**What:** With an alternate app icon active, turning on dark mode while the phone itself was in light mode made the app rebuild its screen over and over, also after reopening it. Selecting an icon disables `MainActivity`, so AppCompat could not see that the app handles theme changes itself and recreated the activity; the rebuilt screen then started from the default theme and changed it again. The icon aliases now point to `AlternateIconActivity`, which stays enabled, and the theme, style and accent colour survive a rebuild. Changing the theme also no longer swaps the light and dark icon variant on Android, because that closes the app.
+
 ### fix(android): Gradle memory limits now reach the build
 
 **What:** The 4 GB heap and 1 GB metaspace set in `app.json` were never applied, because `expo-build-properties` has no `gradleProperties` option. Android builds ran with 2 GB and 512 MB, and a Gradle process that ran out of metaspace hung and blocked the next build. A small config plugin (`plugins/withGradleMemory.js`) now writes the limits to `gradle.properties`.

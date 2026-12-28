@@ -128,6 +128,7 @@
       "expo-font",
       "expo-web-browser",
       "./plugins/withGitQuicWorkaround",
+      "./plugins/withGradleMemory",
       "./plugins/withExpoSqliteXcode26",
       [
         "expo-notifications",
@@ -179,9 +180,6 @@
           "android": {
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "gradleProperties": {
-              "org.gradle.jvmargs": "-Xmx4096m -XX:MaxMetaspaceSize=1024m"
-            },
             "extraProguardRules": "-dontwarn java.awt.**\n-dontwarn com.sun.jna.**\n-keep class java.awt.Component { *; }\n-keep class com.sun.jna.** { *; }\n-keep class * extends com.sun.jna.** { *; }\n-keepclassmembers class * extends com.sun.jna.** { public *; }\n-keep class com.sun.jna.Pointer { protected long peer; }"
           },
           "ios": {

@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-28
 
+### fix(android): Gradle memory limits now reach the build
+
+**What:** The 4 GB heap and 1 GB metaspace set in `app.json` were never applied, because `expo-build-properties` has no `gradleProperties` option. Android builds ran with 2 GB and 512 MB, and a Gradle process that ran out of metaspace hung and blocked the next build. A small config plugin (`plugins/withGradleMemory.js`) now writes the limits to `gradle.properties`.
+
 ### chore(release): bump app version to 1.9.6
 
 **What:** Updated the package and Expo app versions to 1.9.6. Includes the icon and text alignment fixes ([#1984](https://github.com/skepjandi/gitnotes/pull/1984)).

@@ -243,6 +243,25 @@ describe('AppIconService.set — auto-resolves from Appearance.getColorScheme', 
   });
 });
 
+describe('AppIconService.willCloseApp', () => {
+  it.each([
+    ['android', null, 'Neon', true],
+    ['android', 'NeonLight', 'Neon', false],
+    ['android', 'NeonDark', 'Neon', true],
+    ['android', 'NeonLight', null, true],
+    ['android', null, null, false],
+    ['ios', null, 'Neon', false],
+  ] as const)('on %s with %s active, choosing %s returns %s', (os, active, name, expected) => {
+    const platform = jest.replaceProperty(Platform, 'OS', os);
+    mock._setCurrentIcon(active);
+    try {
+      expect(AppIconService.willCloseApp(name)).toBe(expected);
+    } finally {
+      platform.restore();
+    }
+  });
+});
+
 describe('AppIconService.syncToCurrentTheme', () => {
   it('syncToCurrentTheme reads stored logical name and applies correct native variant', async () => {
     sharedStorage[APP_ICON_STORAGE_KEY] = 'Neon';

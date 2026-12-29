@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-29
+
+### fix(android): say that the app closes before changing its icon
+
+**What:** Android closes GitNotēs when its icon changes, which looked like a crash. Choosing a different icon, or resetting it, now explains this first and can be cancelled. Choosing the icon that is already active does nothing, and iOS is unchanged.
+
 ## 2026-12-28
 
 ### chore(release): bump app version to 1.9.7

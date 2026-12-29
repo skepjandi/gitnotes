@@ -321,6 +321,16 @@ export async function set(name: AppIconName): Promise<AppIconResult> {
 }
 
 /**
+ * Whether `set(name)` will close the app. Android closes it when the launcher
+ * component it runs from is disabled, which happens on every real icon change.
+ */
+export function willCloseApp(name: AppIconName): boolean {
+  if (Platform.OS !== 'android') return false;
+  const nativeName = name === null ? null : resolveNative(name, Appearance.getColorScheme() === 'dark');
+  return getAppIconName() !== nativeName;
+}
+
+/**
  * Sets the alternate app icon to a specific native variant.
  *
  * @param name - The logical icon name, or `null` to reset to the default icon.
@@ -423,6 +433,7 @@ export const AppIconService = {
   isSupported,
   hydrate,
   current,
+  willCloseApp,
   set,
   setForTheme,
   syncToTheme,

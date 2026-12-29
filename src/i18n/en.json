@@ -717,7 +717,9 @@
       "pickerHint": "Choose an alternate app icon",
       "unavailable": "Unavailable",
       "error": "Failed to change app icon",
-      "reset": "Reset to Default"
+      "reset": "Reset to Default",
+      "closeTitle": "Change app icon?",
+      "closeBody": "GitNotēs will close to change its icon. Open it again from your home screen."
     },
     "useSystemTheme": "Use system theme",
     "active": "Active",

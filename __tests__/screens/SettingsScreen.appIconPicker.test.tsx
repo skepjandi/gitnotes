@@ -1,5 +1,7 @@
 import React from 'react';
-import { render, act } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { render, act, fireEvent } from '@testing-library/react-native';
+import { AppIconService } from '@/services/AppIconService';
 import SettingsScreen from '@/screens/SettingsScreen';
 
 type CapturedProps = { onOpenAppIconPicker?: () => void };
@@ -284,5 +286,48 @@ describe('SettingsScreen app-icon picker section headings', () => {
 
     expect(proIcons.paddingHorizontal).toBe(16);
     expect(referralRewards.paddingHorizontal).toBe(16);
+  });
+});
+
+describe('SettingsScreen app-icon change notice', () => {
+  const alertMock = Alert.alert as jest.Mock;
+  let reset: jest.SpyInstance;
+
+  beforeEach(() => {
+    alertMock.mockClear();
+    reset = jest.spyOn(AppIconService, 'reset').mockResolvedValue({ success: true, current: null });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  async function pressReset() {
+    const { getByText } = openAppIconPicker();
+    await act(async () => {
+      fireEvent.press(getByText('Reset to Default'), {});
+    });
+  }
+
+  it('changes the icon only after the user accepts that the app will close', async () => {
+    jest.spyOn(AppIconService, 'willCloseApp').mockReturnValue(true);
+    await pressReset();
+
+    expect(reset).not.toHaveBeenCalled();
+    const buttons = alertMock.mock.calls[0][2] as { text: string; style?: string; onPress?: () => void }[];
+    expect(buttons[0]).toEqual({ text: 'common.cancel', style: 'cancel' });
+
+    await act(async () => {
+      buttons[1].onPress?.();
+    });
+    expect(reset).toHaveBeenCalledTimes(1);
+  });
+
+  it('changes the icon without a notice when the app stays open', async () => {
+    jest.spyOn(AppIconService, 'willCloseApp').mockReturnValue(false);
+    await pressReset();
+
+    expect(alertMock).not.toHaveBeenCalled();
+    expect(reset).toHaveBeenCalledTimes(1);
   });
 });

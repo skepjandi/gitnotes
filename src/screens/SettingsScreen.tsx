@@ -1317,7 +1317,7 @@ export default function SettingsScreen() {
     Linking.openURL('https://github.com/settings/keys');
   }, [sshModalHost]);
 
-  const handleAppIconSelect = useCallback(async (name: AppIconName) => {
+  const applyAppIcon = useCallback(async (name: AppIconName) => {
     setAppIconLoading(true);
     try {
       const result = name === null
@@ -1343,6 +1343,17 @@ export default function SettingsScreen() {
       setAppIconLoading(false);
     }
   }, [t]);
+
+  const handleAppIconSelect = useCallback(async (name: AppIconName) => {
+    if (!AppIconService.willCloseApp(name)) {
+      await applyAppIcon(name);
+      return;
+    }
+    Alert.alert(t('settings.appIcon.closeTitle'), t('settings.appIcon.closeBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.continue'), onPress: () => { void applyAppIcon(name); } },
+    ]);
+  }, [applyAppIcon, t]);
 
   const handleRewardThemeSelect = useCallback(async (style: string) => {
     setStyle(style as 'terminal-mono' | 'crt-green' | 'developer-desk');

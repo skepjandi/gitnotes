@@ -289,7 +289,9 @@
       "pickerHint": "Choisissez une icône d'application alternative",
       "unavailable": "Indisponible",
       "error": "Échec du changement d'icône d'application",
-      "reset": "Réinitialiser par défaut"
+      "reset": "Réinitialiser par défaut",
+      "closeTitle": "Changer l'icône de l'application ?",
+      "closeBody": "GitNotēs va se fermer pour changer d'icône. Rouvrez l'application depuis l'écran d'accueil."
     },
     "useSystemTheme": "Utiliser le thème du système",
     "active": "Actif",

@@ -289,7 +289,9 @@
       "pickerHint": "대체 앱 아이콘 선택",
       "unavailable": "사용 불가",
       "error": "앱 아이콘 변경 실패",
-      "reset": "기본값으로 재설정"
+      "reset": "기본값으로 재설정",
+      "closeTitle": "앱 아이콘을 변경할까요?",
+      "closeBody": "아이콘을 변경하기 위해 GitNotēs가 종료됩니다. 홈 화면에서 다시 열어 주세요."
     },
     "useSystemTheme": "시스템 테마 사용",
     "active": "활성",

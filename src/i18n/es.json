@@ -289,7 +289,9 @@
       "pickerHint": "Elige un icono de app alternativo",
       "unavailable": "No disponible",
       "error": "Error al cambiar el icono de app",
-      "reset": "Restablecer predeterminado"
+      "reset": "Restablecer predeterminado",
+      "closeTitle": "¿Cambiar el icono de la app?",
+      "closeBody": "GitNotēs se cerrará para cambiar el icono. Vuelve a abrirla desde la pantalla de inicio."
     },
     "useSystemTheme": "Usar tema del sistema",
     "active": "Activo",

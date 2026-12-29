@@ -289,7 +289,9 @@
       "pickerHint": "Wählen Sie ein alternatives App-Symbol",
       "unavailable": "Nicht verfügbar",
       "error": "App-Symbol konnte nicht geändert werden",
-      "reset": "Auf Standard zurücksetzen"
+      "reset": "Auf Standard zurücksetzen",
+      "closeTitle": "App-Symbol ändern?",
+      "closeBody": "GitNotēs wird geschlossen, um das Symbol zu ändern. Öffnen Sie die App danach erneut über den Startbildschirm."
     },
     "useSystemTheme": "Systemdesign verwenden",
     "active": "Aktiv",

@@ -209,7 +209,7 @@ type BlobReadOutcome = BlobReadSuccess | BlobReadFailure;
 | File | Purpose |
 |------|---------|
 | `providerFactory.ts` | Factory for AI providers (Anthropic, OpenAI-compatible, Apple Intelligence, Llama on-device, ChatGPT). Configures model defaults, rate limits, and token budgets. |
-| `openrouterAuth.ts` | \"Sign in with OpenRouter\" (OAuth PKCE). Returns a user-owned API key that is saved as the `openrouter` OpenAI-compatible provider. The callback is `https://gitnotes.org/auth/openrouter` (in gitnotes-landing), which forwards to `gitnotes://oauth/openrouter` because OpenRouter does not redirect to custom schemes. |
+| `openrouterAuth.ts` | "Sign in with OpenRouter" (OAuth PKCE). Returns a user-owned API key that is saved as the `openrouter` OpenAI-compatible provider. The callback is `https://gitnotes.org/auth/openrouter` (in gitnotes-landing), which forwards to `gitnotes://oauth/openrouter` because OpenRouter does not redirect to custom schemes. |
 | `chatgptSignIn.ts` | "Continue with ChatGPT": OAuth PKCE with a one-off callback listener on `127.0.0.1` (`react-native-tcp-socket`, so a native rebuild is required). |
 | `chatgptSession.ts` | ChatGPT tokens in SecureStore: shared refresh, revocation on sign-out, model list. |
 | `chatgptFetch.ts` | Adapts Responses requests to ChatGPT plan limits (`store: false`, always streamed, tools sent as an `additional_tools` input item). |

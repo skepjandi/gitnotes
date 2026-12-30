@@ -347,6 +347,8 @@
     "chatStorage": "Almacenamiento de chat",
     "providers": "Proveedores",
     "addProvider": "Añadir proveedor",
+    "openRouterSignIn": "Iniciar sesión con OpenRouter",
+    "openRouterSignInFailed": "Error al iniciar sesión con OpenRouter",
     "enabled": "Habilitado",
     "disabled": "Deshabilitado",
     "unavailable": "No disponible",

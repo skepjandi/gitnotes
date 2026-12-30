@@ -787,6 +787,8 @@
     "chatStorage": "Chat storage",
     "providers": "Providers",
     "addProvider": "Add provider",
+    "openRouterSignIn": "Sign in with OpenRouter",
+    "openRouterSignInFailed": "OpenRouter sign-in failed",
     "enabled": "Enabled",
     "disabled": "Disabled",
     "unavailable": "Unavailable",

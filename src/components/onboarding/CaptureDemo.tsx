@@ -15,7 +15,7 @@ interface Tile {
 
 /** Pro flags follow the copy in `onboarding.tour.pro.*` (canvases, templates, thought dump). */
 const TILES: readonly Tile[] = [
-  { icon: 'bulb-outline', lead: 'capture.thought.lead', text: 'capture.thought.text', pro: true },
+  { icon: 'bulb-outline', lead: 'capture.thought.lead', text: 'capture.thought.text', pro: false },
   { icon: 'calendar-outline', lead: 'capture.journal.lead', text: 'capture.journal.text', pro: false },
   { icon: 'brush-outline', lead: 'capture.canvas.lead', text: 'capture.canvas.text', pro: true },
   { icon: 'copy-outline', lead: 'capture.templates.lead', text: 'capture.templates.text', pro: true },

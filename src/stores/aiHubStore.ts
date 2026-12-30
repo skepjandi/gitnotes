@@ -40,12 +40,8 @@ export const useAIHubStore = create<AIHubState & AIHubActions>()((set, get) => (
   closeNewChatPicker: () => set({ newChatPickerVisible: false }),
 
   goNewChat: (navigation) => {
-    if (!selectIsPro(useProStore.getState())) {
-      navigation.navigate('Paywall');
-      return;
-    }
-
-    if (useAgentBridgeStore.getState().bridges.length > 0) {
+    // Coding agents are Pro; free users go straight to a model chat.
+    if (selectIsPro(useProStore.getState()) && useAgentBridgeStore.getState().bridges.length > 0) {
       set({ newChatPickerVisible: true });
       return;
     }
@@ -83,34 +79,18 @@ export const useAIHubStore = create<AIHubState & AIHubActions>()((set, get) => (
   },
 
   goChatHistory: (navigation) => {
-    if (!selectIsPro(useProStore.getState())) {
-      navigation.navigate('Paywall');
-      return;
-    }
     navigation.navigate('ChatThreadList');
   },
 
   goAISettings: (navigation) => {
-    if (!selectIsPro(useProStore.getState())) {
-      navigation.navigate('Paywall');
-      return;
-    }
     navigation.navigate('MainTabs', { screen: 'SettingsTab' });
   },
 
   goThoughtDump: (navigation) => {
-    if (!selectIsPro(useProStore.getState())) {
-      navigation.navigate('Paywall');
-      return;
-    }
     navigation.navigate('ThoughtDump');
   },
 
   goVoiceDump: (navigation) => {
-    if (!selectIsPro(useProStore.getState())) {
-      navigation.navigate('Paywall');
-      return;
-    }
     navigation.navigate('ThoughtDump', { openVoiceOnMount: true });
   },
 }));

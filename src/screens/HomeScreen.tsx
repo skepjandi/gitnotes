@@ -350,10 +350,6 @@ export default function HomeScreen() {
           subtitle={t('home.bento.thoughtDumpSub')}
           onPress={() => {
             HapticService.medium();
-            if (!isPro) {
-              openPaywall();
-              return;
-            }
             navigation.navigate('ThoughtDump');
           }}
           testID="home.button.open-thought-dump"

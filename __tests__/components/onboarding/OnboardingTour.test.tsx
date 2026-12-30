@@ -149,12 +149,12 @@ describe('OnboardingTour pages', () => {
     expect(getByText(TOUR_COPY['git.legendSynced'])).toBeTruthy();
   });
 
-  it('marks Pro features on the AI and capture pages', () => {
+  it('marks only paid features as Pro', () => {
     const ai = render(<OnboardingTour page="ai" />);
-    expect(ai.getAllByText(TOUR_COPY.proBadge).length).toBeGreaterThan(0);
+    expect(ai.queryByText(TOUR_COPY.proBadge)).toBeNull();
     ai.unmount();
     const capture = render(<OnboardingTour page="capture" />);
-    expect(capture.getAllByText(TOUR_COPY.proBadge)).toHaveLength(3);
+    expect(capture.getAllByText(TOUR_COPY.proBadge)).toHaveLength(2);
     expect(capture.getByText(TOUR_COPY['capture.footnote'])).toBeTruthy();
   });
 });

@@ -11,7 +11,6 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAIStore } from '../../stores/aiStore';
 import { useAIHubStore } from '../../stores/aiHubStore';
-import { useProStatus } from '../../hooks/useProGate';
 import { useTheme } from '../../contexts/ThemeContext';
 import { HapticService } from '../../utils/haptics';
 import { Surface } from '../ui/Surface';
@@ -41,7 +40,6 @@ interface FloatingAIButtonProps {
 
 export function FloatingAIButton({ currentRouteName }: FloatingAIButtonProps) {
   const { isEnabled } = useAIStore();
-  const { isPro } = useProStatus();
   const { colors } = useTheme();
   const [reduceMotionEnabled, setReduceMotionEnabled] = useState(true);
   const [reduceMotionResolved, setReduceMotionResolved] = useState(false);
@@ -226,7 +224,6 @@ export function FloatingAIButton({ currentRouteName }: FloatingAIButtonProps) {
 
   if (
     !isEnabled
-    || !isPro
     || currentRouteName === 'ChatThreadList'
   ) {
     return null;

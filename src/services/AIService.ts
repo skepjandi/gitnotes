@@ -9,8 +9,10 @@ import {
   resolveProviderAvailability,
 } from './ai/providerAvailability';
 import {
+  CHATGPT_USAGE_LIMIT_MESSAGE,
   extractErrorDetails,
   humanizeStreamError,
+  isChatGPTUsageLimit,
 } from './ai/aiServiceErrors';
 import { getFactory, validateNetworkProviderFields } from './ai/providerFactory';
 
@@ -111,10 +113,11 @@ export async function initializeModel(
         await model.prepare();
         return model;
       }
+      case 'chatgpt':
       case 'openai-compatible': {
         if (!providerConfig) {
           throw new Error(
-            `OpenAI-compatible model "${modelConfig.name}" requires provider configuration`
+            `Model "${modelConfig.name}" requires provider configuration`
           );
         }
 
@@ -296,6 +299,7 @@ export async function* streamChatEvents(
           // the error name, so the parser-error branch never fired for
           // stream-emitted errors (#691).
           const err: unknown = part.error;
+          if (isChatGPTUsageLimit(err)) throw new Error(CHATGPT_USAGE_LIMIT_MESSAGE);
           if (err instanceof Error) throw err;
           if (typeof err === 'string') throw new Error(err);
           throw new Error('Stream error');

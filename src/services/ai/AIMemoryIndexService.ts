@@ -2,6 +2,7 @@ import { embedMany } from 'ai';
 import type { EmbeddingModel } from 'ai';
 import * as FileSystem from 'expo-file-system/legacy';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
+import { canUseProvider } from './aiEntitlement';
 import type { AIProviderConfig, AIModelConfig } from '../../models/AIProvider';
 import { buildQuirkedFetch } from './providerQuirks';
 
@@ -105,7 +106,7 @@ export class AIMemoryIndexService {
   ): Promise<void> {
     for (const provider of providers) {
       // Anthropic does not provide embedding models — only openai-compatible providers have /v1/embeddings
-      if (!provider.isEnabled || provider.type !== 'openai-compatible') continue;
+      if (!provider.isEnabled || provider.type !== 'openai-compatible' || !canUseProvider(provider)) continue;
       if (!provider.baseURL || !provider.apiKey) continue;
 
       try {

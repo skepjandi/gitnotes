@@ -8,6 +8,7 @@ import type {
   CredentialKind,
 } from './git/contracts';
 import { isKnownCredentialKind } from './git/contracts';
+import { CHATGPT_SECRET_KEYS } from './ai/chatgptSession';
 
 const ACCOUNTS_KEY = '@gitnotes:accounts';
 const HOSTS_KEY = '@gitnotes:host_connections';
@@ -732,6 +733,7 @@ export class AccountStorage {
         );
       }
     } catch { /* best-effort */ }
+    await Promise.all(CHATGPT_SECRET_KEYS.map((key) => SecureStore.deleteItemAsync(key).catch(() => undefined)));
     try {
       await AsyncStorage.removeItem('ai-settings');
     } catch { /* best-effort */ }

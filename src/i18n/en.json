@@ -1,4 +1,16 @@
 {
+  "chatgpt": {
+    "continue": "Continue with ChatGPT",
+    "description": "Use AI free with your ChatGPT Plus or Pro plan",
+    "usingPlan": "Using ChatGPT plan",
+    "manageUsage": "Manage usage",
+    "signOut": "Sign out",
+    "welcomeTitle": "You're using your ChatGPT plan",
+    "welcomeBody": "AI requests in GitNotēs use your ChatGPT plan. You can manage usage in ChatGPT settings.",
+    "gotIt": "Got it",
+    "signInFailed": "ChatGPT sign-in failed",
+    "noModels": "No ChatGPT models are available for this account."
+  },
   "tabs": {
     "home": "Home",
     "notes": "Notes",
@@ -456,7 +468,7 @@
     "configRequiredTitle": "Configuration required",
     "configRequiredBody": "Please set up a chat repository in AI settings first.",
     "aiNotConfiguredTitle": "AI not configured",
-    "aiNotConfiguredBody": "Please set up an AI model in Settings before starting a chat.",
+    "aiNotConfiguredBody": "Continue with ChatGPT in Settings, or select a model.",
     "renameTitle": "Rename chat",
     "renameBody": "Enter a new title for this chat",
     "defaultNewChatTitle": "New Chat",
@@ -1322,7 +1334,7 @@
         },
         "p4": {
           "lead": "Part of Pro",
-          "text": "AI chat and thought and voice dump are included in GitNotēs Pro."
+          "text": "AI chat and thought and voice dump are free with your ChatGPT plan. Other AI providers need GitNotēs Pro."
         }
       },
       "capture": {

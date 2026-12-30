@@ -68,6 +68,13 @@ export class VisionCapabilityChecker {
           reason: `"${model.name}" does not declare vision support. Enable "supportsVision" in model config if the provider supports it.`,
         };
 
+      case 'chatgpt':
+        return {
+          supported: true,
+          supportKind: 'always',
+          reason: `ChatGPT model "${model.name}" supports vision.`,
+        };
+
       case 'apple':
         // Apple Intelligence on iOS 18.1+ Foundation Model has limited vision (image descriptions)
         if (model.id === 'apple-foundation') {

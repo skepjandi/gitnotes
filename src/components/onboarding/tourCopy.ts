@@ -90,7 +90,7 @@ export const TOUR_COPY = {
   'ai.p3.lead': 'You stay in control',
   'ai.p3.text': 'AI only edits when you allow it, and you can turn it off any time in Settings → AI.',
   'ai.p4.lead': 'Part of Pro',
-  'ai.p4.text': 'AI chat and thought and voice dump are included in GitNotēs Pro.',
+  'ai.p4.text': 'AI chat and thought and voice dump are free with your ChatGPT plan. Other AI providers need GitNotēs Pro.',
 
   'capture.eyebrow': 'Capture & create',
   'capture.title': 'More than a notes list',

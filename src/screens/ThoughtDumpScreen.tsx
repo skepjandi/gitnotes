@@ -24,7 +24,6 @@ import { ThoughtDumpRepoPickerModal } from '../components/thoughts/ThoughtDumpRe
 import { indexDump, removeDump } from '../services/ai/thoughtDumpIndexing';
 import { SwipeableListItem } from '../components/list/SwipeableListItem';
 import { BulkActionBar } from '../components/list/BulkActionBar';
-import { useProScreenGuard } from '../hooks/useProScreenGuard';
 import { useSafeBack } from '../hooks/useSafeBack';
 import { getActiveBranch } from '../services/git/activeBranchStore';
 
@@ -342,10 +341,6 @@ export default function ThoughtDumpScreen({ onDumpChange }: Props) {
       />
     );
   };
-
-  const blocked = useProScreenGuard();
-
-  if (blocked) return null;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={[]}>

@@ -85,7 +85,7 @@ function AIPage() {
         { icon: 'chatbubble-ellipses-outline', lead: tx('ai.p1.lead'), text: tx('ai.p1.text') },
         { icon: 'apps-outline', lead: tx('ai.p2.lead'), text: tx('ai.p2.text') },
         { icon: 'shield-checkmark-outline', lead: tx('ai.p3.lead'), text: tx('ai.p3.text') },
-        { icon: 'sparkles-outline', lead: tx('ai.p4.lead'), text: tx('ai.p4.text'), pro: true },
+        { icon: 'sparkles-outline', lead: tx('ai.p4.lead'), text: tx('ai.p4.text') },
       ]}
     />
   );

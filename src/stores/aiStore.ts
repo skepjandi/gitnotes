@@ -5,6 +5,8 @@ import { AIActionMode, AIModelConfig, AIProviderConfig, AISettings, ChatRepoProv
 import { setChatRepoAccount, setChatRepoHost } from '../services/ChatStorageService';
 import { resolveProviderAvailability } from '../services/ai/providerAvailability';
 import { discoverModelsIfNeeded } from '../services/ai/modelDiscoveryService';
+import { canUseProvider } from '../services/ai/aiEntitlement';
+import { signOutChatGPT } from '../services/ai/chatgptSession';
 
 const AI_SETTINGS_STORAGE_KEY = 'ai-settings';
 const AI_PROVIDER_KEY_PREFIX = 'ai-provider-key-';
@@ -317,6 +319,7 @@ export const useAIStore = create<AIState & AIActions>()((set, get) => ({
 
   removeProvider: async (providerId) => {
     const selectedModel = get().getSelectedModel();
+    const isChatGPT = get().providers.some((p) => p.id === providerId && p.type === 'chatgpt');
 
     set((state) => ({
       providers: state.providers.filter((provider) => provider.id !== providerId),
@@ -325,6 +328,7 @@ export const useAIStore = create<AIState & AIActions>()((set, get) => ({
     }));
 
     try {
+      if (isChatGPT) await signOutChatGPT();
       await SecureStore.deleteItemAsync(getProviderApiKeyStorageKey(providerId));
     } catch (err) {
       set({ error: 'Failed to remove AI provider key' });
@@ -371,7 +375,7 @@ export const useAIStore = create<AIState & AIActions>()((set, get) => ({
 
   getAvailableModels: () =>
     get()
-      .providers.filter((provider) => provider.isEnabled)
+      .providers.filter((provider) => provider.isEnabled && canUseProvider(provider))
       .flatMap((provider) => provider.models),
 
   getSelectedModel: () => {
@@ -382,7 +386,7 @@ export const useAIStore = create<AIState & AIActions>()((set, get) => ({
     }
 
     for (const provider of providers) {
-      if (!provider.isEnabled) continue;
+      if (!provider.isEnabled || !canUseProvider(provider)) continue;
       const model = provider.models.find((m) => m.id === selectedModelId);
       if (model) {
         return { ...model, providerId: provider.id };

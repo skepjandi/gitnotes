@@ -21,6 +21,7 @@ import { useAIStore } from '../../stores/aiStore';
 import { checkOpenRouterKey, isOpenRouterBaseURL } from '../../services/ai/openrouterPreflight';
 import { isAnthropicBaseURL } from '../../services/ai/anthropicDefaults';
 import { getFactory } from '../../services/ai/providerFactory';
+import { OPENROUTER_BASE_URL, signInWithOpenRouter } from '../../services/ai/openrouterAuth';
 import { useTranslation } from 'react-i18next';
 
 interface ProviderConfigModalProps {
@@ -181,6 +182,32 @@ export function ProviderConfigModal({ visible, onClose, provider }: ProviderConf
     }
   };
 
+  const handleOpenRouterSignIn = async () => {
+    setIsTesting(true);
+    try {
+      const key = await signInWithOpenRouter();
+      if (!key) return;
+      // A fixed id, so signing in again replaces the key instead of adding a duplicate.
+      const id = 'openrouter';
+      const { models } = await getFactory('openai-compatible').testConnection(OPENROUTER_BASE_URL, key, id);
+      await useAIStore.getState().addProvider({
+        id,
+        type: 'openai-compatible',
+        name: 'OpenRouter',
+        baseURL: OPENROUTER_BASE_URL,
+        apiKey: key,
+        isEnabled: true,
+        addedAt: Date.now(),
+        models,
+      });
+      onClose();
+    } catch (error) {
+      Alert.alert(t('settings.openRouterSignInFailed'), error instanceof Error ? error.message : String(error));
+    } finally {
+      setIsTesting(false);
+    }
+  };
+
   const isBuiltIn = provider?.type === 'apple' || provider?.type === 'llama';
 
   const handleSave = async () => {
@@ -304,6 +331,17 @@ export function ProviderConfigModal({ visible, onClose, provider }: ProviderConf
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingBottom: spacing[6] }}
           >
+            {!provider && (
+              <TouchableOpacity
+                accessibilityRole="button"
+                testID="provider-config-modal.button.openrouter-sign-in"
+                style={[styles.actionBtn, { backgroundColor: colors.primary, marginBottom: spacing[4] }]}
+                onPress={handleOpenRouterSignIn}
+                disabled={isTesting}
+              >
+                <Text style={[styles.actionBtnText, { color: '#FFF' }]}>{t('settings.openRouterSignIn')}</Text>
+              </TouchableOpacity>
+            )}
             <Group title="Provider Details">
               <GroupRow>
                 <TextInput

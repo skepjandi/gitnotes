@@ -8,6 +8,12 @@ All notable fixes and feature changes to GitNotēs are documented here.
 >
 > **History**: prior fixes (pre-2026-08) lived in single-PR wiki pages. Those pages were retired in [#1047](https://github.com/skepjandi/gitnotes/pull/1047); their full diagnostic content is preserved in git history via `git log -p -- docs/wiki/<file>.md`.
 
+## 2026-12-30
+
+### feat(ai): sign in with OpenRouter
+
+**What:** Add provider now has a "Sign in with OpenRouter" button, so Claude, GPT, Gemini and other models can be used without copying an API key. Usage is billed to your OpenRouter credits.
+
 ## 2026-12-29
 
 ### fix(android): say that the app closes before changing its icon

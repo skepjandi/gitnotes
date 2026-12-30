@@ -209,6 +209,7 @@ type BlobReadOutcome = BlobReadSuccess | BlobReadFailure;
 | File | Purpose |
 |------|---------|
 | `providerFactory.ts` | Factory for AI providers (Anthropic, OpenAI-compatible, Apple Intelligence, Llama on-device). Configures model defaults, rate limits, and token budgets. |
+| `openrouterAuth.ts` | \"Sign in with OpenRouter\" (OAuth PKCE). Returns a user-owned API key that is saved as the `openrouter` OpenAI-compatible provider. The callback is `https://gitnotes.org/auth/openrouter` (in gitnotes-landing), which forwards to `gitnotes://oauth/openrouter` because OpenRouter does not redirect to custom schemes. |
 | `providerAvailability.ts` | Probes provider availability — configured, credentials valid, quota remaining. |
 | `config.ts` | AI service configuration — API base URLs, default models per provider. |
 | `modelLimits.ts` | Token and rate limits per AI model. |

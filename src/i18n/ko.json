@@ -347,6 +347,8 @@
     "chatStorage": "채팅 저장소",
     "providers": "공급자",
     "addProvider": "공급자 추가",
+    "openRouterSignIn": "OpenRouter로 로그인",
+    "openRouterSignInFailed": "OpenRouter 로그인 실패",
     "enabled": "활성화됨",
     "disabled": "비활성화됨",
     "unavailable": "사용할 수 없음",

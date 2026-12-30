@@ -347,6 +347,8 @@
     "chatStorage": "チャットストレージ",
     "providers": "プロバイダー",
     "addProvider": "プロバイダーを追加",
+    "openRouterSignIn": "OpenRouterでサインイン",
+    "openRouterSignInFailed": "OpenRouterへのサインインに失敗しました",
     "enabled": "有効",
     "disabled": "無効",
     "unavailable": "利用不可",

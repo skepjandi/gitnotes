@@ -60,6 +60,7 @@ const mockExtractErrorDetails = jest.fn();
 jest.mock('@/services/ai/aiServiceErrors', () => ({
   extractErrorDetails: (error: unknown) => mockExtractErrorDetails(error),
   humanizeStreamError: (e: unknown) => (e instanceof Error ? e.message : 'Unknown error'),
+  isChatGPTUsageLimit: () => false,
 }));
 
 jest.mock('@/stores/aiStore', () => ({

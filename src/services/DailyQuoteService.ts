@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { generateText } from 'ai';
 import type { Note } from '../models/Note';
 import { useAIStore } from '../stores/aiStore';
-import { useProStore, selectIsPro } from '../stores/proStore';
 import { initializeModel } from './AIService';
 import quotesJson from '../data/philosopher_quotes.json';
 
@@ -47,21 +46,7 @@ const FALLBACK_DESCRIPTIONS: Record<FallbackReason, string> = {
     'A quote from our curated collection.',
 };
 
-const PRO_BLOCKED_REASONS: FallbackReason[] = ['disabled', 'no_model', 'personalization_off'];
-
 const NO_MODEL_SELECTED = new Error('daily-quote-no-model-selected');
-
-function resolveDescription(reason: FallbackReason): string {
-  try {
-    const isPro = selectIsPro(useProStore.getState());
-    if (!isPro && PRO_BLOCKED_REASONS.includes(reason)) {
-      return 'AI personalization requires GitNotēs Pro. Showing a quote from the collection.';
-    }
-  } catch {
-    // proStore may throw on bare useProStore.getState() in some test setups
-  }
-  return FALLBACK_DESCRIPTIONS[reason];
-}
 
 function makeFallbackQuote(reason: FallbackReason): DailyQuote | null {
   if (quotes.length === 0) return null;
@@ -72,7 +57,7 @@ function makeFallbackQuote(reason: FallbackReason): DailyQuote | null {
     author: random.author,
     tags: random.tags,
     source: random.source,
-    description: resolveDescription(reason),
+    description: FALLBACK_DESCRIPTIONS[reason],
     generatedAt: Date.now(),
   };
 }

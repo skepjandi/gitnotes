@@ -1,4 +1,16 @@
 {
+  "chatgpt": {
+    "continue": "Weiter mit ChatGPT",
+    "description": "KI kostenlos mit deinem ChatGPT Plus- oder Pro-Abo nutzen",
+    "usingPlan": "ChatGPT-Abo wird verwendet",
+    "manageUsage": "Nutzung verwalten",
+    "signOut": "Abmelden",
+    "welcomeTitle": "Du nutzt dein ChatGPT-Abo",
+    "welcomeBody": "KI-Anfragen in GitNotēs verwenden dein ChatGPT-Abo. Die Nutzung kannst du in den ChatGPT-Einstellungen verwalten.",
+    "gotIt": "Verstanden",
+    "signInFailed": "Anmeldung bei ChatGPT fehlgeschlagen",
+    "noModels": "Für dieses Konto sind keine ChatGPT-Modelle verfügbar."
+  },
   "tabs": {
     "home": "Start",
     "notes": "Notizen",
@@ -743,7 +755,7 @@
     "configRequiredTitle": "Konfiguration erforderlich",
     "configRequiredBody": "Richte zuerst ein Chat-Repository in den KI-Einstellungen ein.",
     "aiNotConfiguredTitle": "KI nicht konfiguriert",
-    "aiNotConfiguredBody": "Richte in den Einstellungen ein KI-Modell ein, bevor du einen Chat startest.",
+    "aiNotConfiguredBody": "Melde dich in den Einstellungen mit ChatGPT an oder wähle ein Modell.",
     "renameTitle": "Chat umbenennen",
     "renameBody": "Gib einen neuen Titel für diesen Chat ein",
     "defaultNewChatTitle": "Neuer Chat",

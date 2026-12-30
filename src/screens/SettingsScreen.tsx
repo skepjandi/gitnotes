@@ -49,6 +49,7 @@ import { GIT_HOST_LABELS, type GitHostProvider } from '../services/git/GitHost';
 import { getGitHostService } from '../services/git/gitHostFactory';
 import { ModelSelector } from '../components/ai/ModelSelector';
 import { ProviderConfigModal } from '../components/ai/ProviderConfigModal';
+import { showChatGPTAccount } from '../components/ai/chatgptActions';
 import { ChatRepoPickerModal } from '../components/ai/ChatRepoPickerModal';
 import { ConnectHostModal } from '../components/ConnectHostModal';
 import { Group, GroupRow, ScreenHeader, useScreenHeaderHeight, useTabBarHeight } from '../components/ui';
@@ -1730,7 +1731,9 @@ export default function SettingsScreen() {
         onOpenChatRepoPicker={() => { setShowTemplatesRepoPicker(false); setShowChatRepoPicker(true); }}
         onOpenAgentBridges={() => navigation.navigate('AgentBridges')}
         onProviderPress={(provider) => {
-          if (provider.type === 'openai-compatible' || provider.type === 'anthropic') {
+          if (provider.type === 'chatgpt') {
+            showChatGPTAccount(t);
+          } else if (provider.type === 'openai-compatible' || provider.type === 'anthropic') {
             setEditingProvider(provider);
             setShowProviderConfig(true);
           } else {

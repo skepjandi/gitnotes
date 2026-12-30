@@ -1,4 +1,16 @@
 {
+  "chatgpt": {
+    "continue": "ChatGPTで続ける",
+    "description": "ChatGPT PlusまたはProプランでAIを無料で利用",
+    "usingPlan": "ChatGPTプランを使用中",
+    "manageUsage": "使用量を管理",
+    "signOut": "サインアウト",
+    "welcomeTitle": "ChatGPTプランを使用しています",
+    "welcomeBody": "GitNotēsのAIリクエストはChatGPTプランを使用します。使用量はChatGPTの設定で管理できます。",
+    "gotIt": "OK",
+    "signInFailed": "ChatGPTへのサインインに失敗しました",
+    "noModels": "このアカウントで利用できるChatGPTモデルがありません。"
+  },
   "tabs": {
     "home": "ホーム",
     "notes": "ノート",
@@ -744,7 +756,7 @@
     "configRequiredTitle": "設定が必要です",
     "configRequiredBody": "先にAI設定でチャット用リポジトリを設定してください。",
     "aiNotConfiguredTitle": "AIが設定されていません",
-    "aiNotConfiguredBody": "チャットを始める前に、設定でAIモデルを設定してください。",
+    "aiNotConfiguredBody": "設定でChatGPTを使って続けるか、モデルを選択してください。",
     "renameTitle": "チャット名を変更",
     "renameBody": "このチャットの新しいタイトルを入力",
     "defaultNewChatTitle": "新しいチャット",

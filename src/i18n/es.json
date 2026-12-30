@@ -1,4 +1,16 @@
 {
+  "chatgpt": {
+    "continue": "Continuar con ChatGPT",
+    "description": "Usa la IA gratis con tu plan ChatGPT Plus o Pro",
+    "usingPlan": "Usando el plan de ChatGPT",
+    "manageUsage": "Gestionar uso",
+    "signOut": "Cerrar sesión",
+    "welcomeTitle": "Estás usando tu plan de ChatGPT",
+    "welcomeBody": "Las solicitudes de IA en GitNotēs usan tu plan de ChatGPT. Puedes gestionar el uso en los ajustes de ChatGPT.",
+    "gotIt": "Entendido",
+    "signInFailed": "Error al iniciar sesión con ChatGPT",
+    "noModels": "No hay modelos de ChatGPT disponibles para esta cuenta."
+  },
   "tabs": {
     "home": "Inicio",
     "notes": "Notas",
@@ -743,7 +755,7 @@
     "configRequiredTitle": "Configuración requerida",
     "configRequiredBody": "Configura primero un repositorio de chat en los ajustes de IA.",
     "aiNotConfiguredTitle": "IA no configurada",
-    "aiNotConfiguredBody": "Configura un modelo de IA en Ajustes antes de iniciar un chat.",
+    "aiNotConfiguredBody": "Continúa con ChatGPT en Ajustes o selecciona un modelo.",
     "renameTitle": "Renombrar chat",
     "renameBody": "Introduce un nuevo título para este chat",
     "defaultNewChatTitle": "Nuevo chat",

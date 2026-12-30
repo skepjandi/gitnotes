@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme, useTokens } from '../../contexts/ThemeContext';
 import { Group, GroupRow } from '../ui';
 import { useAIStore } from '../../stores/aiStore';
+import { useUsableProviders } from '../../hooks/useUsableProviders';
 import { downloadModel, getModelStatus } from '../../services/AIService';
 import { AIModelConfig, AIProviderConfig } from '../../models/AIProvider';
 import { resolveProviderAvailability, type Availability } from '../../services/ai/providerAvailability';
@@ -32,7 +33,7 @@ export function ModelSelector({ visible, onClose }: ModelSelectorProps) {
   const { spacing } = useTokens();
   const { t } = useTranslation();
 
-  const providers = useAIStore((state) => state.providers);
+  const providers = useUsableProviders();
   const selectedModelId = useAIStore((state) => state.selectedModelId);
   const selectModel = useAIStore((state) => state.selectModel);
   const updateProvider = useAIStore((state) => state.updateProvider);

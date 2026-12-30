@@ -1,4 +1,16 @@
 {
+  "chatgpt": {
+    "continue": "Continuer avec ChatGPT",
+    "description": "Utilisez l’IA gratuitement avec votre forfait ChatGPT Plus ou Pro",
+    "usingPlan": "Forfait ChatGPT utilisé",
+    "manageUsage": "Gérer l’utilisation",
+    "signOut": "Se déconnecter",
+    "welcomeTitle": "Vous utilisez votre forfait ChatGPT",
+    "welcomeBody": "Les requêtes IA de GitNotēs utilisent votre forfait ChatGPT. Gérez l’utilisation dans les réglages de ChatGPT.",
+    "gotIt": "Compris",
+    "signInFailed": "Échec de la connexion à ChatGPT",
+    "noModels": "Aucun modèle ChatGPT n’est disponible pour ce compte."
+  },
   "tabs": {
     "home": "Accueil",
     "notes": "Notes",
@@ -743,7 +755,7 @@
     "configRequiredTitle": "Configuration requise",
     "configRequiredBody": "Configurez d’abord un dépôt de discussion dans les réglages IA.",
     "aiNotConfiguredTitle": "IA non configurée",
-    "aiNotConfiguredBody": "Configurez un modèle IA dans les Réglages avant de démarrer une discussion.",
+    "aiNotConfiguredBody": "Continuez avec ChatGPT dans les réglages ou choisissez un modèle.",
     "renameTitle": "Renommer la discussion",
     "renameBody": "Saisissez un nouveau titre pour cette discussion",
     "defaultNewChatTitle": "Nouvelle discussion",

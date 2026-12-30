@@ -10,6 +10,10 @@ All notable fixes and feature changes to GitNotēs are documented here.
 
 ## 2026-12-30
 
+### feat(ai): sign in with ChatGPT, free for everyone
+
+**What:** Settings now has "Continue with ChatGPT", which runs AI on your own ChatGPT Plus or Pro plan without GitNotēs Pro. AI chat, thought and voice dump and daily quote personalisation are open to free users through ChatGPT. Other AI providers, on-device models, coding agents and canvas still need Pro.
+
 ### feat(ai): sign in with OpenRouter
 
 **What:** Add provider now has a "Sign in with OpenRouter" button, so Claude, GPT, Gemini and other models can be used without copying an API key. Usage is billed to your OpenRouter credits.

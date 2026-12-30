@@ -28,7 +28,6 @@ import { createDemoThread } from '../services/chat';
 import { peekChatSession } from '../services/chat/sessions';
 import { HapticService } from '../utils/haptics';
 import { useTranslation } from 'react-i18next';
-import { useProScreenGuard } from '../hooks/useProScreenGuard';
 import { useSafeBack } from '../hooks/useSafeBack';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -306,8 +305,6 @@ export default function ChatThreadListScreen() {
     [colors.background, colors.textSecondary, colors.warning, sectionTitle, spacing],
   );
 
-  const blocked = useProScreenGuard(() => useAIHubStore.getState().closeChatRepoPicker());
-
   const renderEmptyState = () => {
     if (isLoading) {
       return (
@@ -326,8 +323,6 @@ export default function ChatThreadListScreen() {
       />
     );
   };
-
-  if (blocked) return null;
 
   const listPane = (
     <View className="flex-1">

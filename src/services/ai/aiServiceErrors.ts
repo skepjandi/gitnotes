@@ -109,8 +109,16 @@ function snippet(s?: string): string {
   return trimmed.slice(0, BODY_SNIPPET_MAX) + '…';
 }
 
+export const CHATGPT_USAGE_LIMIT_MESSAGE =
+  'ChatGPT usage limit reached. Manage your usage at chatgpt.com/settings/usage.';
+
+export function isChatGPTUsageLimit(error: unknown): boolean {
+  return /subscription_sharing_usage_limit_exceeded/.test(JSON.stringify(error) ?? '');
+}
+
 export function humanizeStreamError(error: unknown): string {
   const d = extractErrorDetails(error);
+  if (isChatGPTUsageLimit(error) || isChatGPTUsageLimit(d.body)) return CHATGPT_USAGE_LIMIT_MESSAGE;
 
   if (d.isEmptyBody) {
     return 'The AI provider returned an empty response. This is often caused by high load on the provider, an invalid model name, or a tools-incompatible request. Please try again, or pick a different model.';

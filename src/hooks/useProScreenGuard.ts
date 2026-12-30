@@ -15,38 +15,32 @@ import { promptProUpgrade } from '../utils/proAlerts';
  * root stacks where canGoBack() is false). Upgrade navigates to the existing Paywall
  * screen.
  *
- * Optional `onBlockedLeave` fires immediately BEFORE either leave path (e.g. used by
- * ChatThreadListScreen to close a potentially-orphaned ChatRepoPicker modal — issue #924
- * edge-case E2).
+ * Pass `required = false` when the screen's current content is free.
  *
  * IMPORTANT for callers: `blocked` is TRUE during `loading` too, so screens render null
  * until Pro status settles. The alert is NEVER fired while loading (that would kick
  * paying users on cold-deep-link launch before RevenueCat resolves).
  */
-export function useProScreenGuard(onBlockedLeave?: () => void): boolean {
+export function useProScreenGuard(required = true): boolean {
   const { t } = useTranslation();
   const { isPro, status, openPaywall } = useProGate();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const blocked = status === 'loading' || !isPro;
-  const settledFree = status !== 'loading' && !isPro;
+  const blocked = required && (status === 'loading' || !isPro);
+  const settledFree = required && status !== 'loading' && !isPro;
 
   useFocusEffect(
     useCallback(() => {
       if (!settledFree) return;
       promptProUpgrade(
         t,
+        openPaywall,
         () => {
-          onBlockedLeave?.();
-          openPaywall();
-        },
-        () => {
-          onBlockedLeave?.();
           if (navigation.canGoBack()) navigation.goBack();
           else navigation.navigate('MainTabs');
         },
       );
-    }, [settledFree, t, openPaywall, navigation, onBlockedLeave]),
+    }, [settledFree, t, openPaywall, navigation]),
   );
 
   return blocked;

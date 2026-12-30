@@ -18,6 +18,10 @@ import axios from 'axios';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { buildQuirkedFetch } from './providerQuirks';
+import { createOpenAI } from '@ai-sdk/openai';
+import { defaultSettingsMiddleware, wrapLanguageModel } from 'ai';
+import { chatgptFetch } from './chatgptFetch';
+import { listChatGPTModels } from './chatgptSession';
 
 export interface ConnectionTestResult {
   models: AIModelConfig[];
@@ -162,6 +166,32 @@ export const FACTORIES: Record<AIProviderType, ProviderFactory> = {
     },
     testConnection: testAnthropicConnection,
     contextLimit: CLAUDE_LIMIT,
+  },
+  chatgpt: {
+    requiresBaseURL: false,
+    // Authenticates with the signed-in session, not a key.
+    requiresApiKey: false,
+    build: async () => {
+      // `chatgptFetch` replaces the key with the session's token.
+      const openai = createOpenAI({ apiKey: 'chatgpt-session', fetch: chatgptFetch });
+      return {
+        chatModel: (modelId: string) =>
+          wrapLanguageModel({
+            model: openai.responses(modelId),
+            middleware: defaultSettingsMiddleware({ settings: { providerOptions: { openai: { store: false } } } }),
+          }),
+      };
+    },
+    testConnection: async (_baseURL, _apiKey, providerId) => {
+      const models = (await listChatGPTModels()).map((model) => ({
+        id: model.slug,
+        name: model.display_name ?? model.slug,
+        providerId,
+        providerType: 'chatgpt' as const,
+        requiresDownload: false,
+      }));
+      return { models, message: `Discovered ${models.length} models.` };
+    },
   },
 };
 

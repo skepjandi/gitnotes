@@ -16,6 +16,8 @@ import { EmptyState, IconButton, ScreenHeader, useScreenHeaderHeight } from '../
 import { SafeAreaView } from '../ui/SafeAreaView';
 import { useTokens } from '../../contexts/ThemeContext';
 import { useProScreenGuard } from '../../hooks/useProScreenGuard';
+import { useUsableProviders } from '../../hooks/useUsableProviders';
+import { openChatGPTUsage } from '../ai/chatgptActions';
 import type { AIContextItem } from '../../models/AIProvider';
 import type { ChatMessage, ImageAttachment } from '../../models/Chat';
 import { bridgeTools, type BridgeFeature } from '../../services/agent/bridgeTools';
@@ -109,13 +111,13 @@ export function ChatConversation({ threadId, onBack, embedded = false }: ChatCon
   );
 
   const selectedModelId = useAIStore((state) => state.selectedModelId);
-  const providers = useAIStore((state) => state.providers);
+  const providers = useUsableProviders();
   const activeModel = useMemo(() => {
     if (!selectedModelId) return undefined;
     for (const provider of providers) {
       if (!provider.isEnabled) continue;
       const model = provider.models.find((candidate) => candidate.id === selectedModelId);
-      if (model) return { model: model.name, provider: provider.name };
+      if (model) return { model: model.name, provider: provider.name, isChatGPT: provider.type === 'chatgpt' };
     }
     return undefined;
   }, [selectedModelId, providers]);
@@ -199,7 +201,8 @@ export function ChatConversation({ threadId, onBack, embedded = false }: ChatCon
     [session],
   );
 
-  const blocked = useProScreenGuard();
+  // Model chats are open to everyone; coding agents are Pro.
+  const blocked = useProScreenGuard(agent !== null);
   if (blocked) return null;
 
   const busy = status === 'running' || status === 'awaiting-permission';
@@ -331,6 +334,14 @@ export function ChatConversation({ threadId, onBack, embedded = false }: ChatCon
               onStop={session.stop}
             />
 
+            {!agent && activeModel?.isChatGPT ? (
+              <View className="flex-row justify-center gap-2 px-4 py-1" testID="chat.chatgpt-plan">
+                <Text className="text-xs" style={{ color: colors.textSecondary }}>{t('chatgpt.usingPlan')}</Text>
+                <Text accessibilityRole="link" className="text-xs" style={{ color: colors.primary }} onPress={openChatGPTUsage}>
+                  {t('chatgpt.manageUsage')}
+                </Text>
+              </View>
+            ) : null}
             <ChatInputBar
               onSend={handleSend}
               onAttach={() => setContextPickerVisible(true)}

@@ -10,6 +10,8 @@ import { HintIcon } from '../ui/HintIcon';
 import { aiMemoryIndex } from '../../services/ai/AIMemoryIndexService';
 import { HapticService } from '../../utils/haptics';
 import { promptProUpgrade } from '../../utils/proAlerts';
+import { connectChatGPT } from '../ai/chatgptActions';
+import { canUseProvider } from '../../services/ai/aiEntitlement';
 import { openStoreListing } from '../../services/ReviewPromptService';
 import { RewardEntitlementService } from '../../services/RewardEntitlementService';
 import { FREE_TIER_MAX_REPOS } from '../../services/TierLimits';
@@ -1443,26 +1445,18 @@ export function SettingsContent(props: SettingsContentProps) {
 
       <Group title={t('settings.artificialIntelligence')} guide="ai-assistant" testID="settings.group.ai">
         <GroupRow
-          testID={isPro ? undefined : 'settings.row.ai-locked-enable'}
-          onPress={isPro ? undefined : () => promptProUpgrade(t, onOpenPaywall)}
           trailing={
-            isPro ? (
               <View className="flex-row items-center gap-2">
                 <Toggle testID="settings.toggle.ai" accessibilityLabel={t('settings.enableAI')} value={isAIEnabled} onValueChange={onToggleAI} />
                 <HintIcon hintKey="hints.settings.enableAI" testID="hint.enable-ai" />
               </View>
-            ) : (
-              <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
-            )
           }
         >
           <Text style={[styles.settingLabel, { color: colors.text }]}>{t('settings.enableAI')}</Text>
         </GroupRow>
         <GroupRow
-          testID={isPro ? 'settings.row.ai-personalization' : 'settings.row.ai-locked-personalization'}
-          onPress={isPro ? undefined : () => promptProUpgrade(t, onOpenPaywall)}
+          testID="settings.row.ai-personalization"
           trailing={
-            isPro ? (
               <View className="flex-row items-center gap-2">
                 <Toggle
                   testID="settings.toggle.ai-personalization"
@@ -1473,9 +1467,6 @@ export function SettingsContent(props: SettingsContentProps) {
                 />
                 <HintIcon hintKey="hints.settings.aiPersonalization" testID="hint.ai-personalization" />
               </View>
-            ) : (
-              <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
-            )
           }
         >
           <View>
@@ -1488,10 +1479,8 @@ export function SettingsContent(props: SettingsContentProps) {
           </View>
         </GroupRow>
         <GroupRow
-          testID={isPro ? 'settings.row.github-tools' : 'settings.row.ai-locked-github-tools'}
-          onPress={isPro ? undefined : () => promptProUpgrade(t, onOpenPaywall)}
+          testID="settings.row.github-tools"
           trailing={
-            isPro ? (
               <View className="flex-row items-center gap-2">
                 <Toggle
                   testID="settings.toggle.github-tools"
@@ -1502,9 +1491,6 @@ export function SettingsContent(props: SettingsContentProps) {
                 />
                 <HintIcon hintKey="hints.settings.githubTools" testID="hint.github-tools" />
               </View>
-            ) : (
-              <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
-            )
           }
         >
           <View>
@@ -1540,10 +1526,8 @@ export function SettingsContent(props: SettingsContentProps) {
 
       <Group title={t('settings.dailyQuote.title', { defaultValue: 'Daily Quote' })}>
         <GroupRow
-          testID={isPro ? 'settings.row.daily-quote' : 'settings.row.ai-locked-daily-quote'}
-          onPress={isPro ? undefined : () => promptProUpgrade(t, onOpenPaywall)}
+          testID="settings.row.daily-quote"
           trailing={
-            isPro ? (
               <View className="flex-row items-center gap-2">
                 <Toggle
                   testID="settings.toggle.daily-quote"
@@ -1553,9 +1537,6 @@ export function SettingsContent(props: SettingsContentProps) {
                 />
                 <HintIcon hintKey="hints.settings.dailyQuote" testID="hint.daily-quote" />
               </View>
-            ) : (
-              <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
-            )
           }
         >
           <View>
@@ -1568,10 +1549,8 @@ export function SettingsContent(props: SettingsContentProps) {
           </View>
         </GroupRow>
         <GroupRow
-          testID={isPro ? 'settings.row.daily-quote-personalization' : 'settings.row.ai-locked-daily-quote-personalization'}
-          onPress={isPro ? undefined : () => promptProUpgrade(t, onOpenPaywall)}
+          testID="settings.row.daily-quote-personalization"
           trailing={
-            isPro ? (
               <View className="flex-row items-center gap-2">
                 <Toggle
                   testID="settings.toggle.daily-quote-personalization"
@@ -1582,9 +1561,6 @@ export function SettingsContent(props: SettingsContentProps) {
                 />
                 <HintIcon hintKey="hints.settings.dailyQuotePersonalization" testID="hint.daily-quote-personalization" />
               </View>
-            ) : (
-              <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
-            )
           }
         >
           <View>
@@ -1602,49 +1578,37 @@ export function SettingsContent(props: SettingsContentProps) {
         <>
         <Group>
           <GroupRow
-            testID={isPro ? 'settings.button.model-selector' : 'settings.row.ai-locked-model'}
-            onPress={isPro ? onOpenModelSelector : () => promptProUpgrade(t, onOpenPaywall)}
+            testID="settings.button.model-selector"
+            onPress={onOpenModelSelector}
             trailing={
-              isPro ? (
                 <View className="flex-row items-center gap-1">
                   <Text style={[styles.settingValue, { color: colors.textSecondary }]}>{selectedModelName}</Text>
                   <HintIcon hintKey="hints.settings.model" testID="hint.model" />
                 </View>
-              ) : (
-                <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
-              )
             }
           >
             <Text style={[styles.settingLabel, { color: colors.text }]}>{t('settings.model')}</Text>
           </GroupRow>
           <GroupRow
-            testID={isPro ? 'settings.button.toggle-action-mode' : 'settings.row.ai-locked-action-mode'}
-            onPress={isPro ? onToggleActionMode : () => promptProUpgrade(t, onOpenPaywall)}
+            testID="settings.button.toggle-action-mode"
+            onPress={onToggleActionMode}
             trailing={
-              isPro ? (
                 <View className="flex-row items-center gap-1">
                   <Text style={[styles.settingValue, { color: colors.textSecondary }]}>{actionMode === 'auto' ? t('settings.auto') : t('settings.confirm')}</Text>
                   <HintIcon hintKey={actionMode === 'auto' ? 'hints.settings.actionModeAuto' : 'hints.settings.actionModeConfirm'} testID="hint.action-mode" />
                 </View>
-              ) : (
-                <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
-              )
             }
           >
             <Text style={[styles.settingLabel, { color: colors.text }]}>{t('settings.actionMode')}</Text>
           </GroupRow>
           <GroupRow
-            testID={isPro ? 'settings.button.chat-repo-picker' : 'settings.row.ai-locked-chat-storage'}
-            onPress={isPro ? onOpenChatRepoPicker : () => promptProUpgrade(t, onOpenPaywall)}
+            testID="settings.button.chat-repo-picker"
+            onPress={onOpenChatRepoPicker}
             trailing={
-              isPro ? (
                 <View className="flex-row items-center gap-1">
                   <Text style={[styles.settingValue, { color: colors.textSecondary }]}>{chatStorageLabel}</Text>
                   <HintIcon hintKey="hints.settings.chatStorage" testID="hint.chat-storage" />
                 </View>
-              ) : (
-                <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
-              )
             }
           >
             <Text style={[styles.settingLabel, { color: colors.text }]}>{t('settings.chatStorage')}</Text>
@@ -1653,20 +1617,26 @@ export function SettingsContent(props: SettingsContentProps) {
 
         <Group>
           <GroupRow
-            testID={isPro ? 'settings.button.reset-ai-memory' : 'settings.row.ai-locked-reset-memory'}
-            onPress={isPro ? handleResetAIMemory : () => promptProUpgrade(t, onOpenPaywall)}
-            trailing={
-              isPro ? undefined : (
-                <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
-              )
-            }
+            testID="settings.button.reset-ai-memory"
+            onPress={handleResetAIMemory}
           >
             <Text style={[styles.settingLabel, { color: colors.error }]}>{t('settings.resetAIMemory')}</Text>
           </GroupRow>
         </Group>
 
         <Group title={t('settings.providers')} guide="ai-assistant" testID="settings.group.providers">
+          {visibleProviders.some((provider) => provider.type === 'chatgpt') ? null : (
+            <GroupRow testID="settings.button.continue-with-chatgpt" onPress={() => void connectChatGPT(t)}>
+              <View>
+                <Text style={[styles.settingLabel, { color: colors.primary }]}>{t('chatgpt.continue')}</Text>
+                <Text style={[styles.settingValue, { color: colors.textSecondary, fontSize: 12, marginTop: 2 }]}>
+                  {t('chatgpt.description')}
+                </Text>
+              </View>
+            </GroupRow>
+          )}
           {visibleProviders.map((provider) => {
+            const isUsable = canUseProvider(provider, isPro);
             const availability = providerAvailability[provider.id];
             const isUnavailable = availability?.kind === 'unavailable';
             const reasonText = isUnavailable
@@ -1675,10 +1645,10 @@ export function SettingsContent(props: SettingsContentProps) {
             return (
               <GroupRow
                 key={provider.id}
-                testID={isPro ? 'settings.button.provider' : 'settings.row.ai-locked-provider'}
-                onPress={isPro ? () => onProviderPress(provider) : () => promptProUpgrade(t, onOpenPaywall)}
+                testID={isUsable ? 'settings.button.provider' : 'settings.row.ai-locked-provider'}
+                onPress={isUsable ? () => onProviderPress(provider) : () => promptProUpgrade(t, onOpenPaywall)}
                 trailing={
-                  isPro ? (
+                  isUsable ? (
                     <Text style={[styles.settingValue, { color: colors.textSecondary }]}>
                       {isUnavailable
                         ? t('settings.unavailable')
@@ -1690,7 +1660,7 @@ export function SettingsContent(props: SettingsContentProps) {
                     <Ionicons name="lock-closed" size={18} color={colors.textSecondary} />
                   )
                 }
-                style={isPro && isUnavailable ? { opacity: 0.5 } : undefined}
+                style={isUsable && isUnavailable ? { opacity: 0.5 } : undefined}
               >
                 <View>
                   <Text style={[styles.settingLabel, { color: colors.text }]}>{provider.name}</Text>
